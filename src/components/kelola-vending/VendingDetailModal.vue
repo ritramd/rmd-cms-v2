@@ -14,6 +14,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: []
   rename: [code: string, newName: string]
+  planogram: [machine: KelolaVendingMachine]
   livePreview: [machine: KelolaVendingMachine]
 }>()
 
@@ -214,6 +215,12 @@ function getMachineImage(): string {
         <div class="mt-6 flex items-center justify-end gap-3 border-t border-line-soft pt-4">
           <AppButton variant="secondary" @click="$emit('close')">
             Tutup
+          </AppButton>
+          <AppButton
+            variant="secondary"
+            @click="$emit('planogram', machine)"
+          >
+            Planogram
           </AppButton>
           <AppButton
             variant="primary"
