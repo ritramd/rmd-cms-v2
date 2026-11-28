@@ -87,6 +87,10 @@ function openDetail(machine: KelolaVendingMachine) {
   activeDetailMachine.value = machine
 }
 
+function handlePlanogram(machine: KelolaVendingMachine) {
+  void router.push(`/planogram/${encodeURIComponent(machine.code)}`)
+}
+
 function handleLivePreview(machine: KelolaVendingMachine) {
   void router.push({
     path: '/live-preview',
@@ -157,6 +161,7 @@ onMounted(async () => {
       :machine="activeDetailMachine"
       @close="activeDetailMachine = null"
       @rename="handleRename"
+      @planogram="handlePlanogram"
       @live-preview="handleLivePreview"
     />
 

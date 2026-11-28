@@ -75,6 +75,7 @@ export const navigation: NavEntry[] = [
     children: [
       { label: 'Live Preview', to: '/live-preview' },
       { label: 'Daftar vending', to: '/kelola-vending' },
+      { label: 'Planogram', to: '/planogram' },
       { label: 'UI Material', to: '/ui-material' },
     ],
   },

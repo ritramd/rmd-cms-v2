@@ -59,7 +59,7 @@ export const router = createRouter({
       component: () => import('@/pages/RestockHistoryPage.vue'),
       props: (route) => ({ machine: route.params.machine }),
     },
-    // Kelola Vending group: preserves v1 paths and matches Figma (1097:20872, 1097:16416)
+    // Kelola Vending group: preserves v1 paths and matches Figma (1097:20872, 1097:16416, 1097:24597)
     {
       path: '/kelola-vending',
       name: 'kelola-vending',
@@ -67,7 +67,21 @@ export const router = createRouter({
     },
     {
       path: '/kelola-vending/:machine',
-      redirect: (to) => `/kelola-vending?machine=${to.params.machine}`,
+      redirect: (to) =>
+        to.query.detail === 'true'
+          ? `/kelola-vending?machine=${encodeURIComponent(String(to.params.machine))}&detail=true`
+          : `/planogram/${encodeURIComponent(String(to.params.machine))}`,
+    },
+    {
+      path: '/planogram',
+      name: 'planogram',
+      component: () => import('@/pages/PlanogramMachinesPage.vue'),
+    },
+    {
+      path: '/planogram/:machine',
+      name: 'planogram-detail',
+      component: () => import('@/pages/PlanogramDetailPage.vue'),
+      props: true,
     },
     {
       path: '/ui-material',

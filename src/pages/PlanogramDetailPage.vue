@@ -1,0 +1,358 @@
+<script setup lang="ts">
+// Figma: 6.1..6.4 Planogram (1097:24597, 1097:25348, 1097:25873, 1097:24930) + legacy pages/kelola-vending/[machine].vue.
+import { computed, ref, shallowRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import PageHeader from '@/components/layout/PageHeader.vue'
+import PlanogramDeleteModal from '@/components/planogram/PlanogramDeleteModal.vue'
+import PlanogramDetailModal from '@/components/planogram/PlanogramDetailModal.vue'
+import PlanogramFormModal from '@/components/planogram/PlanogramFormModal.vue'
+import PlanogramInfoBanner from '@/components/planogram/PlanogramInfoBanner.vue'
+import PlanogramTable from '@/components/planogram/PlanogramTable.vue'
+import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import AppToast from '@/components/ui/AppToast.vue'
+import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { ApiError } from '@/services/api'
+import { getSession } from '@/services/auth'
+import {
+  addPlanogramItem,
+  deletePlanogramItem,
+  fetchPlanogram,
+  fetchPlanogramMachineMeta,
+  fetchPlanogramProducts,
+  updatePlanogramItem,
+} from '@/services/planogram'
+import type {
+  PlanogramItem,
+  PlanogramMachineMeta,
+  PlanogramPayload,
+  PlanogramProductOption,
+} from '@/types/planogram'
+
+const props = defineProps<{
+  machine: string
+}>()
+
+const route = useRoute()
+const router = useRouter()
+
+const queryText = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : '')
+const search = ref(queryText('search'))
+const machineSearch = ref('')
+const page = ref(Number(queryText('page')) || 1)
+const pageSize = ref(Number(queryText('itemPerPage')) || 10)
+
+const items = shallowRef<PlanogramItem[]>([])
+const machineMeta = ref<PlanogramMachineMeta | null>(null)
+const products = shallowRef<PlanogramProductOption[]>([])
+const loadingProducts = ref(false)
+const loading = ref(true)
+const error = ref<string | null>(null)
+
+const toast = ref<string | null>(null)
+const toastVariant = ref<'success' | 'error'>('success')
+
+// Modals
+const formOpen = ref(false)
+const editingItem = ref<PlanogramItem | null>(null)
+const formBusy = ref(false)
+const formError = ref<string | null>(null)
+
+const detailOpen = ref(false)
+const detailItem = ref<PlanogramItem | null>(null)
+
+const deleteOpen = ref(false)
+const deletingItem = ref<PlanogramItem | null>(null)
+const deleteBusy = ref(false)
+const deleteError = ref<string | null>(null)
+
+// Mirrors legacy components/kelola-vending/planogram.vue VMSFUJ guard (only user id 3 can mutate VMSFUJ).
+const canManagePlanogram = computed(() => {
+  if (props.machine.includes('VMSFUJ')) {
+    return getSession()?.id === 3
+  }
+  return true
+})
+
+const filteredItems = computed(() => {
+  const q = search.value.trim().toLowerCase()
+  if (!q) return items.value
+  return items.value.filter(
+    (item) =>
+      item.product.toLowerCase().includes(q) ||
+      item.sku.toLowerCase().includes(q) ||
+      String(item.slot).includes(q),
+  )
+})
+
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredItems.value.length / pageSize.value)))
+
+const paginatedItems = computed(() => {
+  const safePage = Math.min(page.value, totalPages.value)
+  const start = (safePage - 1) * pageSize.value
+  return filteredItems.value.slice(start, start + pageSize.value)
+})
+
+const emptyText = computed(() =>
+  search.value.trim()
+    ? 'Tidak ada produk planogram yang cocok dengan pencarian.'
+    : 'Belum ada produk di planogram mesin ini.',
+)
+
+const breadcrumbItems = computed(() => [
+  { label: 'Planogram', to: { name: 'planogram' } },
+  { label: props.machine },
+])
+
+const machineLabel = computed(() => machineMeta.value?.name || props.machine)
+
+function syncQuery() {
+  const query: Record<string, string> = {}
+  if (search.value.trim()) query.search = search.value.trim()
+  if (page.value > 1) query.page = String(page.value)
+  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
+  void router.replace({ query })
+}
+
+let requestId = 0
+async function load() {
+  const id = ++requestId
+  loading.value = true
+  error.value = null
+  try {
+    const [planogramList, meta] = await Promise.all([
+      fetchPlanogram(props.machine),
+      fetchPlanogramMachineMeta(props.machine).catch((err: unknown): PlanogramMachineMeta => {
+        if (err instanceof ApiError && (err.status === 401 || err.status === 498)) throw err
+        return {
+          code: props.machine,
+          name: props.machine,
+          parent_id: null,
+          temperature: null,
+          last_temperature_check: null,
+          last_online: null,
+        }
+      }),
+    ])
+    if (id !== requestId) return
+    items.value = planogramList
+    machineMeta.value = meta
+    void loadProducts(meta.parent_id)
+  } catch (err) {
+    if (id !== requestId) return
+    error.value = err instanceof ApiError ? err.message : 'Gagal memuat data planogram.'
+  } finally {
+    if (id === requestId) loading.value = false
+  }
+}
+
+let productReqId = 0
+async function loadProducts(candidateParentId?: number | null) {
+  const id = ++productReqId
+  loadingProducts.value = true
+  try {
+    const list = await fetchPlanogramProducts(candidateParentId)
+    if (id === productReqId) products.value = list
+  } catch {
+    if (id === productReqId) products.value = []
+  } finally {
+    if (id === productReqId) loadingProducts.value = false
+  }
+}
+
+watch(
+  () => props.machine,
+  () => {
+    page.value = 1
+    void load()
+  },
+  { immediate: true },
+)
+
+watch([search, pageSize], () => {
+  page.value = 1
+  syncQuery()
+})
+
+watch(page, syncQuery)
+
+watch(totalPages, (maxPage) => {
+  if (page.value > maxPage) page.value = maxPage
+})
+
+function searchMachines(query: string) {
+  void router.push({
+    name: 'planogram',
+    query: query.trim() ? { search: query.trim() } : {},
+  })
+}
+
+function showSuccess(message: string) {
+  toastVariant.value = 'success'
+  toast.value = message
+}
+
+function openAdd() {
+  editingItem.value = null
+  formError.value = null
+  formOpen.value = true
+  if (!products.value.length && !loadingProducts.value) {
+    void loadProducts(machineMeta.value?.parent_id)
+  }
+}
+
+function openEdit(item: PlanogramItem) {
+  editingItem.value = item
+  formError.value = null
+  formOpen.value = true
+  if (!products.value.length && !loadingProducts.value) {
+    void loadProducts(machineMeta.value?.parent_id)
+  }
+}
+
+function openDetail(item: PlanogramItem) {
+  detailItem.value = item
+  detailOpen.value = true
+}
+
+function openDelete(item: PlanogramItem) {
+  deletingItem.value = item
+  deleteError.value = null
+  deleteOpen.value = true
+}
+
+async function handleSaveForm(payload: PlanogramPayload) {
+  formBusy.value = true
+  formError.value = null
+  try {
+    if (editingItem.value) {
+      const updated = await updatePlanogramItem(props.machine, editingItem.value.id, payload)
+      items.value = updated
+      formOpen.value = false
+      showSuccess('Planogram berhasil diubah!')
+    } else {
+      const updated = await addPlanogramItem(props.machine, payload)
+      items.value = updated
+      formOpen.value = false
+      showSuccess('Produk berhasil ditambahkan ke planogram!')
+    }
+  } catch (err) {
+    formError.value = err instanceof ApiError ? err.message : 'Terjadi kesalahan saat menyimpan data.'
+  } finally {
+    formBusy.value = false
+  }
+}
+
+async function handleConfirmDelete(item: PlanogramItem) {
+  deleteBusy.value = true
+  deleteError.value = null
+  try {
+    await deletePlanogramItem(item.id)
+    deleteOpen.value = false
+    deletingItem.value = null
+    showSuccess('Item planogram berhasil dihapus.')
+    await load()
+  } catch (err) {
+    deleteError.value = err instanceof ApiError ? err.message : 'Gagal menghapus item planogram.'
+  } finally {
+    deleteBusy.value = false
+  }
+}
+</script>
+
+<template>
+  <DashboardLayout :title="`Planogram ${machine}`">
+    <template #header>
+      <PageHeader
+        v-model:search="machineSearch"
+        :title="`Planogram ${machine}`"
+        search-placeholder="Cari mesin..."
+        @submit="searchMachines"
+      >
+        <PlanogramInfoBanner :meta="machineMeta" :loading="loading && !machineMeta" />
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <label class="relative block w-[480px] max-w-full">
+            <span class="sr-only">Cari produk apa</span>
+            <AppIcon
+              name="search-sm"
+              class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-placeholder"
+            />
+            <input
+              v-model="search"
+              type="search"
+              placeholder="Cari produk apa"
+              class="w-full rounded-lg border border-line bg-surface py-2.5 pr-3.5 pl-9 text-sm text-ink-strong outline-none placeholder:text-ink-subtle transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+
+          <button
+            v-if="canManagePlanogram"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-primary transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            @click="openAdd"
+          >
+            <svg class="size-4 shrink-0" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path
+                d="M13.5 8.25H9.75V4.5a.75.75 0 0 0-1.5 0v3.75H4.5a.75.75 0 0 0 0 1.5h3.75V13.5a.75.75 0 0 0 1.5 0V9.75H13.5a.75.75 0 0 0 0-1.5Z"
+                fill="currentColor"
+              />
+            </svg>
+            <span>Tambah Produk</span>
+          </button>
+        </div>
+      </PageHeader>
+    </template>
+
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <AppBreadcrumb :items="breadcrumbItems" />
+      </div>
+
+      <PlanogramTable
+        v-model:page="page"
+        v-model:page-size="pageSize"
+        :items="paginatedItems"
+        :total="filteredItems.length"
+        :total-pages="totalPages"
+        :loading="loading"
+        :error="error"
+        :empty-text="emptyText"
+        :editable="canManagePlanogram"
+        @retry="load"
+        @detail="openDetail"
+        @edit="openEdit"
+        @delete="openDelete"
+      />
+    </div>
+
+    <PlanogramFormModal
+      :open="formOpen"
+      :item="editingItem"
+      :products="products"
+      :loading-products="loadingProducts"
+      :busy="formBusy"
+      :error="formError"
+      @close="formOpen = false"
+      @save="handleSaveForm"
+    />
+
+    <PlanogramDetailModal
+      :open="detailOpen"
+      :item="detailItem"
+      :machine-label="machineLabel"
+      @close="detailOpen = false"
+    />
+
+    <PlanogramDeleteModal
+      :open="deleteOpen"
+      :item="deletingItem"
+      :busy="deleteBusy"
+      :error="deleteError"
+      @close="deleteOpen = false"
+      @confirm="handleConfirmDelete"
+    />
+
+    <AppToast v-model="toast" :variant="toastVariant" />
+  </DashboardLayout>
+</template>
