@@ -12,6 +12,7 @@ import {
   canSeeSalesVoucher,
   canSeeTechnicalSupport,
   canSeeVmConfig,
+  isDevRole,
   isOpsOrDev,
 } from '@/utils/access'
 import { subscriptionBadge, type SubscriptionBadge } from '@/utils/subscription'
@@ -203,7 +204,10 @@ export const navigation: NavEntry[] = [
     icon: 'dns',
     visible: canSeeAdmin,
     children: [
+      // v1 menu shows it to ops_sv too, but the page itself is dev only.
+      { label: 'Vending Subs + Ownership', to: '/subscription-management', visible: isDevRole },
       { label: 'Product Owner Management', to: '/product/owner-management' },
+      { label: 'On Boarding Client', to: '/client-onboarding' },
       { label: 'Tag Transaction Refund', to: '/admin/tag-transaction-refund' },
     ],
   },

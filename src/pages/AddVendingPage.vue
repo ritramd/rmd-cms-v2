@@ -16,25 +16,17 @@ import { addVendingMachine, fetchOwnerOptions } from '@/services/kelolaVending'
 import { initNewMachine, saveVmConfig } from '@/services/vmConfig'
 import type { NewVendingValues } from '@/types/kelolaVending'
 import type { ConfigErrors, MachineConfigForm as MachineForm, VmConfigForm as VmForm } from '@/types/vmConfig'
+import { emptyNewVending, validateNewVending, type NewVendingErrors } from '@/utils/newVending'
 import { defaultVmConfigForm, validateMachineConfig, validateVmConfig } from '@/utils/vmConfig'
 
 const session = getSession()
 const isDev = (session?.subRole ?? '').includes('dev')
 const canUseCart = ['Pro', 'Priority'].includes(session?.package ?? '') || isDev
 
-const emptyIdentity = (): NewVendingValues => ({
-  vendingCode: '',
-  vendingName: '',
-  vendingLocation: '',
-  vendingDescription: '',
-  tipeMesin: '',
-  candidateUserId: null,
-})
-
-const identity = ref<NewVendingValues>(emptyIdentity())
+const identity = ref<NewVendingValues>(emptyNewVending())
 const vmForm = ref<VmForm>(defaultVmConfigForm())
 const machineForm = ref<MachineForm>({ categories: '', isDropSensor: false })
-const identityErrors = ref<Partial<Record<keyof NewVendingValues, string>>>({})
+const identityErrors = ref<NewVendingErrors>({})
 const vmErrors = ref<ConfigErrors<VmForm>>({})
 const machineErrors = ref<ConfigErrors<MachineForm>>({})
 
@@ -43,19 +35,8 @@ const saving = ref(false)
 const success = ref<string | null>(null)
 const failure = ref<string | null>(null)
 
-function validateIdentity(v: NewVendingValues) {
-  const errors: Partial<Record<keyof NewVendingValues, string>> = {}
-  const code = v.vendingCode.trim()
-  const name = v.vendingName.trim()
-  if (code.length < 3 || code.length > 15) errors.vendingCode = 'Kode vending 3–15 karakter.'
-  if (name.length < 3 || name.length > 50) errors.vendingName = 'Nama vending 3–50 karakter.'
-  if (!v.tipeMesin) errors.tipeMesin = 'Pilih tipe mesin.'
-  if (!v.candidateUserId) errors.candidateUserId = 'Pilih user pemilik mesin.'
-  return errors
-}
-
 async function submit() {
-  identityErrors.value = validateIdentity(identity.value)
+  identityErrors.value = validateNewVending(identity.value)
   vmErrors.value = validateVmConfig(vmForm.value)
   machineErrors.value = validateMachineConfig(machineForm.value)
   const v = identity.value
@@ -95,7 +76,7 @@ async function submit() {
       result === 'exists'
         ? `Mesin ${code} sudah terdaftar; konfigurasinya diperbarui.`
         : `Mesin ${code} berhasil ditambahkan dengan konfigurasinya.`
-    identity.value = emptyIdentity()
+    identity.value = emptyNewVending()
     vmForm.value = defaultVmConfigForm()
     machineForm.value = { categories: '', isDropSensor: false }
   } catch (err) {

@@ -206,7 +206,18 @@ export const router = createRouter({
       name: 'faq',
       component: () => import('@/pages/FaqPage.vue'),
     },
-    // Admin: same paths as v1 (pages/product/owner-management, pages/admin/tag-transaction-refund.vue).
+    // Admin: same paths as v1 (pages/subscription-management, pages/product/owner-management,
+    // pages/admin/tag-transaction-refund.vue).
+    {
+      path: '/client-onboarding',
+      name: 'client-onboarding',
+      component: () => import('@/pages/ClientOnboardingPage.vue'),
+    },
+    {
+      path: '/subscription-management',
+      name: 'subscription-management',
+      component: () => import('@/pages/SubscriptionManagementPage.vue'),
+    },
     {
       path: '/product/owner-management',
       name: 'product-owner-management',

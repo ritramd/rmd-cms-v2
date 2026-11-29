@@ -5,10 +5,15 @@ import ConfigField from '@/components/configs/ConfigField.vue'
 import { fieldClass, fieldStateClass } from '@/components/products/formStyles'
 import type { NewVendingType, NewVendingValues, OwnerOption } from '@/types/kelolaVending'
 
-defineProps<{
-  owners: OwnerOption[]
-  errors: Partial<Record<keyof NewVendingValues, string>>
-}>()
+withDefaults(
+  defineProps<{
+    owners?: OwnerOption[]
+    /** Client Onboarding: the owner is the user being created. */
+    hideOwner?: boolean
+    errors: Partial<Record<keyof NewVendingValues, string>>
+  }>(),
+  { owners: () => [], hideOwner: false },
+)
 
 const form = defineModel<NewVendingValues>({ required: true })
 
@@ -36,7 +41,7 @@ const field = (invalid: boolean) => [fieldClass, fieldStateClass(invalid), 'h-10
           <option v-for="t in TYPES" :key="t" :value="t">{{ t }}</option>
         </select>
       </ConfigField>
-      <ConfigField label="Pemilik (User) *" :error="errors.candidateUserId">
+      <ConfigField v-if="!hideOwner" label="Pemilik (User) *" :error="errors.candidateUserId">
         <select v-model="form.candidateUserId" :class="field(!!errors.candidateUserId)">
           <option :value="null" disabled>Pilih user</option>
           <option v-for="o in owners" :key="o.id" :value="o.id">{{ o.name }}</option>

@@ -1,6 +1,12 @@
 // Admin menu (dev / ops_sv) calls, same as v1 (pages/admin/*, user-package-management, subscription-management,
 // client-onboarding).
-import { ApiError, apiGet } from './api'
+import type { SubscriptionMachine } from '@/types/admin'
+import type { NewVendingType } from '@/types/kelolaVending'
+import type { MachineConfigForm, VmConfigForm } from '@/types/vmConfig'
+import { ApiError, apiGet, apiSendJson } from './api'
+import { addVendingMachine } from './kelolaVending'
+import { createUser, fetchClientOptions } from './user'
+import { initNewMachine, saveVmConfig } from './vmConfig'
 
 /**
  * Marks a sale as refunded (GET /refund/sales/:orderId). Note: the backend serves this route without
@@ -16,4 +22,64 @@ export async function tagSaleRefund(orderId: string): Promise<string | undefined
     if (err instanceof ApiError && err.status === 409) throw new ApiError(409, 'Transaksi ini sudah ditandai refund.')
     throw err
   }
+}
+
+/** Every machine with its subscription end and owner (GET /machine/subscription/management; dev). */
+export async function fetchSubscriptionMachines(): Promise<SubscriptionMachine[]> {
+  const body = await apiGet<{ data?: SubscriptionMachine[] } | undefined>('/machine/subscription/management')
+  return Array.isArray(body?.data) ? body.data : []
+}
+
+/** Sets a machine's subscription end date (YYYY-MM-DD) or clears it. */
+export async function saveMachineSubscriptionEnd(vendingId: number, date: string | null): Promise<void> {
+  await apiSendJson<unknown>('/machine/subscription/management', 'PUT', { vendingId, subscription_end_date: date })
+}
+
+/** Moves a machine to an owner (parent_id and user_id both, as v1), or to none. */
+export async function saveMachineOwner(vendingId: number, ownerId: number | null): Promise<void> {
+  await apiSendJson<unknown>('/machine/ownership/management', 'PUT', { vendingId, parent_id: ownerId, user_id: ownerId })
+}
+
+/**
+ * Client Onboarding (v1 pages/client-onboarding): creates the main-client user, then the machine for it, then
+ * its hardware row and kiosk config. POST /add/user answers { data: true } without the new id (v1 read
+ * data.id and broke there), so the id is looked up among the main clients by email.
+ */
+export async function onboardClient(input: {
+  user: { name: string; email: string; package: 'Starter' | 'Pro' | 'Priority' }
+  machine: { code: string; name: string; location: string; description: string; type: NewVendingType }
+  vmConfig: VmConfigForm
+  hardware: MachineConfigForm
+}): Promise<{ userId: number }> {
+  const email = input.user.email.trim().toLowerCase()
+  await createUser({
+    newName: input.user.name.trim(),
+    newEmail: email,
+    newPackage: input.user.package,
+    crossUser: 1,
+    newSubRole: 'main-client',
+  })
+  const client = (await fetchClientOptions()).find((c) => c.email?.toLowerCase() === email)
+  if (!client) throw new ApiError(500, 'User dibuat, tetapi ID-nya tidak ditemukan. Lanjutkan lewat Tambah Vending.')
+
+  const code = input.machine.code.trim().toUpperCase()
+  await addVendingMachine({
+    vendingCode: code,
+    vendingName: input.machine.name.trim(),
+    candidateUserId: client.id,
+    vendingLocation: input.machine.location.trim(),
+    vendingDescription: input.machine.description.trim(),
+    tipeMesin: input.machine.type,
+  })
+  await initNewMachine({
+    code,
+    name: input.machine.name.trim().toUpperCase(),
+    description: input.machine.description.trim(),
+    address: input.machine.location.trim(),
+    type: input.machine.type,
+    ownerId: client.id,
+    hardware: input.hardware,
+  })
+  await saveVmConfig(code, input.vmConfig)
+  return { userId: client.id }
 }
