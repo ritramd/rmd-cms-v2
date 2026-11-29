@@ -43,6 +43,19 @@ export function canSeeLog(user: User | null): boolean {
   return hasAnyPackage(user) || ['ts', 'ops', 'dev'].some((role) => hasSubRole(user, role))
 }
 
+/** Announcement Board menu (v1 utils/menuItems.ts): any package; hidden for the offline role. */
+export function canSeeAnnouncement(user: User | null): boolean {
+  return hasAnyPackage(user) && !hasSubRole(user, 'offline')
+}
+
+/**
+ * Client Custom › Fujifilm Instax menu (v1 utils/menuItems.ts "Fujifilm Instax"): the instax sub role;
+ * hidden for the offline role, which v1 doesn't whitelist for it.
+ */
+export function canSeeInstax(user: User | null): boolean {
+  return hasSubRole(user, 'instax') && !hasSubRole(user, 'offline')
+}
+
 /** The page itself also needs a Pro or Priority package (v1 usePageRoles: vm-config → PRO_PRIORITY). */
 export function hasVmConfigPackage(user: User | null): boolean {
   return ['Pro', 'Priority'].some((pkg) => (user?.package ?? '').includes(pkg))

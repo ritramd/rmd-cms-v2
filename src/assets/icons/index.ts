@@ -12,12 +12,11 @@ export type NavIconName =
   | 'receipt-long'
   | 'manage-accounts'
   | 'help'
+  | 'notifications'
 
 export type IconName =
   | NavIconName
   | `${NavIconName}-active`
-  | 'notifications'
-  | 'notifications-active'
   | 'more-vert'
   | 'more-vert-active'
   | 'storefront'

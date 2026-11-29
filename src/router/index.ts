@@ -206,6 +206,14 @@ export const router = createRouter({
       name: 'faq',
       component: () => import('@/pages/FaqPage.vue'),
     },
+    // Same paths as v1 (pages/kontak, pages/announcement/index.vue and [...slug].vue).
+    { path: '/kontak', name: 'contact', component: () => import('@/pages/ContactPage.vue') },
+    {
+      path: '/announcement/:permalink?',
+      name: 'announcement',
+      component: () => import('@/pages/AnnouncementBoardPage.vue'),
+      props: true,
+    },
     // User Management: preserves legacy path (/users) and matches Figma (1097:28128)
     {
       path: '/users',

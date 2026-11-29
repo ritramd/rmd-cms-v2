@@ -5,12 +5,15 @@ import type { IconName } from '@/assets/icons'
 import chevronIcon from '@/assets/announcement/chevron.svg'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import type { Announcement } from '@/types/announcement'
+import { formatWibDateTime } from '@/utils/format'
 import { htmlToText, sanitizeHtml } from '@/utils/html'
 
 const props = defineProps<{
   announcement: Announcement
   open: boolean
   tone: 'warning' | 'danger'
+  /** Announcement Board page: also shows the category and date under the title (v1 announcement detail). */
+  detailed?: boolean
 }>()
 
 defineEmits<{
@@ -46,6 +49,9 @@ const body = computed(() => (props.open ? sanitizeHtml(props.announcement.conten
         <span class="flex items-center gap-1.5 text-sm font-bold text-ink-strong">
           <span v-if="unread" class="size-1.5 shrink-0 rounded-full bg-primary" title="Belum dibaca" />
           <span :class="!open && 'truncate'">{{ announcement.title }}</span>
+        </span>
+        <span v-if="detailed" class="text-xs text-ink-subtle">
+          {{ [announcement.category, formatWibDateTime(announcement.created_at)].filter(Boolean).join(' · ') }}
         </span>
         <span v-if="!open" class="truncate text-xs text-ink-muted">{{ preview }}</span>
       </span>

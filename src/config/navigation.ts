@@ -1,6 +1,6 @@
 import type { IconName, NavIconName } from '@/assets/icons'
 import type { User } from '@/types/user'
-import { canSeeBilling, canSeeLog, canSeeVmConfig } from '@/utils/access'
+import { canSeeAnnouncement, canSeeBilling, canSeeInstax, canSeeLog, canSeeVmConfig } from '@/utils/access'
 import { subscriptionBadge, type SubscriptionBadge } from '@/utils/subscription'
 
 // Sidebar from the dashboard design (1097:42249). Paths reuse rmd-cms v1 routes (utils/menuItems.ts).
@@ -17,7 +17,7 @@ export interface NavGroup {
   label: string
   icon: IconName
   to?: string
-  children: NavChild[]
+  children: (NavChild | NavSubGroup)[]
   /** Shown only when this returns true (v1 menu `condition`); always shown when absent. */
   visible?: (user: User | null) => boolean
 }
@@ -29,10 +29,18 @@ export interface NavChild {
   badge?: (user: User | null) => SubscriptionBadge | null
 }
 
+/** A collapsible second level inside a group, e.g. Client Custom › Fujifilm Instax. */
+export interface NavSubGroup {
+  label: string
+  children: NavChild[]
+}
+
 export type NavEntry = NavLink | NavGroup | 'divider'
 
 export const navigation: NavEntry[] = [
   { label: 'Dashboard', icon: 'dashboard', to: '/' },
+  // v1 "Announcement Board", right after Dashboard as in v1. Not in Figma.
+  { label: 'Announcement Board', icon: 'notifications', to: '/announcement', visible: canSeeAnnouncement },
   // Figma: Produk group (1097:21992). v1's "Manage Produk" lives at /product (page title: "Daftar Produk").
   {
     label: 'Produk',
@@ -58,6 +66,23 @@ export const navigation: NavEntry[] = [
     ],
   },
   { label: 'Konfigurasi Mesin', icon: 'tune', to: '/vm-config', visible: canSeeVmConfig },
+  // Per-client features; v1's "Fujifilm Instax" group (same paths), placed after Configs as in v1.
+  // Not in Figma. Visible while Instax is its only client.
+  {
+    label: 'Client Custom',
+    icon: 'line-cube',
+    visible: canSeeInstax,
+    children: [
+      {
+        label: 'Fujifilm Instax',
+        children: [
+          { label: 'Custom Instax', to: '/custom-instax' },
+          { label: 'OTP Number', to: '/instax-otp-number' },
+          { label: 'Sales with OTP Number', to: '/instax-sales-otp' },
+        ],
+      },
+    ],
+  },
   // Figma: Stok group (1097:34077). Same paths as v1.
   {
     label: 'Stok',
@@ -129,10 +154,20 @@ export const navigation: NavEntry[] = [
     children: [
       { label: 'Tutorial & Troubleshoot', to: '/tutorial' },
       { label: 'FAQ', to: '/faq' },
+      { label: 'Hubungi Kami', to: '/kontak' },
     ],
   },
 ]
 
 export function isNavGroup(entry: NavEntry): entry is NavGroup {
   return typeof entry === 'object' && 'children' in entry
+}
+
+export function isNavSubGroup(child: NavChild | NavSubGroup): child is NavSubGroup {
+  return 'children' in child
+}
+
+/** Every link in a group, including those inside its sub groups. */
+export function navGroupLinks(group: NavGroup): NavChild[] {
+  return group.children.flatMap((child) => (isNavSubGroup(child) ? child.children : [child]))
 }
