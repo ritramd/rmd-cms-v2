@@ -54,34 +54,39 @@ function filterParams(filter: SalesFilter): URLSearchParams {
   if (filter.productIds?.length) params.set('productId', filter.productIds.join(','))
   if (filter.sku) params.set('sku', filter.sku)
   if (filter.slot) params.set('slot', filter.slot)
+  if (filter.withOtp) params.set('withOtp', '1')
   return params
 }
+
+/** File name prefix of a sales export; the Instax OTP pages use v1's "instax-sales-otp". */
+const exportPrefix = (filter: SalesFilter) => (filter.withOtp ? 'instax-sales-otp' : 'vending-sales')
 
 const today = () => new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD in local time
 
 /**
  * Settled sales of the given machines as .xlsx, with the same query v1 sends:
- * vending → GET /sales/download (one machine by code, several by id with multiple=1);
- * digital → GET /sales-digital/download (codes, comma-separated).
+ * vending / instax-otp → GET /sales/download (one machine by code, several by id with multiple=1; the
+ * Instax export adds withOtp=1); digital → GET /sales-digital/download (codes, comma-separated).
  */
 export function downloadSales(channel: SalesChannel, machines: SalesMachine[], filter: SalesFilter): Promise<void> {
-  const params = filterParams(filter)
-
   if (channel === 'digital') {
+    const params = filterParams(filter)
     params.set('vmcode', machines.map((m) => m.code).join(','))
     return apiDownload(`/sales-digital/download?${params}`, `sales-digital-${today()}.xlsx`)
   }
-  if (machines.length === 1) return downloadMachineSales(machines[0].code, filter)
+  const salesFilter = { ...filter, withOtp: channel === 'instax-otp' }
+  if (machines.length === 1) return downloadMachineSales(machines[0].code, salesFilter)
+  const params = filterParams(salesFilter)
   params.set('machines', machines.map((m) => m.id).join(','))
   params.set('multiple', '1')
-  return apiDownload(`/sales/download?${params}`, `vending-sales-${today()}.xlsx`)
+  return apiDownload(`/sales/download?${params}`, `${exportPrefix(salesFilter)}-${today()}.xlsx`)
 }
 
 /** One vending machine's settled sales as .xlsx (GET /sales/download?machines=<code>). */
 export function downloadMachineSales(code: string, filter: SalesFilter): Promise<void> {
   const params = filterParams(filter)
   params.set('machines', code)
-  return apiDownload(`/sales/download?${params}`, `vending-sales-${code}-${today()}.xlsx`)
+  return apiDownload(`/sales/download?${params}`, `${exportPrefix(filter)}-${code}-${today()}.xlsx`)
 }
 
 /** Machine name for a code, looked up through the same list endpoint (the sales API doesn't return it). */

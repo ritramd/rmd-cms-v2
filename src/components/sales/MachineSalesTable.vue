@@ -7,7 +7,7 @@ import type { SaleRecord, SaleSortKey } from '@/types/sales'
 import { formatRupiah } from '@/utils/format'
 import SortHeader from '@/components/ui/SortHeader.vue'
 
-defineProps<{
+const props = defineProps<{
   sales: SaleRecord[]
   total: number
   totalPages: number
@@ -15,6 +15,8 @@ defineProps<{
   error?: string | null
   /** Shown when the filtered list is empty. */
   emptyText: string
+  /** Instax: "Nomor OTP" column after Metode Bayar (v1 pages/instax-sales-otp/[machine].vue). */
+  showOtp?: boolean
 }>()
 
 defineEmits<{ retry: [] }>()
@@ -49,7 +51,7 @@ function formatTime(value: string | null): [string, string] {
 // Figma pads cells 24px at 1920; tighter below that so nine columns fit next to the sidebar.
 const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase 2xl:px-6'
 const tdClass = 'px-3 pt-4 pb-[17px] 2xl:px-6'
-const columnCount = 9
+const columnCount = computed(() => (props.showOtp ? 10 : 9))
 </script>
 
 <template>
@@ -74,6 +76,7 @@ const columnCount = 9
                 @toggle="toggleSort('payment_type')"
               />
             </th>
+            <th v-if="showOtp" scope="col" :class="thClass">Nomor OTP</th>
             <th scope="col" :class="thClass" class="py-3" :aria-sort="ariaSort('transaction_time')">
               <SortHeader
                 label="Waktu Transaksi"
@@ -110,6 +113,7 @@ const columnCount = 9
             <td :class="tdClass" class="whitespace-nowrap">{{ money(sale.price) }}</td>
             <td :class="tdClass" class="whitespace-nowrap">{{ money(sale.gross_amount) }}</td>
             <td :class="tdClass" class="whitespace-nowrap">{{ sale.payment_type || '-' }}</td>
+            <td v-if="showOtp" :class="tdClass" class="whitespace-nowrap">{{ sale.otp_phone_number || '-' }}</td>
             <td :class="tdClass" class="whitespace-nowrap">
               <span v-for="(part, j) in formatTime(sale.transaction_time)" :key="j" class="block">{{ part }}</span>
             </td>

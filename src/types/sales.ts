@@ -40,7 +40,8 @@ export interface SaveRevenueTargetPayload {
 }
 
 /** Sales lists in the Penjualan menu; same pages as v1's /vending-sales and /sales-digital. */
-export type SalesChannel = 'vending' | 'digital'
+/** 'instax-otp': Vending Sales plus the buyer's OTP phone number (v1 pages/instax-sales-otp). */
+export type SalesChannel = 'vending' | 'digital' | 'instax-otp'
 
 // Row of GET /vending-machines (rmd-api-cms vendingMachine.model.ts → filterByUser, `vm.*`). Only the fields the list uses.
 export interface SalesMachine {
@@ -65,6 +66,8 @@ export interface SalesFilter extends SalesDateRange {
   sku?: string
   /** Slot (physical position) on the machine; exact match. */
   slot?: string
+  /** Instax: also return / export the OTP phone number (withOtp=1). */
+  withOtp?: boolean
 }
 
 /** What the item filter on the machine's sales page searches by. */
@@ -86,6 +89,8 @@ export interface SaleRecord {
   payment_type: string | null
   /** "DD-MM-YYYY HH:mm:ss", already formatted by the backend. */
   transaction_time: string | null
+  /** Instax: phone number the buyer verified by OTP; only sent with withOtp=1. */
+  otp_phone_number?: string | null
 }
 
 /** Columns GET /sales/:vmcode can order by (sortBy). */

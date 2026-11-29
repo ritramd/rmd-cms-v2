@@ -206,6 +206,21 @@ export const router = createRouter({
       name: 'faq',
       component: () => import('@/pages/FaqPage.vue'),
     },
+    // Client Custom › Fujifilm Instax: same paths as v1 (pages/custom-instax, instax-otp-number, instax-sales-otp).
+    { path: '/custom-instax', name: 'custom-instax', component: () => import('@/pages/CustomInstaxPage.vue') },
+    { path: '/instax-otp-number', name: 'instax-otp-number', component: () => import('@/pages/InstaxOtpPage.vue') },
+    {
+      path: '/instax-sales-otp',
+      name: 'instax-sales-otp',
+      component: () => import('@/pages/SalesMachinesPage.vue'),
+      props: { channel: 'instax-otp' },
+    },
+    {
+      path: '/instax-sales-otp/:machine',
+      name: 'instax-sales-otp-machine',
+      component: () => import('@/pages/MachineSalesPage.vue'),
+      props: (route) => ({ machine: route.params.machine, withOtp: true }),
+    },
     // Same paths as v1 (pages/kontak, pages/announcement/index.vue and [...slug].vue).
     { path: '/kontak', name: 'contact', component: () => import('@/pages/ContactPage.vue') },
     {
