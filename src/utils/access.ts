@@ -82,6 +82,13 @@ export function isDevRole(user: User | null): boolean {
   return hasSubRole(user, 'dev')
 }
 
+/** Tools › Test MID (v1 utils/menuItems.ts "Tools"): the super admin, or the dev, ops, ts and ops_sv sub roles. */
+export function canSeeTools(user: User | null): boolean {
+  if (hasSubRole(user, 'offline')) return false
+  if (user?.id === 1 || user?.role_id === 1) return true
+  return ['dev', 'ops', 'ts', 'ops_sv'].some((role) => hasSubRole(user, role))
+}
+
 /** Admin menu (v1 utils/menuItems.ts "Admin"): the ops_sv and dev sub roles; hidden for the offline role. */
 export function canSeeAdmin(user: User | null): boolean {
   if (hasSubRole(user, 'offline')) return false

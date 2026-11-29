@@ -11,6 +11,7 @@ import {
   canSeeMembership,
   canSeeSalesVoucher,
   canSeeTechnicalSupport,
+  canSeeTools,
   canSeeVmConfig,
   isDevRole,
   isOpsOrDev,
@@ -211,6 +212,14 @@ export const navigation: NavEntry[] = [
       { label: 'On Boarding Client', to: '/client-onboarding' },
       { label: 'Tag Transaction Refund', to: '/admin/tag-transaction-refund' },
     ],
+  },
+  // v1 "Tools" group (same path). Not in Figma.
+  {
+    label: 'Tools',
+    icon: 'devices',
+    to: '/tools/test-mid',
+    visible: canSeeTools,
+    children: [{ label: 'Test MID', to: '/tools/test-mid' }],
   },
   'divider',
   // Help & Support: mirrors Figma (1097:27450) and v1 (rmd-cms/utils/menuItems.ts)

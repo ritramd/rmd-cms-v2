@@ -206,6 +206,8 @@ export const router = createRouter({
       name: 'faq',
       component: () => import('@/pages/FaqPage.vue'),
     },
+    // Same path as v1 (pages/tools/test-mid).
+    { path: '/tools/test-mid', name: 'test-mid', component: () => import('@/pages/TestMidPage.vue') },
     // Admin: same paths as v1 (pages/subscription-management, pages/product/owner-management,
     // pages/admin/tag-transaction-refund.vue).
     {
