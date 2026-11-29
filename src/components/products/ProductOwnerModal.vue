@@ -38,12 +38,13 @@ watch(
 
 function submit() {
   tried.value = true
-  if (!props.product || price.value === null || price.value < 0 || !sku.value.trim()) return
+  // PUT /products/client refuses an empty owner or a zero price ("New ownership is required").
+  if (!props.product || !ownership.value || !price.value || price.value < 0 || !sku.value.trim()) return
   emit('submit', {
     id: props.product.id,
     price: price.value,
     sku: sku.value.trim(),
-    ownership: ownership.value || null,
+    ownership: ownership.value,
   })
 }
 
@@ -60,15 +61,17 @@ const input = (invalid = false) => [fieldClass, fieldStateClass(tried.value && i
   >
     <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <label class="flex flex-col gap-1">
-        <span :class="fieldLabelClass">Owner</span>
-        <select v-model="ownership" :class="input()">
-          <option value="">Tanpa owner</option>
+        <span :class="fieldLabelClass">Owner *</span>
+        <select v-model="ownership" :class="input(!ownership)">
+          <option value="" disabled>Pilih owner</option>
           <option v-for="c in clients" :key="c.id" :value="String(c.id)">{{ c.name }} ({{ c.email }})</option>
         </select>
+        <span v-if="tried && !ownership" class="text-xs text-danger-strong">Pilih owner produk ini.</span>
       </label>
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Harga *</span>
-        <input v-model.number="price" type="number" min="0" :class="input(price === null || price < 0)" />
+        <input v-model.number="price" type="number" min="1" :class="input(!price || price < 0)" />
+        <span v-if="tried && (!price || price < 0)" class="text-xs text-danger-strong">Harga harus lebih dari 0.</span>
       </label>
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">SKU *</span>

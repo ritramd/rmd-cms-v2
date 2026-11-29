@@ -26,14 +26,28 @@ const MAX_BYTES = 5 * 1024 * 1024
 const file = ref<File | null>(null)
 const ownerId = ref(0)
 const fileError = ref<string | null>(null)
+/** Bumped to re-render the file input, which can't be cleared through v-model. */
+const inputKey = ref(0)
+
+function clearFile() {
+  file.value = null
+  inputKey.value++
+}
 
 watch(
   () => props.open,
   (open) => {
     if (!open) return
-    file.value = null
+    clearFile()
     ownerId.value = props.clients.length ? 0 : props.defaultOwner
     fileError.value = null
+  },
+)
+// Once a file is processed, drop it so "Unggah" can't send the same rows twice.
+watch(
+  () => props.result,
+  (result) => {
+    if (result) clearFile()
   },
 )
 
@@ -71,6 +85,7 @@ function submit() {
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">File Excel</span>
         <input
+          :key="inputKey"
           type="file"
           accept=".xls,.xlsx"
           class="text-sm text-ink file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary-soft file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary"
