@@ -4,7 +4,7 @@ import { useId } from 'vue'
 import ConfigToggleRow from '@/components/configs/ConfigToggleRow.vue'
 import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import type { InstaxConfig } from '@/types/instax'
-import { fromDateTimeInput, toDateTimeInput } from '@/utils/instax'
+import { fromDateTimeInput, toDateTimeInput } from '@/utils/format'
 
 const config = defineModel<InstaxConfig>({ required: true })
 const id = useId()

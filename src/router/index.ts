@@ -206,6 +206,15 @@ export const router = createRouter({
       name: 'faq',
       component: () => import('@/pages/FaqPage.vue'),
     },
+    // Voucher and Buat Voucher Subscription: same paths as v1 (pages/sales-voucher, sales-voucher-usages,
+    // billing-custom).
+    { path: '/sales-voucher', name: 'sales-voucher', component: () => import('@/pages/SalesVoucherPage.vue') },
+    {
+      path: '/sales-voucher-usages',
+      name: 'sales-voucher-usages',
+      component: () => import('@/pages/VoucherUsagePage.vue'),
+    },
+    { path: '/billing-custom', name: 'billing-custom', component: () => import('@/pages/CustomVoucherPage.vue') },
     // Membership: same paths as v1 (pages/membership, membership-redeem, vending-sales-membership).
     { path: '/membership', name: 'membership', component: () => import('@/pages/MembershipPage.vue') },
     { path: '/membership-redeem', name: 'membership-redeem', component: () => import('@/pages/MemberRedeemPage.vue') },

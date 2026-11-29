@@ -66,6 +66,17 @@ export function canSeeMemberSales(user: User | null): boolean {
   return hasSubRole(user, 'mbr')
 }
 
+/** Voucher menu (v1 utils/menuItems.ts "Voucher"): the vcr and dev sub roles; hidden for the offline role. */
+export function canSeeSalesVoucher(user: User | null): boolean {
+  if (hasSubRole(user, 'offline')) return false
+  return ['vcr', 'dev'].some((role) => hasSubRole(user, role))
+}
+
+/** Billing › Buat Voucher Subscription (v1 child condition): the bvs sub role. */
+export function canCreateSubscriptionVoucher(user: User | null): boolean {
+  return hasSubRole(user, 'bvs')
+}
+
 /** Announcement Board menu (v1 utils/menuItems.ts): any package; hidden for the offline role. */
 export function canSeeAnnouncement(user: User | null): boolean {
   return hasAnyPackage(user) && !hasSubRole(user, 'offline')

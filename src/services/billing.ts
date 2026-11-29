@@ -4,6 +4,8 @@ import type {
   BillingHistoryQuery,
   BillingHistoryRecord,
   BillingMachine,
+  CreateSubscriptionVoucherPayload,
+  CustomVoucherRecord,
   OutstandingBilling,
   PaymentConfirmedRequest,
   PaymentConfirmedResponse,
@@ -135,4 +137,29 @@ export async function fetchBillingHistory(
 /** Every matching renewal as an .xlsx (GET /billing-payment/history/download). */
 export function downloadBillingHistory(query: Omit<BillingHistoryQuery, 'page' | 'itemPerPage'>): Promise<void> {
   return apiDownload(`/billing-payment/history/download?${historyParams(query)}`, 'riwayat-perpanjangan.xlsx')
+}
+
+// ─── Buat Voucher Subscription (v1 pages/billing-custom) ─────────────
+
+/** Custom subscription vouchers created so far (GET /billing-payment/get-list-voucher). */
+export async function fetchCustomVouchers(query: {
+  page: number
+  itemPerPage: number
+  search?: string
+}): Promise<{ data: CustomVoucherRecord[]; pagination: Pagination }> {
+  const params = new URLSearchParams({ page: String(query.page), itemPerPage: String(query.itemPerPage) })
+  if (query.search) params.set('search', query.search)
+  const body = await apiGet<{ data?: CustomVoucherRecord[]; pagination?: Pagination } | undefined>(
+    `/billing-payment/get-list-voucher?${params}`,
+  )
+  return {
+    data: body?.data ?? [],
+    pagination: body?.pagination ?? { page: 1, itemPerPage: query.itemPerPage, totalItem: 0, totalPage: 1 },
+  }
+}
+
+/** Creates a voucher worth `billingAmount` for the client's machines; resolves to the generated code. */
+export async function createSubscriptionVoucher(payload: CreateSubscriptionVoucherPayload): Promise<string | null> {
+  const body = await apiSendJson<{ voucher?: string }>('/subscription/createVoucher', 'POST', payload)
+  return body?.voucher ?? null
 }

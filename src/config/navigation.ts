@@ -1,12 +1,14 @@
 import type { IconName, NavIconName } from '@/assets/icons'
 import type { User } from '@/types/user'
 import {
+  canCreateSubscriptionVoucher,
   canSeeAnnouncement,
   canSeeBilling,
   canSeeInstax,
   canSeeLog,
   canSeeMemberSales,
   canSeeMembership,
+  canSeeSalesVoucher,
   canSeeTechnicalSupport,
   canSeeVmConfig,
   isOpsOrDev,
@@ -133,7 +135,7 @@ export const navigation: NavEntry[] = [
   // v1 "Membership" group (same paths). Not in Figma.
   {
     label: 'Membership',
-    icon: 'manage-accounts',
+    icon: 'line-users',
     to: '/membership',
     visible: canSeeMembership,
     children: [
@@ -171,6 +173,19 @@ export const navigation: NavEntry[] = [
     children: [
       { label: 'Perpanjang Subscription', to: '/subscription-end', badge: subscriptionBadge },
       { label: 'Riwayat Perpanjangan', to: '/billing-history' },
+      // v1 "Buat Voucher Subscription" (/billing-custom): the bvs sub role.
+      { label: 'Buat Voucher Subscription', to: '/billing-custom', visible: canCreateSubscriptionVoucher },
+    ],
+  },
+  // v1 "Voucher" group (same paths). Not in Figma.
+  {
+    label: 'Voucher',
+    icon: 'qr-code',
+    to: '/sales-voucher',
+    visible: canSeeSalesVoucher,
+    children: [
+      { label: 'Voucher Promo Mesin', to: '/sales-voucher' },
+      { label: 'Riwayat Penggunaan Voucher', to: '/sales-voucher-usages' },
     ],
   },
   {

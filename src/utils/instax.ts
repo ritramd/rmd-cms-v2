@@ -53,10 +53,6 @@ export function normalizeInstaxConfig(saved: Partial<InstaxConfig> | null): Inst
   }
 }
 
-/** "YYYY-MM-DD HH:mm:ss" ↔ the datetime-local value "YYYY-MM-DDTHH:mm". */
-export const toDateTimeInput = (value: string | null) => (value ? value.replace(' ', 'T').slice(0, 16) : '')
-export const fromDateTimeInput = (value: string) => (value ? `${value.replace('T', ' ')}:00` : null)
-
 export const INSTAX_COPY_SECTIONS: { title: string; fields: InstaxCopyFieldSpec[] }[] = [
   {
     title: 'Consent Perlindungan Data Pribadi (PDP)',
