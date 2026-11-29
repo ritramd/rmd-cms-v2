@@ -51,14 +51,8 @@ export const router = createRouter({
     },
     // Same path as v1; sidebar: Stok → Stok Vending.
     { path: '/stok-vending', name: 'stock-vending', component: () => import('@/pages/StockVendingPage.vue') },
-    // Same paths as v1 (the machine page also takes v1's trailing name slug); sidebar: Stok → Riwayat Stok Ulang.
-    { path: '/histori-stok-ulang', name: 'restock-history', component: () => import('@/pages/RestockHistoryPage.vue') },
-    {
-      path: '/histori-stok-ulang/:machine/:slug?',
-      name: 'restock-history-machine',
-      component: () => import('@/pages/RestockHistoryPage.vue'),
-      props: (route) => ({ machine: route.params.machine }),
-    },
+    // v1 Histori Stok Ulang is deprecated; old links land on Stok Vending.
+    { path: '/histori-stok-ulang/:rest(.*)*', redirect: '/stok-vending' },
     // Kelola Vending group: preserves v1 paths and matches Figma (1097:20872, 1097:16416, 1097:24597)
     {
       path: '/kelola-vending',

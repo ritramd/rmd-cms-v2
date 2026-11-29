@@ -15,6 +15,7 @@ export const SUB_ROLE_OPTIONS: SubRoleOption[] = [
   { value: 'main-client', label: 'Main Client', description: 'Master account dari klien' },
   { value: 'ts', label: 'Technical Support', description: 'Tim support teknis' },
   { value: 'mbr', label: 'Membership', description: 'Mengelola membership' },
+  { value: 'sdg', label: 'Vending Sales Digital', description: 'Menu Penjualan › Vending Sales Digital' },
   { value: 'offline', label: 'Offline', description: 'Close loop environment' },
   { value: 'instax', label: 'Instax', description: 'Menu Client Custom › Fujifilm Instax' },
 ]

@@ -9,6 +9,7 @@ import {
   canSeeLog,
   canSeeMemberSales,
   canSeeMembership,
+  canSeeSalesDigital,
   canSeeSalesVoucher,
   canSeeTechnicalSupport,
   canSeeTools,
@@ -79,7 +80,7 @@ export const navigation: NavEntry[] = [
       { label: 'Rekap Penjualan', to: '/sales-recap' },
       { label: 'Rekap Penjualan per Produk', to: '/sales-recap-product' },
       { label: 'Vending Sales', to: '/vending-sales' },
-      { label: 'Vending Sales Digital', to: '/sales-digital' },
+      { label: 'Vending Sales Digital', to: '/sales-digital', visible: canSeeSalesDigital },
       { label: 'Vending Sales Membership', to: '/vending-sales-membership', visible: canSeeMemberSales },
     ],
   },
@@ -108,7 +109,6 @@ export const navigation: NavEntry[] = [
     to: '/stok-vending',
     children: [
       { label: 'Stok Vending', to: '/stok-vending' },
-      { label: 'Riwayat Stok Ulang', to: '/histori-stok-ulang' },
       // v1 "Refill History": slot stock synced from the machine; ops and dev only.
       { label: 'Refill History', to: '/refill-history', visible: isOpsOrDev },
     ],

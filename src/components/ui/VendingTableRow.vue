@@ -144,15 +144,6 @@ const typeStyles: Record<VendingType, { icon: IconName; tile: string }> = {
             </RouterLink>
 
             <RouterLink
-              :to="`/histori-stok-ulang/${machine.id}`"
-              class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink-strong transition-colors hover:bg-surface-muted hover:text-primary"
-              @click="closeMenu"
-            >
-              <AppIcon name="assignment" class="size-4 shrink-0 text-ink-muted" />
-              <span>Riwayat Stok</span>
-            </RouterLink>
-
-            <RouterLink
               :to="`/almost-expired/${machine.id}`"
               class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink-strong transition-colors hover:bg-surface-muted hover:text-primary"
               @click="closeMenu"

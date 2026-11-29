@@ -61,6 +61,11 @@ export function canSeeMembership(user: User | null): boolean {
   return hasSubRole(user, 'offline') || ['dev', 'mbr'].some((role) => hasSubRole(user, role))
 }
 
+/** Penjualan › Vending Sales Digital: few accounts use it, so it needs its own sdg sub role (not in v1). */
+export function canSeeSalesDigital(user: User | null): boolean {
+  return hasSubRole(user, 'sdg')
+}
+
 /** Penjualan › Vending Sales Membership (v1 child condition): the mbr sub role. */
 export function canSeeMemberSales(user: User | null): boolean {
   return hasSubRole(user, 'mbr')
