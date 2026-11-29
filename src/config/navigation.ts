@@ -5,6 +5,8 @@ import {
   canSeeBilling,
   canSeeInstax,
   canSeeLog,
+  canSeeMemberSales,
+  canSeeMembership,
   canSeeTechnicalSupport,
   canSeeVmConfig,
   isOpsOrDev,
@@ -73,6 +75,7 @@ export const navigation: NavEntry[] = [
       { label: 'Rekap Penjualan per Produk', to: '/sales-recap-product' },
       { label: 'Vending Sales', to: '/vending-sales' },
       { label: 'Vending Sales Digital', to: '/sales-digital' },
+      { label: 'Vending Sales Membership', to: '/vending-sales-membership', visible: canSeeMemberSales },
     ],
   },
   { label: 'Konfigurasi Mesin', icon: 'tune', to: '/vm-config', visible: canSeeVmConfig },
@@ -125,6 +128,17 @@ export const navigation: NavEntry[] = [
     children: [
       { label: 'Flashsale', to: '/flashsale' },
       { label: 'Almost Expired Item', to: '/almost-expired' },
+    ],
+  },
+  // v1 "Membership" group (same paths). Not in Figma.
+  {
+    label: 'Membership',
+    icon: 'manage-accounts',
+    to: '/membership',
+    visible: canSeeMembership,
+    children: [
+      { label: 'Data Membership', to: '/membership' },
+      { label: 'Membership Redeem', to: '/membership-redeem' },
     ],
   },
   // Same paths as v1's "Log" group (utils/menuItems.ts).

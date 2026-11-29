@@ -74,6 +74,13 @@ export function downloadSales(channel: SalesChannel, machines: SalesMachine[], f
     params.set('vmcode', machines.map((m) => m.code).join(','))
     return apiDownload(`/sales-digital/download?${params}`, `sales-digital-${today()}.xlsx`)
   }
+  if (channel === 'membership') {
+    // v1: one machine by code, several by id with multiple=1, like /sales/download.
+    const params = filterParams(filter)
+    params.set('machines', machines.length === 1 ? machines[0].code : machines.map((m) => m.id).join(','))
+    if (machines.length > 1) params.set('multiple', '1')
+    return apiDownload(`/sales/membership/download?${params}`, `vending-sales-membership-${today()}.xlsx`)
+  }
   const salesFilter = { ...filter, withOtp: channel === 'instax-otp' }
   if (machines.length === 1) return downloadMachineSales(machines[0].code, salesFilter)
   const params = filterParams(salesFilter)

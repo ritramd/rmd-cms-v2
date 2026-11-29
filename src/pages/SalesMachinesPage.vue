@@ -180,6 +180,11 @@ const CHANNELS: Record<SalesChannel, { title: string; heading: string; base: str
   vending: { title: 'Vending Sales', heading: 'Daftar Mesin Vending', base: '/vending-sales' },
   digital: { title: 'Vending Sales Digital', heading: 'Vending Sales Digital', base: '/sales-digital' },
   'instax-otp': { title: 'Sales with OTP Number', heading: 'Sales with OTP Number', base: '/instax-sales-otp' },
+  membership: {
+    title: 'Vending Sales Membership',
+    heading: 'Vending Sales Membership',
+    base: '/vending-sales-membership',
+  },
 }
 const channelInfo = computed(() => CHANNELS[props.channel])
 const detailBase = computed(() => channelInfo.value.base)

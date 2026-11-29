@@ -40,8 +40,11 @@ export interface SaveRevenueTargetPayload {
 }
 
 /** Sales lists in the Penjualan menu; same pages as v1's /vending-sales and /sales-digital. */
-/** 'instax-otp': Vending Sales plus the buyer's OTP phone number (v1 pages/instax-sales-otp). */
-export type SalesChannel = 'vending' | 'digital' | 'instax-otp'
+/**
+ * 'instax-otp': Vending Sales plus the buyer's OTP phone number (v1 pages/instax-sales-otp);
+ * 'membership': sales paid with a member card (v1 pages/vending-sales-membership).
+ */
+export type SalesChannel = 'vending' | 'digital' | 'instax-otp' | 'membership'
 
 // Row of GET /vending-machines (rmd-api-cms vendingMachine.model.ts → filterByUser, `vm.*`). Only the fields the list uses.
 export interface SalesMachine {

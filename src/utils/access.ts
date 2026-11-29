@@ -56,6 +56,16 @@ export function canSeeTechnicalSupport(user: User | null): boolean {
   return hasSubRole(user, 'offline') || ['ts', 'ops', 'dev'].some((role) => hasSubRole(user, role))
 }
 
+/** Membership menu (v1 utils/menuItems.ts): dev and mbr; v1 also whitelists the offline role for it. */
+export function canSeeMembership(user: User | null): boolean {
+  return hasSubRole(user, 'offline') || ['dev', 'mbr'].some((role) => hasSubRole(user, role))
+}
+
+/** Penjualan › Vending Sales Membership (v1 child condition): the mbr sub role. */
+export function canSeeMemberSales(user: User | null): boolean {
+  return hasSubRole(user, 'mbr')
+}
+
 /** Announcement Board menu (v1 utils/menuItems.ts): any package; hidden for the offline role. */
 export function canSeeAnnouncement(user: User | null): boolean {
   return hasAnyPackage(user) && !hasSubRole(user, 'offline')

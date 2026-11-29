@@ -206,6 +206,21 @@ export const router = createRouter({
       name: 'faq',
       component: () => import('@/pages/FaqPage.vue'),
     },
+    // Membership: same paths as v1 (pages/membership, membership-redeem, vending-sales-membership).
+    { path: '/membership', name: 'membership', component: () => import('@/pages/MembershipPage.vue') },
+    { path: '/membership-redeem', name: 'membership-redeem', component: () => import('@/pages/MemberRedeemPage.vue') },
+    {
+      path: '/vending-sales-membership',
+      name: 'vending-sales-membership',
+      component: () => import('@/pages/SalesMachinesPage.vue'),
+      props: { channel: 'membership' },
+    },
+    {
+      path: '/vending-sales-membership/:machine',
+      name: 'vending-sales-membership-machine',
+      component: () => import('@/pages/MemberSalesPage.vue'),
+      props: true,
+    },
     // Same paths as v1 (pages/refill-history, pages/tambah-vending, pages/technical-support).
     { path: '/refill-history', name: 'refill-history', component: () => import('@/pages/RefillMachinesPage.vue') },
     {
