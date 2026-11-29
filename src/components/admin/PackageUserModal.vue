@@ -2,7 +2,7 @@
 // Edit a user's package, sub roles, parent, subscription end and category (v1 pages/user-package-management
 // dialog). As v1: package and end date only for parents / main clients, category only for main clients.
 import { computed, ref, watch } from 'vue'
-import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppModal from '@/components/ui/AppModal.vue'
@@ -72,7 +72,7 @@ function submit() {
   emit('submit', payload)
 }
 
-const input = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
+const input = [fieldHintClass, fieldStateClass(false), 'h-10 text-sm']
 </script>
 
 <template>

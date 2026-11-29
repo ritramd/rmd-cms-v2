@@ -5,7 +5,7 @@ import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import ProductOwnerModal from '@/components/products/ProductOwnerModal.vue'
 import ProductOwnerTable from '@/components/products/ProductOwnerTable.vue'
-import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
@@ -28,6 +28,14 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 const success = ref<string | null>(null)
 
+const clientOptions = computed(() => [
+  { label: 'Akun saya', value: '' },
+  ...clients.value.map((c) => ({ label: `${c.name} (${c.email})`, value: String(c.id) })),
+])
+const clientText = computed({
+  get: () => (clientId.value ? String(clientId.value) : ''),
+  set: (v: string) => (clientId.value = Number(v) || 0),
+})
 const ownerNames = computed(() => new Map(clients.value.map((c) => [String(c.id), c.name])))
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
@@ -127,13 +135,7 @@ const emptyText = computed(() => (search.value.trim() ? 'Tidak ada produk yang c
     <template #header>
       <PageHeader v-model:search="search" title="Product Owner Management" search-placeholder="Cari produk atau SKU…">
         <div v-if="clients.length" class="flex flex-wrap items-end gap-6">
-          <label class="flex min-w-64 flex-col gap-1">
-            <span :class="fieldLabelClass">Client</span>
-            <select v-model="clientId" :class="[fieldClass, fieldStateClass(false), 'h-10 text-sm']">
-              <option :value="0">Akun saya</option>
-              <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }} ({{ c.email }})</option>
-            </select>
-          </label>
+          <LogFilterSelect v-model="clientText" label="Client" :options="clientOptions" />
         </div>
       </PageHeader>
     </template>

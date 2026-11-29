@@ -94,7 +94,10 @@ export async function fetchMemberSales(
   const body = await apiGet<{ data?: MemberSale[]; pagination?: Pagination } | undefined>(
     `/sales-membership/${encodeURIComponent(code)}?${params}`,
   )
-  return { data: body?.data ?? [], pagination: body?.pagination ?? emptyPage(query.itemPerPage) }
+  const data = body?.data ?? []
+  // The backend counts every sale of the machine for the pagination, not only member sales: with no rows,
+  // "1 to 0 of 3752" and page links to nowhere would show.
+  return { data, pagination: data.length ? (body?.pagination ?? emptyPage(query.itemPerPage)) : emptyPage(query.itemPerPage) }
 }
 
 /** One machine's member sales as .xlsx (GET /sales/membership/download?machines=<code>). */

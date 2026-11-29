@@ -24,7 +24,14 @@ const money = (value: number | string | null) => formatRupiah(Number(value ?? 0)
 const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase 2xl:px-6'
 const tdClass = 'px-3 py-4 align-top 2xl:px-6'
 const pillClass = 'inline-flex rounded-lg px-2.5 py-1 text-xs font-bold whitespace-nowrap'
-const columnCount = 9
+/** "20 Nov 2026, 16.00 WIB" → ["20 Nov 2026,", "16.00 WIB"], so the column stays narrow. */
+function timeLines(value: string | null): string[] {
+  const text = formatWibDateTime(value)
+  const cut = text.indexOf(', ')
+  return cut < 0 ? [text] : [text.slice(0, cut + 1), text.slice(cut + 2)]
+}
+
+const columnCount = 8
 </script>
 
 <template>
@@ -32,13 +39,12 @@ const columnCount = 9
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
-      <table class="w-full min-w-[1100px] text-left">
+      <table class="w-full min-w-[960px] text-left">
         <thead>
           <tr class="border-b border-line-faint">
             <th scope="col" :class="thClass">Kode Voucher</th>
             <th scope="col" :class="thClass">Transaction ID</th>
             <th scope="col" :class="thClass">Mesin</th>
-            <th scope="col" :class="thClass">Owner Voucher</th>
             <th scope="col" :class="thClass" class="text-right">Nominal Asli</th>
             <th scope="col" :class="thClass" class="text-right">Diskon</th>
             <th scope="col" :class="thClass" class="text-right">Dibayar</th>
@@ -65,14 +71,16 @@ const columnCount = 9
             :key="row.id"
             class="border-t border-row-line text-ink transition-colors first:border-t-0 hover:bg-row-line"
           >
-            <td :class="tdClass" class="font-mono font-bold whitespace-nowrap text-primary">{{ row.voucher_code }}</td>
+            <td :class="tdClass" class="whitespace-nowrap">
+              <span class="font-mono font-bold text-primary">{{ row.voucher_code }}</span>
+              <span v-if="row.owner_name" class="block text-xs text-ink-muted">{{ row.owner_name }}</span>
+            </td>
             <td :class="tdClass" class="font-mono text-xs break-all">{{ row.transaction_id ?? '-' }}</td>
             <td :class="tdClass" class="min-w-44">
               <span class="font-semibold text-ink-deep">{{ row.machine_code_snapshot ?? '-' }}</span>
               <span v-if="row.machine_name_snapshot" class="block text-xs text-ink-muted">{{ row.machine_name_snapshot }}</span>
               <span v-if="row.machine_location_snapshot" class="block text-xs text-ink-subtle">{{ row.machine_location_snapshot }}</span>
             </td>
-            <td :class="tdClass">{{ row.owner_name ?? '-' }}</td>
             <td :class="tdClass" class="text-right whitespace-nowrap">{{ money(row.original_amount) }}</td>
             <td :class="tdClass" class="text-right font-semibold whitespace-nowrap text-success-strong">
               -{{ money(row.discount_amount) }}
@@ -85,7 +93,9 @@ const columnCount = 9
                 {{ row.status === 'applied' ? 'Terpakai' : 'Dibatalkan' }}
               </span>
             </td>
-            <td :class="tdClass" class="whitespace-nowrap">{{ formatWibDateTime(row.created_at) }}</td>
+            <td :class="tdClass" class="whitespace-nowrap">
+              <span v-for="line in timeLines(row.created_at)" :key="line" class="block">{{ line }}</span>
+            </td>
           </tr>
         </tbody>
       </table>

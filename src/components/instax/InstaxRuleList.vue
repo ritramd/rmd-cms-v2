@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Per-product purchase limits on the Custom Instax form (v1 pages/custom-instax "Rule per Produk"):
 // at most N pcs per rolling D days; the trash button removes the product's rule.
-import { fieldClass, fieldStateClass } from '@/components/products/formStyles'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import type { InstaxProductRule } from '@/types/instax'
 
@@ -19,7 +18,9 @@ function update(productId: number, field: 'max_quantity' | 'period_days', value:
   rules.value = rules.value.map((r) => (r.product_id === productId ? { ...r, [field]: amount } : r))
 }
 
-const numberClass = [fieldClass, fieldStateClass(false), 'h-9 w-20 text-sm']
+// Own classes: fieldClass is w-full, which would stretch these and wrap the "pcs per" / "hari" labels.
+const numberClass =
+  'h-9 w-20 rounded-lg border border-line bg-surface px-[13px] font-inter text-sm font-medium text-ink-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
 </script>
 
 <template>
@@ -33,7 +34,7 @@ const numberClass = [fieldClass, fieldStateClass(false), 'h-9 w-20 text-sm']
         {{ names.get(rule.product_id) ?? `Produk #${rule.product_id}` }}
         <span class="text-xs font-normal text-ink-muted">(ID {{ rule.product_id }})</span>
       </span>
-      <span class="flex items-center gap-2 text-xs text-ink-muted">
+      <span class="flex items-center gap-2 text-xs whitespace-nowrap text-ink-muted">
         Maks
         <input
           :value="rule.max_quantity"

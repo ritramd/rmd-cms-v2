@@ -9,7 +9,7 @@ import PageHeader from '@/components/layout/PageHeader.vue'
 import MemberFormModal from '@/components/membership/MemberFormModal.vue'
 import MemberTable from '@/components/membership/MemberTable.vue'
 import MemberUploadModal from '@/components/membership/MemberUploadModal.vue'
-import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -49,6 +49,15 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 const success = ref<string | null>(null)
 const failure = ref<string | null>(null)
+
+const clientOptions = computed(() => [
+  { label: 'Semua client', value: '' },
+  ...clients.value.map((c) => ({ label: `${c.name} (${c.email})`, value: String(c.id) })),
+])
+const clientText = computed({
+  get: () => (clientId.value ? String(clientId.value) : ''),
+  set: (v: string) => (clientId.value = Number(v) || 0),
+})
 
 function syncQuery() {
   const query: Record<string, string> = {}
@@ -229,13 +238,7 @@ const emptyText = computed(() =>
     <template #header>
       <PageHeader v-model:search="search" title="Data Membership" search-placeholder="Cari nomor NFC…">
         <div class="flex flex-wrap items-end gap-4">
-          <label v-if="clients.length" class="flex min-w-64 flex-col gap-1">
-            <span :class="fieldLabelClass">Client</span>
-            <select v-model="clientId" :class="[fieldClass, fieldStateClass(false), 'h-10 text-sm']">
-              <option :value="0">Semua client</option>
-              <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }} ({{ c.email }})</option>
-            </select>
-          </label>
+          <LogFilterSelect v-if="clients.length" v-model="clientText" label="Client" :options="clientOptions" />
           <div class="ml-auto flex flex-wrap items-center gap-3">
             <AppButton icon="download" @click="downloadTemplate">Template</AppButton>
             <AppButton @click="uploadOpen = true">Mass Insert</AppButton>

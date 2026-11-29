@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Gateway, MID, TID and amount for a test QRIS (v1 pages/tools/test-mid form).
 import { computed, ref, useId } from 'vue'
-import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import type { TestMidProvider, TestMidProviderOption, TestMidRequest } from '@/types/testMid'
 
@@ -45,7 +45,7 @@ function reset() {
   emit('reset')
 }
 
-const input = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
+const input = [fieldHintClass, fieldStateClass(false), 'h-10 text-sm']
 </script>
 
 <template>

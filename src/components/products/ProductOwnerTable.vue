@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Products with their owner (v1 pages/product/owner-management table). Products without an owner are tinted,
-// as v1 does (orange rows). Paging is local: the endpoint returns every product at once.
+// Products with their owner (v1 pages/product/owner-management table). Products without an owner say so in
+// orange; v1 tinted the whole row, which on an all-unowned list (dev's own) colored every row. Paging is local.
 import { computed } from 'vue'
 import { storageUrl } from '@/config/env'
 import AppIcon from '@/components/ui/AppIcon.vue'
@@ -72,7 +72,6 @@ const columnCount = 7
             v-else
             :key="p.id"
             class="border-t border-row-line text-ink transition-colors first:border-t-0 hover:bg-row-line"
-            :class="!hasOwner(p) && 'bg-warning-soft/50'"
           >
             <td :class="tdClass" class="min-w-48">
               <span class="font-semibold text-ink-deep">{{ p.display_name ?? p.name }}</span>

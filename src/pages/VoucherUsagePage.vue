@@ -4,7 +4,7 @@
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
-import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import VoucherUsageTable from '@/components/voucher/VoucherUsageTable.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
@@ -28,6 +28,15 @@ const clients = shallowRef<MineClient[]>([])
 const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
 const loading = ref(true)
 const error = ref<string | null>(null)
+
+const ownerOptions = computed(() => [
+  { label: 'Semua owner', value: '' },
+  ...clients.value.map((c) => ({ label: c.name, value: String(c.id) })),
+])
+const ownerText = computed({
+  get: () => (ownerFilter.value ? String(ownerFilter.value) : ''),
+  set: (v: string) => (ownerFilter.value = Number(v) || 0),
+})
 
 function syncQuery() {
   const query: Record<string, string> = {}
@@ -93,13 +102,7 @@ const emptyText = computed(() =>
     <template #header>
       <PageHeader v-model:search="search" title="Riwayat Penggunaan Voucher" search-placeholder="Cari kode voucher…">
         <div v-if="clients.length" class="flex flex-wrap items-end gap-6">
-          <label class="flex min-w-56 flex-col gap-1">
-            <span :class="fieldLabelClass">Owner</span>
-            <select v-model="ownerFilter" :class="[fieldClass, fieldStateClass(false), 'h-10 text-sm']">
-              <option :value="0">Semua owner</option>
-              <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
-          </label>
+          <LogFilterSelect v-model="ownerText" label="Owner" :options="ownerOptions" />
         </div>
       </PageHeader>
     </template>

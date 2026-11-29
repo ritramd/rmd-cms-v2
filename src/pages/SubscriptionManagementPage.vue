@@ -5,7 +5,7 @@ import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import MachineSubscriptionModal from '@/components/admin/MachineSubscriptionModal.vue'
 import SubscriptionMachineTable from '@/components/admin/SubscriptionMachineTable.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
-import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { fetchSubscriptionMachines, saveMachineOwner, saveMachineSubscriptionEnd } from '@/services/admin'
@@ -45,6 +45,15 @@ async function load() {
 }
 onMounted(load)
 
+const ownerOptions = computed(() => [
+  { label: 'Semua owner', value: '' },
+  { label: 'Tanpa owner', value: String(NO_OWNER) },
+  ...owners.value.map((o) => ({ label: o.name, value: String(o.id) })),
+])
+const ownerText = computed({
+  get: () => (ownerFilter.value ? String(ownerFilter.value) : ''),
+  set: (v: string) => (ownerFilter.value = Number(v) || 0),
+})
 const ownerNames = computed(() => new Map(owners.value.map((o) => [o.id, o.name])))
 const counts = computed(() => {
   const c: Record<MachineSubscriptionStatus, number> = { active: 0, soon_to_expire: 0, expired: 0 }
@@ -131,14 +140,7 @@ const emptyText = computed(() =>
               {{ chip.label }} · {{ chipCount(chip.value) }}
             </button>
           </div>
-          <label class="flex min-w-56 flex-col gap-1">
-            <span :class="fieldLabelClass">Owner</span>
-            <select v-model="ownerFilter" :class="[fieldClass, fieldStateClass(false), 'h-10 text-sm']">
-              <option :value="0">Semua owner</option>
-              <option :value="NO_OWNER">Tanpa owner</option>
-              <option v-for="o in owners" :key="o.id" :value="o.id">{{ o.name }}</option>
-            </select>
-          </label>
+          <LogFilterSelect v-model="ownerText" label="Owner" :options="ownerOptions" />
         </div>
       </PageHeader>
     </template>

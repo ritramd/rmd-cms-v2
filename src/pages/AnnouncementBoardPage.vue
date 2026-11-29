@@ -72,7 +72,7 @@ watch(
 </script>
 
 <template>
-  <DashboardLayout title="Announcement Board" subtitle="Pengumuman dan informasi terbaru dari Smartven">
+  <DashboardLayout title="Pengumuman" subtitle="Informasi dan kabar terbaru dari Smartven">
     <div class="flex flex-col gap-6">
       <div v-if="categories.length" role="tablist" aria-label="Kategori" class="flex flex-wrap gap-2">
         <button

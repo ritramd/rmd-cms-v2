@@ -1,22 +1,36 @@
 <script setup lang="ts">
-// Purchases made with one member card (v1 pages/membership-redeem).
+// Purchases made with one member card (v1 pages/membership-redeem). The endpoint returns every purchase at
+// once (often 1000+), so the table pages locally instead of rendering them all.
+import { computed, ref, watch } from 'vue'
+import EntriesFooter from '@/components/ui/EntriesFooter.vue'
+import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import type { MemberRedeem } from '@/types/membership'
 import { formatWibDateTime } from '@/utils/format'
 
-defineProps<{
+const props = defineProps<{
   rows: MemberRedeem[]
   loading?: boolean
   error?: string | null
   emptyText: string
 }>()
 
+const page = ref(1)
+const pageSize = ref(10)
+watch([() => props.rows, pageSize], () => (page.value = 1))
+
+const totalPages = computed(() => Math.max(1, Math.ceil(props.rows.length / pageSize.value)))
+const firstIndex = computed(() => (page.value - 1) * pageSize.value)
+const visible = computed(() => props.rows.slice(firstIndex.value, firstIndex.value + pageSize.value))
+
 const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase 2xl:px-6'
 const tdClass = 'px-3 py-4 2xl:px-6'
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-8 py-6 font-inter shadow-card">
-    <div class="overflow-x-auto">
+  <section class="rounded-2xl border border-line-faint/50 bg-surface px-8 pt-[29px] pb-6 font-inter shadow-card">
+    <EntriesSelect v-model="pageSize" />
+
+    <div class="mt-6 overflow-x-auto">
       <table class="w-full min-w-[640px] text-left">
         <thead>
           <tr class="border-b border-line-faint">
@@ -37,12 +51,12 @@ const tdClass = 'px-3 py-4 2xl:px-6'
             <td colspan="4" class="py-16 text-center text-ink-muted">{{ emptyText }}</td>
           </tr>
           <tr
-            v-for="(row, i) in rows"
+            v-for="(row, i) in visible"
             v-else
-            :key="i"
+            :key="firstIndex + i"
             class="border-t border-row-line text-ink transition-colors first:border-t-0 hover:bg-row-line"
           >
-            <td :class="tdClass" class="text-ink-muted">{{ i + 1 }}</td>
+            <td :class="tdClass" class="text-ink-muted">{{ firstIndex + i + 1 }}</td>
             <td :class="tdClass" class="font-semibold text-ink-deep">{{ row.product ?? '-' }}</td>
             <td :class="tdClass">
               {{ row.vending ?? '-' }}
@@ -53,5 +67,14 @@ const tdClass = 'px-3 py-4 2xl:px-6'
         </tbody>
       </table>
     </div>
+
+    <EntriesFooter
+      v-model:page="page"
+      :page-size="pageSize"
+      :count="visible.length"
+      :total="rows.length"
+      :total-pages="totalPages"
+      :hidden="loading || !!error"
+    />
   </section>
 </template>

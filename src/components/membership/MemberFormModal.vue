@@ -2,7 +2,7 @@
 // Add / edit one member (v1 pages/membership "Tambah Member" and "Edit Member" dialogs). dev / ops_sv may
 // set the owner client; everyone else's members belong to their own account.
 import { computed, ref, watch } from 'vue'
-import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import type { MemberFormValues } from '@/types/membership'
@@ -52,7 +52,7 @@ function submit() {
   emit('submit', { ...form.value, nomor_nfc: form.value.nomor_nfc.trim() })
 }
 
-const input = (invalid = false) => [fieldClass, fieldStateClass(invalid), 'h-10 text-sm']
+const input = (invalid = false) => [fieldHintClass, fieldStateClass(invalid), 'h-10 text-sm']
 </script>
 
 <template>

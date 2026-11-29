@@ -2,7 +2,7 @@
 // "Buat Voucher" (v1 pages/sales-voucher create tab): fixed or percent discount (percent needs a cap), uses,
 // optional validity window and notes. dev picks the owner client; others create for their main client.
 import { computed, ref, watch } from 'vue'
-import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import type { MineClient, NewVoucherPayload, VoucherDiscountType } from '@/types/salesVoucher'
@@ -81,7 +81,7 @@ function submit() {
   })
 }
 
-const input = (invalid = false) => [fieldClass, fieldStateClass(tried.value && invalid), 'h-10 text-sm']
+const input = (invalid = false) => [fieldHintClass, fieldStateClass(tried.value && invalid), 'h-10 text-sm']
 const errorText = 'text-xs text-danger-strong'
 </script>
 

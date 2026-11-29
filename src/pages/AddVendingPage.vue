@@ -16,6 +16,7 @@ import { addVendingMachine, fetchOwnerOptions } from '@/services/kelolaVending'
 import { initNewMachine, saveVmConfig } from '@/services/vmConfig'
 import type { NewVendingValues } from '@/types/kelolaVending'
 import type { ConfigErrors, MachineConfigForm as MachineForm, VmConfigForm as VmForm } from '@/types/vmConfig'
+import { revealFirstInvalidField } from '@/utils/validation'
 import { emptyNewVending, validateNewVending, type NewVendingErrors } from '@/utils/newVending'
 import { defaultVmConfigForm, validateMachineConfig, validateVmConfig } from '@/utils/vmConfig'
 
@@ -48,6 +49,7 @@ async function submit() {
     !v.candidateUserId
   ) {
     failure.value = 'Lengkapi semua kolom yang wajib diisi.'
+    void revealFirstInvalidField()
     return
   }
 
@@ -103,6 +105,7 @@ async function submit() {
           v-model="vmForm"
           :code="identity.vendingCode.toUpperCase() || 'baru'"
           :exists="false"
+          is-new
           :errors="vmErrors"
           :is-dev="isDev"
           :can-use-cart="canUseCart"

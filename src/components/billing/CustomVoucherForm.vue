@@ -3,7 +3,7 @@
 // the offer plus PPN and MDR is what the voucher is worth. PPN follows v1: 12% of 11/12 of the offer.
 import { computed, ref, useId, watch } from 'vue'
 import BillingMachinePicker from '@/components/billing/BillingMachinePicker.vue'
-import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import { ApiError } from '@/services/api'
 import { createSubscriptionVoucher, fetchBillingMachines } from '@/services/billing'
@@ -86,7 +86,7 @@ async function submit() {
   }
 }
 
-const input = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
+const input = [fieldHintClass, fieldStateClass(false), 'h-10 text-sm']
 const rowClass = 'flex items-center justify-between gap-4 text-sm'
 </script>
 

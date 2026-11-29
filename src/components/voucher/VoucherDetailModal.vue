@@ -33,7 +33,11 @@ const emit = defineEmits<{ close: [] }>()
       <dd class="text-ink-strong">{{ voucher.used_count }} / {{ voucher.max_uses }} kali</dd>
       <dt class="font-semibold text-ink-muted">Berlaku</dt>
       <dd class="text-ink-strong">
-        {{ voucher.valid_from ? formatWibDateTime(voucher.valid_from) : '-' }} s/d {{ voucherUntilText(voucher.valid_until) }}
+        <template v-if="!voucher.valid_from && !voucher.valid_until">Tanpa batas waktu</template>
+        <template v-else>
+          {{ voucher.valid_from ? formatWibDateTime(voucher.valid_from) : 'Sejak dibuat' }} s/d
+          {{ voucherUntilText(voucher.valid_until) }}
+        </template>
       </dd>
       <dt class="font-semibold text-ink-muted">Status</dt>
       <dd class="text-ink-strong">{{ isVoucherActive(voucher) ? 'Aktif' : 'Nonaktif' }}</dd>

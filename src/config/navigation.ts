@@ -57,8 +57,8 @@ export type NavEntry = NavLink | NavGroup | 'divider'
 
 export const navigation: NavEntry[] = [
   { label: 'Dashboard', icon: 'dashboard', to: '/' },
-  // v1 "Announcement Board", right after Dashboard as in v1. Not in Figma.
-  { label: 'Announcement Board', icon: 'notifications', to: '/announcement', visible: canSeeAnnouncement },
+  // v1 "Announcement Board", right after Dashboard as in v1; named like the bell panel's tab so it fits. Not in Figma.
+  { label: 'Pengumuman', icon: 'notifications', to: '/announcement', visible: canSeeAnnouncement },
   // Figma: Produk group (1097:21992). v1's "Manage Produk" lives at /product (page title: "Daftar Produk").
   {
     label: 'Produk',

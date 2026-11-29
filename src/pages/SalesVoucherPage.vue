@@ -7,7 +7,6 @@ import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
 import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
-import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -69,6 +68,16 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 const success = ref<string | null>(null)
 const failure = ref<string | null>(null)
+
+const ownerOptions = computed(() => [
+  { label: 'Semua owner', value: '' },
+  ...clients.value.map((c) => ({ label: c.name, value: String(c.id) })),
+])
+/** LogFilterSelect works on strings; the filter keeps the numeric id. */
+const ownerText = computed({
+  get: () => (ownerFilter.value ? String(ownerFilter.value) : ''),
+  set: (v: string) => (ownerFilter.value = Number(v) || 0),
+})
 
 const filter = computed<VoucherFilter>(() => ({
   search: search.value.trim() || undefined,
@@ -266,13 +275,7 @@ const emptyText = computed(() =>
       <PageHeader v-model:search="search" title="Voucher Promo Mesin" search-placeholder="Cari kode atau nama owner…">
         <div class="flex flex-wrap items-end gap-6">
           <LogFilterSelect v-model="isActive" label="Status" :options="STATUS_OPTIONS" />
-          <label v-if="clients.length" class="flex min-w-56 flex-col gap-1">
-            <span :class="fieldLabelClass">Owner</span>
-            <select v-model="ownerFilter" :class="[fieldClass, fieldStateClass(false), 'h-10 text-sm']">
-              <option :value="0">Semua owner</option>
-              <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
-          </label>
+          <LogFilterSelect v-if="clients.length" v-model="ownerText" label="Owner" :options="ownerOptions" />
           <div class="ml-auto flex flex-wrap items-center gap-3">
             <LogDownloadButton :busy="downloading" @click="download" />
             <AppButton @click="openBulk">Upload Massal</AppButton>

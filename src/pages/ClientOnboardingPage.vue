@@ -16,7 +16,7 @@ import { getSession } from '@/services/auth'
 import type { NewVendingValues } from '@/types/kelolaVending'
 import type { ConfigErrors, MachineConfigForm as MachineForm, VmConfigForm as VmForm } from '@/types/vmConfig'
 import { emptyNewVending, validateNewVending, type NewVendingErrors } from '@/utils/newVending'
-import { isValidEmail } from '@/utils/validation'
+import { isValidEmail, revealFirstInvalidField } from '@/utils/validation'
 import { defaultVmConfigForm, validateMachineConfig, validateVmConfig } from '@/utils/vmConfig'
 
 type Package = 'Starter' | 'Pro' | 'Priority'
@@ -57,6 +57,7 @@ function validate(): boolean {
 function ask() {
   if (!validate()) {
     failure.value = 'Lengkapi semua kolom yang wajib diisi.'
+    void revealFirstInvalidField()
     return
   }
   error.value = null
@@ -104,7 +105,7 @@ const input = (invalid?: string) => [fieldClass, fieldStateClass(!!invalid), 'h-
     <form class="flex flex-col gap-6" novalidate @submit.prevent="ask">
       <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
         <header class="flex flex-col gap-1">
-          <h2 class="text-lg font-bold text-ink-strong">1. Data User</h2>
+          <h2 class="text-lg font-bold text-ink-strong">Data User</h2>
           <p class="text-sm text-ink-muted">Dibuat sebagai main client.</p>
         </header>
         <div class="grid gap-x-6 gap-y-5 md:grid-cols-3">
@@ -136,6 +137,7 @@ const input = (invalid?: string) => [fieldClass, fieldStateClass(!!invalid), 'h-
           v-model="vmForm"
           :code="machine.vendingCode.toUpperCase() || 'baru'"
           :exists="false"
+          is-new
           :errors="vmErrors"
           :is-dev="isDev"
           :can-use-cart="pkg === 'Pro' || pkg === 'Priority' || isDev"

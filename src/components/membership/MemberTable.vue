@@ -5,6 +5,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import type { Member } from '@/types/membership'
+import { memberCard } from '@/utils/membership'
 import { formatWibDateTime } from '@/utils/format'
 
 defineProps<{
@@ -68,10 +69,21 @@ const columnCount = 7
             v-for="(row, i) in rows"
             v-else
             :key="row.id"
-            class="border-t border-row-line text-ink transition-colors first:border-t-0 hover:bg-row-line"
+            class="border-t border-row-line transition-colors first:border-t-0 hover:bg-row-line"
+            :class="memberCard(row.nomor_nfc).deactivatedAt ? 'text-ink-muted' : 'text-ink'"
           >
             <td :class="tdClass" class="text-ink-muted">{{ firstIndex + i }}</td>
-            <td :class="tdClass" class="font-mono font-semibold whitespace-nowrap text-ink-deep">{{ row.nomor_nfc ?? '-' }}</td>
+            <td :class="tdClass" class="whitespace-nowrap">
+              <span class="font-mono font-semibold" :class="!memberCard(row.nomor_nfc).deactivatedAt && 'text-ink-deep'">
+                {{ memberCard(row.nomor_nfc).number }}
+              </span>
+              <span
+                v-if="memberCard(row.nomor_nfc).deactivatedAt"
+                class="ml-2 rounded-md bg-surface-muted px-1.5 py-0.5 text-[11px] font-bold text-ink-muted"
+              >
+                Nonaktif
+              </span>
+            </td>
             <td :class="tdClass" class="min-w-40">
               {{ row.nama || '-' }}
               <span v-if="row.nik" class="block text-xs text-ink-muted">NIK {{ row.nik }}</span>
@@ -80,7 +92,7 @@ const columnCount = 7
             <td :class="tdClass" class="text-center">{{ row.sisa ?? '-' }}</td>
             <td :class="tdClass" class="whitespace-nowrap">{{ formatWibDateTime(row.created_at) }}</td>
             <td :class="tdClass">
-              <span class="flex justify-end gap-1">
+              <span v-if="!memberCard(row.nomor_nfc).deactivatedAt" class="flex justify-end gap-1">
                 <button
                   type="button"
                   :class="actionClass"
