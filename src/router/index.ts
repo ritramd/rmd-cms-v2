@@ -206,6 +206,20 @@ export const router = createRouter({
       name: 'faq',
       component: () => import('@/pages/FaqPage.vue'),
     },
+    // Same paths as v1 (pages/refill-history, pages/tambah-vending, pages/technical-support).
+    { path: '/refill-history', name: 'refill-history', component: () => import('@/pages/RefillMachinesPage.vue') },
+    {
+      path: '/refill-history/:machine',
+      name: 'refill-history-machine',
+      component: () => import('@/pages/RefillHistoryPage.vue'),
+      props: true,
+    },
+    { path: '/tambah-vending', name: 'tambah-vending', component: () => import('@/pages/AddVendingPage.vue') },
+    {
+      path: '/technical-support',
+      name: 'technical-support',
+      component: () => import('@/pages/TechnicalSupportPage.vue'),
+    },
     // Client Custom › Fujifilm Instax: same paths as v1 (pages/custom-instax, instax-otp-number, instax-sales-otp).
     { path: '/custom-instax', name: 'custom-instax', component: () => import('@/pages/CustomInstaxPage.vue') },
     { path: '/instax-otp-number', name: 'instax-otp-number', component: () => import('@/pages/InstaxOtpPage.vue') },

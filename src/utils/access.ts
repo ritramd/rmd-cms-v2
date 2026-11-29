@@ -43,6 +43,19 @@ export function canSeeLog(user: User | null): boolean {
   return hasAnyPackage(user) || ['ts', 'ops', 'dev'].some((role) => hasSubRole(user, role))
 }
 
+/** The internal ops or dev sub role (v1 menu children such as Refill History and Tambah Vending). */
+export function isOpsOrDev(user: User | null): boolean {
+  return ['ops', 'dev'].some((role) => hasSubRole(user, role))
+}
+
+/**
+ * Operasional › Technical Support (v1 utils/menuItems.ts "Operasional"): the ts, ops and dev sub roles.
+ * v1 also shows it to the offline role, which it whitelists ("refill-vending").
+ */
+export function canSeeTechnicalSupport(user: User | null): boolean {
+  return hasSubRole(user, 'offline') || ['ts', 'ops', 'dev'].some((role) => hasSubRole(user, role))
+}
+
 /** Announcement Board menu (v1 utils/menuItems.ts): any package; hidden for the offline role. */
 export function canSeeAnnouncement(user: User | null): boolean {
   return hasAnyPackage(user) && !hasSubRole(user, 'offline')

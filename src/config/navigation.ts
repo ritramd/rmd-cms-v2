@@ -1,6 +1,14 @@
 import type { IconName, NavIconName } from '@/assets/icons'
 import type { User } from '@/types/user'
-import { canSeeAnnouncement, canSeeBilling, canSeeInstax, canSeeLog, canSeeVmConfig } from '@/utils/access'
+import {
+  canSeeAnnouncement,
+  canSeeBilling,
+  canSeeInstax,
+  canSeeLog,
+  canSeeTechnicalSupport,
+  canSeeVmConfig,
+  isOpsOrDev,
+} from '@/utils/access'
 import { subscriptionBadge, type SubscriptionBadge } from '@/utils/subscription'
 
 // Sidebar from the dashboard design (1097:42249). Paths reuse rmd-cms v1 routes (utils/menuItems.ts).
@@ -27,6 +35,8 @@ export interface NavChild {
   to: string
   /** Optional status pill after the label, e.g. an ended subscription. */
   badge?: (user: User | null) => SubscriptionBadge | null
+  /** Shown only when this returns true (v1 child `condition`); always shown when absent. */
+  visible?: (user: User | null) => boolean
 }
 
 /** A collapsible second level inside a group, e.g. Client Custom › Fujifilm Instax. */
@@ -91,6 +101,8 @@ export const navigation: NavEntry[] = [
     children: [
       { label: 'Stok Vending', to: '/stok-vending' },
       { label: 'Riwayat Stok Ulang', to: '/histori-stok-ulang' },
+      // v1 "Refill History": slot stock synced from the machine; ops and dev only.
+      { label: 'Refill History', to: '/refill-history', visible: isOpsOrDev },
     ],
   },
   {
@@ -100,6 +112,8 @@ export const navigation: NavEntry[] = [
     children: [
       { label: 'Live Preview', to: '/live-preview' },
       { label: 'Daftar vending', to: '/kelola-vending' },
+      // v1 "Tambah Vending": ops and dev only (the backend allows the super admin only).
+      { label: 'Tambah Vending', to: '/tambah-vending', visible: isOpsOrDev },
       { label: 'Planogram', to: '/planogram' },
       { label: 'UI Material', to: '/ui-material' },
     ],
@@ -124,6 +138,14 @@ export const navigation: NavEntry[] = [
       { label: 'Log Error', to: '/log-error' },
       { label: 'Log Perubahan', to: '/log-perubahan' },
     ],
+  },
+  // v1 "Operasional" group (same path). Not in Figma.
+  {
+    label: 'Operasional',
+    icon: 'robot',
+    to: '/technical-support',
+    visible: canSeeTechnicalSupport,
+    children: [{ label: 'Technical Support', to: '/technical-support' }],
   },
   // v1 "Billing" → "Pembayaran Tagihan" (/subscription-end); the history was v1's dev-only
   // "Dashboard Billing History", here scoped to the client's own renewals.
@@ -165,6 +187,26 @@ export function isNavGroup(entry: NavEntry): entry is NavGroup {
 
 export function isNavSubGroup(child: NavChild | NavSubGroup): child is NavSubGroup {
   return 'children' in child
+}
+
+const allows = (rule: ((user: User | null) => boolean) | undefined, user: User | null) => !rule || rule(user)
+
+/**
+ * The menu as `user` sees it: entries, groups and links whose `visible` rule fails are left out, and so
+ * are groups (and sub groups) left with no links.
+ */
+export function visibleNavigation(user: User | null): NavEntry[] {
+  return navigation.flatMap((entry): NavEntry[] => {
+    if (entry === 'divider') return [entry]
+    if (!allows(entry.visible, user)) return []
+    if (!isNavGroup(entry)) return [entry]
+    const children = entry.children.flatMap((child): (NavChild | NavSubGroup)[] => {
+      if (!isNavSubGroup(child)) return allows(child.visible, user) ? [child] : []
+      const links = child.children.filter((link) => allows(link.visible, user))
+      return links.length ? [{ ...child, children: links }] : []
+    })
+    return children.length ? [{ ...entry, children }] : []
+  })
 }
 
 /** Every link in a group, including those inside its sub groups. */

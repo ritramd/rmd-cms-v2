@@ -8,7 +8,7 @@ import SidebarSubGroup from '@/components/layout/SidebarSubGroup.vue'
 import SidebarNavItem from '@/components/ui/SidebarNavItem.vue'
 import SidebarSubItem from '@/components/ui/SidebarSubItem.vue'
 import { useOnboarding } from '@/composables/useOnboarding'
-import { isNavGroup, isNavSubGroup, navGroupLinks, navigation, type NavGroup, type NavSubGroup } from '@/config/navigation'
+import { isNavGroup, isNavSubGroup, navGroupLinks, visibleNavigation, type NavGroup, type NavSubGroup } from '@/config/navigation'
 import { getSession } from '@/services/auth'
 
 const route = useRoute()
@@ -17,9 +17,9 @@ const { currentStep } = useOnboarding()
 
 const user = getSession()
 /** Links and groups with a `visible` rule the user doesn't meet are left out. */
-const entries = navigation.filter((entry) => entry === 'divider' || !entry.visible || entry.visible(user))
+const entries = visibleNavigation(user)
 
-const navPaths = navigation.flatMap((entry) =>
+const navPaths = entries.flatMap((entry) =>
   entry === 'divider' ? [] : isNavGroup(entry) ? navGroupLinks(entry).map((c) => c.to) : [entry.to],
 )
 
@@ -58,7 +58,7 @@ function handleBack() {
   }
 }
 
-const navGroups = navigation.filter(isNavGroup)
+const navGroups = entries.filter(isNavGroup)
 
 function subGroupKey(group: NavGroup, sub: NavSubGroup) {
   return `${group.label}/${sub.label}`

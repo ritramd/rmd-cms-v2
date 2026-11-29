@@ -72,6 +72,37 @@ export async function saveMachineConfig(code: string, form: Partial<MachineConfi
   })
 }
 
+/**
+ * First write of a newly registered machine's row (PUT /vm/config), with the defaults v1's Tambah Vending
+ * sends: cluster 2, no coordinates, no cash.
+ */
+export async function initNewMachine(machine: {
+  code: string
+  name: string
+  description: string
+  address: string
+  type: string
+  ownerId: number
+  hardware: MachineConfigForm
+}): Promise<void> {
+  await apiSendJson('/vm/config', 'PUT', {
+    configData: {
+      code: machine.code,
+      name: machine.name,
+      description: machine.description,
+      type_machine: machine.type,
+      alamat: machine.address,
+      categories: machine.hardware.categories,
+      isDropSensor: machine.hardware.isDropSensor,
+      parent_id: machine.ownerId,
+      location_cluster_id: 2,
+      lat: 0,
+      lng: 0,
+      cash_remain: 0,
+    },
+  })
+}
+
 /** Backward compatibility aliases for LivePreviewPage */
 export const updateVmConfig = saveVmConfig
 export const updateMachineConfig = saveMachineConfig
