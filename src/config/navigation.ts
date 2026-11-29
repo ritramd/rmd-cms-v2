@@ -204,7 +204,8 @@ export const navigation: NavEntry[] = [
     icon: 'dns',
     visible: canSeeAdmin,
     children: [
-      // v1 menu shows it to ops_sv too, but the page itself is dev only.
+      // v1's menu shows these two to ops_sv too, but the pages themselves are dev only.
+      { label: 'User Package Management', to: '/user-package-management', visible: isDevRole },
       { label: 'Vending Subs + Ownership', to: '/subscription-management', visible: isDevRole },
       { label: 'Product Owner Management', to: '/product/owner-management' },
       { label: 'On Boarding Client', to: '/client-onboarding' },

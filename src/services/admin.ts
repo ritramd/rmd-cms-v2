@@ -1,6 +1,6 @@
 // Admin menu (dev / ops_sv) calls, same as v1 (pages/admin/*, user-package-management, subscription-management,
 // client-onboarding).
-import type { SubscriptionMachine } from '@/types/admin'
+import type { PackageUser, SubscriptionMachine } from '@/types/admin'
 import type { NewVendingType } from '@/types/kelolaVending'
 import type { MachineConfigForm, VmConfigForm } from '@/types/vmConfig'
 import { ApiError, apiGet, apiSendJson } from './api'
@@ -82,4 +82,10 @@ export async function onboardClient(input: {
   })
   await saveVmConfig(code, input.vmConfig)
   return { userId: client.id }
+}
+
+/** Every user with package, sub roles and parent (GET /user/package/management; dev). */
+export async function fetchPackageUsers(): Promise<PackageUser[]> {
+  const body = await apiGet<{ data?: PackageUser[] } | undefined>('/user/package/management')
+  return Array.isArray(body?.data) ? body.data : []
 }
