@@ -206,6 +206,17 @@ export const router = createRouter({
       name: 'faq',
       component: () => import('@/pages/FaqPage.vue'),
     },
+    // Admin: same paths as v1 (pages/product/owner-management, pages/admin/tag-transaction-refund.vue).
+    {
+      path: '/product/owner-management',
+      name: 'product-owner-management',
+      component: () => import('@/pages/ProductOwnerPage.vue'),
+    },
+    {
+      path: '/admin/tag-transaction-refund',
+      name: 'tag-transaction-refund',
+      component: () => import('@/pages/TagRefundPage.vue'),
+    },
     // Voucher and Buat Voucher Subscription: same paths as v1 (pages/sales-voucher, sales-voucher-usages,
     // billing-custom).
     { path: '/sales-voucher', name: 'sales-voucher', component: () => import('@/pages/SalesVoucherPage.vue') },

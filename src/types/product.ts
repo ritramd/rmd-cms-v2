@@ -25,6 +25,7 @@ export interface ProductRecord {
   category_id: number | null
   /** Owner user id; sent back unchanged when editing. */
   ownership: number | string | null
+  created_at?: string | null
 }
 
 /** Values of the add/edit product form. */
@@ -52,4 +53,13 @@ export interface Pagination {
   itemPerPage: number
   totalItem: number
   totalPage: number
+}
+
+/** Body of PUT /products/client (Admin › Product Owner Management, v1 pages/product/owner-management). */
+export interface ProductOwnerPayload {
+  id: number
+  price: number
+  sku: string
+  /** Owner user id as text; null = no owner. */
+  ownership: string | null
 }

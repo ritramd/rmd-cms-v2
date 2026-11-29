@@ -77,6 +77,12 @@ export function canCreateSubscriptionVoucher(user: User | null): boolean {
   return hasSubRole(user, 'bvs')
 }
 
+/** Admin menu (v1 utils/menuItems.ts "Admin"): the ops_sv and dev sub roles; hidden for the offline role. */
+export function canSeeAdmin(user: User | null): boolean {
+  if (hasSubRole(user, 'offline')) return false
+  return ['ops_sv', 'dev'].some((role) => hasSubRole(user, role))
+}
+
 /** Announcement Board menu (v1 utils/menuItems.ts): any package; hidden for the offline role. */
 export function canSeeAnnouncement(user: User | null): boolean {
   return hasAnyPackage(user) && !hasSubRole(user, 'offline')

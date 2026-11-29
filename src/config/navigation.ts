@@ -2,6 +2,7 @@ import type { IconName, NavIconName } from '@/assets/icons'
 import type { User } from '@/types/user'
 import {
   canCreateSubscriptionVoucher,
+  canSeeAdmin,
   canSeeAnnouncement,
   canSeeBilling,
   canSeeInstax,
@@ -194,6 +195,16 @@ export const navigation: NavEntry[] = [
     to: '/users',
     children: [
       { label: 'Manage User', to: '/users' },
+    ],
+  },
+  // v1 "Admin" group (same paths). Not in Figma; placed with the internal tools instead of at the top as in v1.
+  {
+    label: 'Admin',
+    icon: 'dns',
+    visible: canSeeAdmin,
+    children: [
+      { label: 'Product Owner Management', to: '/product/owner-management' },
+      { label: 'Tag Transaction Refund', to: '/admin/tag-transaction-refund' },
     ],
   },
   'divider',

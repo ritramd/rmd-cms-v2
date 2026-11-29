@@ -40,13 +40,6 @@ export interface MemberFormValues {
   ownerId: number
 }
 
-/** Main client from GET /clients (owner picker for dev / ops-sv). */
-export interface ClientOption {
-  id: number
-  name: string
-  email: string
-}
-
 /** Result of POST /membership/upload. */
 export interface MemberUploadSummary {
   inserted: number

@@ -75,3 +75,10 @@ export interface AssignVendingPayload {
 
 export type UserSortField = 'totalCount' | 'lastUpdate' | 'userName' | 'roleName' | 'email'
 export type SortDir = 'asc' | 'desc'
+
+/** Main client from GET /clients (owner pickers for dev / ops_sv). */
+export interface ClientOption {
+  id: number
+  name: string
+  email: string
+}

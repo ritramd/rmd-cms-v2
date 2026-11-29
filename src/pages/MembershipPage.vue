@@ -20,14 +20,15 @@ import {
   addMember,
   deactivateMember,
   downloadMemberTemplate,
-  fetchClientOptions,
   fetchMembers,
   resolveMemberOwner,
   updateMember,
   uploadMembers,
 } from '@/services/membership'
-import type { ClientOption, Member, MemberFormValues } from '@/types/membership'
+import { fetchClientOptions } from '@/services/user'
+import type { Member, MemberFormValues } from '@/types/membership'
 import type { Pagination } from '@/types/product'
+import type { ClientOption } from '@/types/user'
 
 const route = useRoute()
 const router = useRouter()

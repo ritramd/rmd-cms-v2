@@ -2,7 +2,6 @@
 // The member endpoints need a Pro or Priority package; the backend answers 403 otherwise.
 import { getSession } from './auth'
 import type {
-  ClientOption,
   Member,
   MemberPayload,
   MemberRedeem,
@@ -27,12 +26,6 @@ export async function fetchMembers(query: {
   if (query.clientId) params.set('candidate_parent_id', String(query.clientId))
   const body = await apiGet<{ data?: Member[]; pagination?: Pagination } | undefined>(`/membership/list?${params}`)
   return { data: body?.data ?? [], pagination: body?.pagination ?? emptyPage(query.itemPerPage) }
-}
-
-/** Main clients (GET /clients), for picking a member's owner. */
-export async function fetchClientOptions(): Promise<ClientOption[]> {
-  const body = await apiGet<{ data?: ClientOption[] } | undefined>('/clients')
-  return body?.data ?? []
 }
 
 /** Owner of a new or edited member: the picked client, else the account's main client (v1 resolveOwnerId). */

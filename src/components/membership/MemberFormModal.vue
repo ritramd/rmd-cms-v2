@@ -5,7 +5,8 @@ import { computed, ref, watch } from 'vue'
 import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
-import type { ClientOption, MemberFormValues } from '@/types/membership'
+import type { MemberFormValues } from '@/types/membership'
+import type { ClientOption } from '@/types/user'
 
 const props = defineProps<{
   open: boolean

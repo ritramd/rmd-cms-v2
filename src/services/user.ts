@@ -7,6 +7,7 @@ import { clearSession, getSession } from './auth'
 import type { ChangePasswordPayload, ChangePasswordResponse } from '@/types/profile'
 import type {
   AddUserPayload,
+  ClientOption,
   AssignVendingPayload,
   ListParent,
   UpdateUserPackagePayload,
@@ -119,4 +120,10 @@ export async function updateUserPackage(userId: number, payload: UpdateUserPacka
  */
 export async function deleteUserById(userId: number): Promise<void> {
   await apiDelete(`/delete/user/${userId}`)
+}
+
+/** Main clients (GET /clients), for the dev / ops_sv owner pickers. */
+export async function fetchClientOptions(): Promise<ClientOption[]> {
+  const body = await apiGet<{ data?: ClientOption[] } | undefined>('/clients')
+  return body?.data ?? []
 }

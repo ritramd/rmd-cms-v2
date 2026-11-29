@@ -1,6 +1,6 @@
 import { getSession } from '@/services/auth'
-import type { Pagination, ProductCategory, ProductFormValues, ProductRecord } from '@/types/product'
-import { apiGet, apiSendForm } from './api'
+import type { Pagination, ProductCategory, ProductFormValues, ProductOwnerPayload, ProductRecord } from '@/types/product'
+import { apiDelete, apiGet, apiSendForm, apiSendJson } from './api'
 
 /** Sub-roles that see and edit "Nama Internal" (v1: canSeeNamaInternal). */
 const INTERNAL_NAME_ROLES = ['ops', 'dev', 'main-client']
@@ -92,4 +92,23 @@ export async function fetchProducts(query: ProductQuery): Promise<{ data: Produc
 export async function fetchProductCategories(): Promise<ProductCategory[]> {
   const body = await apiGet<{ data?: ProductCategory[] } | undefined>('/product-categories')
   return body?.data ?? []
+}
+
+/**
+ * Every product of a client (GET /products/client, v1 pages/product/owner-management); `clientId` lists
+ * another client's products (dev).
+ */
+export async function fetchClientProducts(clientId?: number): Promise<ProductRecord[]> {
+  const query = clientId ? `?candidate_parent_id=${clientId}` : ''
+  const body = await apiGet<{ data?: ProductRecord[] } | undefined>(`/products/client${query}`)
+  return Array.isArray(body?.data) ? body.data : []
+}
+
+/** Changes a product's owner, price and SKU (PUT /products/client). */
+export async function updateProductOwner(payload: ProductOwnerPayload): Promise<void> {
+  await apiSendJson<unknown>('/products/client', 'PUT', payload)
+}
+
+export async function deleteClientProduct(id: number): Promise<void> {
+  await apiDelete<unknown>(`/products/client/${id}`)
 }
