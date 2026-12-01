@@ -170,11 +170,40 @@ interface RawBackendVendingMachine {
   last_visit?: string | null
   subscription_end_date?: string | null
   categories?: string | null
-  isDropSensor?: boolean | string | null
+  isDropSensor?: boolean | number | string | null
   leftOverLimit?: number | null
   permissionPackage?: string | null
   parent_id?: number | null
   snapshot?: string | null
+}
+
+function mapBackendMachine(vm: RawBackendVendingMachine, index = 0): KelolaVendingMachine {
+  const code = vm.code ?? `VM${String(vm.id ?? index + 1).padStart(3, '0')}`
+  const desc = parseDescription(vm.description)
+  const temp = desc.currTemperature || '19°C'
+  const customName = localNameOverrides.get(code) || vm.name || `Mesin ${code}`
+  const rawTypeMachine = typeof vm.type_machine === 'string' ? vm.type_machine.trim() : ''
+
+  return {
+    id: vm.id ?? index + 1,
+    user_id: vm.user_id,
+    code,
+    name: customName,
+    description: desc,
+    type_machine: rawTypeMachine || undefined,
+    alamat: vm.alamat,
+    last_online: vm.last_online,
+    last_visit: vm.last_visit,
+    subscription_end_date: vm.subscription_end_date,
+    categories: vm.categories,
+    isDropSensor: vm.isDropSensor,
+    leftOverLimit: vm.leftOverLimit,
+    permissionPackage: vm.permissionPackage,
+    parent_id: vm.parent_id,
+    snapshot: vm.snapshot,
+    isOnline: checkIsOnline(vm.last_online),
+    temperature: temp,
+  }
 }
 
 export async function fetchKelolaVendingMachines(search?: string): Promise<KelolaVendingMachine[]> {
@@ -184,33 +213,7 @@ export async function fetchKelolaVendingMachines(search?: string): Promise<Kelol
     const body = await apiGet<{ data: RawBackendVendingMachine[] }>(`/vending-machines?${params}`)
 
     if (body?.data && Array.isArray(body.data) && body.data.length > 0) {
-      return body.data.map((vm, index) => {
-        const code = vm.code ?? `VM${String(vm.id ?? index + 1).padStart(3, '0')}`
-        const desc = parseDescription(vm.description)
-        const temp = desc.currTemperature || '19°C'
-        const customName = localNameOverrides.get(code) || vm.name || `Mesin ${code}`
-
-        return {
-          id: vm.id ?? index + 1,
-          user_id: vm.user_id,
-          code,
-          name: customName,
-          description: desc,
-          type_machine: vm.type_machine || 'TCN22',
-          alamat: vm.alamat,
-          last_online: vm.last_online,
-          last_visit: vm.last_visit,
-          subscription_end_date: vm.subscription_end_date,
-          categories: vm.categories,
-          isDropSensor: vm.isDropSensor,
-          leftOverLimit: vm.leftOverLimit,
-          permissionPackage: vm.permissionPackage,
-          parent_id: vm.parent_id,
-          snapshot: vm.snapshot,
-          isOnline: checkIsOnline(vm.last_online),
-          temperature: temp,
-        }
-      })
+      return body.data.map((vm, index) => mapBackendMachine(vm, index))
     }
   } catch {
     // If backend request fails or in offline/demo mode, use Figma-matching fallback
@@ -230,6 +233,23 @@ export async function fetchKelolaVendingMachines(search?: string): Promise<Kelol
   }
 
   return result
+}
+
+/**
+ * Fetches a single machine's details (including `type_machine`) from GET /vending-machines/:code
+ * (`kelolaVendingController.findByCode` in rmd-api-cms). Returns null on 204 or request failure.
+ */
+export async function fetchKelolaVendingMachineByCode(code: string): Promise<KelolaVendingMachine | null> {
+  if (!code) return null
+  try {
+    const body = await apiGet<{ data?: RawBackendVendingMachine | null } | undefined>(
+      `/vending-machines/${encodeURIComponent(code)}`,
+    )
+    if (!body?.data) return null
+    return mapBackendMachine(body.data)
+  } catch {
+    return null
+  }
 }
 
 /**

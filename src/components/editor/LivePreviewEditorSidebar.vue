@@ -5,7 +5,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import StickerUploadItem from './StickerUploadItem.vue'
 import type { PaymentConfig, PhysicalConfig, UiEditorConfig } from '@/types/editor'
 import {
-  VENDING_3D_MODEL_GROUPS,
+  getVending3DModelMeta,
   type StickerItem,
   type StickerSide,
   type Vending3DModelType,
@@ -21,6 +21,7 @@ const props = withDefaults(
     saving?: boolean
     machineCode?: string
     machineName?: string
+    machineType?: string
     model3dType?: Vending3DModelType
     stickers?: Record<StickerSide, StickerItem | null>
   }>(),
@@ -29,17 +30,19 @@ const props = withDefaults(
     saving: false,
     machineCode: 'VMENIG010',
     machineName: 'SmartVen Alpha',
+    machineType: '',
     model3dType: 'SV22',
     stickers: () => ({ front: null, back: null, left: null, right: null }),
   },
 )
+
+const active3DModelMeta = computed(() => getVending3DModelMeta(props.model3dType))
 
 const emit = defineEmits<{
   'update:activeTab': [tab: 'antarmuka' | 'fisik' | 'pembayaran']
   'update:config': [config: UiEditorConfig]
   'update:physicalConfig': [config: PhysicalConfig]
   'update:paymentConfig': [config: PaymentConfig]
-  'update:model3dType': [modelType: Vending3DModelType]
   reset: []
   save: []
   logoUpload: [file: File]
@@ -486,56 +489,28 @@ function onFileSelected(event: Event) {
             </div>
           </div>
 
-          <!-- SECTION 2: TIPE MODEL 3D (Dropdown pilih seluruh model 3D vending) -->
+          <!-- SECTION 2: TIPE MESIN & MODEL 3D (Otomatis berdasarkan type_machine dari backend) -->
           <div class="space-y-1.5 pt-1">
             <h3 class="text-xs font-bold uppercase tracking-wider text-ink-subtle">
-              Model 3D Vending
+              Tipe Mesin & Model 3D
             </h3>
-            <div class="relative w-full border-b border-line-soft pb-3.5">
-              <select
-                :value="model3dType"
-                class="w-full appearance-none rounded-lg border border-line bg-[#f7f9fc] py-2 pr-9 pl-3 text-xs font-medium text-ink-heading outline-none transition focus:border-primary"
-                @change="
-                  emit(
-                    'update:model3dType',
-                    ($event.target as HTMLSelectElement).value as Vending3DModelType,
-                  )
-                "
-              >
-                <optgroup v-for="group in VENDING_3D_MODEL_GROUPS" :key="group.category" :label="group.category">
-                  <option v-for="model in group.items" :key="model.id" :value="model.id">
-                    {{ model.label }}
-                  </option>
-                </optgroup>
-              </select>
-              <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 pb-3.5 text-ink-subtle">
-                <AppIcon name="line-chevron-down" class="size-3.5" />
-              </span>
-            </div>
-          </div>
-
-          <!-- SECTION 3: TIPE MESIN (Backend Config) -->
-          <div class="space-y-1.5 pt-1">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-ink-subtle">
-              Tipe Mesin
-            </h3>
-            <div class="relative w-full border-b border-line-soft pb-3.5">
-              <select
-                :value="physicalConfig.machineType"
-                class="w-full appearance-none rounded-lg border border-line bg-[#f7f9fc] py-2 pr-9 pl-3 text-xs font-medium text-ink-heading outline-none transition focus:border-primary"
-                @change="
-                  emit('update:physicalConfig', {
-                    ...physicalConfig,
-                    machineType: ($event.target as HTMLSelectElement).value as 'TCN22' | 'TCN49',
-                  })
-                "
-              >
-                <option value="TCN22">Smartven SV-22 Chiller (Layar 22 Inch)</option>
-                <option value="TCN49">Smartven TCN-49 (Layar 49 Inch Full Touch)</option>
-              </select>
-              <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 pb-3.5 text-ink-subtle">
-                <AppIcon name="line-chevron-down" class="size-3.5" />
-              </span>
+            <div class="space-y-1.5 border-b border-line-soft pb-3.5">
+              <div class="flex items-center justify-between gap-2 rounded-lg border border-line bg-[#f7f9fc] px-3 py-2.5">
+                <div class="min-w-0">
+                  <p class="truncate text-xs font-bold text-ink-heading">
+                    {{ active3DModelMeta.shortName }}
+                  </p>
+                  <p class="text-[11px] text-ink-subtle">
+                    {{ active3DModelMeta.dimensionsLabel }}
+                  </p>
+                </div>
+                <span class="shrink-0 rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                  {{ machineType || 'Default' }}
+                </span>
+              </div>
+              <p class="text-[10px] text-ink-subtle">
+                Model 3D disesuaikan otomatis dari tipe mesin pada data backend.
+              </p>
             </div>
           </div>
 

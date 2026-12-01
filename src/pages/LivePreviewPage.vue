@@ -11,16 +11,20 @@ import LivePreviewFullscreenHeader from '@/components/editor/LivePreviewFullscre
 import LivePreviewMachineMockup from '@/components/editor/LivePreviewMachineMockup.vue'
 import VendingMachine3DViewer from '@/components/editor/VendingMachine3DViewer.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
-import { fetchKelolaVendingMachines } from '@/services/kelolaVending'
+import {
+  fetchKelolaVendingMachineByCode,
+  fetchKelolaVendingMachines,
+} from '@/services/kelolaVending'
 import {
   fetchMachineConfig,
   fetchVmConfig,
+  toBoolean,
   updateMachineConfig,
   updateVmConfig,
 } from '@/services/vmConfig'
 import {
-  VENDING_3D_MODEL_GROUPS,
-  VENDING_3D_MODELS,
+  getVending3DModelMeta,
+  resolveVending3DModelType,
   type StickerItem,
   type StickerSide,
   type Vending3DModelType,
@@ -40,7 +44,8 @@ const router = useRouter()
 
 // Machine selection
 const machines = ref<KelolaVendingMachine[]>([])
-const selectedMachineCode = ref((route.query.machine as string) || 'VMENIG010')
+const selectedMachineCode = ref(typeof route.query.machine === 'string' ? route.query.machine : '')
+const machineDetail = ref<KelolaVendingMachine | null>(null)
 
 // Fullscreen mode state
 const isFullscreen = ref(
@@ -63,10 +68,9 @@ const saving = ref(false)
 const toast = ref<string | null>(null)
 const toastVariant = ref<'success' | 'error'>('success')
 
-// 3D Model Viewer state (SV 22 Chiller & Cardshack) & sticker wraps
+// 3D Model Viewer state (derived automatically from backend type_machine) & sticker wraps
 const viewer3DRef = ref<InstanceType<typeof VendingMachine3DViewer> | null>(null)
 const previewMode = ref<'3d' | 'screen'>('3d')
-const model3dType = ref<Vending3DModelType>('SV22')
 const stickers = ref<Record<StickerSide, StickerItem | null>>({
   front: null,
   back: null,
@@ -80,10 +84,6 @@ const SIDE_LABELS: Record<StickerSide, string> = {
   left: 'kiri',
   right: 'kanan',
 }
-
-const active3DModelMeta = computed(() => {
-  return VENDING_3D_MODELS.find((m) => m.id === model3dType.value) ?? VENDING_3D_MODELS[0]
-})
 
 // Auto sync preview mode when sidebar tab switches
 watch(activeTab, (tab) => {
@@ -148,15 +148,39 @@ function updateAutoFit() {
 const selectedMachine = computed(() => {
   return (
     machines.value.find((m) => m.code === selectedMachineCode.value) ||
+    (machineDetail.value?.code === selectedMachineCode.value ? machineDetail.value : null) ||
     machines.value[0] ||
     null
   )
 })
 
+const backendTypeMachine = computed(() => {
+  if (machineDetail.value && machineDetail.value.code === selectedMachineCode.value) {
+    return machineDetail.value.type_machine ?? ''
+  }
+  const matched = machines.value.find((m) => m.code === selectedMachineCode.value)
+  return matched?.type_machine ?? selectedMachine.value?.type_machine ?? ''
+})
+
+const model3dType = computed<Vending3DModelType>(() =>
+  resolveVending3DModelType(backendTypeMachine.value),
+)
+
+const active3DModelMeta = computed(() => getVending3DModelMeta(model3dType.value))
+
+watch(
+  model3dType,
+  (type) => {
+    physicalConfig.value.machineType =
+      type === 'SV49_TCN' || type === 'SV49_FROZEN' ? 'TCN49' : 'TCN22'
+  },
+  { immediate: true },
+)
+
 async function loadMachines() {
   try {
     machines.value = await fetchKelolaVendingMachines()
-    if (!route.query.machine && machines.value.length > 0) {
+    if (!selectedMachineCode.value && machines.value.length > 0) {
       selectedMachineCode.value = machines.value[0].code
     }
   } catch {
@@ -164,40 +188,52 @@ async function loadMachines() {
   }
 }
 
+let configRequestId = 0
 async function loadMachineConfig(code: string) {
   if (!code) return
+  const id = ++configRequestId
+  machineDetail.value = null
   try {
-    const [vmConf, machConf] = await Promise.all([
+    const [vmConfRes, detailRes, machConfRes] = await Promise.allSettled([
       fetchVmConfig(code),
+      fetchKelolaVendingMachineByCode(code),
       fetchMachineConfig(code),
     ])
+    if (id !== configRequestId) return
 
-    const form = vmConf?.form
-    if (form) {
-      paymentConfig.value.qris = form.isQris
-      paymentConfig.value.cash = form.isCash
-      paymentConfig.value.card = form.isEmoney
-      if (form.buttonColor) {
-        uiConfig.value.warnaAksen = form.buttonColor
-      }
-      if (form.journey) {
-        uiConfig.value.journey = form.journey
-      }
-      if (form.module) {
-        uiConfig.value.module = form.module
-      }
-      if (form.prefixUrl) {
-        uiConfig.value.templateUrl = form.prefixUrl
+    if (vmConfRes.status === 'fulfilled') {
+      const form = vmConfRes.value?.form
+      if (form) {
+        paymentConfig.value.qris = form.isQris
+        paymentConfig.value.cash = form.isCash
+        paymentConfig.value.card = form.isEmoney
+        if (form.buttonColor) {
+          uiConfig.value.warnaAksen = form.buttonColor
+        }
+        if (form.journey) {
+          uiConfig.value.journey = form.journey
+        }
+        if (form.module) {
+          uiConfig.value.module = form.module
+        }
+        if (form.prefixUrl) {
+          uiConfig.value.templateUrl = form.prefixUrl
+        }
       }
     }
 
-    if (machConf) {
-      physicalConfig.value.dropSensorEnabled = machConf.isDropSensor
-      if (machConf.type_machine === 'TCN22' || machConf.type_machine === 'TCN49') {
-        physicalConfig.value.machineType = machConf.type_machine
+    if (detailRes.status === 'fulfilled' && detailRes.value) {
+      machineDetail.value = detailRes.value
+      if (detailRes.value.isDropSensor !== undefined && detailRes.value.isDropSensor !== null) {
+        physicalConfig.value.dropSensorEnabled = toBoolean(detailRes.value.isDropSensor)
       }
+    }
+
+    if (machConfRes.status === 'fulfilled' && machConfRes.value) {
+      physicalConfig.value.dropSensorEnabled = machConfRes.value.isDropSensor
     }
   } catch (err) {
+    if (id !== configRequestId) return
     console.error('Gagal memuat konfigurasi mesin:', err)
   }
 }
@@ -303,7 +339,6 @@ async function handleSave() {
     // 2. Simpan konfigurasi Mesin ke backend (PUT /vm/config)
     await updateMachineConfig(code, {
       isDropSensor: physicalConfig.value.dropSensorEnabled,
-      type_machine: physicalConfig.value.machineType,
     })
 
     toastVariant.value = 'success'
@@ -362,7 +397,8 @@ onUnmounted(() => {
         v-model:config="uiConfig"
         v-model:physical-config="physicalConfig"
         v-model:payment-config="paymentConfig"
-        v-model:model3d-type="model3dType"
+        :model3d-type="model3dType"
+        :machine-type="backendTypeMachine"
         :stickers="stickers"
         :machine-code="selectedMachine?.code"
         :machine-name="selectedMachine?.name"
@@ -413,25 +449,20 @@ onUnmounted(() => {
           </div>
 
           <div class="pointer-events-auto flex flex-wrap items-center gap-2.5">
-            <!-- 3D Model Selector Pill Dropdown (SV 22 vs Cardshack) -->
+            <!-- 3D Model Indicator Pill (auto-resolved from backend type_machine) -->
             <div
               v-if="previewMode === '3d'"
-              class="relative flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-3.5 py-1.5 shadow-xs backdrop-blur-md transition hover:bg-white cursor-pointer"
+              class="flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-3.5 py-1.5 shadow-xs backdrop-blur-md"
+              :title="backendTypeMachine ? `Tipe Mesin: ${backendTypeMachine}` : 'Default: SV 22 Chiller'"
             >
               <span class="text-[11px] font-semibold text-ink-subtle">Tipe 3D:</span>
               <span class="text-xs font-bold text-ink-heading">{{ active3DModelMeta.shortName }}</span>
-              <AppIcon name="line-chevron-down" class="size-3 text-slate-400 pointer-events-none" />
-              <select
-                v-model="model3dType"
-                class="absolute inset-0 size-full cursor-pointer opacity-0"
-                title="Pilih Tipe Vending 3D"
+              <span
+                v-if="backendTypeMachine"
+                class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-ink-subtle"
               >
-                <optgroup v-for="group in VENDING_3D_MODEL_GROUPS" :key="group.category" :label="group.category">
-                  <option v-for="m in group.items" :key="m.id" :value="m.id">
-                    {{ m.label }}
-                  </option>
-                </optgroup>
-              </select>
+                {{ backendTypeMachine }}
+              </span>
             </div>
 
             <!-- View Mode Switcher Pill (3D vs 2D Screen Mockup) -->
@@ -550,25 +581,20 @@ onUnmounted(() => {
           </div>
 
           <div class="pointer-events-auto flex flex-wrap items-center gap-2">
-            <!-- 3D Model Selector Pill Dropdown (SV 22 vs Cardshack) -->
+            <!-- 3D Model Indicator Pill (auto-resolved from backend type_machine) -->
             <div
               v-if="previewMode === '3d'"
-              class="relative flex items-center gap-1.5 rounded-full border border-white/70 bg-white/95 px-3.5 py-1.5 shadow-xs backdrop-blur-md transition hover:bg-white cursor-pointer"
+              class="flex items-center gap-1.5 rounded-full border border-white/70 bg-white/95 px-3.5 py-1.5 shadow-xs backdrop-blur-md"
+              :title="backendTypeMachine ? `Tipe Mesin: ${backendTypeMachine}` : 'Default: SV 22 Chiller'"
             >
               <span class="text-[11px] font-semibold text-ink-subtle">Tipe 3D:</span>
               <span class="text-xs font-bold text-ink-heading">{{ active3DModelMeta.shortName }}</span>
-              <AppIcon name="line-chevron-down" class="size-3 text-slate-400 pointer-events-none" />
-              <select
-                v-model="model3dType"
-                class="absolute inset-0 size-full cursor-pointer opacity-0"
-                title="Pilih Tipe Vending 3D"
+              <span
+                v-if="backendTypeMachine"
+                class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-ink-subtle"
               >
-                <optgroup v-for="group in VENDING_3D_MODEL_GROUPS" :key="group.category" :label="group.category">
-                  <option v-for="m in group.items" :key="m.id" :value="m.id">
-                    {{ m.label }}
-                  </option>
-                </optgroup>
-              </select>
+                {{ backendTypeMachine }}
+              </span>
             </div>
 
             <!-- View Mode Switcher Pill (Model 3D vs Layar UI Mockup) -->
@@ -655,7 +681,8 @@ onUnmounted(() => {
         v-model:config="uiConfig"
         v-model:physical-config="physicalConfig"
         v-model:payment-config="paymentConfig"
-        v-model:model3d-type="model3dType"
+        :model3d-type="model3dType"
+        :machine-type="backendTypeMachine"
         :stickers="stickers"
         :machine-code="selectedMachine?.code"
         :machine-name="selectedMachine?.name"
