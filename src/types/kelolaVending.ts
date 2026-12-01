@@ -18,7 +18,7 @@ export interface KelolaVendingMachine {
   last_visit?: string | null
   subscription_end_date?: string | null
   categories?: string | null
-  isDropSensor?: boolean | string | null
+  isDropSensor?: boolean | number | string | null
   leftOverLimit?: number | null
   permissionPackage?: string | null
   parent_id?: number | null

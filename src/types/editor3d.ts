@@ -149,6 +149,63 @@ export function getVending3DModelMeta(type: Vending3DModelType): Vending3DModelM
   return VENDING_3D_MODELS.find((m) => m.id === type) ?? VENDING_3D_MODELS[0]
 }
 
+const VENDING_3D_MODEL_ID_SET = new Set<Vending3DModelType>(VENDING_3D_MODELS.map((m) => m.id))
+
+/**
+ * Maps backend `vending_machines.type_machine` values (from GET /vending-machines/:code or
+ * GET /vending-machines) to the corresponding procedural 3D model preset.
+ */
+export function resolveVending3DModelType(typeMachine?: string | null): Vending3DModelType {
+  if (!typeMachine) return 'SV22'
+  const raw = typeMachine.trim().toUpperCase()
+  if (!raw) return 'SV22'
+
+  // 1. Canonical Vending3DModelType IDs (allowing spaces or hyphens instead of underscores)
+  const token = raw.replace(/[\s-]+/g, '_')
+  if (VENDING_3D_MODEL_ID_SET.has(token as Vending3DModelType)) {
+    return token as Vending3DModelType
+  }
+
+  // 2. Named custom / special hardware series
+  if (token.includes('CARDSHACK') || token.includes('CARD_SHACK')) return 'CARDSHACK'
+  if (token.includes('FUJI')) return 'VM_FUJI_PINK'
+  if (
+    token.includes('WALL_MOUNT') ||
+    token.includes('WALLMOUNT') ||
+    token.includes('SV_WM') ||
+    token.includes('SVWM') ||
+    /(^|_)WM($|_)/.test(token)
+  ) {
+    return 'SV_WM'
+  }
+
+  // 3. 55" Touchscreen
+  if (/(^|[^0-9])55([^0-9]|$)/.test(token)) return 'SV55'
+
+  // 4. 10" Slim / Big Series (check before generic TCN/SV)
+  if (/(^|[^0-9])10([^0-9]|$)/.test(token) || token.includes('SV10')) {
+    if (token.includes('XY')) return 'VM_SV10_XY_SLIM'
+    if (token.includes('BIG')) return 'VM_TCN_SV10_BIG'
+    if (token.includes('TVN') || token.includes('SLIM')) return 'VM_TVN_SV10_SLIM'
+    return 'VM_TCN_SV10_BIG'
+  }
+  if (token.includes('XY_SLIM') || token.includes('XY')) return 'VM_SV10_XY_SLIM'
+
+  // 5. Frozen series (check before non-frozen 49 / 22)
+  if (token.includes('FROZEN')) {
+    if (/(^|[^0-9])49([^0-9]|$)/.test(token)) return 'SV49_FROZEN'
+    return 'SV22_FROZEN'
+  }
+
+  // 6. 49" Chiller series (e.g. TCN49, TCN-49, SV49, SV49_TCN)
+  if (/(^|[^0-9])49([^0-9]|$)/.test(token)) return 'SV49_TCN'
+
+  // 7. 22" Chiller series (e.g. TCN22, TCN-22, TCN-DCC-22N, SV22)
+  if (/(^|[^0-9])22([^0-9]|$)/.test(token)) return 'SV22'
+
+  return 'SV22'
+}
+
 export const VENDING_3D_MODEL_GROUPS: Array<{ category: string; items: Vending3DModelMeta[] }> =
   Array.from(
     VENDING_3D_MODELS.reduce((map, model) => {
