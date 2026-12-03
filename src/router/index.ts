@@ -51,14 +51,8 @@ export const router = createRouter({
     },
     // Same path as v1; sidebar: Stok → Stok Vending.
     { path: '/stok-vending', name: 'stock-vending', component: () => import('@/pages/StockVendingPage.vue') },
-    // Same paths as v1 (the machine page also takes v1's trailing name slug); sidebar: Stok → Riwayat Stok Ulang.
-    { path: '/histori-stok-ulang', name: 'restock-history', component: () => import('@/pages/RestockHistoryPage.vue') },
-    {
-      path: '/histori-stok-ulang/:machine/:slug?',
-      name: 'restock-history-machine',
-      component: () => import('@/pages/RestockHistoryPage.vue'),
-      props: (route) => ({ machine: route.params.machine }),
-    },
+    // v1 Histori Stok Ulang is deprecated; old links land on Stok Vending.
+    { path: '/histori-stok-ulang/:rest(.*)*', redirect: '/stok-vending' },
     // Kelola Vending group: preserves v1 paths and matches Figma (1097:20872, 1097:16416, 1097:24597)
     {
       path: '/kelola-vending',
@@ -205,6 +199,96 @@ export const router = createRouter({
       path: '/faq',
       name: 'faq',
       component: () => import('@/pages/FaqPage.vue'),
+    },
+    // Same path as v1 (pages/tools/test-mid).
+    { path: '/tools/test-mid', name: 'test-mid', component: () => import('@/pages/TestMidPage.vue') },
+    // Admin: same paths as v1 (pages/subscription-management, pages/product/owner-management,
+    // pages/admin/tag-transaction-refund.vue).
+    {
+      path: '/user-package-management',
+      name: 'user-package-management',
+      component: () => import('@/pages/UserPackagePage.vue'),
+    },
+    {
+      path: '/client-onboarding',
+      name: 'client-onboarding',
+      component: () => import('@/pages/ClientOnboardingPage.vue'),
+    },
+    {
+      path: '/subscription-management',
+      name: 'subscription-management',
+      component: () => import('@/pages/SubscriptionManagementPage.vue'),
+    },
+    {
+      path: '/product/owner-management',
+      name: 'product-owner-management',
+      component: () => import('@/pages/ProductOwnerPage.vue'),
+    },
+    {
+      path: '/admin/tag-transaction-refund',
+      name: 'tag-transaction-refund',
+      component: () => import('@/pages/TagRefundPage.vue'),
+    },
+    // Voucher and Buat Voucher Subscription: same paths as v1 (pages/sales-voucher, sales-voucher-usages,
+    // billing-custom).
+    { path: '/sales-voucher', name: 'sales-voucher', component: () => import('@/pages/SalesVoucherPage.vue') },
+    {
+      path: '/sales-voucher-usages',
+      name: 'sales-voucher-usages',
+      component: () => import('@/pages/VoucherUsagePage.vue'),
+    },
+    { path: '/billing-custom', name: 'billing-custom', component: () => import('@/pages/CustomVoucherPage.vue') },
+    // Membership: same paths as v1 (pages/membership, membership-redeem, vending-sales-membership).
+    { path: '/membership', name: 'membership', component: () => import('@/pages/MembershipPage.vue') },
+    { path: '/membership-redeem', name: 'membership-redeem', component: () => import('@/pages/MemberRedeemPage.vue') },
+    {
+      path: '/vending-sales-membership',
+      name: 'vending-sales-membership',
+      component: () => import('@/pages/SalesMachinesPage.vue'),
+      props: { channel: 'membership' },
+    },
+    {
+      path: '/vending-sales-membership/:machine',
+      name: 'vending-sales-membership-machine',
+      component: () => import('@/pages/MemberSalesPage.vue'),
+      props: true,
+    },
+    // Same paths as v1 (pages/refill-history, pages/tambah-vending, pages/technical-support).
+    { path: '/refill-history', name: 'refill-history', component: () => import('@/pages/RefillMachinesPage.vue') },
+    {
+      path: '/refill-history/:machine',
+      name: 'refill-history-machine',
+      component: () => import('@/pages/RefillHistoryPage.vue'),
+      props: true,
+    },
+    { path: '/tambah-vending', name: 'tambah-vending', component: () => import('@/pages/AddVendingPage.vue') },
+    {
+      path: '/technical-support',
+      name: 'technical-support',
+      component: () => import('@/pages/TechnicalSupportPage.vue'),
+    },
+    // Client Custom › Fujifilm Instax: same paths as v1 (pages/custom-instax, instax-otp-number, instax-sales-otp).
+    { path: '/custom-instax', name: 'custom-instax', component: () => import('@/pages/CustomInstaxPage.vue') },
+    { path: '/instax-otp-number', name: 'instax-otp-number', component: () => import('@/pages/InstaxOtpPage.vue') },
+    {
+      path: '/instax-sales-otp',
+      name: 'instax-sales-otp',
+      component: () => import('@/pages/SalesMachinesPage.vue'),
+      props: { channel: 'instax-otp' },
+    },
+    {
+      path: '/instax-sales-otp/:machine',
+      name: 'instax-sales-otp-machine',
+      component: () => import('@/pages/MachineSalesPage.vue'),
+      props: (route) => ({ machine: route.params.machine, withOtp: true }),
+    },
+    // Same paths as v1 (pages/kontak, pages/announcement/index.vue and [...slug].vue).
+    { path: '/kontak', name: 'contact', component: () => import('@/pages/ContactPage.vue') },
+    {
+      path: '/announcement/:permalink?',
+      name: 'announcement',
+      component: () => import('@/pages/AnnouncementBoardPage.vue'),
+      props: true,
     },
     // User Management: preserves legacy path (/users) and matches Figma (1097:28128)
     {

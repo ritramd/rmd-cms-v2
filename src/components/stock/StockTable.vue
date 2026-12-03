@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// Figma: table_2 on Stok Vending (1075:13147) — selectable machines, stock level bar, view and download links.
+// Figma: table_2 on Stok Vending (1075:13147) — selectable machines, stock level bar and download link (the view link led to the deprecated Histori Stok Ulang).
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
 import SortHeader from '@/components/ui/SortHeader.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
@@ -13,8 +12,6 @@ const props = defineProps<{
   machines: StockMachine[]
   total: number
   totalPages: number
-  /** Where "Lihat" goes for a machine code. */
-  detailPath: (code: string) => string
   loading?: boolean
   error?: string | null
   emptyText: string
@@ -97,22 +94,21 @@ const linkClass =
             >
               <SortHeader label="Level Stok" :direction="sortDir" @toggle="sortDir = sortDir === 'asc' ? 'desc' : 'asc'" />
             </th>
-            <th scope="col" :class="thClass" class="text-right">Lihat Stok</th>
             <th scope="col" :class="thClass" class="text-right">Download</th>
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
           <tr v-if="loading">
-            <td colspan="7" class="py-16 text-center text-ink-muted">Memuat stok…</td>
+            <td colspan="6" class="py-16 text-center text-ink-muted">Memuat stok…</td>
           </tr>
           <tr v-else-if="error">
-            <td colspan="7" class="py-16 text-center text-ink-muted">
+            <td colspan="6" class="py-16 text-center text-ink-muted">
               {{ error }}
               <button type="button" class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
             </td>
           </tr>
           <tr v-else-if="!machines.length">
-            <td colspan="7" class="py-16 text-center text-ink-muted">{{ emptyText }}</td>
+            <td colspan="6" class="py-16 text-center text-ink-muted">{{ emptyText }}</td>
           </tr>
           <tr v-for="(machine, i) in machines" v-else :key="machine.id" class="transition-colors hover:bg-row-line">
             <td :class="tdClass">
@@ -127,9 +123,6 @@ const linkClass =
             <td :class="tdClass" class="truncate text-ink-deep">{{ machine.vmcode }}</td>
             <td :class="tdClass" class="text-ink-deep">{{ machine.name || '-' }}</td>
             <td :class="tdClass"><StockLevelBar :value="level(machine)" /></td>
-            <td :class="tdClass" class="text-right">
-              <RouterLink :to="detailPath(machine.vmcode)" :class="linkClass">Lihat</RouterLink>
-            </td>
             <td :class="tdClass" class="text-right">
               <button type="button" :class="linkClass" @click="$emit('download', machine)">Download</button>
             </td>

@@ -32,3 +32,33 @@ export interface KelolaVendingQuery {
   itemPerPage?: number | 'all'
   search?: string
 }
+
+/** Machine types offered by v1's Tambah Vending form. */
+export type NewVendingType = 'TCN22' | 'TCN49' | 'TCN10'
+
+/** POST /add/vending (rmd-api-cms kelolaVending controller addVending); codes are upper-cased by the backend. */
+export interface NewVendingPayload {
+  vendingCode: string
+  vendingName: string
+  /** Owner (client) user id. */
+  candidateUserId: number
+  vendingLocation: string
+  vendingDescription: string
+  tipeMesin: NewVendingType
+}
+
+/** Entry of GET /user/list (owner picker). */
+export interface OwnerOption {
+  id: number
+  name: string
+}
+
+/** Values of the Tambah Vending identity card, before validation. */
+export interface NewVendingValues {
+  vendingCode: string
+  vendingName: string
+  vendingLocation: string
+  vendingDescription: string
+  tipeMesin: NewVendingType | ''
+  candidateUserId: number | null
+}

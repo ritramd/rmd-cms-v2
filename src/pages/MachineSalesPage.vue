@@ -20,6 +20,8 @@ import type { SalesItemFilterBy, SoldProduct, SaleRecord, SaleSortKey } from '@/
 const props = defineProps<{
   /** Machine code from the URL, e.g. "VMENIG010". */
   machine: string
+  /** Instax "Sales with OTP Number" (v1 pages/instax-sales-otp/[machine].vue): adds the OTP phone column. */
+  withOtp?: boolean
 }>()
 
 const route = useRoute()
@@ -103,6 +105,7 @@ async function load() {
       endDate: endDate.value,
       sortBy: sortBy.value,
       sortDir: sortDir.value,
+      withOtp: props.withOtp,
     })
     if (id !== requestId) return // a newer request superseded this one
     sales.value = result.data
@@ -162,6 +165,7 @@ async function download() {
       slot: slot.value,
       startDate: startDate.value,
       endDate: endDate.value,
+      withOtp: props.withOtp,
     })
   } catch (err) {
     toast.value = err instanceof ApiError ? err.message : 'Gagal mengunduh data penjualan.'
@@ -177,7 +181,7 @@ const emptyText = computed(() =>
 </script>
 
 <template>
-  <DashboardLayout :title="`Vending Sales ${machine}`">
+  <DashboardLayout :title="`${withOtp ? 'Sales with OTP Number' : 'Vending Sales'} ${machine}`">
     <template #header>
       <PageHeader :title="title">
         <!-- One row on desktop (fields shrink to fit), wrapping on smaller screens. -->
@@ -219,6 +223,7 @@ const emptyText = computed(() =>
       :loading="loading"
       :error="error"
       :empty-text="emptyText"
+      :show-otp="withOtp"
       @retry="load"
     />
 

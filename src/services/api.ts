@@ -6,10 +6,13 @@ import { clearSession, getValidToken, UNREACHABLE } from './auth'
 /** Failed API call; `message` is safe to show to the user. */
 export class ApiError extends Error {
   readonly status: number
+  /** Parsed JSON error body of a write call, when sent (e.g. a payment gateway's details for Test MID). */
+  readonly body?: unknown
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, body?: unknown) {
     super(message)
     this.status = status
+    this.body = body
   }
 }
 
@@ -63,11 +66,12 @@ async function send(
   if (!response.ok) {
     // Write and download endpoints explain why they refused in { message } (validation, sub-user 403, …): prefer that.
     const explains = init.method !== 'GET' || init.download
-    const detail = explains ? await readMessage(response) : undefined
+    const error = explains ? await readError(response) : undefined
     const verb = init.download ? 'mengunduh' : init.method === 'GET' ? 'memuat' : 'menyimpan'
     throw new ApiError(
       response.status,
-      detail ?? MESSAGES[response.status] ?? `Gagal ${verb} data (HTTP ${response.status}).`,
+      error?.message ?? MESSAGES[response.status] ?? `Gagal ${verb} data (HTTP ${response.status}).`,
+      error?.body,
     )
   }
   return response
@@ -80,10 +84,10 @@ async function request<T>(path: string, init: { method: string; body?: FormData 
   return (await response.json()) as T
 }
 
-async function readMessage(response: Response): Promise<string | undefined> {
+async function readError(response: Response): Promise<{ message?: string; body: unknown } | undefined> {
   try {
     const body = (await response.json()) as { message?: unknown }
-    return typeof body.message === 'string' && body.message ? body.message : undefined
+    return { message: typeof body.message === 'string' && body.message ? body.message : undefined, body }
   } catch {
     return undefined
   }

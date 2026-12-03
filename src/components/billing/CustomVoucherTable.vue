@@ -1,0 +1,93 @@
+<script setup lang="ts">
+// "Riwayat Tagihan Custom" (v1 pages/billing-custom history table): voucher, package, client, months, amount.
+import EntriesFooter from '@/components/ui/EntriesFooter.vue'
+import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import type { CustomVoucherRecord } from '@/types/billing'
+import { formatRupiah, formatWibDateTime } from '@/utils/format'
+
+defineProps<{
+  rows: CustomVoucherRecord[]
+  total: number
+  totalPages: number
+  loading?: boolean
+  error?: string | null
+}>()
+
+defineEmits<{ retry: [] }>()
+
+const page = defineModel<number>('page', { required: true })
+const pageSize = defineModel<number>('pageSize', { required: true })
+
+const used = (row: CustomVoucherRecord) => Boolean(Number(row.isUsed))
+
+const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase 2xl:px-6'
+const tdClass = 'px-3 py-4 2xl:px-6'
+const pillClass = 'inline-flex rounded-lg px-2.5 py-1 text-xs font-bold whitespace-nowrap'
+const columnCount = 7
+</script>
+
+<template>
+  <section class="rounded-2xl border border-line-faint/50 bg-surface px-8 pt-[29px] pb-6 font-inter shadow-card">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <h2 class="text-lg font-bold text-ink-strong">Riwayat Tagihan Custom</h2>
+      <EntriesSelect v-model="pageSize" />
+    </div>
+
+    <div class="mt-6 overflow-x-auto">
+      <table class="w-full min-w-[820px] text-left">
+        <thead>
+          <tr class="border-b border-line-faint">
+            <th scope="col" :class="thClass">Voucher</th>
+            <th scope="col" :class="thClass">Status</th>
+            <th scope="col" :class="thClass">Paket</th>
+            <th scope="col" :class="thClass">Client</th>
+            <th scope="col" :class="thClass" class="text-center">Durasi</th>
+            <th scope="col" :class="thClass" class="text-right">Jumlah</th>
+            <th scope="col" :class="thClass">Diperbarui</th>
+          </tr>
+        </thead>
+        <tbody :aria-busy="loading" class="text-sm">
+          <tr v-if="loading">
+            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">Memuat riwayat…</td>
+          </tr>
+          <tr v-else-if="error">
+            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
+              {{ error }}
+              <button type="button" class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+            </td>
+          </tr>
+          <tr v-else-if="!rows.length">
+            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">Belum ada tagihan custom.</td>
+          </tr>
+          <tr
+            v-for="row in rows"
+            v-else
+            :key="row.id ?? row.voucher"
+            class="border-t border-row-line text-ink transition-colors first:border-t-0 hover:bg-row-line"
+          >
+            <td :class="tdClass" class="font-mono font-bold whitespace-nowrap text-primary">{{ row.voucher }}</td>
+            <td :class="tdClass">
+              <span :class="[pillClass, used(row) ? 'bg-surface-muted text-ink' : 'bg-success-soft text-success-strong']">
+                {{ used(row) ? 'Terpakai' : 'Belum dipakai' }}
+              </span>
+            </td>
+            <td :class="tdClass">{{ row.subscription_level ?? '-' }}</td>
+            <td :class="tdClass">{{ row.client ?? '-' }}</td>
+            <td :class="tdClass" class="text-center">{{ row.duration ?? '-' }} bln</td>
+            <td :class="tdClass" class="text-right font-semibold whitespace-nowrap">{{ formatRupiah(row.billingAmount) }}</td>
+            <td :class="tdClass" class="whitespace-nowrap">{{ formatWibDateTime(row.updated_at) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <EntriesFooter
+      v-model:page="page"
+      :page-size="pageSize"
+      :count="rows.length"
+      :total="total"
+      :total-pages="totalPages"
+      :hidden="loading || !!error"
+    />
+  </section>
+</template>

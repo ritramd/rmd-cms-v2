@@ -13,6 +13,8 @@ const props = defineProps<{
   code: string
   /** False when the machine has no config row yet (saving creates it). */
   exists: boolean
+  /** Tambah Vending / On Boarding: a machine being registered, so the "no config yet" notice says nothing. */
+  isNew?: boolean
   errors: ConfigErrors<VmConfigForm>
   /** dev sub role: may edit e-money, QR provider, MID and TID (v1 rule). */
   isDev: boolean
@@ -40,7 +42,7 @@ const field = (name: keyof VmConfigForm) => [fieldClass, fieldStateClass(!!props
       <p class="text-sm text-ink-muted">
         Fitur, tampilan, dan pembayaran di layar mesin <span class="font-bold text-ink-strong">{{ code }}</span>.
       </p>
-      <p v-if="!exists" class="mt-1 rounded-lg bg-warning-soft px-3 py-2 text-xs font-medium text-warning-strong">
+      <p v-if="!exists && !isNew" class="mt-1 rounded-lg bg-warning-soft px-3 py-2 text-xs font-medium text-warning-strong">
         Mesin ini belum punya konfigurasi. Konfigurasi baru akan dibuat saat disimpan.
       </p>
     </header>

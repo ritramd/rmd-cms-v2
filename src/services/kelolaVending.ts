@@ -1,5 +1,5 @@
-import type { KelolaVendingMachine, VendingDescription } from '@/types/kelolaVending'
-import { apiGet } from './api'
+import type { KelolaVendingMachine, NewVendingPayload, OwnerOption, VendingDescription } from '@/types/kelolaVending'
+import { ApiError, apiGet, apiSendJson } from './api'
 
 const DEFAULT_VENDING_MACHINES: KelolaVendingMachine[] = [
   {
@@ -267,4 +267,24 @@ export async function updateVendingMachineName(code: string, newName: string): P
     } catch {}
   }
   return true
+}
+
+/** Possible machine owners (GET /user/list; the backend allows it for the super admin only). */
+export async function fetchOwnerOptions(): Promise<OwnerOption[]> {
+  const body = await apiGet<{ data?: OwnerOption[] } | undefined>('/user/list')
+  return body?.data ?? []
+}
+
+/**
+ * Registers a machine (POST /add/vending). Resolves to 'exists' when the code is already registered:
+ * v1 then still applied the configuration to it.
+ */
+export async function addVendingMachine(payload: NewVendingPayload): Promise<'created' | 'exists'> {
+  try {
+    await apiSendJson<unknown>('/add/vending', 'POST', payload)
+    return 'created'
+  } catch (err) {
+    if (err instanceof ApiError && /already exist/i.test(err.message)) return 'exists'
+    throw err
+  }
 }

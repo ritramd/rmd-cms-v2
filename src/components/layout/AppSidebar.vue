@@ -4,10 +4,11 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import SidebarNavGroup from '@/components/layout/SidebarNavGroup.vue'
+import SidebarSubGroup from '@/components/layout/SidebarSubGroup.vue'
 import SidebarNavItem from '@/components/ui/SidebarNavItem.vue'
 import SidebarSubItem from '@/components/ui/SidebarSubItem.vue'
 import { useOnboarding } from '@/composables/useOnboarding'
-import { isNavGroup, navigation, type NavGroup } from '@/config/navigation'
+import { isNavGroup, isNavSubGroup, navGroupLinks, visibleNavigation, type NavGroup, type NavSubGroup } from '@/config/navigation'
 import { getSession } from '@/services/auth'
 
 const route = useRoute()
@@ -16,10 +17,10 @@ const { currentStep } = useOnboarding()
 
 const user = getSession()
 /** Links and groups with a `visible` rule the user doesn't meet are left out. */
-const entries = navigation.filter((entry) => entry === 'divider' || !entry.visible || entry.visible(user))
+const entries = visibleNavigation(user)
 
-const navPaths = navigation.flatMap((entry) =>
-  entry === 'divider' ? [] : isNavGroup(entry) ? entry.children.map((c) => c.to) : [entry.to],
+const navPaths = entries.flatMap((entry) =>
+  entry === 'divider' ? [] : isNavGroup(entry) ? navGroupLinks(entry).map((c) => c.to) : [entry.to],
 )
 
 // When in Live Preview mode, sidebar renders TopNavBar with back button
@@ -57,13 +58,22 @@ function handleBack() {
   }
 }
 
-// Groups start expanded when one of their pages is open.
+const navGroups = entries.filter(isNavGroup)
+
+function subGroupKey(group: NavGroup, sub: NavSubGroup) {
+  return `${group.label}/${sub.label}`
+}
+
+function hasActiveLink(links: { to: string }[]) {
+  return links.some((c) => isActive(c.to))
+}
+
+// Groups (and their sub groups) start expanded when one of their pages is open.
 const openGroups = ref<Record<string, boolean>>(
   Object.fromEntries(
-    navigation.filter(isNavGroup).map((group: NavGroup) => [
+    navGroups.map((group) => [
       group.label,
-      group.children.some((c) => isActive(c.to)) ||
-        (group.label === 'Kelola Vending' && route.path === '/live-preview'),
+      hasActiveLink(navGroupLinks(group)) || (group.label === 'Kelola Vending' && route.path === '/live-preview'),
     ]),
   ),
 )
@@ -71,10 +81,15 @@ const openGroups = ref<Record<string, boolean>>(
 watch(
   activePath,
   () => {
-    navigation.filter(isNavGroup).forEach((group) => {
-      if (group.children.some((c) => isActive(c.to))) {
+    navGroups.forEach((group) => {
+      if (hasActiveLink(navGroupLinks(group))) {
         openGroups.value[group.label] = true
       }
+      group.children.filter(isNavSubGroup).forEach((sub) => {
+        if (hasActiveLink(sub.children)) {
+          openGroups.value[subGroupKey(group, sub)] = true
+        }
+      })
     })
   },
   { immediate: true },
@@ -134,14 +149,30 @@ watch(
           :icon="entry.icon"
           :to="entry.to"
         >
-          <SidebarSubItem
-            v-for="child in entry.children"
-            :key="child.to"
-            :label="child.label"
-            :to="child.to"
-            :active="isActive(child.to)"
-            :badge="child.badge?.(user)"
-          />
+          <template v-for="child in entry.children" :key="isNavSubGroup(child) ? child.label : child.to">
+            <SidebarSubGroup
+              v-if="isNavSubGroup(child)"
+              v-model:open="openGroups[subGroupKey(entry, child)]"
+              :label="child.label"
+              :active="hasActiveLink(child.children)"
+            >
+              <SidebarSubItem
+                v-for="link in child.children"
+                :key="link.to"
+                :label="link.label"
+                :to="link.to"
+                :active="isActive(link.to)"
+                :badge="link.badge?.(user)"
+              />
+            </SidebarSubGroup>
+            <SidebarSubItem
+              v-else
+              :label="child.label"
+              :to="child.to"
+              :active="isActive(child.to)"
+              :badge="child.badge?.(user)"
+            />
+          </template>
         </SidebarNavGroup>
         <SidebarNavItem v-else :label="entry.label" :icon="entry.icon" :to="entry.to" :active="isActive(entry.to)" />
       </template>

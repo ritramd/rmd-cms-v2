@@ -43,6 +43,76 @@ export function canSeeLog(user: User | null): boolean {
   return hasAnyPackage(user) || ['ts', 'ops', 'dev'].some((role) => hasSubRole(user, role))
 }
 
+/** The internal ops or dev sub role (v1 menu children such as Refill History and Tambah Vending). */
+export function isOpsOrDev(user: User | null): boolean {
+  return ['ops', 'dev'].some((role) => hasSubRole(user, role))
+}
+
+/**
+ * Operasional › Technical Support (v1 utils/menuItems.ts "Operasional"): the ts, ops and dev sub roles.
+ * v1 also shows it to the offline role, which it whitelists ("refill-vending").
+ */
+export function canSeeTechnicalSupport(user: User | null): boolean {
+  return hasSubRole(user, 'offline') || ['ts', 'ops', 'dev'].some((role) => hasSubRole(user, role))
+}
+
+/** Membership menu (v1 utils/menuItems.ts): dev and mbr; v1 also whitelists the offline role for it. */
+export function canSeeMembership(user: User | null): boolean {
+  return hasSubRole(user, 'offline') || ['dev', 'mbr'].some((role) => hasSubRole(user, role))
+}
+
+/** Penjualan › Vending Sales Digital: few accounts use it, so it needs its own sdg sub role (not in v1). */
+export function canSeeSalesDigital(user: User | null): boolean {
+  return hasSubRole(user, 'sdg')
+}
+
+/** Penjualan › Vending Sales Membership (v1 child condition): the mbr sub role. */
+export function canSeeMemberSales(user: User | null): boolean {
+  return hasSubRole(user, 'mbr')
+}
+
+/** Voucher menu (v1 utils/menuItems.ts "Voucher"): the vcr and dev sub roles; hidden for the offline role. */
+export function canSeeSalesVoucher(user: User | null): boolean {
+  if (hasSubRole(user, 'offline')) return false
+  return ['vcr', 'dev'].some((role) => hasSubRole(user, role))
+}
+
+/** Billing › Buat Voucher Subscription (v1 child condition): the bvs sub role. */
+export function canCreateSubscriptionVoucher(user: User | null): boolean {
+  return hasSubRole(user, 'bvs')
+}
+
+/** The dev sub role (v1 pages gated with requiredRoles: ["dev"]). */
+export function isDevRole(user: User | null): boolean {
+  return hasSubRole(user, 'dev')
+}
+
+/** Tools › Test MID (v1 utils/menuItems.ts "Tools"): the super admin, or the dev, ops, ts and ops_sv sub roles. */
+export function canSeeTools(user: User | null): boolean {
+  if (hasSubRole(user, 'offline')) return false
+  if (user?.id === 1 || user?.role_id === 1) return true
+  return ['dev', 'ops', 'ts', 'ops_sv'].some((role) => hasSubRole(user, role))
+}
+
+/** Admin menu (v1 utils/menuItems.ts "Admin"): the ops_sv and dev sub roles; hidden for the offline role. */
+export function canSeeAdmin(user: User | null): boolean {
+  if (hasSubRole(user, 'offline')) return false
+  return ['ops_sv', 'dev'].some((role) => hasSubRole(user, role))
+}
+
+/** Announcement Board menu (v1 utils/menuItems.ts): any package; hidden for the offline role. */
+export function canSeeAnnouncement(user: User | null): boolean {
+  return hasAnyPackage(user) && !hasSubRole(user, 'offline')
+}
+
+/**
+ * Client Custom › Fujifilm Instax menu (v1 utils/menuItems.ts "Fujifilm Instax"): the instax sub role;
+ * hidden for the offline role, which v1 doesn't whitelist for it.
+ */
+export function canSeeInstax(user: User | null): boolean {
+  return hasSubRole(user, 'instax') && !hasSubRole(user, 'offline')
+}
+
 /** The page itself also needs a Pro or Priority package (v1 usePageRoles: vm-config → PRO_PRIORITY). */
 export function hasVmConfigPackage(user: User | null): boolean {
   return ['Pro', 'Priority'].some((pkg) => (user?.package ?? '').includes(pkg))

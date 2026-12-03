@@ -176,7 +176,18 @@ async function handleConfirmDownload() {
   }
 }
 
-const detailBase = computed(() => (props.channel === 'digital' ? '/sales-digital' : '/vending-sales'))
+const CHANNELS: Record<SalesChannel, { title: string; heading: string; base: string }> = {
+  vending: { title: 'Vending Sales', heading: 'Daftar Mesin Vending', base: '/vending-sales' },
+  digital: { title: 'Vending Sales Digital', heading: 'Vending Sales Digital', base: '/sales-digital' },
+  'instax-otp': { title: 'Sales with OTP Number', heading: 'Sales with OTP Number', base: '/instax-sales-otp' },
+  membership: {
+    title: 'Vending Sales Membership',
+    heading: 'Vending Sales Membership',
+    base: '/vending-sales-membership',
+  },
+}
+const channelInfo = computed(() => CHANNELS[props.channel])
+const detailBase = computed(() => channelInfo.value.base)
 const detailPath = (code: string) => `${detailBase.value}/${encodeURIComponent(code)}`
 
 const buttonClass =
@@ -184,9 +195,9 @@ const buttonClass =
 </script>
 
 <template>
-  <DashboardLayout :title="channel === 'digital' ? 'Vending Sales Digital' : 'Vending Sales'">
+  <DashboardLayout :title="channelInfo.title">
     <template #header>
-      <PageHeader :title="channel === 'digital' ? 'Vending Sales Digital' : 'Daftar Mesin Vending'">
+      <PageHeader :title="channelInfo.heading">
         <!-- One row on desktop (fields shrink to fit), wrapping on smaller screens. -->
         <div class="flex flex-wrap items-end gap-6 lg:flex-nowrap">
           <MachineSearchField v-model="search" :machines="machines" placeholder="Cari mesin apa" />

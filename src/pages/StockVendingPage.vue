@@ -109,7 +109,6 @@ async function download(type: StockReportType) {
 }
 
 // "Lihat" opens the machine's restock history, like v1's (hidden) "Histori Stok Ulang" column.
-const detailPath = (code: string) => `/histori-stok-ulang/${encodeURIComponent(code)}`
 const emptyText = computed(() => (search.value.trim() ? 'Tidak ada mesin yang cocok.' : 'Belum ada mesin dengan produk.'))
 </script>
 
@@ -138,7 +137,6 @@ const emptyText = computed(() => (search.value.trim() ? 'Tidak ada mesin yang co
       :machines="machines"
       :total="pagination.totalItem"
       :total-pages="pagination.totalPage"
-      :detail-path="detailPath"
       :loading="loading"
       :error="error"
       :empty-text="emptyText"

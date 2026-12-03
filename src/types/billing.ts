@@ -198,3 +198,29 @@ declare global {
     }
   }
 }
+
+// ─── Buat Voucher Subscription (v1 pages/billing-custom) ─────────────
+
+/** Row of GET /billing-payment/get-list-voucher (table asp + client name). */
+export interface CustomVoucherRecord {
+  id: number
+  voucher: string
+  subscription_level: string | null
+  /** Client name. */
+  client: string | null
+  /** Months. */
+  duration: number | null
+  billingAmount: number | string | null
+  isUsed: number | boolean | null
+  updated_at: string | null
+}
+
+/** Body of POST /subscription/createVoucher; `clientId` is the client's user id. */
+export interface CreateSubscriptionVoucherPayload {
+  clientId: number
+  billingAmount: number
+  duration: number
+  /** Machine ids, as strings (as v1 sends them). */
+  vmId: string[]
+  subscription_level: 'Starter' | 'Pro' | 'Priority'
+}
