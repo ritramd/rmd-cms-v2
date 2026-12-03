@@ -1,15 +1,17 @@
 <script setup lang="ts">
-// Figma: 5.11-D-UI Editor overlay (1097:17962)
-import { computed, ref } from 'vue'
+// Figma: 5.11-D-UI Editor overlay (1097:17962) — embedded live Smartven kiosk UI (ui-demo.smartven.id).
+import { ref, watch } from 'vue'
+import SmartvenKioskIframe from '@/components/editor/SmartvenKioskIframe.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import { KIOSK_UI_URL } from '@/config/env'
 import type { Advertisement } from '@/types/advertisement'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
 
 const props = defineProps<{
   open: boolean
-  advertisements: Advertisement[]
+  advertisements?: Advertisement[]
   machines: KelolaVendingMachine[]
 }>()
 
@@ -18,43 +20,36 @@ defineEmits<{
 }>()
 
 const selectedMachineCode = ref(props.machines[0]?.code || 'VMENIG010')
+const screenView = ref<'home' | 'idle'>('home')
+const fullSize = ref(false)
+const iframeRef = ref<InstanceType<typeof SmartvenKioskIframe> | null>(null)
 
-const headerAd = computed(() => {
-  return props.advertisements.find(
-    (a) => a.spot.toLowerCase().includes('header') && a.vmcode.includes(selectedMachineCode.value),
-  )
-})
+watch(
+  () => props.machines,
+  (list) => {
+    if (list.length > 0 && !list.some((m) => m.code === selectedMachineCode.value)) {
+      selectedMachineCode.value = list[0].code
+    }
+  },
+  { immediate: true },
+)
 
-const idleAd = computed(() => {
-  return props.advertisements.find(
-    (a) => a.spot.toLowerCase().includes('idle') && a.vmcode.includes(selectedMachineCode.value),
-  )
-})
-
-const footerAd = computed(() => {
-  return props.advertisements.find(
-    (a) => a.spot.toLowerCase().includes('footer') && a.vmcode.includes(selectedMachineCode.value),
-  )
-})
-
-const dispenseAd = computed(() => {
-  return props.advertisements.find(
-    (a) => a.spot.toLowerCase().includes('dispense') && a.vmcode.includes(selectedMachineCode.value),
-  )
-})
+function handleReload() {
+  iframeRef.value?.reload()
+}
 </script>
 
 <template>
   <AppModal
     :open="open"
     title="UI Editor Screen Layout"
-    width="w-[960px]"
+    :width="fullSize ? 'w-[1180px]' : 'w-[960px]'"
     @close="$emit('close')"
   >
-    <div class="space-y-6">
-      <!-- Machine Selection Toolbar -->
+    <div class="space-y-5">
+      <!-- Machine Selection & Embed Controls Toolbar -->
       <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-canvas p-4">
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <label class="text-xs font-bold uppercase text-ink-subtle">Pilih Mesin Vending:</label>
           <div class="relative min-w-[240px]">
             <select
@@ -71,60 +66,82 @@ const dispenseAd = computed(() => {
           </div>
         </div>
 
-        <span class="text-xs text-ink-muted">
-          Pratinjau tampilan banner yang aktif pada layar mesin ini
-        </span>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Screen Mode Switcher (Home vs Idle) -->
+          <div class="inline-flex items-center rounded-xl border border-line bg-surface p-1">
+            <button
+              type="button"
+              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
+              :class="screenView === 'home' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink'"
+              @click="screenView = 'home'"
+            >
+              Layar Utama
+            </button>
+            <button
+              type="button"
+              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
+              :class="screenView === 'idle' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink'"
+              @click="screenView = 'idle'"
+            >
+              Idle Screen
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer"
+            :class="
+              fullSize
+                ? 'border-primary bg-primary-soft text-primary'
+                : 'border-line bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink'
+            "
+            title="Alihkan ukuran Fit Layar vs 1080 × 1920 px (1:1)"
+            @click="fullSize = !fullSize"
+          >
+            <span>{{ fullSize ? 'Fit Layar' : '1080×1920 (1:1)' }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink transition cursor-pointer"
+            title="Muat ulang tampilan"
+            @click="handleReload"
+          >
+            <AppIcon name="restart" class="size-3.5" />
+            <span>Muat Ulang</span>
+          </button>
+
+          <a
+            :href="iframeRef?.iframeSrc ?? `${KIOSK_UI_URL}/?vmcode=${encodeURIComponent(selectedMachineCode || 'VMTEST')}`"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-primary hover:bg-primary-soft transition"
+          >
+            <span>Buka Tab Baru ↗</span>
+          </a>
+        </div>
       </div>
 
-      <!-- Simulated Machine Screen (1080x1920 portrait kiosk display) -->
-      <div class="mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-3xl border-4 border-ink-heading bg-black p-3 shadow-2xl">
-        <!-- TOP: Header Slot -->
-        <div class="relative flex h-24 w-full items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-blue-950/80 text-white">
-          <img
-            v-if="headerAd"
-            :src="headerAd.file"
-            :alt="headerAd.description"
-            class="size-full object-cover"
-          />
-          <div v-else class="flex flex-col items-center justify-center text-center p-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-blue-400">Slot Header</span>
-            <span class="text-[10px] text-white/60">Belum ada konten diterapkan</span>
+      <!-- Embedded Live Smartven Machine Screen (1080x1920 px fixed iframe) -->
+      <div class="flex flex-col items-center gap-2">
+        <div
+          class="flex max-w-full justify-center"
+          :class="fullSize ? 'w-full overflow-x-auto pb-2' : ''"
+        >
+          <div class="flex shrink-0 flex-col overflow-hidden rounded-[28px] border-[6px] border-ink-heading bg-black p-2 shadow-2xl">
+            <SmartvenKioskIframe
+              v-if="open"
+              ref="iframeRef"
+              :vmcode="selectedMachineCode"
+              :view="screenView"
+              :width="fullSize ? 1080 : 288"
+              class="rounded-[18px]"
+            />
           </div>
         </div>
-
-        <!-- MIDDLE: Idle / Dispense Content Zone -->
-        <div class="relative my-3 flex h-64 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-purple-950/80 text-white">
-          <img
-            v-if="idleAd"
-            :src="idleAd.file"
-            :alt="idleAd.description"
-            class="size-full object-cover"
-          />
-          <div v-else class="flex flex-col items-center justify-center text-center p-4">
-            <span class="text-sm font-bold uppercase tracking-wider text-purple-400">Slot Idle Screen</span>
-            <span class="mt-1 text-xs text-white/60">Tampil otomatis saat layar dalam mode siaga</span>
-          </div>
-        </div>
-
-        <!-- Dispense View Preview Info -->
-        <div v-if="dispenseAd" class="mb-3 rounded-xl border border-emerald-500/30 bg-emerald-950/60 p-2 text-center text-white">
-          <span class="text-[10px] font-bold uppercase text-emerald-400">Dispense View Aktif:</span>
-          <span class="ml-1 text-[11px]">{{ dispenseAd.description }}</span>
-        </div>
-
-        <!-- BOTTOM: Footer Slot -->
-        <div class="relative flex h-20 w-full items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-amber-950/80 text-white">
-          <img
-            v-if="footerAd"
-            :src="footerAd.file"
-            :alt="footerAd.description"
-            class="size-full object-cover"
-          />
-          <div v-else class="flex flex-col items-center justify-center text-center p-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Slot Footer</span>
-            <span class="text-[10px] text-white/60">Belum ada konten diterapkan</span>
-          </div>
-        </div>
+        <span class="text-[11px] text-ink-subtle">
+          Pratinjau langsung dari <span class="font-semibold text-ink-muted">{{ KIOSK_UI_URL.replace(/^https?:\/\//, '') }}</span> — Frame tetap <span class="font-semibold text-ink-muted">1080 × 1920 px</span>
+        </span>
       </div>
 
       <!-- Footer Action -->
