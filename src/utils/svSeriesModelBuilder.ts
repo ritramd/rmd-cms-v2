@@ -18,6 +18,7 @@ import {
   createDefaultSkinTexture,
   createFrontWrapGeometry,
   createInteractiveScreenTexture,
+  createSlimPaymentTexture,
   rectHolePoints,
   type DispenserStyle,
   type InteriorProductKind,
@@ -59,6 +60,8 @@ interface StandardChillerGlassSpec {
   sideMountBox?: { w: number; h: number; d: number; topMargin: number; screen?: { w: number; h: number; topInset: number } }
   /** Vertical door lock / handle */
   handle?: { x: number; y: number; h: number }
+  /** Uses the front door display area as a full-door touchscreen (e.g. 49" SV49) instead of a glass window */
+  frontDoorScreen?: boolean
 }
 
 const STANDARD_SPECS: Partial<Record<Vending3DModelType, StandardChillerGlassSpec>> = {
@@ -125,6 +128,7 @@ const STANDARD_SPECS: Partial<Record<Vending3DModelType, StandardChillerGlassSpe
       doorSplitRatio: 98 / 116,
     },
     screenPreset: 'frozen',
+    frontDoorScreen: true,
     slimTowerBar: { w: 0.105, h: 0.410, topMargin: 0.350, color: 0x0F172A, handleBeside: true },
   },
 
@@ -156,6 +160,7 @@ const STANDARD_SPECS: Partial<Record<Vending3DModelType, StandardChillerGlassSpe
       doorSplitRatio: 84.5 / 105.5,
     },
     screenPreset: 'chiller',
+    frontDoorScreen: true,
     slimTowerBar: { w: 0.075, h: 0.705, topMargin: 0.375, xOffsetFromRight: 0.135, color: 0x16A34A, handleBeside: true },
   },
 
@@ -287,81 +292,91 @@ function buildStandardVendingModel(spec: StandardChillerGlassSpec): VendingModel
   })
   const extraTextures: THREE.Texture[] = []
 
-  // 1. Hollow structural chassis around display cavity
-  const backWall = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.04), coreMat)
-  backWall.position.set(0, bodyCenterY, -D / 2 + 0.02)
-  backWall.castShadow = true
-  backWall.receiveShadow = true
-  root.add(backWall)
-
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(W, 0.04, D), coreMat)
-  roof.position.set(0, feetH + H - 0.02, 0)
-  roof.castShadow = true
-  root.add(roof)
-
-  const basePlate = new THREE.Mesh(new THREE.BoxGeometry(W, 0.04, D), coreMat)
-  basePlate.position.set(0, feetH + 0.02, 0)
-  basePlate.receiveShadow = true
-  root.add(basePlate)
-
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.04, H, D), coreMat)
-  leftWall.position.set(-W / 2 + 0.02, bodyCenterY, 0)
-  leftWall.castShadow = true
-  root.add(leftWall)
-
-  // Right wall or tower block
   const towerW = W - doorW
-  if (towerW > 0.08) {
-    const towerCore = new THREE.Mesh(new THREE.BoxGeometry(towerW, H, D), coreMat)
-    towerCore.position.set(W / 2 - towerW / 2, bodyCenterY, 0)
-    towerCore.castShadow = true
-    towerCore.receiveShadow = true
-    root.add(towerCore)
+
+  if (spec.frontDoorScreen) {
+    // Solid cabinet body for full-door touchscreen models (SV49_TCN, SV49_FROZEN)
+    const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), coreMat)
+    body.position.set(0, bodyCenterY, 0)
+    body.castShadow = true
+    body.receiveShadow = true
+    root.add(body)
   } else {
-    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.04, H, D), coreMat)
-    rightWall.position.set(W / 2 - 0.02, bodyCenterY, 0)
-    rightWall.castShadow = true
-    root.add(rightWall)
+    // 1. Hollow structural chassis around display cavity
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.04), coreMat)
+    backWall.position.set(0, bodyCenterY, -D / 2 + 0.02)
+    backWall.castShadow = true
+    backWall.receiveShadow = true
+    root.add(backWall)
+
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(W, 0.04, D), coreMat)
+    roof.position.set(0, feetH + H - 0.02, 0)
+    roof.castShadow = true
+    root.add(roof)
+
+    const basePlate = new THREE.Mesh(new THREE.BoxGeometry(W, 0.04, D), coreMat)
+    basePlate.position.set(0, feetH + 0.02, 0)
+    basePlate.receiveShadow = true
+    root.add(basePlate)
+
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.04, H, D), coreMat)
+    leftWall.position.set(-W / 2 + 0.02, bodyCenterY, 0)
+    leftWall.castShadow = true
+    root.add(leftWall)
+
+    // Right wall or tower block
+    if (towerW > 0.08) {
+      const towerCore = new THREE.Mesh(new THREE.BoxGeometry(towerW, H, D), coreMat)
+      towerCore.position.set(W / 2 - towerW / 2, bodyCenterY, 0)
+      towerCore.castShadow = true
+      towerCore.receiveShadow = true
+      root.add(towerCore)
+    } else {
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.04, H, D), coreMat)
+      rightWall.position.set(W / 2 - 0.02, bodyCenterY, 0)
+      rightWall.castShadow = true
+      root.add(rightWall)
+    }
+
+    // Front framing plates above/below glass cavity
+    const lowerPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(doorW, glassBottomFromBody, 0.04),
+      coreMat,
+    )
+    lowerPlate.position.set(-W / 2 + doorW / 2, feetH + glassBottomFromBody / 2, frontZ - 0.02)
+    root.add(lowerPlate)
+
+    const upperPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(doorW, spec.glassTopMargin, 0.04),
+      coreMat,
+    )
+    upperPlate.position.set(-W / 2 + doorW / 2, feetH + H - spec.glassTopMargin / 2, frontZ - 0.02)
+    root.add(upperPlate)
+
+    // 2. Display cavity interior & shelves
+    buildDisplayInterior(root, {
+      centerX: glassCenterX,
+      centerY: glassCenterY,
+      centerZ: 0.02,
+      width: spec.glassW + 0.02,
+      height: spec.glassH,
+      depth: D - 0.12,
+      shelfCount: 5,
+      lanes: spec.interiorLanes,
+      productKind: spec.interiorKind,
+      ledColor: spec.ledColor,
+    })
+
+    // 3. Glass window + closed 4-sided frame
+    buildRectWindowAndBezel(root, {
+      cx: glassCenterX,
+      cy: glassCenterY,
+      z: frontZ + 0.015,
+      w: spec.glassW,
+      h: spec.glassH,
+      bezelColor: spec.bezelColor,
+    })
   }
-
-  // Front framing plates above/below glass cavity
-  const lowerPlate = new THREE.Mesh(
-    new THREE.BoxGeometry(doorW, glassBottomFromBody, 0.04),
-    coreMat,
-  )
-  lowerPlate.position.set(-W / 2 + doorW / 2, feetH + glassBottomFromBody / 2, frontZ - 0.02)
-  root.add(lowerPlate)
-
-  const upperPlate = new THREE.Mesh(
-    new THREE.BoxGeometry(doorW, spec.glassTopMargin, 0.04),
-    coreMat,
-  )
-  upperPlate.position.set(-W / 2 + doorW / 2, feetH + H - spec.glassTopMargin / 2, frontZ - 0.02)
-  root.add(upperPlate)
-
-  // 2. Display cavity interior & shelves
-  buildDisplayInterior(root, {
-    centerX: glassCenterX,
-    centerY: glassCenterY,
-    centerZ: 0.02,
-    width: spec.glassW + 0.02,
-    height: spec.glassH,
-    depth: D - 0.12,
-    shelfCount: 5,
-    lanes: spec.interiorLanes,
-    productKind: spec.interiorKind,
-    ledColor: spec.ledColor,
-  })
-
-  // 3. Glass window + closed 4-sided frame
-  buildRectWindowAndBezel(root, {
-    cx: glassCenterX,
-    cy: glassCenterY,
-    z: frontZ + 0.015,
-    w: spec.glassW,
-    h: spec.glassH,
-    bezelColor: spec.bezelColor,
-  })
 
   // 4. Dispenser chute
   const dispenserCY = feetH + spec.dispenserBottomOffset + spec.dispenserH / 2
@@ -377,9 +392,23 @@ function buildStandardVendingModel(spec: StandardChillerGlassSpec): VendingModel
 
   // 5. Screen & Console Controls
   const screenTex = createInteractiveScreenTexture(spec.screenPreset)
-  let screenMesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
+  let screenMesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> | null = null
 
-  if (spec.towerScreen) {
+  if (spec.frontDoorScreen) {
+    const bezel = new THREE.Mesh(
+      new THREE.BoxGeometry(spec.glassW + 0.036, spec.glassH + 0.036, 0.022),
+      darkMetalMat,
+    )
+    bezel.position.set(glassCenterX, glassCenterY, frontZ + 0.011)
+    root.add(bezel)
+
+    screenMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(spec.glassW, spec.glassH),
+      new THREE.MeshStandardMaterial({ map: screenTex, roughness: 0.12, emissive: 0x1E293B, emissiveIntensity: 0.25 }),
+    ) as unknown as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
+    screenMesh.position.set(glassCenterX, glassCenterY, frontZ + 0.023)
+    root.add(screenMesh)
+  } else if (spec.towerScreen) {
     const { w, h, topMargin } = spec.towerScreen
     const tx = W / 2 - towerW / 2
     const ty = feetH + H - topMargin - h / 2
@@ -413,8 +442,10 @@ function buildStandardVendingModel(spec: StandardChillerGlassSpec): VendingModel
     ) as unknown as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
     screenMesh.position.set(boxX, sy, frontZ + sb.d + 0.002)
     root.add(screenMesh)
-  } else {
-    // Fallback / slim tower vertical screen strip (SV49_FROZEN, SV49_TCN)
+  }
+
+  // Right-hand slim payment hardware strip (SV49_FROZEN, SV49_TCN) or fallback screen strip
+  if (spec.slimTowerBar || !screenMesh) {
     const bar = spec.slimTowerBar ?? { w: 0.105, h: 0.41, topMargin: 0.35, color: 0x0F172A }
     const barX = bar.xOffsetFromRight
       ? W / 2 - bar.xOffsetFromRight - bar.w / 2
@@ -428,12 +459,23 @@ function buildStandardVendingModel(spec: StandardChillerGlassSpec): VendingModel
     bezel.position.set(barX, barY, frontZ + 0.009)
     root.add(bezel)
 
-    screenMesh = new THREE.Mesh(
+    const barTex = spec.frontDoorScreen
+      ? createSlimPaymentTexture(spec.skinTheme.accentHex)
+      : screenTex
+    if (spec.frontDoorScreen) {
+      extraTextures.push(barTex)
+    }
+
+    const barFace = new THREE.Mesh(
       new THREE.PlaneGeometry(bar.w, bar.h),
-      new THREE.MeshStandardMaterial({ map: screenTex, roughness: 0.16, emissive: 0x1E293B, emissiveIntensity: 0.22 }),
+      new THREE.MeshStandardMaterial({ map: barTex, roughness: 0.22, emissive: 0x0F172A, emissiveIntensity: 0.16 }),
     ) as unknown as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
-    screenMesh.position.set(barX, barY, frontZ + 0.019)
-    root.add(screenMesh)
+    barFace.position.set(barX, barY, frontZ + 0.019)
+    root.add(barFace)
+
+    if (!screenMesh) {
+      screenMesh = barFace
+    }
 
     if (bar.handleBeside) {
       const latch = new THREE.Mesh(
@@ -486,8 +528,9 @@ function buildStandardVendingModel(spec: StandardChillerGlassSpec): VendingModel
   buildBaseFeet(root, { W, D, feetH, style: spec.feetStyle })
 
   // 7. Full-Coverage 4-Side Stickers
-  const holePoints = rectHolePoints(glassLeftX, glassBottomFromBody, spec.glassW, spec.glassH)
-  const frontGeom = createFrontWrapGeometry(W, H, holePoints)
+  const frontGeom = spec.frontDoorScreen
+    ? createFrontWrapGeometry(W, H)
+    : createFrontWrapGeometry(W, H, rectHolePoints(glassLeftX, glassBottomFromBody, spec.glassW, spec.glassH))
 
   return attachFourSideStickers(root, {
     W,

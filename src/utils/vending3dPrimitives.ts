@@ -343,6 +343,113 @@ export function createInteractiveScreenTexture(
 }
 
 /**
+ * Generates vertical payment hardware strip texture (NFC tap, keypad/QR, bill acceptor, coin buttons)
+ * for slim right-hand payment bezels (e.g. SV 49 TCN / SV 49 Frozen).
+ */
+export function createSlimPaymentTexture(accentHex = '#16A34A'): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 160
+  canvas.height = 960
+  const ctx = canvas.getContext('2d')
+
+  if (ctx) {
+    ctx.fillStyle = '#0F172A'
+    ctx.fillRect(0, 0, 160, 960)
+
+    // Subtle colored inner accent border
+    ctx.strokeStyle = accentHex
+    ctx.lineWidth = 6
+    ctx.strokeRect(4, 4, 152, 952)
+
+    // 1. NFC / Card Tap Module (top)
+    ctx.fillStyle = '#1E293B'
+    ctx.beginPath()
+    ctx.roundRect(16, 28, 128, 170, 12)
+    ctx.fill()
+    ctx.fillStyle = '#2563EB'
+    ctx.beginPath()
+    ctx.roundRect(28, 46, 104, 62, 8)
+    ctx.fill()
+    ctx.fillStyle = '#FFFFFF'
+    ctx.font = 'bold 16px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText('TAP CARD', 80, 82)
+    ctx.fillStyle = '#94A3B8'
+    ctx.font = '13px sans-serif'
+    ctx.fillText('NFC / E-Money', 80, 146)
+    ctx.fillText('Flazz • Brizzi', 80, 168)
+
+    // 2. Keypad / QR Sticker Zone
+    ctx.fillStyle = '#F8FAFC'
+    ctx.beginPath()
+    ctx.roundRect(22, 224, 116, 120, 10)
+    ctx.fill()
+    ctx.fillStyle = '#CBD5E1'
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        ctx.fillRect(36 + c * 32, 240 + r * 30, 22, 20)
+      }
+    }
+
+    // 3. Cash Bill Acceptor Module
+    ctx.fillStyle = '#1E293B'
+    ctx.beginPath()
+    ctx.roundRect(16, 376, 128, 220, 12)
+    ctx.fill()
+    ctx.strokeStyle = '#22C55E'
+    ctx.lineWidth = 2.5
+    ctx.stroke()
+
+    ctx.fillStyle = '#020617'
+    ctx.beginPath()
+    ctx.roundRect(28, 412, 104, 28, 6)
+    ctx.fill()
+    ctx.strokeStyle = '#4ADE80'
+    ctx.lineWidth = 2
+    ctx.stroke()
+
+    ctx.fillStyle = '#4ADE80'
+    ctx.font = 'bold 14px sans-serif'
+    ctx.fillText('CASH / BILL', 80, 478)
+    ctx.fillStyle = '#FACC15'
+    ctx.beginPath()
+    ctx.roundRect(28, 504, 104, 72, 8)
+    ctx.fill()
+    ctx.fillStyle = '#18181B'
+    ctx.font = 'bold 13px sans-serif'
+    ctx.fillText('Rp 2rb - 50rb', 80, 545)
+
+    // 4. Coin Return & Indicator (bottom)
+    ctx.fillStyle = '#1E293B'
+    ctx.beginPath()
+    ctx.roundRect(16, 626, 128, 290, 12)
+    ctx.fill()
+
+    ctx.fillStyle = '#020617'
+    ctx.beginPath()
+    ctx.arc(80, 710, 26, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = accentHex
+    ctx.lineWidth = 3
+    ctx.stroke()
+
+    ctx.fillStyle = '#94A3B8'
+    ctx.font = 'bold 13px sans-serif'
+    ctx.fillText('COIN / RETURN', 80, 772)
+
+    ctx.fillStyle = '#020617'
+    ctx.beginPath()
+    ctx.roundRect(38, 804, 84, 74, 10)
+    ctx.fill()
+    ctx.textAlign = 'start'
+  }
+
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+/**
  * Generates special arrow chute graphic for SV 55 (Green frame with 2 bold downward yellow arrows)
  */
 export function createSV55ArrowsTexture(): THREE.CanvasTexture {

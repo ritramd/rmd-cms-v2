@@ -70,7 +70,17 @@ const toastVariant = ref<'success' | 'error'>('success')
 
 // 3D Model Viewer state (derived automatically from backend type_machine) & sticker wraps
 const viewer3DRef = ref<InstanceType<typeof VendingMachine3DViewer> | null>(null)
-const previewMode = ref<'3d' | 'screen'>('3d')
+const screenReloadKey = ref(0)
+const previewMode = ref<'3d' | 'screen'>(
+  route.query.from === 'ui-material' ? 'screen' : '3d',
+)
+// Mount the kiosk iframe lazily on first visit to 'screen' and keep it alive via v-show across 3D <-> Screen switches
+const hasOpenedScreen = ref(previewMode.value === 'screen')
+watch(previewMode, (mode) => {
+  if (mode === 'screen') {
+    hasOpenedScreen.value = true
+  }
+})
 const stickers = ref<Record<StickerSide, StickerItem | null>>({
   front: null,
   back: null,
@@ -135,11 +145,11 @@ const effectiveScale = computed(() => {
 function updateAutoFit() {
   if (!previewContainerRef.value) return
   const rect = previewContainerRef.value.getBoundingClientRect()
-  // Mockup base height is 640px + shadow ~660px.
-  // Leave 80px buffer for floating controls / breadcrumbs breathing room
-  const availableH = rect.height - 80
-  if (availableH < 660 && availableH > 200) {
-    autoFitScale.value = Math.max(0.65, Number((availableH / 660).toFixed(2)))
+  // Kiosk body height is ~672px + shadow ~684px.
+  // Reserve space for top breadcrumb/switcher and bottom controls so the kiosk frame never overlaps them.
+  const availableH = rect.height - 176
+  if (availableH < 680 && availableH > 200) {
+    autoFitScale.value = Math.max(0.6, Number((availableH / 680).toFixed(2)))
   } else {
     autoFitScale.value = 1
   }
@@ -341,6 +351,7 @@ async function handleSave() {
       isDropSensor: physicalConfig.value.dropSensorEnabled,
     })
 
+    screenReloadKey.value += 1
     toastVariant.value = 'success'
     toast.value = 'Konfigurasi mesin berhasil disimpan ke backend.'
   } catch (err) {
@@ -464,27 +475,27 @@ onUnmounted(() => {
                 {{ backendTypeMachine }}
               </span>
             </div>
-
-            <!-- View Mode Switcher Pill (3D vs 2D Screen Mockup) -->
-            <div class="flex items-center gap-1 rounded-full border border-white/70 bg-white/90 p-1 shadow-xs backdrop-blur-md">
-              <button
-                type="button"
-                class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
-                :class="previewMode === '3d' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
-                @click="previewMode = '3d'"
-              >
-                <span>Model 3D</span>
-              </button>
-              <button
-                type="button"
-                class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
-                :class="previewMode === 'screen' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
-                @click="previewMode = 'screen'"
-              >
-                <span>Layar UI Mockup</span>
-              </button>
-            </div>
           </div>
+        </div>
+
+        <!-- Centered Fixed View Mode Switcher Pill (3D vs Layar UI Kiosk) -->
+        <div class="pointer-events-auto absolute top-[68px] xl:top-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 rounded-full border border-white/70 bg-white/95 p-1 shadow-xs backdrop-blur-md whitespace-nowrap">
+          <button
+            type="button"
+            class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
+            :class="previewMode === '3d' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
+            @click="previewMode = '3d'"
+          >
+            <span>Model 3D</span>
+          </button>
+          <button
+            type="button"
+            class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
+            :class="previewMode === 'screen' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
+            @click="previewMode = 'screen'"
+          >
+            <span>Layar UI Kiosk</span>
+          </button>
         </div>
 
         <!-- 3D Vending Canvas View (v-show preserves WebGL scene & textures across mode switches) -->
@@ -492,28 +503,33 @@ onUnmounted(() => {
           <VendingMachine3DViewer
             ref="viewer3DRef"
             :machine-name="selectedMachine?.name"
-            :machine-code="selectedMachine?.code"
+            :machine-code="selectedMachineCode || selectedMachine?.code"
             :accent-color="uiConfig.warnaAksen"
+            :screen-prefix="uiConfig.templateUrl"
+            :screen-reload-key="screenReloadKey"
             :model-type="model3dType"
             :initial-stickers="stickers"
             class="size-full"
           />
         </div>
 
-        <!-- 2D Screen UI Editor View -->
-        <template v-if="previewMode === 'screen'">
-          <div class="relative z-10 my-auto flex size-full items-center justify-center p-8 overflow-hidden">
+        <!-- 2D Screen UI Kiosk Embed (lazy-mounted once, preserved with v-show across 3D tab switches) -->
+        <template v-if="hasOpenedScreen">
+          <div
+            v-show="previewMode === 'screen'"
+            class="relative z-10 my-auto flex size-full items-center justify-center p-8 pt-20 pb-16 overflow-hidden"
+          >
             <LivePreviewMachineMockup
               :config="uiConfig"
               :physical-config="physicalConfig"
               :machine-name="selectedMachine?.name"
-              :machine-code="selectedMachine?.code"
+              :machine-code="selectedMachineCode || selectedMachine?.code"
               :scale="effectiveScale"
             />
           </div>
 
           <!-- View Controls (Figma: 1097:12336 at bottom-right) -->
-          <div class="absolute bottom-8 right-8 z-20">
+          <div v-show="previewMode === 'screen'" class="absolute bottom-8 right-8 z-20">
             <LivePreviewControls
               :scale="scale"
               :is-fullscreen="true"
@@ -596,27 +612,27 @@ onUnmounted(() => {
                 {{ backendTypeMachine }}
               </span>
             </div>
-
-            <!-- View Mode Switcher Pill (Model 3D vs Layar UI Mockup) -->
-            <div class="flex items-center gap-1 rounded-full border border-white/70 bg-white/95 p-1 shadow-xs backdrop-blur-md">
-              <button
-                type="button"
-                class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
-                :class="previewMode === '3d' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
-                @click="previewMode = '3d'"
-              >
-                <span>Model 3D</span>
-              </button>
-              <button
-                type="button"
-                class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
-                :class="previewMode === 'screen' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
-                @click="previewMode = 'screen'"
-              >
-                <span>Layar UI Mockup</span>
-              </button>
-            </div>
           </div>
+        </div>
+
+        <!-- Centered Fixed View Mode Switcher Pill (Model 3D vs Layar UI Kiosk) -->
+        <div class="pointer-events-auto absolute top-[68px] left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 rounded-full border border-white/70 bg-white/95 p-1 shadow-xs backdrop-blur-md whitespace-nowrap">
+          <button
+            type="button"
+            class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
+            :class="previewMode === '3d' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
+            @click="previewMode = '3d'"
+          >
+            <span>Model 3D</span>
+          </button>
+          <button
+            type="button"
+            class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
+            :class="previewMode === 'screen' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
+            @click="previewMode = 'screen'"
+          >
+            <span>Layar UI Kiosk</span>
+          </button>
         </div>
 
         <!-- 3D Vending Canvas View (v-show preserves WebGL scene & textures across mode switches) -->
@@ -624,28 +640,36 @@ onUnmounted(() => {
           <VendingMachine3DViewer
             ref="viewer3DRef"
             :machine-name="selectedMachine?.name"
-            :machine-code="selectedMachine?.code"
+            :machine-code="selectedMachineCode || selectedMachine?.code"
             :accent-color="uiConfig.warnaAksen"
+            :screen-prefix="uiConfig.templateUrl"
+            :screen-reload-key="screenReloadKey"
             :model-type="model3dType"
             :initial-stickers="stickers"
             class="size-full"
           />
         </div>
 
-        <!-- 2D Screen UI Editor View -->
-        <template v-if="previewMode === 'screen'">
-          <div class="relative z-10 flex size-full items-center justify-center py-4">
+        <!-- 2D Screen UI Kiosk Embed (lazy-mounted once, preserved with v-show across 3D tab switches) -->
+        <template v-if="hasOpenedScreen">
+          <div
+            v-show="previewMode === 'screen'"
+            class="relative z-10 flex size-full items-center justify-center pt-28 pb-14"
+          >
             <LivePreviewMachineMockup
               :config="uiConfig"
               :physical-config="physicalConfig"
               :machine-name="selectedMachine?.name"
-              :machine-code="selectedMachine?.code"
+              :machine-code="selectedMachineCode || selectedMachine?.code"
               :scale="effectiveScale"
             />
           </div>
 
           <!-- Floating Bottom Left: Status Label (Figma: 1097:21749) -->
-          <div class="absolute bottom-8 left-8 z-20 flex max-w-[calc(50%-180px)] items-center gap-2 rounded-full border border-white/60 bg-white/80 px-4 py-2 shadow-sm backdrop-blur-md">
+          <div
+            v-show="previewMode === 'screen'"
+            class="absolute bottom-8 left-8 z-20 flex max-w-[calc(50%-180px)] items-center gap-2 rounded-full border border-white/60 bg-white/80 px-4 py-2 shadow-sm backdrop-blur-md"
+          >
             <span class="relative flex size-2 shrink-0">
               <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span class="relative inline-flex size-2 rounded-full bg-emerald-500" />
@@ -662,7 +686,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Floating Bottom Right: View Controls (Figma: 1097:21744) -->
-          <div class="absolute bottom-8 right-8 z-20">
+          <div v-show="previewMode === 'screen'" class="absolute bottom-8 right-8 z-20">
             <LivePreviewControls
               :scale="scale"
               :is-fullscreen="false"
