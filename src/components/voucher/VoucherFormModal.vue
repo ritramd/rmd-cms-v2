@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { MineClient, NewVoucherPayload, VoucherDiscountType } from '@/types/salesVoucher'
 import { fromDateTimeInput } from '@/utils/format'
 
@@ -90,10 +91,10 @@ const errorText = 'text-xs text-danger-strong'
     <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <label v-if="clients.length" class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Owner / Client *</span>
-        <select v-model="ownerId" :class="input(!!errors.owner)">
+        <AppSelect v-model="ownerId" :class="input(!!errors.owner)">
           <option :value="0" disabled>Pilih client</option>
           <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }}</option>
-        </select>
+        </AppSelect>
         <span v-if="tried && errors.owner" :class="errorText">{{ errors.owner }}</span>
       </label>
       <label class="flex flex-col gap-1">
@@ -103,10 +104,10 @@ const errorText = 'text-xs text-danger-strong'
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="flex flex-col gap-1">
           <span :class="fieldLabelClass">Tipe Diskon</span>
-          <select v-model="discountType" :class="input()">
+          <AppSelect v-model="discountType" :class="input()">
             <option value="fixed_amount">Nominal (Rp)</option>
             <option value="percentage">Persen (%)</option>
-          </select>
+          </AppSelect>
         </label>
         <label class="flex flex-col gap-1">
           <span :class="fieldLabelClass">Nilai Diskon *</span>

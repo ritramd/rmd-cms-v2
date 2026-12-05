@@ -2,6 +2,7 @@
 // Mirrored from legacy rmd-cms (types/tutorial.d.ts, troubleshoot.d.ts, faq.d.ts).
 
 export type GuideType = 'tutorial' | 'troubleshoot'
+export type GuideCategoryFilter = 'all' | GuideType
 
 export interface Tutorial {
   id: number
@@ -42,9 +43,15 @@ export interface FaqItem {
   updated_at?: string
 }
 
+export interface FaqPayload {
+  question: string
+  answer: string
+  status: 'publish' | 'draft'
+}
+
 export interface GuideQuery {
   search?: string
-  type?: 'all' | GuideType
+  type?: GuideCategoryFilter
   page?: number
   perPage?: number
 }

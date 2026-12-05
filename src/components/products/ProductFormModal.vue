@@ -3,8 +3,8 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import uploadIcon from '@/assets/form/upload.svg'
 import AppButton from '@/components/ui/AppButton.vue'
-import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import { storageUrl } from '@/config/env'
 import { ApiError } from '@/services/api'
 import { canEditInternalName, saveProduct } from '@/services/products'
@@ -141,17 +141,13 @@ const labelClass = fieldLabelClass
       <div class="flex flex-col gap-6">
         <label class="flex flex-col gap-1">
           <span :class="labelClass">Pilih Kategori</span>
-          <span class="relative">
-            <select
-              v-model="form.categoryId"
-              class="appearance-none pr-10"
-              :class="[fieldClass, fieldState(invalid('categoryId'))]"
-            >
-              <option :value="null" disabled>Pilih Kategori</option>
-              <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.category }}</option>
-            </select>
-            <AppIcon name="line-select-chevron" class="pointer-events-none absolute top-1/2 right-[13px] -translate-y-1/2" />
-          </span>
+          <AppSelect
+            v-model="form.categoryId"
+            :class="[fieldClass, fieldState(invalid('categoryId'))]"
+          >
+            <option :value="null" disabled>Pilih Kategori</option>
+            <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.category }}</option>
+          </AppSelect>
         </label>
 
         <label class="flex flex-col gap-1">

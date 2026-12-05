@@ -2,8 +2,8 @@
 // Mirrored from legacy rmd-cms (pages/tutorial/index.vue, pages/faq/index.vue).
 
 import { storageUrl } from '@/config/env'
-import { apiDelete, apiGet, apiSendForm } from './api'
-import type { FaqItem, GuideItem, GuideType, Troubleshoot, Tutorial } from '@/types/support'
+import { apiDelete, apiGet, apiSendForm, apiSendJson } from './api'
+import type { FaqItem, FaqPayload, GuideItem, GuideType, Troubleshoot, Tutorial } from '@/types/support'
 
 interface JsonApiResponse<T> {
   code?: number
@@ -42,12 +42,17 @@ export async function fetchTroubleshoots(): Promise<Troubleshoot[]> {
 
 /**
  * Fetches both tutorials and troubleshoot guides into a unified list.
+ * If both requests fail, throws the first error so the page can show a retry state.
  */
 export async function fetchGuides(): Promise<GuideItem[]> {
-  const [tutorials, troubleshoots] = await Promise.all([
-    fetchTutorials().catch(() => [] as Tutorial[]),
-    fetchTroubleshoots().catch(() => [] as Troubleshoot[]),
-  ])
+  const [tutorialsResult, troubleshootsResult] = await Promise.allSettled([fetchTutorials(), fetchTroubleshoots()])
+
+  if (tutorialsResult.status === 'rejected' && troubleshootsResult.status === 'rejected') {
+    throw tutorialsResult.reason
+  }
+
+  const tutorials = tutorialsResult.status === 'fulfilled' ? tutorialsResult.value : []
+  const troubleshoots = troubleshootsResult.status === 'fulfilled' ? troubleshootsResult.value : []
 
   return [
     ...tutorials.map((t) => ({ ...t, type: 'tutorial' as const })),
@@ -108,4 +113,27 @@ export async function fetchFaqs(): Promise<FaqItem[]> {
   const resp = await apiGet<JsonApiResponse<FaqItem[]> | FaqItem[]>('/faq')
   if (Array.isArray(resp)) return resp
   return resp?.data ?? []
+}
+
+/**
+ * Creates a new FAQ entry (Super Admin).
+ */
+export async function createFaq(payload: FaqPayload): Promise<FaqItem> {
+  const resp = await apiSendJson<JsonApiResponse<FaqItem>>('/faq', 'POST', payload)
+  return resp.data
+}
+
+/**
+ * Updates an existing FAQ entry (Super Admin).
+ */
+export async function updateFaq(id: number, payload: FaqPayload): Promise<FaqItem> {
+  const resp = await apiSendJson<JsonApiResponse<FaqItem>>(`/faq/${id}`, 'PUT', payload)
+  return resp.data
+}
+
+/**
+ * Deletes an FAQ entry (Super Admin).
+ */
+export async function deleteFaq(id: number): Promise<void> {
+  await apiDelete(`/faq/${id}`)
 }

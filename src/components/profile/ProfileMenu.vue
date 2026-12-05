@@ -32,7 +32,6 @@ const user = getSession()
 
 // Computed display labels
 const displayName = computed(() => props.name || user?.name || 'Admin')
-const userRole = computed(() => user?.subRole || user?.name || 'Master Account')
 const packageName = computed(() => user?.package || 'PRO')
 const formattedEndDate = computed(() => formatSubscriptionDate(user?.subscription_end_date))
 
@@ -128,15 +127,7 @@ onBeforeUnmount(() => {
         :class="align === 'right' ? 'right-0' : 'left-0'"
         role="menu"
       >
-        <!-- 1. Header: SubRole / Role -->
-        <div class="text-sm font-medium text-ink-muted">
-          {{ userRole }}
-        </div>
-
-        <!-- Divider -->
-        <div class="my-3 h-px w-full bg-line-soft" />
-
-        <!-- 2. Ganti Password -->
+        <!-- 1. Ganti Password -->
         <button
           type="button"
           class="flex w-full items-center justify-between py-1 text-left text-sm font-bold text-ink-strong transition hover:text-primary cursor-pointer"

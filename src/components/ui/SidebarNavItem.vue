@@ -30,6 +30,6 @@ defineProps<{
         :class="active ? 'visible' : 'invisible group-hover:visible'"
       />
     </span>
-    <span class="truncate">{{ label }}</span>
+    <span class="min-w-0 leading-snug break-words">{{ label }}</span>
   </component>
 </template>

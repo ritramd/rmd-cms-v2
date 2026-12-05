@@ -26,7 +26,7 @@ const failure = ref<string | null>(null)
 
 <template>
   <DashboardLayout title="Technical Support" subtitle="Catat masalah mesin dan penanganannya.">
-    <section class="max-w-2xl rounded-2xl bg-surface p-8 shadow-card">
+    <section class="max-w-2xl rounded-2xl bg-surface p-6 shadow-card">
       <p v-if="options.loading.value" class="py-8 text-center text-sm text-ink-muted">Memuat…</p>
       <div v-else-if="options.error.value" class="flex flex-col items-center gap-3 py-8">
         <p class="text-sm font-medium text-danger-strong">{{ options.error.value }}</p>

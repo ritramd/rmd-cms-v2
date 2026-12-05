@@ -4,9 +4,16 @@ import avatarPlaceholder from '@/assets/demo/avatar-admin.png'
 import ProfileMenu from '@/components/profile/ProfileMenu.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 
-defineProps<{
-  saving?: boolean
-}>()
+withDefaults(
+  defineProps<{
+    saving?: boolean
+    hasUnsavedChanges?: boolean
+  }>(),
+  {
+    saving: false,
+    hasUnsavedChanges: false,
+  },
+)
 
 const emit = defineEmits<{
   exitFullscreen: []
@@ -71,11 +78,19 @@ const emit = defineEmits<{
         </router-link>
       </nav>
 
-      <div class="flex items-center gap-4 shrink-0">
+      <div class="flex items-center gap-3 shrink-0">
+        <span
+          v-if="hasUnsavedChanges"
+          class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 whitespace-nowrap"
+        >
+          <span class="size-1.5 rounded-full bg-amber-500" />
+          Mode Draft
+        </span>
         <button
           type="button"
-          class="flex h-9 shrink-0 items-center justify-center rounded-2xl bg-[#5f93ec] px-4 text-sm font-bold text-white shadow-[0_1px_2px_rgba(59,130,246,0.2)] transition hover:bg-[#4d82dc] active:scale-95 cursor-pointer disabled:opacity-60 whitespace-nowrap"
-          :disabled="saving"
+          class="flex h-9 shrink-0 items-center justify-center rounded-2xl bg-[#5f93ec] px-4 text-sm font-bold text-white shadow-[0_1px_2px_rgba(59,130,246,0.2)] transition hover:bg-[#4d82dc] active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+          :disabled="saving || !hasUnsavedChanges"
+          :title="hasUnsavedChanges ? 'Simpan & terapkan perubahan draft' : 'Tidak ada perubahan draft untuk disimpan'"
           @click="emit('save')"
         >
           <span>{{ saving ? 'Menyimpan...' : 'Simpan Perubahan' }}</span>

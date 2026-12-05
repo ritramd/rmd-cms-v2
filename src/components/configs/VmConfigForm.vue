@@ -7,6 +7,7 @@ import ConfigField from '@/components/configs/ConfigField.vue'
 import ConfigToggleRow from '@/components/configs/ConfigToggleRow.vue'
 import { JOURNEY_OPTIONS, MODULE_OPTIONS, QR_PROVIDER_OPTIONS, TEMPLATE_OPTIONS } from '@/components/configs/options'
 import { fieldClass, fieldStateClass } from '@/components/products/formStyles'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { ConfigErrors, VmConfigForm } from '@/types/vmConfig'
 
 const props = defineProps<{
@@ -63,16 +64,16 @@ const field = (name: keyof VmConfigForm) => [fieldClass, fieldStateClass(!!props
       <h3 class="text-xs font-bold tracking-[1.2px] text-ink-subtle uppercase">Tampilan & Alur Belanja</h3>
       <div class="grid gap-4 sm:grid-cols-2">
         <ConfigField label="Alur Belanja" :error="errors.journey">
-          <select v-model="form.journey" :class="field('journey')">
+          <AppSelect v-model="form.journey" :class="field('journey')">
             <option value="" disabled>Pilih alur belanja</option>
             <option v-for="o in journeyOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
-          </select>
+          </AppSelect>
         </ConfigField>
         <ConfigField label="Modul" :error="errors.module">
-          <select v-model="form.module" :class="field('module')">
+          <AppSelect v-model="form.module" :class="field('module')">
             <option value="" disabled>Pilih modul</option>
             <option v-for="o in MODULE_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
-          </select>
+          </AppSelect>
         </ConfigField>
         <ConfigField label="Template" :error="errors.prefixUrl" class="sm:col-span-2">
           <input

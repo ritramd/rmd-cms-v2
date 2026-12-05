@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Figma: 5.1-D-Daftar Vending (1097:20872). Figma's "+ Tambah Mesin" is left out: adding machines is
 // admin-only (v1 "Tambah Vending" shows for ops/dev only), not for clients.
-import AppButton from '@/components/ui/AppButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
 
@@ -14,13 +13,12 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:selectedMachine': [value: string]
   'update:search': [value: string]
-  select: []
 }>()
 </script>
 
 <template>
   <div class="flex flex-wrap items-center justify-between gap-4">
-    <!-- Left filter controls: machine selector dropdown & Pilih button -->
+    <!-- Left filter controls: machine selector dropdown -->
     <div class="flex flex-wrap items-center gap-3">
       <div class="relative min-w-[220px]">
         <select
@@ -37,10 +35,6 @@ const emit = defineEmits<{
           <AppIcon name="line-chevron-down" class="size-4" />
         </span>
       </div>
-
-      <AppButton variant="secondary" @click="emit('select')">
-        Pilih
-      </AppButton>
     </div>
 
     <!-- Right controls: search input -->

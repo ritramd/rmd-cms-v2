@@ -1,0 +1,88 @@
+<script setup lang="ts">
+// Accordion list for FAQ items (v1 pages/faq/index.vue) with Super Admin status pill and edit/delete actions.
+import AppIcon from '@/components/ui/AppIcon.vue'
+import type { FaqItem } from '@/types/support'
+import { sanitizeHtml } from '@/utils/html'
+
+defineProps<{
+  items: FaqItem[]
+  openIds: Set<number>
+  isAdmin?: boolean
+}>()
+
+const emit = defineEmits<{
+  toggle: [id: number]
+  edit: [item: FaqItem]
+  delete: [item: FaqItem]
+}>()
+
+const actionClass =
+  'flex size-8 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary'
+</script>
+
+<template>
+  <div class="flex flex-col gap-3">
+    <div
+      v-for="item in items"
+      :key="item.id"
+      class="rounded-2xl border border-line-soft bg-surface shadow-card transition"
+    >
+      <div class="flex items-center justify-between gap-4 p-5">
+        <button
+          type="button"
+          class="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded-lg"
+          :aria-expanded="openIds.has(item.id)"
+          @click="emit('toggle', item.id)"
+        >
+          <span class="min-w-0 flex-1 text-base font-bold text-ink-strong">{{ item.question }}</span>
+          <span
+            v-if="isAdmin"
+            class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold"
+            :class="
+              item.status === 'publish'
+                ? 'bg-success-soft text-success-strong'
+                : 'bg-surface-muted text-ink-muted'
+            "
+          >
+            {{ item.status === 'publish' ? 'Publish' : 'Draft' }}
+          </span>
+          <span
+            class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted transition-transform duration-200"
+            :class="openIds.has(item.id) ? 'rotate-180' : ''"
+          >
+            <AppIcon name="chevron-expand" class="size-4" />
+          </span>
+        </button>
+
+        <div v-if="isAdmin" class="flex shrink-0 items-center gap-1 border-l border-line-soft pl-3">
+          <button
+            type="button"
+            :class="actionClass"
+            class="text-ink-muted hover:bg-surface-muted hover:text-primary"
+            :aria-label="`Edit ${item.question}`"
+            title="Ubah FAQ"
+            @click.stop="emit('edit', item)"
+          >
+            <AppIcon name="line-pencil" class="size-4" />
+          </button>
+          <button
+            type="button"
+            :class="actionClass"
+            class="text-danger-strong hover:bg-danger-soft"
+            :aria-label="`Hapus ${item.question}`"
+            title="Hapus FAQ"
+            @click.stop="emit('delete', item)"
+          >
+            <AppIcon name="line-trash" class="size-4" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        v-if="openIds.has(item.id)"
+        class="border-t border-line-soft px-5 pt-3 pb-5 text-sm leading-relaxed text-ink [&_a]:text-link [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5"
+        v-html="sanitizeHtml(item.answer)"
+      />
+    </div>
+  </div>
+</template>

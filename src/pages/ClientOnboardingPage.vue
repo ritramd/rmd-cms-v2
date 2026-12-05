@@ -7,6 +7,7 @@ import VmConfigForm from '@/components/configs/VmConfigForm.vue'
 import NewVendingForm from '@/components/kelola-vending/NewVendingForm.vue'
 import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
@@ -121,10 +122,10 @@ const input = (invalid?: string) => [fieldClass, fieldStateClass(!!invalid), 'h-
           </label>
           <label class="flex flex-col gap-1">
             <span :class="fieldLabelClass">Paket *</span>
-            <select v-model="pkg" :class="input(userErrors.pkg)">
+            <AppSelect v-model="pkg" :class="input(userErrors.pkg)">
               <option value="" disabled>Pilih paket</option>
               <option v-for="p in PACKAGES" :key="p" :value="p">{{ p }}</option>
-            </select>
+            </AppSelect>
             <span v-if="userErrors.pkg" class="text-xs text-danger-strong">{{ userErrors.pkg }}</span>
           </label>
         </div>

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-// Figma: 10.1-D-Vending Sales (1097:27375) - Tutorial & Troubleshoot (Pure Figma)
-// Legacy parity: rmd-cms/pages/tutorial/index.vue
+// Figma: 10.1-D-Vending Sales (1097:27375) - Tutorial & Troubleshoot
+// Legacy parity: rmd-cms/pages/tutorial/index.vue, components/bantuan/tutorial.vue & troubleshoot.vue
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import TutorialFormModal from '@/components/support/TutorialFormModal.vue'
+import TutorialTable from '@/components/support/TutorialTable.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
-import TutorialFormModal from '@/components/support/TutorialFormModal.vue'
-import TutorialTable from '@/components/support/TutorialTable.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
@@ -20,7 +20,13 @@ import {
   updateTroubleshoot,
   updateTutorial,
 } from '@/services/support'
-import type { GuideItem, GuideType } from '@/types/support'
+import type { GuideCategoryFilter, GuideItem, GuideType } from '@/types/support'
+
+const CATEGORIES: { value: GuideCategoryFilter; label: string }[] = [
+  { value: 'all', label: 'Semua' },
+  { value: 'tutorial', label: 'Tutorial' },
+  { value: 'troubleshoot', label: 'Troubleshoot' },
+]
 
 const route = useRoute()
 const router = useRouter()
@@ -29,8 +35,11 @@ const router = useRouter()
 const user = getSession()
 const isAdmin = computed(() => user?.role_id === 1)
 
+const initialType = route.query.type === 'tutorial' || route.query.type === 'troubleshoot' ? route.query.type : 'all'
+
 // Reactive filters & pagination
-const search = ref((route.query.search as string) || '')
+const search = ref(typeof route.query.search === 'string' ? route.query.search : '')
+const typeFilter = ref<GuideCategoryFilter>(initialType)
 const page = ref(Number(route.query.page) || 1)
 const perPage = ref(Number(route.query.itemPerPage) || 10)
 
@@ -80,9 +89,12 @@ async function loadData() {
   }
 }
 
-// Filtered items (all guides searchable via "Cari panduan apa")
 const filteredGuides = computed(() => {
   let list = guides.value
+
+  if (typeFilter.value !== 'all') {
+    list = list.filter((g) => g.type === typeFilter.value)
+  }
 
   if (search.value.trim()) {
     const q = search.value.toLowerCase().trim()
@@ -92,26 +104,34 @@ const filteredGuides = computed(() => {
   return list
 })
 
-// Client paginated items
 const paginatedItems = computed(() => {
   const start = (page.value - 1) * perPage.value
   return filteredGuides.value.slice(start, start + perPage.value)
 })
 
-// Sync query string to URL
-watch([search, page, perPage], () => {
+const defaultModalType = computed<GuideType>(() => (typeFilter.value === 'troubleshoot' ? 'troubleshoot' : 'tutorial'))
+
+watch([search, typeFilter, page, perPage], () => {
   const query: Record<string, string> = {}
   if (search.value.trim()) query.search = search.value.trim()
+  if (typeFilter.value !== 'all') query.type = typeFilter.value
   if (page.value > 1) query.page = String(page.value)
   if (perPage.value !== 10) query.itemPerPage = String(perPage.value)
 
-  router.replace({ query })
+  void router.replace({ query })
 })
 
-// Reset page when search changes
-watch(search, () => {
+watch([search, typeFilter, perPage], () => {
   page.value = 1
 })
+
+watch(
+  () => filteredGuides.value.length,
+  (len) => {
+    const maxPage = Math.max(1, Math.ceil(len / perPage.value))
+    if (page.value > maxPage) page.value = maxPage
+  },
+)
 
 // Admin Modal Handlers
 function onOpenAddModal() {
@@ -145,7 +165,6 @@ async function handleFormSubmit(payload: {
     }
 
     if (payload.id) {
-      // Update
       if (payload.type === 'tutorial') {
         await updateTutorial(payload.id, formData)
       } else {
@@ -153,7 +172,6 @@ async function handleFormSubmit(payload: {
       }
       showToast('Data panduan berhasil diperbarui!')
     } else {
-      // Create
       if (payload.type === 'tutorial') {
         await createTutorial(formData)
       } else {
@@ -205,9 +223,11 @@ onMounted(loadData)
 </script>
 
 <template>
-  <DashboardLayout title="Tutorial & Troubleshoot">
-    <!-- Figma Subheader: Search Guide Input (1097:27493 - 480px width) -->
-    <div class="flex items-center">
+  <DashboardLayout
+    title="Tutorial & Troubleshoot"
+    subtitle="Tata Cara Penggunaan Cloud Management System & Troubleshoot Vending Machine Smartven"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-4">
       <div class="relative w-full max-w-[480px]">
         <input
           v-model="search"
@@ -219,36 +239,55 @@ onMounted(loadData)
           <AppIcon name="search" class="size-4.5 text-ink-placeholder" />
         </div>
       </div>
+
+      <div role="tablist" aria-label="Kategori panduan" class="flex flex-wrap gap-2">
+        <button
+          v-for="cat in CATEGORIES"
+          :key="cat.value"
+          type="button"
+          role="tab"
+          :aria-selected="typeFilter === cat.value"
+          class="rounded-xl px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          :class="
+            typeFilter === cat.value
+              ? 'bg-primary font-bold text-white shadow-primary'
+              : 'bg-surface font-medium text-ink shadow-card hover:bg-surface-muted'
+          "
+          @click="typeFilter = cat.value"
+        >
+          {{ cat.label }}
+        </button>
+      </div>
     </div>
 
-    <!-- Domain Table Component (Figma 1097:27510) -->
     <TutorialTable
       v-model:page="page"
       v-model:per-page="perPage"
       :items="paginatedItems"
       :total-items="filteredGuides.length"
       :loading="loading"
+      :error="error"
       :is-admin="isAdmin"
       @add="onOpenAddModal"
       @edit="onOpenEditModal"
       @delete="onConfirmDelete"
+      @retry="loadData"
     />
 
-    <!-- Admin Form Modal for Add/Edit -->
     <TutorialFormModal
       :open="formModalOpen"
       :guide="selectedGuide"
+      :default-type="defaultModalType"
       :busy="formBusy"
       :error="formError"
       @close="formModalOpen = false"
       @submit="handleFormSubmit"
     />
 
-    <!-- Admin Confirm Delete Dialog -->
     <ConfirmDialog
       :open="deleteDialogOpen"
-      title="Hapus Panduan?"
-      :message="`Apakah kamu yakin ingin menghapus data panduan '${guideToDelete?.title}'?`"
+      :title="guideToDelete?.type === 'troubleshoot' ? 'Hapus Troubleshoot?' : 'Hapus Tutorial?'"
+      :message="`Apakah kamu yakin ingin menghapus data panduan '${guideToDelete?.title ?? ''}'?`"
       confirm-label="Hapus"
       cancel-label="Batal"
       :busy="deleteBusy"
@@ -257,7 +296,6 @@ onMounted(loadData)
       @close="deleteDialogOpen = false"
     />
 
-    <!-- User Feedback Toast -->
     <AppToast v-model="toastMessage" :variant="toastVariant" />
   </DashboardLayout>
 </template>

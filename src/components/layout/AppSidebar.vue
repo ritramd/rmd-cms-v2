@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Figma: aside.w-20 (1097:42242) and Live Preview header (1097:21688 / 1097:21476)
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import SidebarNavGroup from '@/components/layout/SidebarNavGroup.vue'
@@ -8,14 +8,26 @@ import SidebarSubGroup from '@/components/layout/SidebarSubGroup.vue'
 import SidebarNavItem from '@/components/ui/SidebarNavItem.vue'
 import SidebarSubItem from '@/components/ui/SidebarSubItem.vue'
 import { useOnboarding } from '@/composables/useOnboarding'
+import { useSidebarState } from '@/composables/useSidebarState'
 import { isNavGroup, isNavSubGroup, navGroupLinks, visibleNavigation, type NavGroup, type NavSubGroup } from '@/config/navigation'
 import { getSession } from '@/services/auth'
+
+const props = withDefaults(
+  defineProps<{
+    persist?: boolean
+  }>(),
+  {
+    persist: true,
+  },
+)
 
 const route = useRoute()
 const router = useRouter()
 const { currentStep } = useOnboarding()
 
 const user = getSession()
+const { openGroups, savedScrollTop, saveScrollTop, flush } = useSidebarState(user?.id ?? null, props.persist)
+const navRef = ref<HTMLElement | null>(null)
 /** Links and groups with a `visible` rule the user doesn't meet are left out. */
 const entries = visibleNavigation(user)
 
@@ -68,26 +80,22 @@ function hasActiveLink(links: { to: string }[]) {
   return links.some((c) => isActive(c.to))
 }
 
-// Groups (and their sub groups) start expanded when one of their pages is open.
-const openGroups = ref<Record<string, boolean>>(
-  Object.fromEntries(
-    navGroups.map((group) => [
-      group.label,
-      hasActiveLink(navGroupLinks(group)) || (group.label === 'Kelola Vending' && route.path === '/live-preview'),
-    ]),
-  ),
-)
-
+// Groups (and their sub groups) start expanded when one of their pages is open, while keeping persisted toggle state.
 watch(
   activePath,
   () => {
     navGroups.forEach((group) => {
-      if (hasActiveLink(navGroupLinks(group))) {
+      if (hasActiveLink(navGroupLinks(group)) || (group.label === 'Kelola Vending' && route.path === '/live-preview')) {
         openGroups.value[group.label] = true
+      } else if (openGroups.value[group.label] === undefined) {
+        openGroups.value[group.label] = false
       }
       group.children.filter(isNavSubGroup).forEach((sub) => {
+        const key = subGroupKey(group, sub)
         if (hasActiveLink(sub.children)) {
-          openGroups.value[subGroupKey(group, sub)] = true
+          openGroups.value[key] = true
+        } else if (openGroups.value[key] === undefined) {
+          openGroups.value[key] = false
         }
       })
     })
@@ -104,6 +112,43 @@ watch(
   },
   { immediate: true },
 )
+
+function handleNavScroll() {
+  const el = navRef.value
+  // Avoid overwriting saved scroll when the sidebar is hidden (e.g. mobile lg:flex breakpoint).
+  if (!el || el.clientHeight === 0) return
+  saveScrollTop(el.scrollTop)
+}
+
+function flushScrollState() {
+  const el = navRef.value
+  if (el && el.clientHeight > 0 && (el.scrollTop > 0 || savedScrollTop.value !== null)) {
+    saveScrollTop(el.scrollTop)
+  }
+  flush()
+}
+
+onMounted(() => {
+  const el = navRef.value
+  if (el) {
+    if (savedScrollTop.value !== null) {
+      el.scrollTop = savedScrollTop.value
+    } else {
+      const activeEl = el.querySelector<HTMLElement>('[aria-current="page"]')
+      activeEl?.scrollIntoView({ block: 'nearest' })
+    }
+  }
+  if (props.persist && typeof window !== 'undefined') {
+    window.addEventListener('pagehide', flushScrollState)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (props.persist && typeof window !== 'undefined') {
+    window.removeEventListener('pagehide', flushScrollState)
+  }
+  flushScrollState()
+})
 </script>
 
 <template>
@@ -139,7 +184,7 @@ watch(
       <span class="text-xl font-bold text-ink-strong">Smartven</span>
     </div>
 
-    <nav class="flex flex-1 flex-col gap-1 overflow-y-auto px-4 pt-6 pb-6" aria-label="Menu utama">
+    <nav ref="navRef" class="flex flex-1 flex-col gap-1 overflow-y-auto px-4 pt-6 pb-6" aria-label="Menu utama" @scroll="handleNavScroll">
       <template v-for="(entry, i) in entries" :key="i">
         <hr v-if="entry === 'divider'" class="border-line-soft" />
         <SidebarNavGroup

@@ -1,14 +1,20 @@
 <script setup lang="ts">
-// Figma & Legacy parity: rmd-cms/pages/faq/index.vue
-// Frequently Asked Questions
+// Legacy parity: rmd-cms/pages/faq/index.vue
+// Frequently Asked Questions with Super Admin CRUD (role_id === 1).
 import { computed, onMounted, ref } from 'vue'
+import FaqAccordionList from '@/components/support/FaqAccordionList.vue'
+import FaqFormModal from '@/components/support/FaqFormModal.vue'
 import AppButton from '@/components/ui/AppButton.vue'
-import AppIcon from '@/components/ui/AppIcon.vue'
+import AppToast from '@/components/ui/AppToast.vue'
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
-import { fetchFaqs } from '@/services/support'
-import type { FaqItem } from '@/types/support'
-import { sanitizeHtml } from '@/utils/html'
+import { getSession } from '@/services/auth'
+import { createFaq, deleteFaq, fetchFaqs, updateFaq } from '@/services/support'
+import type { FaqItem, FaqPayload } from '@/types/support'
+
+const user = getSession()
+const isAdmin = computed(() => user?.role_id === 1)
 
 const search = ref('')
 const loading = ref(false)
@@ -16,15 +22,42 @@ const error = ref<string | null>(null)
 const faqs = ref<FaqItem[]>([])
 const openIds = ref<Set<number>>(new Set())
 
+// Toast state
+const toastMessage = ref<string | null>(null)
+const toastVariant = ref<'success' | 'error'>('success')
+
+function showToast(message: string, variant: 'success' | 'error' = 'success') {
+  toastMessage.value = message
+  toastVariant.value = variant
+}
+
+// Form modal state (Admin)
+const formModalOpen = ref(false)
+const selectedFaq = ref<FaqItem | null>(null)
+const formBusy = ref(false)
+const formError = ref<string | null>(null)
+
+// Delete dialog state (Admin)
+const deleteDialogOpen = ref(false)
+const faqToDelete = ref<FaqItem | null>(null)
+const deleteBusy = ref(false)
+const deleteError = ref<string | null>(null)
+
+let requestId = 0
+
 async function loadData() {
+  const id = ++requestId
   loading.value = true
   error.value = null
   try {
-    faqs.value = await fetchFaqs()
+    const list = await fetchFaqs()
+    if (id !== requestId) return
+    faqs.value = list
   } catch (err) {
+    if (id !== requestId) return
     error.value = err instanceof ApiError || err instanceof Error ? err.message : 'Gagal memuat FAQ.'
   } finally {
-    loading.value = false
+    if (id === requestId) loading.value = false
   }
 }
 
@@ -44,6 +77,66 @@ const filteredFaqs = computed(() => {
   )
 })
 
+function onOpenAddModal() {
+  selectedFaq.value = null
+  formError.value = null
+  formModalOpen.value = true
+}
+
+function onOpenEditModal(item: FaqItem) {
+  selectedFaq.value = item
+  formError.value = null
+  formModalOpen.value = true
+}
+
+async function handleFormSubmit(payload: { id?: number } & FaqPayload) {
+  formBusy.value = true
+  formError.value = null
+  try {
+    const body: FaqPayload = {
+      question: payload.question,
+      answer: payload.answer,
+      status: payload.status,
+    }
+    if (payload.id) {
+      await updateFaq(payload.id, body)
+      showToast('FAQ berhasil diperbarui!')
+    } else {
+      await createFaq(body)
+      showToast('FAQ berhasil ditambahkan!')
+    }
+    formModalOpen.value = false
+    await loadData()
+  } catch (err) {
+    formError.value = err instanceof ApiError || err instanceof Error ? err.message : 'Gagal menyimpan FAQ.'
+  } finally {
+    formBusy.value = false
+  }
+}
+
+function onConfirmDelete(item: FaqItem) {
+  faqToDelete.value = item
+  deleteError.value = null
+  deleteDialogOpen.value = true
+}
+
+async function executeDelete() {
+  if (!faqToDelete.value) return
+  deleteBusy.value = true
+  deleteError.value = null
+  try {
+    await deleteFaq(faqToDelete.value.id)
+    showToast('FAQ berhasil dihapus!')
+    deleteDialogOpen.value = false
+    faqToDelete.value = null
+    await loadData()
+  } catch (err) {
+    deleteError.value = err instanceof ApiError || err instanceof Error ? err.message : 'Gagal menghapus FAQ.'
+  } finally {
+    deleteBusy.value = false
+  }
+}
+
 onMounted(loadData)
 </script>
 
@@ -51,9 +144,15 @@ onMounted(loadData)
   <DashboardLayout
     v-model:search="search"
     title="FAQ"
-    subtitle="Pertanyaan yang Sering Diajukan Seputar Layanan Smartven"
+    subtitle="Temukan berbagai topik dan pertanyaan seputar pengoperasian CMS Smartven."
   >
     <div class="flex flex-col gap-6">
+      <div v-if="isAdmin" class="flex justify-end">
+        <AppButton variant="primary" icon="add" @click="onOpenAddModal">
+          Tambah FAQ
+        </AppButton>
+      </div>
+
       <!-- Loading State -->
       <div v-if="loading" class="flex min-h-[300px] items-center justify-center rounded-2xl bg-surface p-8 shadow-card">
         <p class="text-sm text-ink-muted">Memuat FAQ…</p>
@@ -71,34 +170,38 @@ onMounted(loadData)
         <p class="text-sm text-ink-muted">Tidak ada pertanyaan yang sesuai dengan pencarian Anda.</p>
       </div>
 
-      <!-- Accordion list -->
-      <div v-else class="flex flex-col gap-3">
-        <div
-          v-for="item in filteredFaqs"
-          :key="item.id"
-          class="rounded-2xl border border-line-soft bg-surface shadow-card transition"
-        >
-          <button
-            type="button"
-            class="flex w-full items-center justify-between gap-4 p-5 text-left cursor-pointer"
-            @click="toggleFaq(item.id)"
-          >
-            <span class="text-base font-bold text-ink-strong">{{ item.question }}</span>
-            <span
-              class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted transition-transform duration-200"
-              :class="openIds.has(item.id) ? 'rotate-180' : ''"
-            >
-              <AppIcon name="chevron-expand" class="size-4" />
-            </span>
-          </button>
-
-          <div
-            v-if="openIds.has(item.id)"
-            class="border-t border-line-soft px-5 pb-5 pt-3 text-sm leading-relaxed text-ink"
-            v-html="sanitizeHtml(item.answer)"
-          />
-        </div>
-      </div>
+      <FaqAccordionList
+        v-else
+        :items="filteredFaqs"
+        :open-ids="openIds"
+        :is-admin="isAdmin"
+        @toggle="toggleFaq"
+        @edit="onOpenEditModal"
+        @delete="onConfirmDelete"
+      />
     </div>
+
+    <FaqFormModal
+      :open="formModalOpen"
+      :faq="selectedFaq"
+      :busy="formBusy"
+      :error="formError"
+      @close="formModalOpen = false"
+      @submit="handleFormSubmit"
+    />
+
+    <ConfirmDialog
+      :open="deleteDialogOpen"
+      title="Hapus FAQ?"
+      :message="`Apakah kamu yakin ingin menghapus FAQ '${faqToDelete?.question ?? ''}'?`"
+      confirm-label="Hapus"
+      cancel-label="Batal"
+      :busy="deleteBusy"
+      :error="deleteError"
+      @confirm="executeDelete"
+      @close="deleteDialogOpen = false"
+    />
+
+    <AppToast v-model="toastMessage" :variant="toastVariant" />
   </DashboardLayout>
 </template>

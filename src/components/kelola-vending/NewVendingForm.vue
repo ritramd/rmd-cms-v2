@@ -3,6 +3,7 @@
 // description, type and owner. v1's Accurate fields are left out (Accurate is deprecated).
 import ConfigField from '@/components/configs/ConfigField.vue'
 import { fieldClass, fieldStateClass } from '@/components/products/formStyles'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { NewVendingType, NewVendingValues, OwnerOption } from '@/types/kelolaVending'
 
 withDefaults(
@@ -36,16 +37,16 @@ const field = (invalid: boolean) => [fieldClass, fieldStateClass(invalid), 'h-10
         <input v-model="form.vendingName" type="text" maxlength="50" :class="field(!!errors.vendingName)" />
       </ConfigField>
       <ConfigField label="Tipe Mesin *" :error="errors.tipeMesin">
-        <select v-model="form.tipeMesin" :class="field(!!errors.tipeMesin)">
+        <AppSelect v-model="form.tipeMesin" :class="field(!!errors.tipeMesin)">
           <option value="" disabled>Pilih tipe mesin</option>
           <option v-for="t in TYPES" :key="t" :value="t">{{ t }}</option>
-        </select>
+        </AppSelect>
       </ConfigField>
       <ConfigField v-if="!hideOwner" label="Pemilik (User) *" :error="errors.candidateUserId">
-        <select v-model="form.candidateUserId" :class="field(!!errors.candidateUserId)">
+        <AppSelect v-model="form.candidateUserId" :class="field(!!errors.candidateUserId)">
           <option :value="null" disabled>Pilih user</option>
           <option v-for="o in owners" :key="o.id" :value="o.id">{{ o.name }}</option>
-        </select>
+        </AppSelect>
       </ConfigField>
       <ConfigField label="Lokasi" class="md:col-span-2">
         <input v-model="form.vendingLocation" type="text" :class="field(false)" />

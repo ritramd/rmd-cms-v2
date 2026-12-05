@@ -4,6 +4,7 @@ import { computed, ref, useId } from 'vue'
 import ContactTextarea from '@/components/contact/ContactTextarea.vue'
 import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import { ApiError } from '@/services/api'
 import { sendBugReport } from '@/services/contact'
 import type { BugReportDevice } from '@/types/contact'
@@ -80,10 +81,10 @@ async function submit() {
       </div>
       <div class="flex flex-col gap-2">
         <label :for="deviceId" :class="fieldLabelClass">Perangkat yang Digunakan <span class="text-danger-strong">*</span></label>
-        <select :id="deviceId" v-model="device" required :class="[fieldClass, fieldStateClass(false), 'h-10 text-sm']">
+        <AppSelect :id="deviceId" v-model="device" required :class="[fieldClass, fieldStateClass(false), 'h-10 text-sm']">
           <option value="" disabled>Pilih perangkat</option>
           <option v-for="d in DEVICES" :key="d" :value="d">{{ d }}</option>
-        </select>
+        </AppSelect>
       </div>
     </div>
     <div class="flex justify-end">

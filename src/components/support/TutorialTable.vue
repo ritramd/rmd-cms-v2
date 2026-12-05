@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// Figma: Tutorial & Troubleshoot table (1097:27510) - 1:1 parity with design
+// Figma: Tutorial & Troubleshoot table (1097:27510)
 // Legacy parity: rmd-cms/components/bantuan/tutorial.vue & rmd-cms/components/bantuan/troubleshoot.vue
 import { computed } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
-import EntriesPagination from '@/components/ui/EntriesPagination.vue'
+import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import { getGuideDownloadUrl } from '@/services/support'
 import type { GuideItem } from '@/types/support'
@@ -14,10 +14,12 @@ const props = withDefaults(
     items: GuideItem[]
     totalItems: number
     loading?: boolean
+    error?: string | null
     isAdmin?: boolean
   }>(),
   {
     loading: false,
+    error: null,
     isAdmin: false,
   },
 )
@@ -26,132 +28,146 @@ const emit = defineEmits<{
   add: []
   edit: [item: GuideItem]
   delete: [item: GuideItem]
+  retry: []
 }>()
 
 const page = defineModel<number>('page', { default: 1 })
 const perPage = defineModel<number>('perPage', { default: 10 })
 
 const totalPages = computed(() => Math.max(1, Math.ceil(props.totalItems / perPage.value)))
+const startIndex = computed(() => (page.value - 1) * perPage.value + 1)
 
-const startIndex = computed(() => {
-  if (props.totalItems === 0) return 0
-  return (page.value - 1) * perPage.value + 1
-})
-
-const endIndex = computed(() => {
-  return Math.min(page.value * perPage.value, props.totalItems)
-})
+const thClass = 'px-6 py-4 text-xs font-semibold uppercase tracking-wider text-ink-placeholder'
+const actionClass =
+  'flex size-8 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary'
 </script>
 
 <template>
-  <div class="rounded-2xl border border-line-soft bg-surface">
+  <section class="rounded-2xl border border-line-faint/50 bg-surface px-6 pt-[29px] pb-6 font-inter shadow-card md:px-8">
     <!-- Top toolbar: Entries select (Figma 1097:27512) + Admin action -->
-    <div class="flex items-center justify-between border-b border-line-soft px-6 py-4 md:px-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
       <EntriesSelect v-model="perPage" />
 
-      <!-- Super Admin Add Button (v1 parity for role_id == 1) -->
-      <div v-if="isAdmin" class="flex items-center gap-2">
-        <AppButton variant="primary" class="!py-1.5 !px-3 !text-xs font-semibold" @click="emit('add')">
-          <AppIcon name="line-plus" class="size-3.5 shrink-0" />
-          <span>Tambah Dokumen</span>
-        </AppButton>
-      </div>
+      <AppButton v-if="isAdmin" variant="primary" icon="add" @click="emit('add')">
+        Tambah Dokumen
+      </AppButton>
     </div>
 
     <!-- Table (Figma 1097:27524) -->
-    <div class="overflow-x-auto">
-      <table class="w-full text-left font-inter">
+    <div class="mt-6 overflow-x-auto">
+      <table class="w-full min-w-[680px] text-left">
         <thead>
-          <tr class="border-b border-line-soft">
-            <th scope="col" class="w-20 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-[#94a3b8]">
-              NO
-            </th>
-            <th scope="col" class="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-[#94a3b8]">
-              JUDUL TUTORIAL
-            </th>
-            <th scope="col" class="w-36 px-6 py-4 text-right text-xs font-semibold uppercase tracking-wider text-[#94a3b8]">
-              ACTION
-            </th>
+          <tr class="border-b border-line-faint">
+            <th scope="col" class="w-20" :class="thClass">No</th>
+            <th scope="col" :class="thClass">Judul Panduan</th>
+            <th scope="col" class="w-36" :class="thClass">Kategori</th>
+            <th v-if="isAdmin" scope="col" class="w-28" :class="thClass">Status</th>
+            <th scope="col" class="w-40 text-right" :class="thClass">Aksi</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-line-soft">
+        <tbody :aria-busy="loading" class="text-sm">
           <!-- Loading skeleton -->
-          <tr v-if="loading" v-for="i in 5" :key="`skeleton-${i}`" class="animate-pulse">
-            <td class="px-6 py-4 text-sm text-[#64748b]">
-              <div class="h-4 w-6 rounded bg-line-soft"></div>
-            </td>
-            <td class="px-6 py-4 text-sm">
-              <div class="h-4 w-3/4 rounded bg-line-soft"></div>
-            </td>
-            <td class="px-6 py-4 text-right text-sm">
-              <div class="ml-auto h-4 w-12 rounded bg-line-soft"></div>
+          <template v-if="loading">
+            <tr v-for="i in 5" :key="`skeleton-${i}`" class="animate-pulse border-t border-row-line first:border-t-0">
+              <td class="px-6 py-4"><div class="h-4 w-6 rounded bg-line-soft" /></td>
+              <td class="px-6 py-4"><div class="h-4 w-3/4 rounded bg-line-soft" /></td>
+              <td class="px-6 py-4"><div class="h-5 w-20 rounded-md bg-line-soft" /></td>
+              <td v-if="isAdmin" class="px-6 py-4"><div class="h-5 w-16 rounded-md bg-line-soft" /></td>
+              <td class="px-6 py-4"><div class="ml-auto h-4 w-12 rounded bg-line-soft" /></td>
+            </tr>
+          </template>
+
+          <!-- Error State -->
+          <tr v-else-if="error">
+            <td :colspan="isAdmin ? 5 : 4" class="py-16 text-center text-ink-muted">
+              {{ error }}
+              <button type="button" class="ml-2 font-medium text-link hover:underline" @click="emit('retry')">
+                Coba lagi
+              </button>
             </td>
           </tr>
 
           <!-- Empty State -->
           <tr v-else-if="items.length === 0">
-            <td colspan="3" class="px-6 py-12 text-center text-sm text-ink-muted">
+            <td :colspan="isAdmin ? 5 : 4" class="py-16 text-center text-ink-muted">
               Tidak ada data panduan yang cocok dengan kriteria pencarian.
             </td>
           </tr>
 
-          <!-- Data rows (Figma 1097:27539) -->
+          <!-- Data rows -->
           <tr
-            v-else
             v-for="(guide, index) in items"
+            v-else
             :key="`${guide.type}-${guide.id}`"
-            class="transition-colors hover:bg-surface-muted/40"
+            class="border-t border-row-line transition-colors first:border-t-0 hover:bg-row-line"
           >
-            <!-- Row index (Figma 1097:27544) -->
-            <td class="px-6 py-4 text-sm text-[#64748b]">
-              {{ startIndex + index }}
+            <td class="px-6 py-4 text-ink-muted">{{ startIndex + index }}</td>
+
+            <td class="px-6 py-4 font-medium text-ink-heading">
+              {{ guide.title }}
             </td>
 
-            <!-- Judul Tutorial (Figma 1097:27546) -->
-            <td class="px-6 py-4 text-sm font-normal text-[#475569]">
-              <div class="flex items-center gap-2">
-                <span>{{ guide.title }}</span>
-                <span
-                  v-if="isAdmin && guide.status === 'draft'"
-                  class="rounded-md bg-canvas px-1.5 py-0.5 text-[11px] font-medium text-ink-muted"
-                >
-                  Draft
-                </span>
-              </div>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span
+                class="inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold"
+                :class="
+                  guide.type === 'tutorial'
+                    ? 'bg-primary-soft text-primary'
+                    : 'bg-warning-soft text-warning-strong'
+                "
+              >
+                {{ guide.type === 'tutorial' ? 'Tutorial' : 'Troubleshoot' }}
+              </span>
             </td>
 
-            <!-- Action: Unduh (Figma 1097:27553) -->
+            <td v-if="isAdmin" class="px-6 py-4 whitespace-nowrap">
+              <span
+                class="inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold"
+                :class="
+                  guide.status === 'publish'
+                    ? 'bg-success-soft text-success-strong'
+                    : 'bg-surface-muted text-ink-muted'
+                "
+              >
+                {{ guide.status === 'publish' ? 'Publish' : 'Draft' }}
+              </span>
+            </td>
+
             <td class="px-6 py-4 text-right">
-              <div class="flex items-center justify-end gap-3">
+              <div class="flex items-center justify-end gap-2">
                 <a
                   v-if="guide.file"
                   :href="getGuideDownloadUrl(guide)"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-sm font-medium text-[#4f46e5] transition hover:underline cursor-pointer"
-                  title="Unduh dokumen"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-link shadow-hairline transition hover:bg-surface-muted"
+                  title="Unduh PDF"
                 >
-                  Unduh
+                  <AppIcon name="download" class="size-3.5" />
+                  <span>Unduh PDF</span>
                 </a>
                 <span v-else class="text-xs text-ink-placeholder">Tidak ada file</span>
 
-                <!-- Admin edit & delete actions -->
                 <template v-if="isAdmin">
                   <button
                     type="button"
-                    class="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                    :class="actionClass"
+                    class="text-ink-muted hover:bg-surface-muted hover:text-primary"
+                    :aria-label="`Edit ${guide.title}`"
                     title="Ubah dokumen"
                     @click="emit('edit', guide)"
                   >
-                    Edit
+                    <AppIcon name="line-pencil" class="size-4" />
                   </button>
                   <button
                     type="button"
-                    class="text-xs font-semibold text-danger-strong hover:underline cursor-pointer"
+                    :class="actionClass"
+                    class="text-danger-strong hover:bg-danger-soft"
+                    :aria-label="`Hapus ${guide.title}`"
                     title="Hapus dokumen"
                     @click="emit('delete', guide)"
                   >
-                    Hapus
+                    <AppIcon name="line-trash" class="size-4" />
                   </button>
                 </template>
               </div>
@@ -161,15 +177,13 @@ const endIndex = computed(() => {
       </table>
     </div>
 
-    <!-- Table Footer / Pagination (Figma 1097:27726) -->
-    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line-soft px-6 py-4 text-sm text-[#94a3b8] md:px-8">
-      <div>
-        Showing <span class="font-medium text-[#334155]">{{ startIndex }}</span> to
-        <span class="font-medium text-[#334155]">{{ endIndex }}</span> of
-        <span class="font-medium text-[#334155]">{{ totalItems }}</span> entries
-      </div>
-
-      <EntriesPagination v-model:page="page" :total-pages="totalPages" />
-    </div>
-  </div>
+    <EntriesFooter
+      v-model:page="page"
+      :page-size="perPage"
+      :count="items.length"
+      :total="totalItems"
+      :total-pages="totalPages"
+      :hidden="loading || !!error"
+    />
+  </section>
 </template>

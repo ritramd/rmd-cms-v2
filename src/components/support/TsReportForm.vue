@@ -5,6 +5,7 @@ import { computed, ref, useId, watch } from 'vue'
 import ContactTextarea from '@/components/contact/ContactTextarea.vue'
 import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import { ApiError } from '@/services/api'
 import { sendTsReport } from '@/services/technicalSupport'
 import type { SalesMachine } from '@/types/sales'
@@ -88,26 +89,26 @@ const inputClass = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
   <form class="flex flex-col gap-5" @submit.prevent="submit">
     <div class="flex flex-col gap-2">
       <label :for="`${id}-vm`" :class="fieldLabelClass">Mesin <span class="text-danger-strong">*</span></label>
-      <select :id="`${id}-vm`" v-model="machine" required :class="inputClass">
+      <AppSelect :id="`${id}-vm`" v-model="machine" required :class="inputClass">
         <option value="" disabled>Pilih mesin</option>
         <option v-for="m in machines" :key="m.id" :value="m.code">{{ m.name ?? m.code }} ({{ m.code }})</option>
-      </select>
+      </AppSelect>
     </div>
 
     <div class="grid gap-5 sm:grid-cols-2">
       <div class="flex flex-col gap-2">
         <label :for="`${id}-cat`" :class="fieldLabelClass">Kategori Masalah <span class="text-danger-strong">*</span></label>
-        <select :id="`${id}-cat`" v-model="category" required :class="inputClass">
+        <AppSelect :id="`${id}-cat`" v-model="category" required :class="inputClass">
           <option value="" disabled>Pilih kategori</option>
           <option v-for="c in categories" :key="c.name" :value="c.name">{{ c.name }}</option>
-        </select>
+        </AppSelect>
       </div>
       <div class="flex flex-col gap-2">
         <label :for="`${id}-sub`" :class="fieldLabelClass">Sub-kategori <span class="text-danger-strong">*</span></label>
-        <select :id="`${id}-sub`" v-model="subCategory" required :disabled="!category" :class="inputClass">
+        <AppSelect :id="`${id}-sub`" v-model="subCategory" required :disabled="!category" :class="inputClass">
           <option value="" disabled>{{ category ? 'Pilih sub-kategori' : 'Pilih kategori dulu' }}</option>
           <option v-for="s in subCategories" :key="s" :value="s">{{ s }}</option>
-        </select>
+        </AppSelect>
       </div>
     </div>
 
@@ -118,9 +119,9 @@ const inputClass = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
       </div>
       <div class="flex flex-col gap-2">
         <label :for="`${id}-zone`" :class="fieldLabelClass">Zona Waktu</label>
-        <select :id="`${id}-zone`" v-model="zone" :class="inputClass">
+        <AppSelect :id="`${id}-zone`" v-model="zone" :class="inputClass">
           <option v-for="z in ZONES" :key="z" :value="z">{{ z }}</option>
-        </select>
+        </AppSelect>
       </div>
     </div>
 

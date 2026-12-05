@@ -4,11 +4,13 @@
 import { ref, watch } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { GuideItem, GuideType } from '@/types/support'
 
 const props = defineProps<{
   open: boolean
   guide?: GuideItem | null
+  defaultType?: GuideType
   busy?: boolean
   error?: string | null
 }>()
@@ -35,7 +37,7 @@ watch(
         file.value = null
       } else {
         title.value = ''
-        type.value = 'tutorial'
+        type.value = props.defaultType ?? 'tutorial'
         status.value = 'publish'
         file.value = null
       }
@@ -108,15 +110,16 @@ function onSubmit() {
       <!-- Type selector -->
       <div class="flex flex-col gap-1.5">
         <label for="guide-type" class="text-xs font-semibold text-ink-strong">Kategori Dokumen</label>
-        <select
+        <AppSelect
           id="guide-type"
           v-model="type"
           :disabled="busy || !!guide"
-          class="h-10 rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none focus:border-primary disabled:opacity-60"
+          chevron-class="right-3"
+          class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none focus:border-primary"
         >
           <option value="tutorial">Tutorial</option>
           <option value="troubleshoot">Troubleshoot</option>
-        </select>
+        </AppSelect>
       </div>
 
       <!-- Title input -->
@@ -136,15 +139,16 @@ function onSubmit() {
       <!-- Status toggle -->
       <div class="flex flex-col gap-1.5">
         <label for="guide-status" class="text-xs font-semibold text-ink-strong">Status Publikasi</label>
-        <select
+        <AppSelect
           id="guide-status"
           v-model="status"
           :disabled="busy"
-          class="h-10 rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none focus:border-primary"
+          chevron-class="right-3"
+          class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none focus:border-primary"
         >
           <option value="publish">Publish (Terlihat oleh pengguna)</option>
           <option value="draft">Draft (Hanya admin)</option>
-        </select>
+        </AppSelect>
       </div>
 
       <!-- File upload input -->

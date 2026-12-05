@@ -1,15 +1,12 @@
+import { DEFAULT_BUTTON_COLOR, DEFAULT_FONT_COLOR } from '@/components/configs/options'
+
 export interface UiEditorConfig {
-  warnaDominan: string
-  warnaAksen: string
-  isDarkMode: boolean
-  logoHeaderName: string
-  logoHeaderSize: string
-  logoHeaderUrl?: string
-  fontFamily: 'Inter' | 'Plus Jakarta Sans' | 'Roboto' | 'Poppins'
+  isIdleScreen: boolean
   journey: string
   module: string
-  templateUrl: string
-  productGrid: string
+  prefixUrl: string
+  buttonColor: string
+  fontColor: string
 }
 
 export interface PhysicalConfig {
@@ -28,16 +25,12 @@ export interface PaymentConfig {
 }
 
 export const DEFAULT_UI_CONFIG: UiEditorConfig = {
-  warnaDominan: '#FFFFFF',
-  warnaAksen: '#5F93EC',
-  isDarkMode: false,
-  logoHeaderName: 'smartven_logo_v2.png',
-  logoHeaderSize: 'PNG • 245 KB',
-  fontFamily: 'Inter',
-  journey: 'default',
-  module: 'standard',
-  templateUrl: 'https://kiosk.smartven.com/template/alpha-v2',
-  productGrid: '3 x 4',
+  isIdleScreen: false,
+  journey: 'SinglePurchase',
+  module: 'showcase',
+  prefixUrl: 'smartven',
+  buttonColor: DEFAULT_BUTTON_COLOR,
+  fontColor: DEFAULT_FONT_COLOR,
 }
 
 export const DEFAULT_PHYSICAL_CONFIG: PhysicalConfig = {
