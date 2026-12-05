@@ -67,9 +67,15 @@ const accent = computed(() => {
   return timeAgo(created_at)
 })
 
+const LOG_ERROR_TYPES = new Set(['machine_offline', 'machine_error', 'machine_error_cleared'])
+
 /** Only link to pages that exist in v2; others (e.g. ticketing) would land on the not-migrated page. */
 const detailLink = computed(() => {
-  const url = props.notification.action_url
+  const { type, action_url: url } = props.notification
+  // Backend currently stores "/" for machine_offline notifications; route machine alerts to Log Error instead.
+  if (LOG_ERROR_TYPES.has(type) && (!url || url === '/' || url.startsWith('/?'))) {
+    return machine.value ? `/log-error/${encodeURIComponent(machine.value)}` : '/log-error'
+  }
   if (!url || !url.startsWith('/')) return null
   return router.resolve(url).name === 'not-migrated' ? null : url
 })

@@ -5,6 +5,7 @@ import { ref, watch } from 'vue'
 import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { ClientOption } from '@/types/user'
 
 const props = defineProps<{
@@ -63,10 +64,10 @@ function submit() {
       </p>
       <label v-if="clients.length" class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Pemilik (Client)</span>
-        <select v-model="ownerId" :class="[fieldClass, fieldStateClass(false), 'h-10 text-sm']">
+        <AppSelect v-model="ownerId" :class="[fieldClass, fieldStateClass(false), 'h-10 text-sm']">
           <option :value="0">Akun saya</option>
           <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }} ({{ c.email }})</option>
-        </select>
+        </AppSelect>
       </label>
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">File Excel</span>

@@ -4,6 +4,7 @@ import { ref, watch } from 'vue'
 import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { SubscriptionMachine } from '@/types/admin'
 import type { ListParent } from '@/types/user'
 
@@ -57,10 +58,10 @@ const input = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
       <p class="text-sm text-ink-muted">{{ machine?.name }}</p>
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Owner</span>
-        <select v-model="ownerId" :class="input">
+        <AppSelect v-model="ownerId" :class="input">
           <option :value="0">Tanpa owner</option>
           <option v-for="o in owners" :key="o.id" :value="o.id">{{ o.name }}</option>
-        </select>
+        </AppSelect>
       </label>
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Subscription Berakhir</span>

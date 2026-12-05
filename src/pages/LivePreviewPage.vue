@@ -1,16 +1,20 @@
 <script setup lang="ts">
 // Figma: 5.10-D-Physics UI Preview (1097:21468) & 5.9-D-Editor Visual Fullscreen (1097:12209)
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import LivePreviewControls from '@/components/editor/LivePreviewControls.vue'
 import LivePreviewEditorSidebar from '@/components/editor/LivePreviewEditorSidebar.vue'
 import LivePreviewFullscreenHeader from '@/components/editor/LivePreviewFullscreenHeader.vue'
 import LivePreviewMachineMockup from '@/components/editor/LivePreviewMachineMockup.vue'
 import VendingMachine3DViewer from '@/components/editor/VendingMachine3DViewer.vue'
+import MediaPreviewModal from '@/components/ui-material/MediaPreviewModal.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { fetchAdvertisements } from '@/services/advertisements'
+import { getSession } from '@/services/auth'
 import {
   fetchKelolaVendingMachineByCode,
   fetchKelolaVendingMachines,
@@ -22,6 +26,7 @@ import {
   updateMachineConfig,
   updateVmConfig,
 } from '@/services/vmConfig'
+import type { Advertisement } from '@/types/advertisement'
 import {
   getVending3DModelMeta,
   resolveVending3DModelType,
@@ -42,10 +47,18 @@ import type { KelolaVendingMachine } from '@/types/kelolaVending'
 const route = useRoute()
 const router = useRouter()
 
-// Machine selection
+// Machine selection & permissions
+const session = getSession()
+const pkg = session?.package ?? ''
+const isDev = (session?.subRole ?? '').includes('dev')
+const canUseCart = pkg === 'Priority' || pkg === 'Pro' || isDev
+
 const machines = ref<KelolaVendingMachine[]>([])
 const selectedMachineCode = ref(typeof route.query.machine === 'string' ? route.query.machine : '')
 const machineDetail = ref<KelolaVendingMachine | null>(null)
+const machineAds = ref<Advertisement[]>([])
+const loadingMaterials = ref(false)
+const previewAd = ref<Advertisement | null>(null)
 
 // Fullscreen mode state
 const isFullscreen = ref(
@@ -54,11 +67,30 @@ const isFullscreen = ref(
     route.path === '/editor-visual',
 )
 
-// Reactive configuration state
+// Reactive configuration state (draft vs saved snapshot; changes never auto-save until Simpan Perubahan)
 const uiConfig = ref<UiEditorConfig>({ ...DEFAULT_UI_CONFIG })
 const physicalConfig = ref<PhysicalConfig>({ ...DEFAULT_PHYSICAL_CONFIG })
 const paymentConfig = ref<PaymentConfig>({ ...DEFAULT_PAYMENT_CONFIG })
+const savedUiConfig = ref<UiEditorConfig>({ ...DEFAULT_UI_CONFIG })
+const savedPhysicalConfig = ref<PhysicalConfig>({ ...DEFAULT_PHYSICAL_CONFIG })
+const savedPaymentConfig = ref<PaymentConfig>({ ...DEFAULT_PAYMENT_CONFIG })
 const activeTab = ref<'antarmuka' | 'fisik' | 'pembayaran'>('antarmuka')
+const loadingConfig = ref(false)
+
+function shallowEqualRecord<T extends object>(a: T, b: T): boolean {
+  const keys = Object.keys(a) as (keyof T)[]
+  return keys.every((key) => a[key] === b[key])
+}
+
+const dirtyTabs = computed(() => ({
+  antarmuka: !shallowEqualRecord(uiConfig.value, savedUiConfig.value),
+  fisik: !shallowEqualRecord(physicalConfig.value, savedPhysicalConfig.value),
+  pembayaran: !shallowEqualRecord(paymentConfig.value, savedPaymentConfig.value),
+}))
+
+const hasUnsavedChanges = computed(
+  () => dirtyTabs.value.antarmuka || dirtyTabs.value.fisik || dirtyTabs.value.pembayaran,
+)
 
 // Canvas scale, saving & toast
 const scale = ref(1)
@@ -181,8 +213,10 @@ const active3DModelMeta = computed(() => getVending3DModelMeta(model3dType.value
 watch(
   model3dType,
   (type) => {
-    physicalConfig.value.machineType =
+    const derived: PhysicalConfig['machineType'] =
       type === 'SV49_TCN' || type === 'SV49_FROZEN' ? 'TCN49' : 'TCN22'
+    physicalConfig.value.machineType = derived
+    savedPhysicalConfig.value.machineType = derived
   },
   { immediate: true },
 )
@@ -202,49 +236,79 @@ let configRequestId = 0
 async function loadMachineConfig(code: string) {
   if (!code) return
   const id = ++configRequestId
+  loadingConfig.value = true
+  loadingMaterials.value = true
   machineDetail.value = null
+
+  const nextUi: UiEditorConfig = { ...DEFAULT_UI_CONFIG }
+  const nextPhysical: PhysicalConfig = {
+    ...DEFAULT_PHYSICAL_CONFIG,
+    machineType: physicalConfig.value.machineType,
+  }
+  const nextPayment: PaymentConfig = { ...DEFAULT_PAYMENT_CONFIG }
+
   try {
-    const [vmConfRes, detailRes, machConfRes] = await Promise.allSettled([
+    const [vmConfRes, detailRes, machConfRes, adsRes] = await Promise.allSettled([
       fetchVmConfig(code),
       fetchKelolaVendingMachineByCode(code),
       fetchMachineConfig(code),
+      fetchAdvertisements({ vmcode: code }),
     ])
     if (id !== configRequestId) return
 
     if (vmConfRes.status === 'fulfilled') {
       const form = vmConfRes.value?.form
       if (form) {
-        paymentConfig.value.qris = form.isQris
-        paymentConfig.value.cash = form.isCash
-        paymentConfig.value.card = form.isEmoney
+        nextPayment.qris = form.isQris
+        nextPayment.cash = form.isCash
+        nextPayment.card = form.isEmoney
+        nextUi.isIdleScreen = form.isIdleScreen
+        nextUi.journey = form.journey
+        nextUi.module = form.module
+        nextUi.prefixUrl = form.prefixUrl
         if (form.buttonColor) {
-          uiConfig.value.warnaAksen = form.buttonColor
+          nextUi.buttonColor = form.buttonColor
         }
-        if (form.journey) {
-          uiConfig.value.journey = form.journey
-        }
-        if (form.module) {
-          uiConfig.value.module = form.module
-        }
-        if (form.prefixUrl) {
-          uiConfig.value.templateUrl = form.prefixUrl
+        if (form.fontColor) {
+          nextUi.fontColor = form.fontColor
         }
       }
     }
 
     if (detailRes.status === 'fulfilled' && detailRes.value) {
       machineDetail.value = detailRes.value
+      const resolvedType = resolveVending3DModelType(detailRes.value.type_machine ?? '')
+      nextPhysical.machineType =
+        resolvedType === 'SV49_TCN' || resolvedType === 'SV49_FROZEN' ? 'TCN49' : 'TCN22'
       if (detailRes.value.isDropSensor !== undefined && detailRes.value.isDropSensor !== null) {
-        physicalConfig.value.dropSensorEnabled = toBoolean(detailRes.value.isDropSensor)
+        nextPhysical.dropSensorEnabled = toBoolean(detailRes.value.isDropSensor)
       }
     }
 
     if (machConfRes.status === 'fulfilled' && machConfRes.value) {
-      physicalConfig.value.dropSensorEnabled = machConfRes.value.isDropSensor
+      nextPhysical.dropSensorEnabled = machConfRes.value.isDropSensor
     }
+
+    if (adsRes.status === 'fulfilled' && adsRes.value) {
+      machineAds.value = adsRes.value.data.filter((ad) => ad.vmcode.includes(code))
+    } else {
+      machineAds.value = []
+    }
+
+    uiConfig.value = { ...nextUi }
+    physicalConfig.value = { ...nextPhysical }
+    paymentConfig.value = { ...nextPayment }
+    savedUiConfig.value = { ...nextUi }
+    savedPhysicalConfig.value = { ...nextPhysical }
+    savedPaymentConfig.value = { ...nextPayment }
   } catch (err) {
     if (id !== configRequestId) return
     console.error('Gagal memuat konfigurasi mesin:', err)
+  } finally {
+    if (id === configRequestId) {
+      loadingConfig.value = false
+      loadingMaterials.value = false
+    }
   }
 }
 
@@ -313,37 +377,54 @@ function resetZoom() {
   scale.value = 1
 }
 
-async function handleReset() {
+function handleReset() {
   uiConfig.value = { ...DEFAULT_UI_CONFIG }
-  physicalConfig.value = { ...DEFAULT_PHYSICAL_CONFIG }
+  physicalConfig.value = {
+    ...DEFAULT_PHYSICAL_CONFIG,
+    machineType: savedPhysicalConfig.value.machineType,
+  }
   paymentConfig.value = { ...DEFAULT_PAYMENT_CONFIG }
   scale.value = 1
   if (viewer3DRef.value) {
     viewer3DRef.value.resetAll()
     stickers.value = { front: null, back: null, left: null, right: null }
   }
-  if (selectedMachineCode.value) {
-    await loadMachineConfig(selectedMachineCode.value)
-  }
   toastVariant.value = 'success'
-  toast.value = 'Pengaturan antarmuka & mesin berhasil dikembalikan ke default.'
+  toast.value = hasUnsavedChanges.value
+    ? 'Pengaturan dikembalikan ke default (mode draft). Klik Simpan Perubahan untuk menerapkan.'
+    : 'Pengaturan sudah sesuai nilai default.'
+}
+
+function handleDiscardDraft() {
+  uiConfig.value = { ...savedUiConfig.value }
+  physicalConfig.value = { ...savedPhysicalConfig.value }
+  paymentConfig.value = { ...savedPaymentConfig.value }
+  toastVariant.value = 'success'
+  toast.value = 'Perubahan draft dibatalkan.'
 }
 
 async function handleSave() {
-  if (!selectedMachineCode.value) return
+  if (!selectedMachineCode.value || saving.value || !hasUnsavedChanges.value) return
+  if (uiConfig.value.module === 'keypad' && uiConfig.value.journey !== 'SinglePurchase') {
+    toastVariant.value = 'error'
+    toast.value = 'Keypad hanya bisa dipakai dengan alur Single Purchase.'
+    return
+  }
   saving.value = true
   try {
     const code = selectedMachineCode.value
 
     // 1. Simpan konfigurasi VM ke backend (PUT /config)
     await updateVmConfig(code, {
+      isIdleScreen: uiConfig.value.isIdleScreen,
       isQris: paymentConfig.value.qris,
       isCash: paymentConfig.value.cash,
       isEmoney: paymentConfig.value.card,
-      buttonColor: uiConfig.value.warnaAksen,
+      buttonColor: uiConfig.value.buttonColor,
+      fontColor: uiConfig.value.fontColor,
       journey: uiConfig.value.journey,
       module: uiConfig.value.module,
-      prefixUrl: uiConfig.value.templateUrl,
+      prefixUrl: uiConfig.value.prefixUrl,
     })
 
     // 2. Simpan konfigurasi Mesin ke backend (PUT /vm/config)
@@ -351,9 +432,12 @@ async function handleSave() {
       isDropSensor: physicalConfig.value.dropSensorEnabled,
     })
 
+    savedUiConfig.value = { ...uiConfig.value }
+    savedPhysicalConfig.value = { ...physicalConfig.value }
+    savedPaymentConfig.value = { ...paymentConfig.value }
     screenReloadKey.value += 1
     toastVariant.value = 'success'
-    toast.value = 'Konfigurasi mesin berhasil disimpan ke backend.'
+    toast.value = 'Perubahan draft berhasil disimpan dan diterapkan ke mesin.'
   } catch (err) {
     console.error('Gagal menyimpan konfigurasi mesin:', err)
     toastVariant.value = 'error'
@@ -363,27 +447,94 @@ async function handleSave() {
   }
 }
 
-function handleLogoUpload(file: File) {
-  const url = URL.createObjectURL(file)
-  const sizeKb = Math.round(file.size / 1024)
-  uiConfig.value = {
-    ...uiConfig.value,
-    logoHeaderName: file.name,
-    logoHeaderSize: `${file.type.split('/')[1]?.toUpperCase() || 'IMG'} • ${sizeKb} KB`,
-    logoHeaderUrl: url,
+function openAdPreview(ad: Advertisement) {
+  previewAd.value = ad
+}
+
+// Guard unsaved draft changes when switching machines or leaving the page
+const pendingMachineSwitch = ref<string | null>(null)
+const pendingLeaveRoute = ref<RouteLocationRaw | null>(null)
+const allowLeaveOnce = ref(false)
+const confirmDiscardOpen = computed(() => pendingMachineSwitch.value !== null || pendingLeaveRoute.value !== null)
+const confirmDiscardMessage = computed(() =>
+  pendingMachineSwitch.value
+    ? `Mesin ${selectedMachineCode.value} masih memiliki perubahan draft yang belum disimpan. Pindah ke mesin ${pendingMachineSwitch.value} akan membuang draft tersebut.`
+    : 'Ada perubahan draft yang belum disimpan. Keluar dari halaman ini akan membuang perubahan tersebut.',
+)
+
+function onMachineSelectChange(event: Event) {
+  const select = event.target as HTMLSelectElement
+  const nextCode = select.value
+  if (!nextCode || nextCode === selectedMachineCode.value) return
+  if (hasUnsavedChanges.value) {
+    select.value = selectedMachineCode.value
+    pendingMachineSwitch.value = nextCode
+    return
   }
-  toastVariant.value = 'success'
-  toast.value = `Logo "${file.name}" berhasil diunggah.`
+  selectedMachineCode.value = nextCode
+}
+
+function cancelDiscardPrompt() {
+  pendingMachineSwitch.value = null
+  pendingLeaveRoute.value = null
+}
+
+function confirmDiscardPrompt() {
+  if (pendingMachineSwitch.value) {
+    const nextCode = pendingMachineSwitch.value
+    pendingMachineSwitch.value = null
+    selectedMachineCode.value = nextCode
+    return
+  }
+  if (pendingLeaveRoute.value) {
+    const target = pendingLeaveRoute.value
+    pendingLeaveRoute.value = null
+    allowLeaveOnce.value = true
+    void router.push(target)
+  }
+}
+
+onBeforeRouteLeave((to, from) => {
+  if (allowLeaveOnce.value || !hasUnsavedChanges.value || to.name === 'login') {
+    allowLeaveOnce.value = false
+    return true
+  }
+  const togglingFullscreen =
+    (from.path === '/live-preview' && to.path === '/editor-visual') ||
+    (from.path === '/editor-visual' && to.path === '/live-preview')
+  if (togglingFullscreen || to.path === from.path) return true
+  pendingLeaveRoute.value = to.fullPath
+  return false
+})
+
+function handleBeforeUnload(event: BeforeUnloadEvent) {
+  if (hasUnsavedChanges.value) {
+    event.preventDefault()
+    event.returnValue = ''
+  }
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
+    event.preventDefault()
+    if (hasUnsavedChanges.value && !saving.value) {
+      void handleSave()
+    }
+  }
 }
 
 onMounted(async () => {
   await loadMachines()
   updateAutoFit()
   window.addEventListener('resize', updateAutoFit)
+  window.addEventListener('beforeunload', handleBeforeUnload)
+  window.addEventListener('keydown', handleKeydown)
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', updateAutoFit)
+  window.removeEventListener('beforeunload', handleBeforeUnload)
+  window.removeEventListener('keydown', handleKeydown)
 })
 </script>
 
@@ -396,6 +547,7 @@ onUnmounted(() => {
     <!-- TopNavBar (Figma: 1097:12210) -->
     <LivePreviewFullscreenHeader
       :saving="saving"
+      :has-unsaved-changes="hasUnsavedChanges"
       @exit-fullscreen="exitFullscreen"
       @save="handleSave"
     />
@@ -415,9 +567,16 @@ onUnmounted(() => {
         :machine-name="selectedMachine?.name"
         :fullscreen="true"
         :saving="saving"
+        :has-unsaved-changes="hasUnsavedChanges"
+        :dirty-tabs="dirtyTabs"
+        :loading-config="loadingConfig"
+        :can-use-cart="canUseCart"
+        :machine-ads="machineAds"
+        :loading-materials="loadingMaterials"
         @reset="handleReset"
+        @discard="handleDiscardDraft"
         @save="handleSave"
-        @logo-upload="handleLogoUpload"
+        @preview-ad="openAdPreview"
         @upload-sticker="handleStickerUpload"
         @remove-sticker="handleStickerRemove"
         @download-preview="handleDownloadPreview"
@@ -432,11 +591,17 @@ onUnmounted(() => {
           <!-- Floating Label (Figma: 1097:12341) -->
           <div class="pointer-events-auto flex max-w-[360px] items-center gap-2 rounded-full border border-white/60 bg-white/85 px-4 py-2 shadow-xs backdrop-blur-md">
             <span class="relative flex size-2 shrink-0">
-              <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span class="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              <span
+                class="absolute inline-flex size-full animate-ping rounded-full opacity-75"
+                :class="hasUnsavedChanges ? 'bg-amber-400' : 'bg-emerald-400'"
+              />
+              <span
+                class="relative inline-flex size-2 rounded-full"
+                :class="hasUnsavedChanges ? 'bg-amber-500' : 'bg-emerald-500'"
+              />
             </span>
             <div class="flex min-w-0 items-center gap-1 text-xs text-[#4b5563]">
-              <span class="shrink-0 font-medium">Live Preview:</span>
+              <span class="shrink-0 font-medium">{{ hasUnsavedChanges ? 'Draft Preview:' : 'Live Preview:' }}</span>
               <span
                 class="truncate font-bold text-[#111827]"
                 :title="selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : 'SmartVen Alpha'"
@@ -447,9 +612,10 @@ onUnmounted(() => {
             <!-- Quick Machine Selector dropdown -->
             <div v-if="machines.length > 1" class="relative shrink-0 flex items-center pl-1 cursor-pointer">
               <select
-                v-model="selectedMachineCode"
+                :value="selectedMachineCode"
                 class="absolute inset-0 size-full cursor-pointer opacity-0"
                 title="Pilih Mesin"
+                @change="onMachineSelectChange"
               >
                 <option v-for="m in machines" :key="m.code" :value="m.code">
                   {{ m.code }} - {{ m.name }}
@@ -504,8 +670,8 @@ onUnmounted(() => {
             ref="viewer3DRef"
             :machine-name="selectedMachine?.name"
             :machine-code="selectedMachineCode || selectedMachine?.code"
-            :accent-color="uiConfig.warnaAksen"
-            :screen-prefix="uiConfig.templateUrl"
+            :accent-color="uiConfig.buttonColor"
+            :screen-prefix="uiConfig.prefixUrl"
             :screen-reload-key="screenReloadKey"
             :model-type="model3dType"
             :initial-stickers="stickers"
@@ -585,9 +751,10 @@ onUnmounted(() => {
 
               <!-- Invisible native select overlay for accessible click interaction -->
               <select
-                v-model="selectedMachineCode"
+                :value="selectedMachineCode"
                 class="absolute inset-0 size-full cursor-pointer opacity-0"
                 title="Pilih Mesin"
+                @change="onMachineSelectChange"
               >
                 <option v-for="m in machines" :key="m.code" :value="m.code">
                   {{ m.code }} - {{ m.name }}
@@ -641,8 +808,8 @@ onUnmounted(() => {
             ref="viewer3DRef"
             :machine-name="selectedMachine?.name"
             :machine-code="selectedMachineCode || selectedMachine?.code"
-            :accent-color="uiConfig.warnaAksen"
-            :screen-prefix="uiConfig.templateUrl"
+            :accent-color="uiConfig.buttonColor"
+            :screen-prefix="uiConfig.prefixUrl"
             :screen-reload-key="screenReloadKey"
             :model-type="model3dType"
             :initial-stickers="stickers"
@@ -671,11 +838,17 @@ onUnmounted(() => {
             class="absolute bottom-8 left-8 z-20 flex max-w-[calc(50%-180px)] items-center gap-2 rounded-full border border-white/60 bg-white/80 px-4 py-2 shadow-sm backdrop-blur-md"
           >
             <span class="relative flex size-2 shrink-0">
-              <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span class="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              <span
+                class="absolute inline-flex size-full animate-ping rounded-full opacity-75"
+                :class="hasUnsavedChanges ? 'bg-amber-400' : 'bg-emerald-400'"
+              />
+              <span
+                class="relative inline-flex size-2 rounded-full"
+                :class="hasUnsavedChanges ? 'bg-amber-500' : 'bg-emerald-500'"
+              />
             </span>
             <div class="flex min-w-0 items-center gap-1 text-xs text-[#4b5563]">
-              <span class="shrink-0 font-medium">Live Preview:</span>
+              <span class="shrink-0 font-medium">{{ hasUnsavedChanges ? 'Draft Preview:' : 'Live Preview:' }}</span>
               <span
                 class="truncate font-bold text-[#111827]"
                 :title="selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : 'SmartVen Alpha'"
@@ -712,9 +885,16 @@ onUnmounted(() => {
         :machine-name="selectedMachine?.name"
         :fullscreen="false"
         :saving="saving"
+        :has-unsaved-changes="hasUnsavedChanges"
+        :dirty-tabs="dirtyTabs"
+        :loading-config="loadingConfig"
+        :can-use-cart="canUseCart"
+        :machine-ads="machineAds"
+        :loading-materials="loadingMaterials"
         @reset="handleReset"
+        @discard="handleDiscardDraft"
         @save="handleSave"
-        @logo-upload="handleLogoUpload"
+        @preview-ad="openAdPreview"
         @upload-sticker="handleStickerUpload"
         @remove-sticker="handleStickerRemove"
         @download-preview="handleDownloadPreview"
@@ -724,4 +904,20 @@ onUnmounted(() => {
     <!-- Notification Toast -->
     <AppToast v-model="toast" :variant="toastVariant" />
   </DashboardLayout>
+
+  <ConfirmDialog
+    :open="confirmDiscardOpen"
+    title="Buang Perubahan Draft?"
+    :message="confirmDiscardMessage"
+    confirm-label="Buang Draft"
+    cancel-label="Tetap di Sini"
+    @confirm="confirmDiscardPrompt"
+    @close="cancelDiscardPrompt"
+  />
+
+  <MediaPreviewModal
+    :open="!!previewAd"
+    :ad="previewAd"
+    @close="previewAd = null"
+  />
 </template>

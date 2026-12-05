@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { MemberFormValues } from '@/types/membership'
 import type { ClientOption } from '@/types/user'
 
@@ -66,10 +67,10 @@ const input = (invalid = false) => [fieldHintClass, fieldStateClass(invalid), 'h
     <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <label v-if="clients.length" class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Pemilik (Client)</span>
-        <select v-model="form.ownerId" :class="input()">
+        <AppSelect v-model="form.ownerId" :class="input()">
           <option :value="0">{{ isEdit ? 'Pemilik saat ini' : 'Akun saya' }}</option>
           <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }} ({{ c.email }})</option>
-        </select>
+        </AppSelect>
       </label>
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Nomor NFC *</span>

@@ -61,9 +61,9 @@ function syncUrl() {
   void router.replace({ query })
 }
 
-function onMachineSelect() {
+watch(selectedFilter, () => {
   syncUrl()
-}
+})
 
 async function handleRename(code: string, newName: string) {
   const success = await updateVendingMachineName(code, newName)
@@ -122,7 +122,6 @@ onMounted(async () => {
         v-model:selected-machine="selectedFilter"
         v-model:search="search"
         :machines="machines"
-        @select="onMachineSelect"
       />
 
       <!-- Loading State -->

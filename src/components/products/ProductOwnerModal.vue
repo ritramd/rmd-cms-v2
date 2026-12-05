@@ -4,6 +4,7 @@ import { ref, watch } from 'vue'
 import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { ProductOwnerPayload, ProductRecord } from '@/types/product'
 import type { ClientOption } from '@/types/user'
 
@@ -62,10 +63,10 @@ const input = (invalid = false) => [fieldClass, fieldStateClass(tried.value && i
     <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Owner *</span>
-        <select v-model="ownership" :class="input(!ownership)">
+        <AppSelect v-model="ownership" :class="input(!ownership)">
           <option value="" disabled>Pilih owner</option>
           <option v-for="c in clients" :key="c.id" :value="String(c.id)">{{ c.name }} ({{ c.email }})</option>
-        </select>
+        </AppSelect>
         <span v-if="tried && !ownership" class="text-xs text-danger-strong">Pilih owner produk ini.</span>
       </label>
       <label class="flex flex-col gap-1">

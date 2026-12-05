@@ -523,7 +523,7 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
 
       <div class="flex flex-col lg:flex-row gap-6 items-start">
         <div class="w-64 h-[780px] shrink-0 rounded-2xl border border-line-soft overflow-hidden shadow-card">
-          <AppSidebar />
+          <AppSidebar :persist="false" />
         </div>
         <div class="flex-1 min-w-0 w-full overflow-hidden">
           <UserTable

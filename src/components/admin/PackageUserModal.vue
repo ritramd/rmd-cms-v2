@@ -6,6 +6,7 @@ import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/p
 import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { PackageUser } from '@/types/admin'
 import type { UpdateUserPackagePayload } from '@/types/user'
 import { PACKAGE_ROLE_IDS, SUB_ROLE_OPTIONS, formatSubRoles, parseSubRoles, type PackageName } from '@/utils/userPackage'
@@ -82,19 +83,19 @@ const input = [fieldHintClass, fieldStateClass(false), 'h-10 text-sm']
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="flex flex-col gap-1">
           <span :class="fieldLabelClass">Parent</span>
-          <select v-model="parentId" :class="input">
+          <AppSelect v-model="parentId" :class="input">
             <option :value="1">Tanpa parent (main)</option>
             <option v-for="p in parents.filter((x) => x.id !== user?.id)" :key="p.id" :value="p.id">
               {{ p.name }} ({{ p.email }})
             </option>
-          </select>
+          </AppSelect>
         </label>
         <label v-if="canEditPackage" class="flex flex-col gap-1">
           <span :class="fieldLabelClass">Paket</span>
-          <select v-model="pkg" :class="input">
+          <AppSelect v-model="pkg" :class="input">
             <option value="" disabled>Pilih paket</option>
             <option v-for="(_, name) in PACKAGE_ROLE_IDS" :key="name" :value="name">{{ name }}</option>
-          </select>
+          </AppSelect>
         </label>
         <label v-if="canEditPackage" class="flex flex-col gap-1">
           <span :class="fieldLabelClass">Subscription Berakhir</span>
@@ -102,10 +103,10 @@ const input = [fieldHintClass, fieldStateClass(false), 'h-10 text-sm']
         </label>
         <label v-if="isMainClient" class="flex flex-col gap-1">
           <span :class="fieldLabelClass">Kategori</span>
-          <select v-model="category" :class="input">
+          <AppSelect v-model="category" :class="input">
             <option value="perorangan">Perorangan</option>
             <option value="perusahaan">Perusahaan</option>
-          </select>
+          </AppSelect>
         </label>
       </div>
 

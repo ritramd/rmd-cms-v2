@@ -46,24 +46,24 @@ function toggleChevron(e: Event) {
       @keydown.enter="handleHeaderClick"
       @keydown.space.prevent="handleHeaderClick"
     >
-      <span class="flex min-w-0 flex-1 items-center gap-3.5 text-left">
+      <span class="flex min-w-0 flex-1 items-center gap-4 text-left">
         <!-- Painted via mask so one asset covers both states (Figma ships some group icons in one color only). -->
         <TintedIcon
           :src="icons[icon]"
           :color="open ? 'bg-primary' : 'bg-ink-muted group-hover:bg-primary'"
-          class="size-6 shrink-0"
+          class="my-1 size-6 shrink-0"
           :class="isFlippedGlyph(icon) && '-scale-y-100'"
         />
         <span
-          class="min-w-0 flex-1 truncate text-left text-sm font-medium whitespace-nowrap"
-          :class="open ? 'font-semibold text-ink-strong' : 'text-ink-muted group-hover:text-primary'"
+          class="min-w-0 flex-1 text-left text-base leading-snug break-words"
+          :class="open ? 'font-semibold text-ink-strong' : 'font-medium text-ink-muted group-hover:text-primary'"
         >
           {{ label }}
         </span>
       </span>
       <button
         type="button"
-        class="flex size-6 items-center justify-center rounded-md p-1 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
+        class="-mr-1 flex size-6 shrink-0 items-center justify-center rounded-md p-1 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
         :aria-label="open ? `Tutup ${label}` : `Buka ${label}`"
         @click="toggleChevron"
       >

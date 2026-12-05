@@ -5,6 +5,7 @@ import { computed, ref, useId, watch } from 'vue'
 import BillingMachinePicker from '@/components/billing/BillingMachinePicker.vue'
 import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import { ApiError } from '@/services/api'
 import { createSubscriptionVoucher, fetchBillingMachines } from '@/services/billing'
 import type { BillingMachine, CreateSubscriptionVoucherPayload, SubscriptionPackage } from '@/types/billing'
@@ -96,10 +97,10 @@ const rowClass = 'flex items-center justify-between gap-4 text-sm'
 
     <label class="flex flex-col gap-1">
       <span :class="fieldLabelClass">Client *</span>
-      <select v-model="clientId" :class="input">
+      <AppSelect v-model="clientId" :class="input">
         <option :value="0" disabled>Pilih client</option>
         <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }}</option>
-      </select>
+      </AppSelect>
     </label>
 
     <p v-if="machinesLoading" class="text-sm text-ink-muted">Memuat mesin…</p>
@@ -119,9 +120,9 @@ const rowClass = 'flex items-center justify-between gap-4 text-sm'
       </label>
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Paket *</span>
-        <select v-model="pkg" :class="input">
+        <AppSelect v-model="pkg" :class="input">
           <option v-for="p in PACKAGES" :key="p.value" :value="p.value">{{ p.label }}</option>
-        </select>
+        </AppSelect>
       </label>
     </div>
 

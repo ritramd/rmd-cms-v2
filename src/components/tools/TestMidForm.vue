@@ -3,6 +3,7 @@
 import { computed, ref, useId } from 'vue'
 import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { TestMidProvider, TestMidProviderOption, TestMidRequest } from '@/types/testMid'
 
 defineProps<{
@@ -53,9 +54,9 @@ const input = [fieldHintClass, fieldStateClass(false), 'h-10 text-sm']
     <h2 class="text-lg font-bold text-ink-strong">Generate Test QR</h2>
     <label class="flex flex-col gap-1">
       <span :class="fieldLabelClass">Payment Gateway</span>
-      <select v-model="provider" :class="input">
+      <AppSelect v-model="provider" :class="input">
         <option v-for="p in PROVIDERS" :key="p.value" :value="p.value">{{ p.label }}</option>
-      </select>
+      </AppSelect>
       <span class="text-xs text-ink-muted">{{ info.hint }}</span>
     </label>
     <label class="flex flex-col gap-1">

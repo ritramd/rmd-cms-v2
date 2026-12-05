@@ -1,4 +1,5 @@
 import { API_BASE } from '@/config/env'
+import { clearSidebarState } from '@/composables/useSidebarState'
 import type { JsonApi, User } from '@/types/user'
 
 const SESSION_KEY = 'smartven.user'
@@ -50,6 +51,7 @@ export function saveSession(user: User) {
 
 export function clearSession() {
   localStorage.removeItem(SESSION_KEY)
+  clearSidebarState()
 }
 
 /**

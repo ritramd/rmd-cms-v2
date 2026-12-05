@@ -4,6 +4,7 @@ import ConfigField from '@/components/configs/ConfigField.vue'
 import ConfigToggleRow from '@/components/configs/ConfigToggleRow.vue'
 import { MACHINE_CATEGORY_OPTIONS } from '@/components/configs/options'
 import { fieldClass, fieldStateClass } from '@/components/products/formStyles'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { ConfigErrors, MachineConfigForm } from '@/types/vmConfig'
 
 defineProps<{
@@ -26,14 +27,14 @@ const form = defineModel<MachineConfigForm>({ required: true })
     </header>
 
     <ConfigField label="Kategori Mesin" :error="errors.categories" :locked="!isDev">
-      <select
+      <AppSelect
         v-model="form.categories"
         :disabled="!isDev"
-        :class="[fieldClass, fieldStateClass(!!errors.categories), 'disabled:cursor-not-allowed disabled:opacity-60']"
+        :class="[fieldClass, fieldStateClass(!!errors.categories)]"
       >
         <option value="" disabled>Pilih kategori mesin</option>
         <option v-for="o in MACHINE_CATEGORY_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
-      </select>
+      </AppSelect>
     </ConfigField>
 
     <div class="divide-y divide-line-soft">
