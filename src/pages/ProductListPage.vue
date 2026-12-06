@@ -204,10 +204,11 @@ const products = computed<CatalogProduct[]>(() =>
 
     <div class="flex flex-col gap-10">
       <div class="flex justify-end">
-        <AddButton @click="openAdd">Tambah Produk</AddButton>
+        <AddButton data-tour="product-add" @click="openAdd">Tambah Produk</AddButton>
       </div>
 
       <ProductListCard
+        data-tour="product-list"
         v-model:page="page"
         v-model:page-size="pageSize"
         v-model:category-id="categoryId"

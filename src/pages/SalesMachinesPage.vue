@@ -200,8 +200,8 @@ const buttonClass =
       <PageHeader :title="channelInfo.heading">
         <!-- One row on desktop (fields shrink to fit), wrapping on smaller screens. -->
         <div class="flex flex-wrap items-end gap-6 lg:flex-nowrap">
-          <MachineSearchField v-model="search" :machines="machines" placeholder="Cari mesin apa" />
-          <div class="flex flex-wrap gap-6 sm:flex-nowrap">
+          <MachineSearchField v-model="search" data-tour="sales-machine-search" :machines="machines" placeholder="Cari mesin apa" />
+          <div class="flex flex-wrap gap-6 sm:flex-nowrap" data-tour="sales-period">
             <DateField v-model="startDate" label="Start Date" :max="endDate || undefined" />
             <DateField v-model="endDate" label="End Date" :min="startDate || undefined" />
           </div>
@@ -209,6 +209,7 @@ const buttonClass =
             <AppButton v-if="hasFilters" icon="line-rotate-ccw" @click="resetFilters">Reset</AppButton>
             <button
               type="button"
+              data-tour="sales-download"
               :class="buttonClass"
               class="border border-cta-border bg-cta px-[25px] py-[11px] hover:bg-primary"
               :disabled="bulkDownloading"
@@ -223,6 +224,7 @@ const buttonClass =
     </template>
 
     <SalesMachineTable
+      data-tour="sales-table"
       v-model:page="page"
       v-model:page-size="pageSize"
       v-model:selected="selected"

@@ -114,13 +114,13 @@ const emptyText = computed(() =>
     <template #header>
       <PageHeader title="Rekap Penjualan">
         <div class="flex flex-wrap items-end gap-6 lg:flex-nowrap">
-          <LogFilterSelect v-model="groupBy" label="Rekap" :options="GROUP_OPTIONS" />
-          <div class="flex flex-wrap gap-6 sm:flex-nowrap">
+          <LogFilterSelect v-model="groupBy" data-tour="recap-group" label="Rekap" :options="GROUP_OPTIONS" />
+          <div class="flex flex-wrap gap-6 sm:flex-nowrap" data-tour="recap-period">
             <DateField v-model="startDate" label="Tanggal Awal" :max="endDate || undefined" />
             <DateField v-model="endDate" label="Tanggal Akhir" :min="startDate || undefined" />
           </div>
           <div class="ml-auto flex shrink-0 items-center gap-4">
-            <LogDownloadButton :busy="downloading" @click="download" />
+            <LogDownloadButton data-tour="recap-download" :busy="downloading" @click="download" />
           </div>
         </div>
       </PageHeader>
@@ -147,6 +147,7 @@ const emptyText = computed(() =>
     </label>
 
     <SalesRecapTable
+      data-tour="recap-table"
       :rows="visibleRows"
       :summary="summary"
       :group-by="group"

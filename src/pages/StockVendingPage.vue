@@ -119,6 +119,7 @@ const emptyText = computed(() => (search.value.trim() ? 'Tidak ada mesin yang co
         <div class="flex justify-end">
           <button
             type="button"
+            data-tour="stock-download"
             class="inline-flex items-center justify-center gap-2 rounded-lg border border-cta-border bg-cta px-[25px] py-[11px] font-inter text-sm font-medium whitespace-nowrap text-white shadow-hairline transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             @click="askDownload(selected)"
           >
@@ -130,6 +131,7 @@ const emptyText = computed(() => (search.value.trim() ? 'Tidak ada mesin yang co
     </template>
 
     <StockTable
+      data-tour="stock-table"
       v-model:page="page"
       v-model:page-size="pageSize"
       v-model:sort-dir="sortDir"

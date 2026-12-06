@@ -443,6 +443,7 @@ function formatDate(dateStr?: string): string {
             <button
               id="btn-tambah-flashsale"
               type="button"
+              data-tour="flashsale-add"
               class="inline-flex items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 font-sans text-sm font-bold text-white shadow-primary transition-all hover:bg-primary-hover active:scale-95 cursor-pointer"
               @click="onAddFlashsaleClick"
             >
@@ -480,7 +481,7 @@ function formatDate(dateStr?: string): string {
         </div>
 
         <!-- Rules Table View (Figma 1097:22366 / 1097:39795) -->
-        <div v-else>
+        <div v-else data-tour="flashsale-rules">
           <FlashsaleRulesTable
             v-model:page="page"
             v-model:pageSize="pageSize"

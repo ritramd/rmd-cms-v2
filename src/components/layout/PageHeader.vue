@@ -31,7 +31,7 @@ const userName = getSession()?.name ?? 'Admin'
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h1 class="text-2xl font-bold text-ink-strong">{{ title }}</h1>
       <div class="flex items-center gap-4">
-        <label v-if="searchPlaceholder" class="relative block w-64 max-w-[50vw]">
+        <label v-if="searchPlaceholder" class="relative block w-64 max-w-[50vw]" data-tour="page-search">
           <span class="sr-only">{{ searchPlaceholder }}</span>
           <AppIcon name="search-sm" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
           <input
@@ -42,7 +42,7 @@ const userName = getSession()?.name ?? 'Admin'
             @keydown.enter="$emit('submit', search)"
           />
         </label>
-        <NotificationMenu trigger="round" />
+        <NotificationMenu trigger="round" data-tour="notifications" />
         <!-- User avatar with profile dropdown (Figma 1097:12648) -->
         <ProfileMenu :src="avatarPlaceholder" :name="userName" shape="round" />
       </div>

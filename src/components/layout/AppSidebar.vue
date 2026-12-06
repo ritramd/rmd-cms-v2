@@ -10,6 +10,7 @@ import SidebarSubItem from '@/components/ui/SidebarSubItem.vue'
 import { useOnboarding } from '@/composables/useOnboarding'
 import { useSidebarState } from '@/composables/useSidebarState'
 import { isNavGroup, isNavSubGroup, navGroupLinks, visibleNavigation, type NavGroup, type NavSubGroup } from '@/config/navigation'
+import { navTourId } from '@/config/tours'
 import { getSession } from '@/services/auth'
 
 const props = withDefaults(
@@ -190,6 +191,7 @@ onBeforeUnmount(() => {
         <SidebarNavGroup
           v-else-if="isNavGroup(entry)"
           v-model:open="openGroups[entry.label]"
+          :data-tour="navTourId(entry.label)"
           :label="entry.label"
           :icon="entry.icon"
           :to="entry.to"
@@ -219,7 +221,14 @@ onBeforeUnmount(() => {
             />
           </template>
         </SidebarNavGroup>
-        <SidebarNavItem v-else :label="entry.label" :icon="entry.icon" :to="entry.to" :active="isActive(entry.to)" />
+        <SidebarNavItem
+          v-else
+          :label="entry.label"
+          :icon="entry.icon"
+          :to="entry.to"
+          :active="isActive(entry.to)"
+          :data-tour="navTourId(entry.label)"
+        />
       </template>
     </nav>
   </aside>
