@@ -204,6 +204,7 @@ function exportMachines() {
     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
       <!-- Growth from /recap-sales (month to date vs. the same days last month); target from /client/revenue-target, main clients set it by clicking it. -->
       <RevenueCard
+        data-tour="dashboard-revenue"
         class="md:col-span-2 xl:col-span-2"
         :revenue="recap.data.value?.total.monthlySales ?? (isDefaultMachines ? 124500000 : null)"
         :loading="recap.loading.value"
@@ -218,6 +219,7 @@ function exportMachines() {
         @edit-target="openTargetModal"
       />
       <VendingStatusCard
+        data-tour="dashboard-status"
         class="xl:col-span-1"
         :total="vendingSummary.total"
         :online="vendingSummary.online"
@@ -229,6 +231,7 @@ function exportMachines() {
         @select-status="onSelectStatus"
       />
       <AttentionCard
+        data-tour="dashboard-attention"
         class="xl:col-span-1"
         :items="attention"
         :loading="list.loading.value"
@@ -239,6 +242,7 @@ function exportMachines() {
     </div>
 
     <MachineTable
+      data-tour="dashboard-machines"
       v-model:filters="filters"
       :machines="filteredMachines"
       :loading="list.loading.value"

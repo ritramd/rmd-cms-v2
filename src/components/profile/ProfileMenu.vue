@@ -2,12 +2,15 @@
 // Figma: Profile Menu Dropdown (1097:12648) & User Avatar Trigger
 // Legacy parity: rmd-cms promptGlobalLogout.ts & drawer-menu.vue
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import avatarPlaceholder from '@/assets/demo/avatar-admin.png'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
 import ChangePasswordModal from '@/components/profile/ChangePasswordModal.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import AppSwitch from '@/components/ui/AppSwitch.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import { useTour } from '@/composables/useTour'
 import { getSession } from '@/services/auth'
 import { logoutUser } from '@/services/user'
 import { formatSubscriptionDate } from '@/utils/format'
@@ -43,6 +46,19 @@ const loggingOut = ref(false)
 const toastMessage = ref<string | null>(null)
 
 const menuRef = ref<HTMLElement | null>(null)
+
+// Product tour settings: page tours on/off and replaying every tour from the start.
+const route = useRoute()
+const tour = useTour()
+const pageTours = computed({
+  get: () => tour.pageToursEnabled.value,
+  set: (enabled: boolean) => tour.setPageToursEnabled(enabled),
+})
+
+function replayAllTours() {
+  closeMenu()
+  void tour.resetAll(String(route.name ?? ''))
+}
 
 function toggleMenu() {
   menuOpen.value = !menuOpen.value
@@ -136,6 +152,29 @@ onBeforeUnmount(() => {
         >
           <span>Ganti Password</span>
         </button>
+
+        <!-- Divider -->
+        <div class="my-3 h-px w-full bg-line-soft" />
+
+        <!-- 2. Panduan (product tour); not in Figma -->
+        <div class="flex flex-col gap-3 w-full">
+          <div class="flex items-center gap-2 text-sm font-bold text-ink-strong">
+            <AppIcon name="help" class="size-4 shrink-0" />
+            <span>Panduan</span>
+          </div>
+          <label class="flex cursor-pointer items-center justify-between gap-3 text-sm text-ink">
+            Tampilkan panduan di tiap halaman
+            <AppSwitch v-model="pageTours" label="Tampilkan panduan di tiap halaman" />
+          </label>
+          <button
+            type="button"
+            class="w-full py-1 text-left text-sm font-bold text-primary transition hover:text-primary-hover cursor-pointer"
+            role="menuitem"
+            @click="replayAllTours"
+          >
+            Ulangi semua panduan
+          </button>
+        </div>
 
         <!-- Divider -->
         <div class="my-3 h-px w-full bg-line-soft" />

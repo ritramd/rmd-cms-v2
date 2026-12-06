@@ -68,15 +68,6 @@ export interface AddFlashsaleItemsPayload {
   }>
 }
 
-export type OnboardingStep =
-  | 'product_kelola_vending' // 1097:22194
-  | 'product_endorse_flashsale' // 1097:22306
-  | 'flashsale_tambah_button' // 1097:35691
-  | 'flashsale_modal_info' // 1097:39795
-  | 'flashsale_modal_item' // 1097:40947
-  | 'flashsale_final_success' // 1097:30083
-  | null
-
 export interface FlashsaleListResponse {
   data: FlashsaleItem[]
   pagination: Pagination

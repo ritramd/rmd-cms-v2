@@ -13,8 +13,7 @@ import PageHeader from '@/components/layout/PageHeader.vue'
 import ProductFormModal from '@/components/products/ProductFormModal.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
-import OnboardingTooltip from '@/components/ui/OnboardingTooltip.vue'
-import { useOnboarding } from '@/composables/useOnboarding'
+import { useTourActions } from '@/composables/useTour'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import {
   addItemsToFlashsale,
@@ -33,13 +32,11 @@ import type {
   CreateFlashsalePayload,
   FlashsaleItemDetail,
   FlashsaleRule,
-  OnboardingStep,
 } from '@/types/flashsale'
 import type { ProductCategory, ProductFormValues, ProductRecord } from '@/types/product'
 
 const route = useRoute()
 const router = useRouter()
-const { currentStep, nextStep, closeOnboarding, setStep } = useOnboarding()
 
 const vmcode = computed(() => (route.params.machine as string) || DEFAULT_MACHINE_CODE)
 const search = ref('')
@@ -110,7 +107,7 @@ function syncRuleFromQuery() {
       return
     }
   }
-  if (!route.query.ruleId && (!currentStep.value || !['flashsale_final_success', 'flashsale_modal_item'].includes(currentStep.value))) {
+  if (!route.query.ruleId) {
     activeRule.value = null
   }
 }
@@ -125,51 +122,10 @@ onMounted(async () => {
     categories.value = []
   }
 
-  // Handle explicit query or onboarding steps
-  if (route.query.ruleId) {
-    syncRuleFromQuery()
-  } else if (currentStep.value === 'flashsale_final_success') {
-    if (rules.value.length > 0) activeRule.value = rules.value[0]
-  } else if (currentStep.value === 'flashsale_modal_info') {
-    addModalOpen.value = true
-  } else if (currentStep.value === 'flashsale_modal_item') {
-    if (rules.value.length > 0) activeRule.value = rules.value[0]
-    addItemModalOpen.value = true
-  }
-
-  if (route.query.step) {
-    setStep(route.query.step as OnboardingStep)
-  }
-})
-
-// Onboarding step changes
-watch(currentStep, (step) => {
-  if (step === 'flashsale_tambah_button') {
-    activeRule.value = null
-    addModalOpen.value = false
-    addItemModalOpen.value = false
-  } else if (step === 'flashsale_modal_info') {
-    addModalOpen.value = true
-    addItemModalOpen.value = false
-  } else if (step === 'flashsale_modal_item') {
-    addModalOpen.value = false
-    addItemModalOpen.value = true
-    if (!activeRule.value && rules.value.length > 0) {
-      activeRule.value = rules.value[0]
-    }
-  } else if (step === 'flashsale_final_success') {
-    addModalOpen.value = false
-    addItemModalOpen.value = false
-    if (!activeRule.value && rules.value.length > 0) {
-      activeRule.value = rules.value[0]
-    }
-  }
+  if (route.query.ruleId) syncRuleFromQuery()
 })
 
 function onAddFlashsaleClick() {
-  if (currentStep.value === 'flashsale_tambah_button') {
-    nextStep() // advances to 'flashsale_modal_info'
-  }
   addModalOpen.value = true
 }
 
@@ -185,10 +141,6 @@ async function onSaveRule(payload: CreateFlashsalePayload) {
     void router.replace({ query: { ...route.query, ruleId: newRule.id } })
   }
 
-  if (currentStep.value === 'flashsale_modal_info') {
-    nextStep() // advances to 'flashsale_modal_item'
-    addItemModalOpen.value = true
-  }
 }
 
 function onSelectRule(rule: FlashsaleRule) {
@@ -216,9 +168,6 @@ async function onSaveItems(payload: AddFlashsaleItemsPayload) {
     })
   }
 
-  if (currentStep.value === 'flashsale_modal_item') {
-    nextStep() // advances to 'flashsale_final_success'
-  }
 }
 
 function backToList() {
@@ -279,22 +228,54 @@ function onDeleteItem(item: FlashsaleItemDetail) {
   }
 }
 
-function handleTooltipNext() {
-  if (currentStep.value === 'flashsale_tambah_button') {
-    onAddFlashsaleClick()
-  } else if (currentStep.value === 'flashsale_modal_info') {
-    addModalOpen.value = false
-    nextStep()
-    if (rules.value.length > 0) activeRule.value = rules.value[0]
-    addItemModalOpen.value = true
-  } else if (currentStep.value === 'flashsale_modal_item') {
-    addItemModalOpen.value = false
-    if (rules.value.length > 0) activeRule.value = rules.value[0]
-    nextStep()
-  } else if (currentStep.value === 'flashsale_final_success') {
-    closeOnboarding()
-  }
+// Product tour (config/tours.ts, Figma "Flashsale Onboarding" 9.5–9.8): each step shows one screen of the
+// flow, without saving anything.
+/** True while the tour, not the user, has a flashsale open; the tour closes it again when it ends. */
+let ruleOpenedByTour = false
+
+/** Opens the first flashsale for the tour. False when the machine has none (once the list has loaded). */
+async function firstRuleForTour(): Promise<boolean> {
+  for (let tries = 0; loading.value && tries < 50; tries++) await new Promise((resolve) => setTimeout(resolve, 50))
+  if (activeRule.value) return true
+  if (!rules.value.length) return false
+  onSelectRule(rules.value[0])
+  ruleOpenedByTour = true
+  return true
 }
+
+function backToListForTour() {
+  ruleOpenedByTour = false
+  backToList()
+}
+
+useTourActions({
+  'flashsale:list': () => {
+    addModalOpen.value = false
+    addItemModalOpen.value = false
+    backToListForTour()
+  },
+  'flashsale:add-modal': () => {
+    addItemModalOpen.value = false
+    backToListForTour()
+    addModalOpen.value = true
+  },
+  // Items always belong to an existing flashsale: without one these steps are left out (and an open
+  // Add New Flashsale modal stays, so the user can create their first one).
+  'flashsale:item-modal': async () => {
+    if (!(await firstRuleForTour())) return false
+    addModalOpen.value = false
+    addItemModalOpen.value = true
+  },
+  'flashsale:items': async () => {
+    if (!(await firstRuleForTour())) return false
+    addModalOpen.value = false
+    addItemModalOpen.value = false
+  },
+  // A modal left open stays for the user to fill in; otherwise a flashsale the tour opened is closed.
+  'flashsale:end': () => {
+    if (ruleOpenedByTour && !addModalOpen.value && !addItemModalOpen.value) backToListForTour()
+  },
+})
 
 function formatDate(dateStr?: string): string {
   if (!dateStr) return '-'
@@ -389,7 +370,7 @@ function formatDate(dateStr?: string): string {
         </div>
 
         <!-- Flashsale Items Table View (1097:22366 & 1097:30083) -->
-        <div class="relative">
+        <div class="relative" data-tour="flashsale-items">
           <FlashsaleItemsTable
             v-model:page="page"
             v-model:pageSize="pageSize"
@@ -399,22 +380,6 @@ function formatDate(dateStr?: string): string {
             @delete-item="onDeleteItem"
             @edit-item="onEditItem"
           />
-
-          <!-- Final Tooltip pointing UP to table row (1097:30271) -->
-          <div
-            v-if="currentStep === 'flashsale_final_success'"
-            id="tooltip-final-success"
-            class="absolute left-20 top-[220px] z-50"
-          >
-            <OnboardingTooltip
-              title="Yay! Item Flashsale&#10;berhasil ditambahkan"
-              description="Item tersebut akan tampil sesuai jadwal Flashsale"
-              button-text="Mengerti"
-              pointer-position="top"
-              @next="handleTooltipNext"
-              @close="closeOnboarding"
-            />
-          </div>
         </div>
       </div>
 
@@ -443,6 +408,7 @@ function formatDate(dateStr?: string): string {
             <button
               id="btn-tambah-flashsale"
               type="button"
+              data-tour="flashsale-add"
               class="inline-flex items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 font-sans text-sm font-bold text-white shadow-primary transition-all hover:bg-primary-hover active:scale-95 cursor-pointer"
               @click="onAddFlashsaleClick"
             >
@@ -452,22 +418,6 @@ function formatDate(dateStr?: string): string {
               </svg>
               Tambah Flashsale
             </button>
-
-            <!-- Tooltip pointing to Tambah Flashsale button (1097:36118) -->
-            <div
-              v-if="currentStep === 'flashsale_tambah_button'"
-              id="tooltip-tambah-flashsale"
-              class="absolute right-0 top-14 z-50"
-            >
-              <OnboardingTooltip
-                title="Tambahkan Item&#10;Flashsale"
-                description="Switch between your profiles for unique app experiences"
-                button-text="Lanjut"
-                pointer-position="top-right"
-                @next="handleTooltipNext"
-                @close="closeOnboarding"
-              />
-            </div>
           </div>
         </div>
 
@@ -498,30 +448,27 @@ function formatDate(dateStr?: string): string {
     </div>
 
     <!-- Modals -->
-    <!-- 1. Add New Flashsale Modal (1097:39795) with its Tooltip (1097:40400) -->
+    <!-- 1. Add New Flashsale Modal (1097:39795); its tour step replaces the tooltip 1097:40400 -->
     <AddFlashsaleModal
       :open="addModalOpen"
       :vmcode="vmcode"
-      :show-tooltip="currentStep === 'flashsale_modal_info'"
+      data-tour="flashsale-info-modal"
       @close="addModalOpen = false"
       @saved="onSaveRule"
-      @tooltip-next="handleTooltipNext"
-      @tooltip-close="closeOnboarding"
     />
 
-    <!-- 2. Add Items to Flashsale Modal (1097:37474 / 1097:37897 / 1097:40947) with its Tooltip (1097:41485) -->
+    <!-- 2. Add Items to Flashsale Modal (1097:37474 / 1097:37897 / 1097:40947); its tour step replaces the tooltip 1097:41485 -->
     <AddFlashsaleItemModal
+      v-if="activeRule"
       :open="addItemModalOpen"
-      :flashsale-id="activeRule?.id ?? 1"
-      :flashsale-name="activeRule?.name ?? 'Flashsale 1'"
+      :flashsale-id="activeRule.id"
+      :flashsale-name="activeRule.name"
       :vmcode="vmcode"
-      :existing-items="activeRule?.items ?? []"
-      :show-tooltip="currentStep === 'flashsale_modal_item'"
+      :existing-items="activeRule.items ?? []"
+      data-tour="flashsale-item-modal"
       @close="addItemModalOpen = false"
       @saved="onSaveItems"
       @delete-item="onDeleteItem"
-      @tooltip-next="handleTooltipNext"
-      @tooltip-close="closeOnboarding"
     />
 
     <!-- 3. Edit Produk Modal (1097:23067) -->

@@ -7,9 +7,9 @@ import SidebarNavGroup from '@/components/layout/SidebarNavGroup.vue'
 import SidebarSubGroup from '@/components/layout/SidebarSubGroup.vue'
 import SidebarNavItem from '@/components/ui/SidebarNavItem.vue'
 import SidebarSubItem from '@/components/ui/SidebarSubItem.vue'
-import { useOnboarding } from '@/composables/useOnboarding'
 import { useSidebarState } from '@/composables/useSidebarState'
 import { isNavGroup, isNavSubGroup, navGroupLinks, visibleNavigation, type NavGroup, type NavSubGroup } from '@/config/navigation'
+import { navTourId } from '@/config/tours'
 import { getSession } from '@/services/auth'
 
 const props = withDefaults(
@@ -23,7 +23,6 @@ const props = withDefaults(
 
 const route = useRoute()
 const router = useRouter()
-const { currentStep } = useOnboarding()
 
 const user = getSession()
 const { openGroups, savedScrollTop, saveScrollTop, flush } = useSidebarState(user?.id ?? null, props.persist)
@@ -99,16 +98,6 @@ watch(
         }
       })
     })
-  },
-  { immediate: true },
-)
-
-watch(
-  currentStep,
-  (step) => {
-    if (step === 'product_endorse_flashsale') {
-      openGroups.value['Atur Promo'] = true
-    }
   },
   { immediate: true },
 )
@@ -190,6 +179,7 @@ onBeforeUnmount(() => {
         <SidebarNavGroup
           v-else-if="isNavGroup(entry)"
           v-model:open="openGroups[entry.label]"
+          :data-tour="navTourId(entry.label)"
           :label="entry.label"
           :icon="entry.icon"
           :to="entry.to"
@@ -219,7 +209,14 @@ onBeforeUnmount(() => {
             />
           </template>
         </SidebarNavGroup>
-        <SidebarNavItem v-else :label="entry.label" :icon="entry.icon" :to="entry.to" :active="isActive(entry.to)" />
+        <SidebarNavItem
+          v-else
+          :label="entry.label"
+          :icon="entry.icon"
+          :to="entry.to"
+          :active="isActive(entry.to)"
+          :data-tour="navTourId(entry.label)"
+        />
       </template>
     </nav>
   </aside>

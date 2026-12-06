@@ -22,8 +22,8 @@ const search = defineModel<string>('search', { default: '' })
         <p v-if="subtitle" class="text-sm text-ink-muted">{{ subtitle }}</p>
       </div>
       <div class="flex items-center gap-4">
-        <SearchInput v-model="search" placeholder="Cari mesin, lokasi, atau transaksi..." class="w-80 max-w-[50vw]" />
-        <NotificationMenu />
+        <SearchInput v-model="search" data-tour="page-search" placeholder="Cari mesin, lokasi, atau transaksi..." class="w-80 max-w-[50vw]" />
+        <NotificationMenu data-tour="notifications" />
         <!-- User avatar with profile dropdown (Figma 1097:12648) -->
         <ProfileMenu :src="avatarPlaceholder" :name="userName" />
       </div>

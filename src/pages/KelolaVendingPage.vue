@@ -119,6 +119,7 @@ onMounted(async () => {
     <div class="space-y-6">
       <!-- Filter Bar -->
       <VendingFilterBar
+        data-tour="vending-filter"
         v-model:selected-machine="selectedFilter"
         v-model:search="search"
         :machines="machines"
@@ -145,8 +146,9 @@ onMounted(async () => {
       <!-- Machine Cards Grid -->
       <div v-else class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <VendingCard
-          v-for="machine in filteredMachines"
+          v-for="(machine, index) in filteredMachines"
           :key="machine.code"
+          :data-tour="index === 0 ? 'vending-card' : undefined"
           :machine="machine"
           @select="openDetail"
           @rename="handleRename"

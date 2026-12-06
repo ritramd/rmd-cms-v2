@@ -4,7 +4,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import defaultFaceScrub from '@/assets/demo/face-scrub.png'
 import AppModal from '@/components/ui/AppModal.vue'
-import OnboardingTooltip from '@/components/ui/OnboardingTooltip.vue'
 import { storageUrl } from '@/config/env'
 import { fetchMachineProducts } from '@/services/flashsale'
 import type { AddFlashsaleItemsPayload, FlashsaleItemDetail } from '@/types/flashsale'
@@ -23,12 +22,10 @@ const props = withDefaults(
     flashsaleId: number
     flashsaleName?: string
     vmcode: string
-    showTooltip?: boolean
     existingItems?: FlashsaleItemDetail[]
   }>(),
   {
     flashsaleName: 'Flashsale 1',
-    showTooltip: false,
     existingItems: () => [],
   },
 )
@@ -37,8 +34,6 @@ const emit = defineEmits<{
   close: []
   saved: [payload: AddFlashsaleItemsPayload]
   deleteItem: [item: FlashsaleItemDetail]
-  tooltipNext: []
-  tooltipClose: []
 }>()
 
 const searchQuery = ref('')
@@ -262,22 +257,6 @@ function saveAndContinue() {
     :busy="submitting"
     @close="emit('close')"
   >
-    <template #outside>
-      <div
-        v-if="showTooltip"
-        id="tooltip-modal-item"
-        class="absolute -left-[335px] top-1/2 -translate-y-1/2 z-50 hidden lg:block"
-      >
-        <OnboardingTooltip
-          title="Pilih Item Flashsale"
-          description="Switch between your profiles for unique app experiences"
-          button-text="Lanjut"
-          pointer-position="right"
-          @next="emit('tooltipNext')"
-          @close="emit('tooltipClose')"
-        />
-      </div>
-    </template>
 
     <div class="flex flex-col gap-5 font-sans">
       <!-- Search & Add More Bar (Figma 1097:37921) -->

@@ -1,24 +1,44 @@
 <script setup lang="ts">
 // Figma: Onboarding tooltip components (1097:22297, 1097:22425, 1097:36118, 1097:40400, 1097:41485, 1097:30271)
-withDefaults(
+// Rendered by the product tour (components/tour/TourOverlay.vue), which adds the step count and a back button.
+import { computed } from 'vue'
+
+const props = withDefaults(
   defineProps<{
     title: string
     description: string
     buttonText?: string
-    pointerPosition?: 'left' | 'right' | 'top' | 'top-right' | 'bottom'
+    pointerPosition?: 'left' | 'right' | 'top' | 'bottom' | 'none'
+    /** Pointer position along its edge in px (from the top for left/right, from the left for top/bottom). */
+    pointerOffset?: number
     showClose?: boolean
+    /** e.g. "2 dari 8", shown next to the buttons. */
+    stepLabel?: string
+    /** Shows a back button with this text. */
+    backText?: string
   }>(),
   {
     buttonText: 'Lanjut',
     pointerPosition: 'left',
+    pointerOffset: undefined,
     showClose: true,
+    stepLabel: undefined,
+    backText: undefined,
   },
 )
 
 const emit = defineEmits<{
   next: []
+  back: []
   close: []
 }>()
+
+const verticalPointerStyle = computed(() =>
+  props.pointerOffset === undefined ? undefined : { top: `${props.pointerOffset}px` },
+)
+const horizontalPointerStyle = computed(() =>
+  props.pointerOffset === undefined ? undefined : { left: `${props.pointerOffset}px` },
+)
 </script>
 
 <template>
@@ -31,7 +51,9 @@ const emit = defineEmits<{
     <!-- Pointing LEFT (towards sidebar) -->
     <div
       v-if="pointerPosition === 'left'"
-      class="pointer-events-none absolute -left-[14px] top-6 flex h-[30px] w-[15px] items-center justify-center overflow-visible"
+      class="pointer-events-none absolute -left-[14px] flex h-[30px] w-[15px] items-center justify-center overflow-visible"
+      :class="pointerOffset === undefined && 'top-6'"
+      :style="verticalPointerStyle"
       aria-hidden="true"
     >
       <svg width="15" height="30" viewBox="0 0 15 30" fill="none">
@@ -42,7 +64,9 @@ const emit = defineEmits<{
     <!-- Pointing RIGHT (towards modal) -->
     <div
       v-else-if="pointerPosition === 'right'"
-      class="pointer-events-none absolute -right-[14px] top-6 flex h-[30px] w-[15px] items-center justify-center overflow-visible"
+      class="pointer-events-none absolute -right-[14px] flex h-[30px] w-[15px] items-center justify-center overflow-visible"
+      :class="pointerOffset === undefined && 'top-6'"
+      :style="verticalPointerStyle"
       aria-hidden="true"
     >
       <svg width="15" height="30" viewBox="0 0 15 30" fill="none">
@@ -50,21 +74,13 @@ const emit = defineEmits<{
       </svg>
     </div>
 
-    <!-- Pointing TOP-RIGHT (towards Tambah Flashsale button) -->
-    <div
-      v-else-if="pointerPosition === 'top-right'"
-      class="pointer-events-none absolute -top-[14px] right-6 flex h-[15px] w-[30px] items-center justify-center overflow-visible"
-      aria-hidden="true"
-    >
-      <svg width="30" height="15" viewBox="0 0 30 15" fill="none">
-        <path d="M0 15L15 0L30 15H0Z" fill="#2563eb" />
-      </svg>
-    </div>
 
     <!-- Pointing TOP (centered, pointing up towards table row) -->
     <div
       v-else-if="pointerPosition === 'top'"
-      class="pointer-events-none absolute -top-[14px] left-1/2 -translate-x-1/2 flex h-[15px] w-[30px] items-center justify-center overflow-visible"
+      class="pointer-events-none absolute -top-[14px] flex h-[15px] w-[30px] items-center justify-center overflow-visible"
+      :class="pointerOffset === undefined && 'left-1/2 -translate-x-1/2'"
+      :style="horizontalPointerStyle"
       aria-hidden="true"
     >
       <svg width="30" height="15" viewBox="0 0 30 15" fill="none">
@@ -75,7 +91,9 @@ const emit = defineEmits<{
     <!-- Pointing BOTTOM (centered, pointing down) -->
     <div
       v-else-if="pointerPosition === 'bottom'"
-      class="pointer-events-none absolute -bottom-[14px] left-1/2 -translate-x-1/2 flex h-[15px] w-[30px] items-center justify-center overflow-visible"
+      class="pointer-events-none absolute -bottom-[14px] flex h-[15px] w-[30px] items-center justify-center overflow-visible"
+      :class="pointerOffset === undefined && 'left-1/2 -translate-x-1/2'"
+      :style="horizontalPointerStyle"
       aria-hidden="true"
     >
       <svg width="30" height="15" viewBox="0 0 30 15" fill="none">
@@ -107,15 +125,25 @@ const emit = defineEmits<{
       {{ description }}
     </p>
 
-    <!-- Action button -->
-    <div class="pt-1">
+    <!-- Actions -->
+    <div class="flex items-center gap-2 pt-1">
+      <button
+        v-if="backText"
+        type="button"
+        class="inline-flex items-center justify-center rounded-[45px] px-3 py-2 font-inter text-[16px] font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+        @click="emit('back')"
+      >
+        {{ backText }}
+      </button>
       <button
         type="button"
-        class="inline-flex items-center justify-center rounded-[45px] bg-white px-5 py-2 font-inter text-[16px] font-medium text-[#1f2937] transition-all hover:bg-slate-100 hover:shadow-md focus-visible:outline-2 focus-visible:outline-white"
+        data-tour-primary
+        class="inline-flex items-center justify-center rounded-[45px] bg-white px-5 py-2 font-inter text-[16px] font-medium text-[#1f2937] transition-all hover:bg-slate-100 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         @click="emit('next')"
       >
         {{ buttonText }}
       </button>
+      <span v-if="stepLabel" class="ml-auto font-inter text-sm text-white/80">{{ stepLabel }}</span>
     </div>
   </div>
 </template>
