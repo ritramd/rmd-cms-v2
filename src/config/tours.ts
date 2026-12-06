@@ -50,6 +50,8 @@ export function sidebarTour(user: User | null): TourDefinition {
   return {
     key: SIDEBAR_TOUR_KEY,
     mandatory: true,
+    // Below the lg breakpoint the sidebar is hidden: the menu tour waits for a screen that shows it.
+    needs: visibleNavigation(user).flatMap((entry) => (entry === 'divider' ? [] : [navTourId(entry.label)])),
     steps: [
       {
         title: 'Selamat datang di Smartven CMS v2',
@@ -94,8 +96,12 @@ const SALES_MACHINE_STEPS: TourStep[] = [
 
 /**
  * Flashsale walkthrough (Figma 9.5–9.8). The `before` actions are registered by FlashsalePage and open
- * the modals / a flashsale's items so each step shows the real screen; nothing is saved.
+ * the modals / a flashsale's items so each step shows the real screen; nothing is saved. The last two
+ * steps are left out when the machine has no flashsale yet.
  */
+/** FlashsalePage action that puts the page back after its tour (back to the list if the tour opened a flashsale). */
+const FLASHSALE_TOUR_END = 'flashsale:end'
+
 const FLASHSALE_STEPS: TourStep[] = [
   {
     target: 'flashsale-add',
@@ -238,9 +244,14 @@ export function pageTourKey(routeName: string): string {
 }
 
 /** The tour of a page, or null when the page has none yet. */
+/** Tour actions run when a page's tour ends (registered by that page). */
+const PAGE_TOUR_AFTER: Record<string, string> = {
+  flashsale: FLASHSALE_TOUR_END,
+}
+
 export function pageTour(routeName: string): TourDefinition | null {
   const steps = PAGE_TOURS[routeName]
-  return steps ? { key: pageTourKey(routeName), steps } : null
+  return steps ? { key: pageTourKey(routeName), steps, after: PAGE_TOUR_AFTER[routeName] } : null
 }
 
 /**
@@ -251,6 +262,7 @@ export function pageTour(routeName: string): TourDefinition | null {
 export const PRODUCT_FLASHSALE_TOUR: TourDefinition = {
   key: 'flow:product-flashsale',
   alsoCompletes: [pageTourKey('flashsale')],
+  after: FLASHSALE_TOUR_END,
   steps: [
     {
       target: navTourId('Kelola Vending'),

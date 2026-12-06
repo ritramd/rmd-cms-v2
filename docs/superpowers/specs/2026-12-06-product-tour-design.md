@@ -50,6 +50,15 @@ localStorage only (tour repeats on every new browser).
   missing), `src/components/tour/TourOverlay.vue` + `TourHelpButton.vue`,
   `OnboardingTooltip.vue` gained step count, back button and an adjustable pointer. The overlay is mounted in
   `App.vue`, the help button in `DashboardLayout`.
-- Steps whose element isn't on the page (menus hidden by role, sidebar below `lg`, empty lists) are skipped; a
-  starting tour waits up to 1.5 s for elements that render after data loads.
+- Steps whose element isn't on the page (menus hidden by role, empty lists) are skipped; a starting tour waits
+  up to 1.5 s for elements that render after data loads. A step action may return `false` when its step doesn't
+  apply (e.g. no flashsale to open), and the step is left out.
+- The menu tour declares `needs` (the menu items): below `lg`, where the sidebar is hidden, it waits for a wider
+  screen instead of running without menus and counting as seen; page tours run meanwhile.
+- Completions and the page-tour switch that didn't reach the server stay pending in the localStorage copy and
+  are sent again on the next load, so a failed save never brings a finished tour back.
+- `alsoCompletes` only counts when the user goes through to the last step; closing a walkthrough early
+  doesn't mark the page tours it covers.
+- Between steps the overlay keeps the page dimmed and blocked, hiding only the tooltip, and the highlight
+  slides to the next element. A tour still starting is dropped when the user navigates away.
 - Keyboard: ←/→ to move, Esc to close (page tours only), focus kept in the tooltip.

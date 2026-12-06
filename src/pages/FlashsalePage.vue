@@ -230,30 +230,50 @@ function onDeleteItem(item: FlashsaleItemDetail) {
 
 // Product tour (config/tours.ts, Figma "Flashsale Onboarding" 9.5–9.8): each step shows one screen of the
 // flow, without saving anything.
-function firstRuleForTour() {
-  if (!activeRule.value && rules.value.length > 0) onSelectRule(rules.value[0])
+/** True while the tour, not the user, has a flashsale open; the tour closes it again when it ends. */
+let ruleOpenedByTour = false
+
+/** Opens the first flashsale for the tour. False when the machine has none (once the list has loaded). */
+async function firstRuleForTour(): Promise<boolean> {
+  for (let tries = 0; loading.value && tries < 50; tries++) await new Promise((resolve) => setTimeout(resolve, 50))
+  if (activeRule.value) return true
+  if (!rules.value.length) return false
+  onSelectRule(rules.value[0])
+  ruleOpenedByTour = true
+  return true
+}
+
+function backToListForTour() {
+  ruleOpenedByTour = false
+  backToList()
 }
 
 useTourActions({
   'flashsale:list': () => {
     addModalOpen.value = false
     addItemModalOpen.value = false
-    backToList()
+    backToListForTour()
   },
   'flashsale:add-modal': () => {
     addItemModalOpen.value = false
-    backToList()
+    backToListForTour()
     addModalOpen.value = true
   },
-  'flashsale:item-modal': () => {
+  // Items always belong to an existing flashsale: without one these steps are left out (and an open
+  // Add New Flashsale modal stays, so the user can create their first one).
+  'flashsale:item-modal': async () => {
+    if (!(await firstRuleForTour())) return false
     addModalOpen.value = false
-    firstRuleForTour()
     addItemModalOpen.value = true
   },
-  'flashsale:items': () => {
+  'flashsale:items': async () => {
+    if (!(await firstRuleForTour())) return false
     addModalOpen.value = false
     addItemModalOpen.value = false
-    firstRuleForTour()
+  },
+  // A modal left open stays for the user to fill in; otherwise a flashsale the tour opened is closed.
+  'flashsale:end': () => {
+    if (ruleOpenedByTour && !addModalOpen.value && !addItemModalOpen.value) backToListForTour()
   },
 })
 
@@ -439,11 +459,12 @@ function formatDate(dateStr?: string): string {
 
     <!-- 2. Add Items to Flashsale Modal (1097:37474 / 1097:37897 / 1097:40947); its tour step replaces the tooltip 1097:41485 -->
     <AddFlashsaleItemModal
+      v-if="activeRule"
       :open="addItemModalOpen"
-      :flashsale-id="activeRule?.id ?? 1"
-      :flashsale-name="activeRule?.name ?? 'Flashsale 1'"
+      :flashsale-id="activeRule.id"
+      :flashsale-name="activeRule.name"
       :vmcode="vmcode"
-      :existing-items="activeRule?.items ?? []"
+      :existing-items="activeRule.items ?? []"
       data-tour="flashsale-item-modal"
       @close="addItemModalOpen = false"
       @saved="onSaveItems"

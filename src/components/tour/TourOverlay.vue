@@ -3,11 +3,11 @@
 // tooltip (Figma 1097:22297 style) next to it. Mounted once in App.vue so walkthroughs survive navigation.
 // It is a modal <dialog> because the app's modals are too (AppModal): only a dialog opened after them sits
 // above them in the browser's top layer, and everything outside the top dialog is inert.
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import OnboardingTooltip from '@/components/ui/OnboardingTooltip.vue'
 import { findTourTarget, useTour } from '@/composables/useTour'
-import type { TourPlacement } from '@/types/tour'
+import type { TourPlacement, TourStep } from '@/types/tour'
 
 /** Space around the highlighted element. */
 const PAD = 6
@@ -32,9 +32,15 @@ const visibleViewport = () => ({
 })
 const viewport = ref(visibleViewport())
 
-const step = computed(() => tour.currentStep.value)
+/**
+ * The step on screen. While the next one is prepared (navigation, a modal opening) the previous one
+ * stays, its tooltip hidden: the page stays dimmed and blocked, and the highlight slides over.
+ */
+const step = shallowRef<TourStep | null>(null)
+const shownIndex = ref(0)
+const preparing = computed(() => Boolean(step.value) && !tour.currentStep.value)
 const total = computed(() => tour.active.value?.steps.length ?? 0)
-const isLast = computed(() => tour.stepIndex.value >= total.value - 1)
+const isLast = computed(() => shownIndex.value >= total.value - 1)
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max))
 
@@ -106,6 +112,8 @@ const highlightStyle = computed(() => {
 
 let frame = 0
 function measure() {
+  // While the next step is prepared its element may not exist yet: keep the highlight where it is.
+  if (preparing.value) return
   cancelAnimationFrame(frame)
   frame = requestAnimationFrame(() => {
     viewport.value = visibleViewport()
@@ -125,10 +133,7 @@ function raiseDialog() {
 }
 
 async function showStep() {
-  if (!step.value) {
-    if (dialogRef.value?.open) dialogRef.value.close()
-    return
-  }
+  if (!step.value) return
   const target = step.value.target ? findTourTarget(step.value.target) : null
   if (target) {
     // Tall elements (tables) start at the top so their header shows; others are centered.
@@ -141,7 +146,21 @@ async function showStep() {
   tooltipRef.value?.querySelector<HTMLElement>('[data-tour-primary]')?.focus({ preventScroll: true })
 }
 
-watch(step, () => void showStep(), { flush: 'post' })
+// Also watches `active`: a tour can end (Escape, navigation) while its next step is still being prepared.
+watch(
+  () => [tour.currentStep.value, tour.active.value] as const,
+  ([next]) => {
+    if (next) {
+      step.value = next
+      shownIndex.value = tour.stepIndex.value
+      void showStep()
+    } else if (!tour.active.value) {
+      step.value = null
+      if (dialogRef.value?.open) dialogRef.value.close()
+    }
+  },
+  { flush: 'post' },
+)
 
 /** Escape on a modal dialog: close the tour when it may be closed, never the dialog by itself. */
 function onCancel(event: Event) {
@@ -223,16 +242,17 @@ onBeforeUnmount(() => {
       <div
         ref="tooltipRef"
         class="absolute transition-[left,top] duration-200"
+        :class="preparing && 'invisible'"
         aria-live="polite"
         :style="{ left: `${layout.left}px`, top: `${layout.top}px` }"
       >
         <OnboardingTooltip
-          :key="`${tour.active.value?.key}-${tour.stepIndex.value}`"
+          :key="`${tour.active.value?.key}-${shownIndex}`"
           :title="step.title"
           :description="step.description"
           :button-text="isLast ? 'Selesai' : 'Lanjut'"
-          :back-text="tour.stepIndex.value > 0 ? 'Kembali' : undefined"
-          :step-label="total > 1 ? `${tour.stepIndex.value + 1} dari ${total}` : undefined"
+          :back-text="shownIndex > 0 ? 'Kembali' : undefined"
+          :step-label="total > 1 ? `${shownIndex + 1} dari ${total}` : undefined"
           :show-close="!tour.active.value?.mandatory"
           :pointer-position="layout.pointer"
           :pointer-offset="layout.offset"

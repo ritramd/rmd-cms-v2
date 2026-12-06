@@ -22,8 +22,12 @@ export interface TourDefinition {
   steps: TourStep[]
   /** Can't be closed, only finished (the first-visit sidebar tour). */
   mandatory?: boolean
-  /** Other tours this one covers, marked finished along with it. */
+  /** Other tours this one covers, marked finished when the user goes through to the last step. */
   alsoCompletes?: string[]
+  /** Started automatically, the tour waits until at least one of these elements is on screen. */
+  needs?: string[]
+  /** Tour action (useTourActions) run when the tour ends, e.g. putting the page back as it was. */
+  after?: string
 }
 
 /** GET /tours */

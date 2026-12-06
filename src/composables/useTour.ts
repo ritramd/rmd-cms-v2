@@ -28,8 +28,18 @@ let lastRouteName = ''
 /** The path the running tour is on; leaving it any other way (e.g. browser back) ends the tour. */
 let tourPath = ''
 
-/** Page-registered step actions, by name (TourStep.before). */
-const actions = new Map<string, () => void>()
+/** Completions and the page tour switch not yet saved on the server; sent again on the next load. */
+const pendingKeys = ref<Set<string>>(new Set())
+let pendingPageTours: boolean | null = null
+
+/**
+ * A step action: prepares the screen for its step. Returning false means the step doesn't apply right
+ * now (e.g. there is no flashsale to open), and the tour leaves it out.
+ */
+export type TourAction = () => boolean | void | Promise<boolean | void>
+
+/** Page-registered actions, by name (TourStep.before, TourDefinition.after). */
+const actions = new Map<string, TourAction>()
 
 /** The visible element marked `data-tour="<id>"`, if any. */
 export function findTourTarget(id: string): HTMLElement | null {
@@ -38,7 +48,7 @@ export function findTourTarget(id: string): HTMLElement | null {
 }
 
 /** Registers step actions while the calling page is mounted, e.g. `{ 'flashsale:add-modal': openAddModal }`. */
-export function useTourActions(handlers: Record<string, () => void>) {
+export function useTourActions(handlers: Record<string, TourAction>) {
   onMounted(() => Object.entries(handlers).forEach(([name, handler]) => actions.set(name, handler)))
   onBeforeUnmount(() =>
     Object.entries(handlers).forEach(([name, handler]) => {
@@ -47,14 +57,25 @@ export function useTourActions(handlers: Record<string, () => void>) {
   )
 }
 
-function readCache(id: number): TourState | null {
+/** The localStorage copy: the last known state plus what still has to reach the server. */
+interface TourCache extends TourState {
+  pending: string[]
+  pendingPageTours: boolean | null
+}
+
+const stringList = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((k): k is string => typeof k === 'string') : []
+
+function readCache(id: number): TourCache | null {
   try {
     const raw = localStorage.getItem(CACHE_PREFIX + id)
     if (!raw) return null
-    const parsed = JSON.parse(raw) as Partial<TourState>
+    const parsed = JSON.parse(raw) as Partial<TourCache>
     return {
-      completed: Array.isArray(parsed.completed) ? parsed.completed.filter((k) => typeof k === 'string') : [],
+      completed: stringList(parsed.completed),
       pageToursEnabled: parsed.pageToursEnabled !== false,
+      pending: stringList(parsed.pending),
+      pendingPageTours: typeof parsed.pendingPageTours === 'boolean' ? parsed.pendingPageTours : null,
     }
   } catch {
     return null
@@ -63,7 +84,12 @@ function readCache(id: number): TourState | null {
 
 function writeCache() {
   if (userId.value === null) return
-  const state: TourState = { completed: [...completed.value], pageToursEnabled: pageToursEnabled.value }
+  const state: TourCache = {
+    completed: [...completed.value],
+    pageToursEnabled: pageToursEnabled.value,
+    pending: [...pendingKeys.value],
+    pendingPageTours,
+  }
   try {
     localStorage.setItem(CACHE_PREFIX + userId.value, JSON.stringify(state))
   } catch {
@@ -71,9 +97,32 @@ function writeCache() {
   }
 }
 
+/** Applies a state, keeping changes the server hasn't received yet on top of it. */
 function apply(state: TourState) {
-  completed.value = new Set(state.completed)
-  pageToursEnabled.value = state.pageToursEnabled
+  completed.value = new Set([...state.completed, ...pendingKeys.value])
+  pageToursEnabled.value = pendingPageTours ?? state.pageToursEnabled
+}
+
+function sendCompletion(key: string) {
+  completeTour(key)
+    .then(() => {
+      pendingKeys.value = new Set([...pendingKeys.value].filter((k) => k !== key))
+      writeCache()
+    })
+    .catch(() => {
+      // Still pending: kept locally and sent again on the next load.
+    })
+}
+
+function sendPageToursEnabled(enabled: boolean) {
+  savePageToursEnabled(enabled)
+    .then(() => {
+      if (pendingPageTours === enabled) pendingPageTours = null
+      writeCache()
+    })
+    .catch(() => {
+      // Still pending: sent again on the next load.
+    })
 }
 
 /** Loads the signed-in user's state once (again after another user signs in). */
@@ -82,13 +131,21 @@ function ensureLoaded(): Promise<void> {
   if (!user) return Promise.resolve()
   if (userId.value === user.id && loading) return loading
   userId.value = user.id
-  apply(readCache(user.id) ?? { completed: [], pageToursEnabled: true })
+  const cache = readCache(user.id)
+  pendingKeys.value = new Set(cache?.pending ?? [])
+  pendingPageTours = cache?.pendingPageTours ?? null
+  apply(cache ?? { completed: [], pageToursEnabled: true })
   const id = user.id
   loading = fetchTourState()
     .then((state) => {
       if (userId.value !== id) return
       apply(state)
       writeCache()
+      const missing = new Set(state.completed)
+      pendingKeys.value.forEach((key) => (missing.has(key) ? null : sendCompletion(key)))
+      if (pendingPageTours !== null && pendingPageTours !== state.pageToursEnabled) {
+        sendPageToursEnabled(pendingPageTours)
+      }
     })
     .catch(() => {
       // API unreachable or without /tours yet: keep the local copy.
@@ -99,10 +156,9 @@ function ensureLoaded(): Promise<void> {
 function markCompleted(key: string) {
   if (completed.value.has(key)) return
   completed.value = new Set([...completed.value, key])
+  pendingKeys.value = new Set([...pendingKeys.value, key])
   writeCache()
-  void completeTour(key).catch(() => {
-    // Kept locally; the tour won't come back on this browser.
-  })
+  sendCompletion(key)
 }
 
 /** Polls `find` until it returns something or `timeoutMs` passes. */
@@ -131,8 +187,11 @@ async function availableSteps(steps: TourStep[]): Promise<TourStep[]> {
   return [...present(), ...tail]
 }
 
-/** Shows step `index`: navigates to its page and runs its action first when it has them. */
-async function goTo(index: number) {
+/**
+ * Shows step `index`: navigates to its page and runs its action first when it has them. A step whose
+ * action says it doesn't apply is left out, and the tour moves on in `direction`.
+ */
+async function goTo(index: number, direction: 1 | -1 = 1) {
   const tour = active.value
   if (!tour) return
   const mine = ++token
@@ -142,12 +201,22 @@ async function goTo(index: number) {
   if (step.route && router.currentRoute.value.path !== step.route) {
     tourPath = step.route
     await router.push(step.route)
+    if (mine !== token) return
   }
   if (step.before) {
     const name = step.before
     const action = await waitFor(() => actions.get(name) ?? null, ACTION_WAIT_MS)
     if (mine !== token) return
-    action?.()
+    const applies = await action?.()
+    if (mine !== token || active.value !== tour) return
+    if (applies === false) {
+      const steps = tour.steps.filter((_, i) => i !== index)
+      active.value = { ...tour, steps }
+      if (!steps.length) cancel()
+      else if (direction === 1 && index >= steps.length) finish(true)
+      else void goTo(direction === 1 || index === 0 ? index : index - 1, index === 0 ? 1 : direction)
+      return
+    }
     await nextTick()
   }
   if (step.target) {
@@ -158,20 +227,27 @@ async function goTo(index: number) {
   if (mine === token && active.value === tour) ready.value = true
 }
 
+/** started; skipped: nothing of it applies on this screen; superseded: another tour or a navigation took over. */
+type StartResult = 'started' | 'skipped' | 'superseded'
+
 /**
  * Starts `tour` with the steps that apply to this user. A mandatory tour the user already finished
- * (e.g. replayed from the help button) can be closed like any other.
+ * (e.g. replayed from the help button) can be closed like any other. Started automatically, a tour
+ * whose `needs` elements are all missing waits for a later visit instead of running (and counting as
+ * seen) without them, e.g. the menu tour on a screen too narrow for the sidebar.
  */
-async function start(tour: TourDefinition): Promise<boolean> {
+async function start(tour: TourDefinition, auto = false): Promise<StartResult> {
   const mine = ++token
   active.value = null
   ready.value = false
   tourPath = router.currentRoute.value.path
   const steps = await availableSteps(tour.steps)
-  if (mine !== token || !steps.length) return false
+  if (mine !== token || router.currentRoute.value.path !== tourPath) return 'superseded'
+  if (!steps.length) return 'skipped'
+  if (auto && tour.needs && !tour.needs.some((id) => findTourTarget(id))) return 'skipped'
   active.value = { ...tour, steps, mandatory: tour.mandatory && !completed.value.has(tour.key) }
   await goTo(0)
-  return true
+  return 'started'
 }
 
 /** Drops the running tour without marking it finished. */
@@ -181,29 +257,31 @@ function cancel() {
   active.value = null
 }
 
-function finish() {
+/** Ends the tour as seen. `alsoCompletes` only counts when the user went through to the last step. */
+function finish(throughToEnd: boolean) {
   const tour = active.value
   if (!tour) return
   cancel()
   markCompleted(tour.key)
-  tour.alsoCompletes?.forEach(markCompleted)
+  if (throughToEnd) tour.alsoCompletes?.forEach(markCompleted)
+  if (tour.after) void actions.get(tour.after)?.()
   // Right after the first-visit menu tour, continue with the tour of the page the user is on.
   if (tour.key === SIDEBAR_TOUR_KEY) void autoStart(lastRouteName)
 }
 
 function next() {
   if (!active.value || !ready.value) return
-  if (stepIndex.value >= active.value.steps.length - 1) finish()
-  else void goTo(stepIndex.value + 1)
+  if (stepIndex.value >= active.value.steps.length - 1) finish(true)
+  else void goTo(stepIndex.value + 1, 1)
 }
 
 function back() {
-  if (ready.value && stepIndex.value > 0) void goTo(stepIndex.value - 1)
+  if (ready.value && stepIndex.value > 0) void goTo(stepIndex.value - 1, -1)
 }
 
 /** Close button / Escape: a skipped tour counts as seen. Mandatory tours can't be skipped. */
 function skip() {
-  if (active.value && !active.value.mandatory) finish()
+  if (active.value && !active.value.mandatory) finish(false)
 }
 
 /**
@@ -214,17 +292,21 @@ async function autoStart(routeName: string): Promise<void> {
   lastRouteName = routeName
   await ensureLoaded()
   if (active.value || routeName !== lastRouteName || !getSession()) return
+  // The menu tour comes first; while the sidebar isn't on screen it waits and the page tour may run.
   if (!completed.value.has(SIDEBAR_TOUR_KEY)) {
-    await start(sidebarTour(getSession()))
-    return
+    const result = await start(sidebarTour(getSession()), true)
+    if (result !== 'skipped') return
   }
   const tour = pageTour(routeName)
-  if (tour && pageToursEnabled.value && !completed.value.has(tour.key)) await start(tour)
+  if (tour && pageToursEnabled.value && !completed.value.has(tour.key)) await start(tour, true)
 }
 
-/** After navigation: a tour the user left (browser back, a link) ends, then the new page's tour may start. */
+/**
+ * After navigation: a tour the user left (browser back, a link) ends, and so does one still starting
+ * for the previous page; then the new page's tour may start.
+ */
 function onRouteChange(path: string, routeName: string, isPublic: boolean) {
-  if (active.value && path !== tourPath) cancel()
+  if (path !== tourPath) cancel()
   if (!isPublic && routeName) void autoStart(routeName)
 }
 
@@ -244,10 +326,9 @@ async function replay(routeName: string): Promise<void> {
 
 function setPageToursEnabled(enabled: boolean) {
   pageToursEnabled.value = enabled
+  pendingPageTours = enabled
   writeCache()
-  void savePageToursEnabled(enabled).catch(() => {
-    // Kept locally.
-  })
+  sendPageToursEnabled(enabled)
 }
 
 /** "Ulangi semua panduan": forget finished tours and start over from the menu tour. */
@@ -255,6 +336,8 @@ async function resetAll(routeName: string): Promise<void> {
   await ensureLoaded()
   completed.value = new Set()
   pageToursEnabled.value = true
+  pendingKeys.value = new Set()
+  pendingPageTours = null
   writeCache()
   try {
     await resetTours()
