@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// Product tour overlay: dims the page, highlights the step's element and anchors the onboarding
-// tooltip (Figma 1097:22297 style) next to it. Mounted once per page by DashboardLayout.
+// Product tour overlay: dims the screen, highlights the step's element and anchors the onboarding
+// tooltip (Figma 1097:22297 style) next to it. Mounted once in App.vue so walkthroughs survive navigation.
+// It is a modal <dialog> because the app's modals are too (AppModal): only a dialog opened after them sits
+// above them in the browser's top layer, and everything outside the top dialog is inert.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import OnboardingTooltip from '@/components/ui/OnboardingTooltip.vue'
 import { findTourTarget, useTour } from '@/composables/useTour'
-import { useOnboarding } from '@/composables/useOnboarding'
 import type { TourPlacement } from '@/types/tour'
 
 /** Space around the highlighted element. */
@@ -19,12 +20,17 @@ const POINTER = 30
 
 const route = useRoute()
 const tour = useTour()
-const { currentStep: flashsaleOnboardingStep } = useOnboarding()
 
+const dialogRef = ref<HTMLDialogElement | null>(null)
 const tooltipRef = ref<HTMLElement | null>(null)
 const targetRect = ref<DOMRect | null>(null)
 const tooltipSize = ref({ width: 313, height: 220 })
-const viewport = ref({ width: window.innerWidth, height: window.innerHeight })
+/** The visible area without scrollbars (innerWidth would let the tooltip slide under the page scrollbar). */
+const visibleViewport = () => ({
+  width: document.documentElement.clientWidth,
+  height: document.documentElement.clientHeight,
+})
+const viewport = ref(visibleViewport())
 
 const step = computed(() => tour.currentStep.value)
 const total = computed(() => tour.active.value?.steps.length ?? 0)
@@ -78,7 +84,7 @@ const layout = computed(() => {
       offset: clamp(centerX - left - POINTER / 2, 16, w - POINTER - 16),
     }
   }
-  // Element too big for any side (e.g. a long table): keep the tooltip inside the screen, no pointer.
+  // Element too big for any side (e.g. a long table or a wide modal): keep the tooltip on screen, no pointer.
   return {
     left: clamp(centerX - w / 2, MARGIN, vw - w - MARGIN),
     top: vh - h - MARGIN * 2,
@@ -102,7 +108,7 @@ let frame = 0
 function measure() {
   cancelAnimationFrame(frame)
   frame = requestAnimationFrame(() => {
-    viewport.value = { width: window.innerWidth, height: window.innerHeight }
+    viewport.value = visibleViewport()
     const target = step.value?.target ? findTourTarget(step.value.target) : null
     targetRect.value = target?.getBoundingClientRect() ?? null
     const box = tooltipRef.value?.getBoundingClientRect()
@@ -110,34 +116,55 @@ function measure() {
   })
 }
 
+/** (Re)opens the dialog so it sits above any modal the step's action just opened. */
+function raiseDialog() {
+  const dialog = dialogRef.value
+  if (!dialog) return
+  if (dialog.open) dialog.close()
+  dialog.showModal()
+}
+
 async function showStep() {
-  if (!step.value) return
+  if (!step.value) {
+    if (dialogRef.value?.open) dialogRef.value.close()
+    return
+  }
   const target = step.value.target ? findTourTarget(step.value.target) : null
   if (target) {
     // Tall elements (tables) start at the top so their header shows; others are centered.
     const tall = target.getBoundingClientRect().height > window.innerHeight * 0.6
     target.scrollIntoView({ block: tall ? 'start' : 'center', inline: 'nearest' })
   }
+  raiseDialog()
   await nextTick()
   measure()
   tooltipRef.value?.querySelector<HTMLElement>('[data-tour-primary]')?.focus({ preventScroll: true })
 }
 
-watch([tour.active, tour.stepIndex], () => void showStep(), { flush: 'post' })
+watch(step, () => void showStep(), { flush: 'post' })
+
+/** Escape on a modal dialog: close the tour when it may be closed, never the dialog by itself. */
+function onCancel(event: Event) {
+  event.preventDefault()
+  tour.skip()
+}
+
+/** The browser may force-close a dialog (e.g. Escape pressed twice); keep a running step on screen. */
+function onClose() {
+  // raiseDialog's own close() lands here too, after it reopened the dialog: nothing to do then.
+  if (step.value && dialogRef.value && !dialogRef.value.open) dialogRef.value.showModal()
+}
 
 function onKeydown(event: KeyboardEvent) {
-  if (!tour.active.value) return
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    tour.skip()
-  } else if (event.key === 'ArrowRight') {
+  if (!step.value) return
+  if (event.key === 'ArrowRight') {
     event.preventDefault()
     tour.next()
   } else if (event.key === 'ArrowLeft') {
     event.preventDefault()
     tour.back()
   } else if (event.key === 'Tab') {
-    // Keep focus inside the tooltip while the page behind it is blocked.
+    // Keep focus on the tooltip's buttons.
     const focusable = [...(tooltipRef.value?.querySelectorAll<HTMLElement>('button') ?? [])]
     if (!focusable.length) return
     const index = focusable.indexOf(document.activeElement as HTMLElement)
@@ -147,14 +174,12 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-function autoStart() {
-  // The Flashsale onboarding (useOnboarding) runs its own tooltips; don't stack a tour on top.
-  if (flashsaleOnboardingStep.value) return
-  void tour.autoStart(String(route.name ?? ''))
-}
-
-// Different routes can share a page component (e.g. Vending Sales and Vending Sales Digital).
-watch(() => route.name, autoStart)
+// Every navigation (including the first route, which resolves after App mounts): end a tour the user
+// left, then maybe start the new page's tour. Routes sharing a path pattern differ by name.
+watch(
+  () => [route.path, route.name],
+  () => tour.onRouteChange(route.path, String(route.name ?? ''), Boolean(route.meta.public)),
+)
 
 let resizeObserver: ResizeObserver | null = null
 
@@ -163,7 +188,6 @@ onMounted(() => {
   window.addEventListener('scroll', measure, { capture: true, passive: true })
   document.addEventListener('keydown', onKeydown)
   resizeObserver = new ResizeObserver(measure)
-  autoStart()
 })
 
 watch(tooltipRef, (el, old) => {
@@ -177,14 +201,18 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKeydown)
   resizeObserver?.disconnect()
   cancelAnimationFrame(frame)
-  // Leaving the page drops its tour unfinished; the menu tour restarts on the next page if unfinished.
-  tour.cancel()
 })
 </script>
 
 <template>
-  <Teleport to="body">
-    <div v-if="step" class="fixed inset-0 z-[100]" aria-live="polite">
+  <dialog
+    ref="dialogRef"
+    class="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible bg-transparent p-0 backdrop:bg-transparent focus:outline-none"
+    aria-label="Panduan"
+    @cancel="onCancel"
+    @close="onClose"
+  >
+    <template v-if="step">
       <!-- Blocks the page while the tour runs; dims it when no element is highlighted. -->
       <div class="absolute inset-0" :class="!highlightStyle && 'bg-[rgb(15_23_42/0.55)]'" />
       <div
@@ -195,6 +223,7 @@ onBeforeUnmount(() => {
       <div
         ref="tooltipRef"
         class="absolute transition-[left,top] duration-200"
+        aria-live="polite"
         :style="{ left: `${layout.left}px`, top: `${layout.top}px` }"
       >
         <OnboardingTooltip
@@ -212,6 +241,6 @@ onBeforeUnmount(() => {
           @close="tour.skip"
         />
       </div>
-    </div>
-  </Teleport>
+    </template>
+  </dialog>
 </template>

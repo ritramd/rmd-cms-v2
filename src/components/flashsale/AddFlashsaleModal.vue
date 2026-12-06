@@ -5,20 +5,16 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
-import OnboardingTooltip from '@/components/ui/OnboardingTooltip.vue'
 import type { CreateFlashsalePayload } from '@/types/flashsale'
 
 const props = defineProps<{
   open: boolean
   vmcode: string
-  showTooltip?: boolean
 }>()
 
 const emit = defineEmits<{
   close: []
   saved: [payload: CreateFlashsalePayload]
-  tooltipNext: []
-  tooltipClose: []
 }>()
 
 const DAYS_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
@@ -96,22 +92,6 @@ function submit() {
     :busy="submitting"
     @close="emit('close')"
   >
-    <template #outside>
-      <div
-        v-if="showTooltip"
-        id="tooltip-modal-info"
-        class="absolute -left-[335px] top-1/2 -translate-y-1/2 z-50 hidden lg:block"
-      >
-        <OnboardingTooltip
-          title="Tambahkan Info&#10;Flashsale"
-          description="Switch between your profiles for unique app experiences"
-          button-text="Lanjut"
-          pointer-position="right"
-          @next="emit('tooltipNext')"
-          @close="emit('tooltipClose')"
-        />
-      </div>
-    </template>
 
     <form class="flex flex-col gap-6" novalidate @submit.prevent="submit">
       <!-- Flashsale Name -->

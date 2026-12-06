@@ -10,6 +10,10 @@ export interface TourStep {
   description: string
   /** Preferred side; another side is used when this one doesn't fit on screen. */
   placement?: TourPlacement
+  /** Page the step is on; the tour navigates there first (walkthroughs spanning pages). */
+  route?: string
+  /** Tour action the open page registered (useTourActions) to run first, e.g. opening a modal. */
+  before?: string
 }
 
 export interface TourDefinition {
@@ -18,6 +22,8 @@ export interface TourDefinition {
   steps: TourStep[]
   /** Can't be closed, only finished (the first-visit sidebar tour). */
   mandatory?: boolean
+  /** Other tours this one covers, marked finished along with it. */
+  alsoCompletes?: string[]
 }
 
 /** GET /tours */

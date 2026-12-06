@@ -3,7 +3,6 @@
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import TourHelpButton from '@/components/tour/TourHelpButton.vue'
-import TourOverlay from '@/components/tour/TourOverlay.vue'
 import { getSession } from '@/services/auth'
 
 withDefaults(
@@ -36,8 +35,7 @@ const userName = getSession()?.name ?? 'Admin'
         <slot />
       </main>
     </div>
-    <!-- Product tour: menu tour on the first visit, page tours on each page's first open. -->
+    <!-- Replays the product tour (the overlay itself lives in App.vue). -->
     <TourHelpButton />
-    <TourOverlay />
   </div>
 </template>

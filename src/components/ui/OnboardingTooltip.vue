@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Figma: Onboarding tooltip components (1097:22297, 1097:22425, 1097:36118, 1097:40400, 1097:41485, 1097:30271)
-// Also the product tour tooltip (components/tour/TourOverlay.vue), which adds the step count and a back button.
+// Rendered by the product tour (components/tour/TourOverlay.vue), which adds the step count and a back button.
 import { computed } from 'vue'
 
 const props = withDefaults(
@@ -8,7 +8,7 @@ const props = withDefaults(
     title: string
     description: string
     buttonText?: string
-    pointerPosition?: 'left' | 'right' | 'top' | 'top-right' | 'bottom' | 'none'
+    pointerPosition?: 'left' | 'right' | 'top' | 'bottom' | 'none'
     /** Pointer position along its edge in px (from the top for left/right, from the left for top/bottom). */
     pointerOffset?: number
     showClose?: boolean
@@ -74,16 +74,6 @@ const horizontalPointerStyle = computed(() =>
       </svg>
     </div>
 
-    <!-- Pointing TOP-RIGHT (towards Tambah Flashsale button) -->
-    <div
-      v-else-if="pointerPosition === 'top-right'"
-      class="pointer-events-none absolute -top-[14px] right-6 flex h-[15px] w-[30px] items-center justify-center overflow-visible"
-      aria-hidden="true"
-    >
-      <svg width="30" height="15" viewBox="0 0 30 15" fill="none">
-        <path d="M0 15L15 0L30 15H0Z" fill="#2563eb" />
-      </svg>
-    </div>
 
     <!-- Pointing TOP (centered, pointing up towards table row) -->
     <div

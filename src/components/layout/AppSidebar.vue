@@ -7,7 +7,6 @@ import SidebarNavGroup from '@/components/layout/SidebarNavGroup.vue'
 import SidebarSubGroup from '@/components/layout/SidebarSubGroup.vue'
 import SidebarNavItem from '@/components/ui/SidebarNavItem.vue'
 import SidebarSubItem from '@/components/ui/SidebarSubItem.vue'
-import { useOnboarding } from '@/composables/useOnboarding'
 import { useSidebarState } from '@/composables/useSidebarState'
 import { isNavGroup, isNavSubGroup, navGroupLinks, visibleNavigation, type NavGroup, type NavSubGroup } from '@/config/navigation'
 import { navTourId } from '@/config/tours'
@@ -24,7 +23,6 @@ const props = withDefaults(
 
 const route = useRoute()
 const router = useRouter()
-const { currentStep } = useOnboarding()
 
 const user = getSession()
 const { openGroups, savedScrollTop, saveScrollTop, flush } = useSidebarState(user?.id ?? null, props.persist)
@@ -100,16 +98,6 @@ watch(
         }
       })
     })
-  },
-  { immediate: true },
-)
-
-watch(
-  currentStep,
-  (step) => {
-    if (step === 'product_endorse_flashsale') {
-      openGroups.value['Atur Promo'] = true
-    }
   },
   { immediate: true },
 )

@@ -92,6 +92,41 @@ const SALES_MACHINE_STEPS: TourStep[] = [
   },
 ]
 
+/**
+ * Flashsale walkthrough (Figma 9.5–9.8). The `before` actions are registered by FlashsalePage and open
+ * the modals / a flashsale's items so each step shows the real screen; nothing is saved.
+ */
+const FLASHSALE_STEPS: TourStep[] = [
+  {
+    target: 'flashsale-add',
+    title: 'Tambahkan Flashsale',
+    description: 'Semua flashsale mesin ini ada di daftar di bawah. Buat yang baru lewat tombol ini.',
+    placement: 'bottom',
+    before: 'flashsale:list',
+  },
+  {
+    target: 'flashsale-info-modal',
+    title: 'Tambahkan Info Flashsale',
+    description: 'Isi nama, jadwal (hari, tanggal, dan jam), serta besar diskonnya, lalu simpan.',
+    placement: 'left',
+    before: 'flashsale:add-modal',
+  },
+  {
+    target: 'flashsale-item-modal',
+    title: 'Pilih Item Flashsale',
+    description: 'Setelah flashsale tersimpan, pilih produk mesin yang ikut didiskon.',
+    placement: 'left',
+    before: 'flashsale:item-modal',
+  },
+  {
+    target: 'flashsale-items',
+    title: 'Item Flashsale',
+    description: 'Produk yang dipilih muncul di sini dan tampil di mesin sesuai jadwal flashsale.',
+    placement: 'top',
+    before: 'flashsale:items',
+  },
+]
+
 /** Page tours, keyed by route name (src/router/index.ts). */
 const PAGE_TOURS: Record<string, TourStep[]> = {
   dashboard: [
@@ -195,20 +230,7 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
       description: 'Klik kartu untuk melihat detail mesin, mengganti nama, membuka planogram, atau live preview.',
     },
   ],
-  flashsale: [
-    {
-      target: 'flashsale-add',
-      title: 'Tambah flashsale',
-      description: 'Buat flashsale baru: tentukan mesin, jadwal, lalu produk yang didiskon.',
-      placement: 'bottom',
-    },
-    {
-      target: 'flashsale-rules',
-      title: 'Daftar flashsale',
-      description: 'Klik flashsale untuk mengatur produk di dalamnya, atau hapus yang sudah tidak dipakai.',
-      placement: 'top',
-    },
-  ],
+  flashsale: FLASHSALE_STEPS,
 }
 
 export function pageTourKey(routeName: string): string {
@@ -219,4 +241,30 @@ export function pageTourKey(routeName: string): string {
 export function pageTour(routeName: string): TourDefinition | null {
   const steps = PAGE_TOURS[routeName]
   return steps ? { key: pageTourKey(routeName), steps } : null
+}
+
+/**
+ * After the first product is saved: where it goes next (Kelola Vending), then how to promote it with a
+ * flashsale, walking through the Flashsale page and its two modals. Replaces the Figma "Flashsale
+ * Onboarding" flow (9.3–9.8: 1097:22194, 1097:22306, 1097:35691, 1097:39795, 1097:40947, 1097:30083).
+ */
+export const PRODUCT_FLASHSALE_TOUR: TourDefinition = {
+  key: 'flow:product-flashsale',
+  alsoCompletes: [pageTourKey('flashsale')],
+  steps: [
+    {
+      target: navTourId('Kelola Vending'),
+      title: 'Setelah ini: Kelola Vending',
+      description: 'Produk yang sudah dibuat dipasang ke slot mesin lewat Planogram di menu Kelola Vending.',
+      placement: 'right',
+    },
+    {
+      target: navTourId('Atur Promo'),
+      title: 'Atur Flashsale di sini!',
+      description: 'Mau produknya cepat laku? Buat flashsale dari menu Atur Promo. Kami tunjukkan caranya.',
+      placement: 'right',
+    },
+    { ...FLASHSALE_STEPS[0], route: '/flashsale' },
+    ...FLASHSALE_STEPS.slice(1),
+  ],
 }

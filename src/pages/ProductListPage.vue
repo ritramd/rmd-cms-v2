@@ -1,24 +1,20 @@
 <script setup lang="ts">
 // Figma: Atur Produk content area (1097:22027)
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AddButton from '@/components/products/AddButton.vue'
 import ProductFormModal from '@/components/products/ProductFormModal.vue'
 import ProductListCard from '@/components/products/ProductListCard.vue'
 import AppToast from '@/components/ui/AppToast.vue'
-import OnboardingTooltip from '@/components/ui/OnboardingTooltip.vue'
-import { useOnboarding } from '@/composables/useOnboarding'
+import { useTour } from '@/composables/useTour'
 import { storageUrl } from '@/config/env'
+import { PRODUCT_FLASHSALE_TOUR } from '@/config/tours'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 // import { ApiError } from '@/services/api'
 import { fetchProductCategories, fetchProducts } from '@/services/products'
-import type { OnboardingStep } from '@/types/flashsale'
 import type { CatalogProduct, Pagination, ProductCategory, ProductRecord } from '@/types/product'
 
-const route = useRoute()
-const router = useRouter()
-const { currentStep, startOnboarding, nextStep, closeOnboarding, setStep } = useOnboarding()
+const tour = useTour()
 
 const search = ref('')
 const page = ref(1)
@@ -129,12 +125,6 @@ onMounted(async () => {
   } catch {
     categories.value = [] // the filter just stays empty
   }
-
-  if (route.query.onboarding === '1') {
-    startOnboarding()
-  } else if (route.query.step) {
-    setStep(route.query.step as OnboardingStep)
-  }
 })
 
 // One form for add and edit: editing = null → Tambah Produk.
@@ -171,16 +161,8 @@ function onSaved(message: string) {
   formOpen.value = false
   toast.value = message || 'Anda berhasil menambahkan item'
   void load()
-  startOnboarding()
-}
-
-function handleKelolaVendingNext() {
-  nextStep()
-}
-
-function handleEndorseFlashsaleNext() {
-  nextStep()
-  void router.push('/flashsale')
+  // First product saved: show where it goes next and how to put it on a flashsale (once).
+  void tour.offer(PRODUCT_FLASHSALE_TOUR)
 }
 
 const products = computed<CatalogProduct[]>(() =>
@@ -231,37 +213,5 @@ const products = computed<CatalogProduct[]>(() =>
       @saved="onSaved"
     />
     <AppToast v-model="toast" variant="success" />
-
-    <!-- Tooltip 1: Kelola Vending After Ini (1097:22194) -->
-    <div
-      v-if="currentStep === 'product_kelola_vending'"
-      id="tooltip-kelola-vending"
-      class="fixed left-68 top-[440px] z-50 animate-fade-in"
-    >
-      <OnboardingTooltip
-        title="Kelola Vending After Ini"
-        description="untuk kasih tau flow setelah input produk"
-        button-text="Lanjut"
-        pointer-position="left"
-        @next="handleKelolaVendingNext"
-        @close="closeOnboarding"
-      />
-    </div>
-
-    <!-- Tooltip 2: Atur Flashsale disini! (1097:22306) -->
-    <div
-      v-if="currentStep === 'product_endorse_flashsale'"
-      id="tooltip-endorse-flashsale"
-      class="fixed left-68 top-[520px] z-50 animate-fade-in"
-    >
-      <OnboardingTooltip
-        title="Atur Flashsale disini!"
-        description="Switch between your profiles for unique app experiences"
-        button-text="Lanjut"
-        pointer-position="left"
-        @next="handleEndorseFlashsaleNext"
-        @close="closeOnboarding"
-      />
-    </div>
   </DashboardLayout>
 </template>

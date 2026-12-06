@@ -1,14 +1,17 @@
 // Product tour state, shared app-wide. The server (/tours) is the source of truth; localStorage keeps a
 // per-user copy so tours don't flash on load and still work while the API is unreachable.
-import { computed, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { pageTour, sidebarTour, SIDEBAR_TOUR_KEY } from '@/config/tours'
+import { router } from '@/router'
 import { getSession } from '@/services/auth'
 import { completeTour, fetchTourState, resetTours, savePageToursEnabled } from '@/services/tours'
 import type { TourDefinition, TourState, TourStep } from '@/types/tour'
 
 const CACHE_PREFIX = 'rmd_cms_tour:'
-/** How long a starting tour waits for its elements (pages render them after their data loads). */
+/** How long a step waits for its element (pages render them after their data loads, modals open). */
 const TARGET_WAIT_MS = 1500
+/** How long a step waits for the page that registers its `before` action to mount. */
+const ACTION_WAIT_MS = 2500
 
 const userId = ref<number | null>(null)
 const completed = ref<Set<string>>(new Set())
@@ -17,14 +20,31 @@ let loading: Promise<void> | null = null
 
 const active = shallowRef<TourDefinition | null>(null)
 const stepIndex = ref(0)
-/** Bumped to drop a tour that was still waiting for its elements. */
-let startToken = 0
+/** False while a step is being prepared (navigating, running its action, waiting for its element). */
+const ready = ref(false)
+/** Bumped to drop a tour or step still being prepared. */
+let token = 0
 let lastRouteName = ''
+/** The path the running tour is on; leaving it any other way (e.g. browser back) ends the tour. */
+let tourPath = ''
+
+/** Page-registered step actions, by name (TourStep.before). */
+const actions = new Map<string, () => void>()
 
 /** The visible element marked `data-tour="<id>"`, if any. */
 export function findTourTarget(id: string): HTMLElement | null {
   const el = document.querySelector<HTMLElement>(`[data-tour="${CSS.escape(id)}"]`)
   return el && el.getClientRects().length > 0 ? el : null
+}
+
+/** Registers step actions while the calling page is mounted, e.g. `{ 'flashsale:add-modal': openAddModal }`. */
+export function useTourActions(handlers: Record<string, () => void>) {
+  onMounted(() => Object.entries(handlers).forEach(([name, handler]) => actions.set(name, handler)))
+  onBeforeUnmount(() =>
+    Object.entries(handlers).forEach(([name, handler]) => {
+      if (actions.get(name) === handler) actions.delete(name)
+    }),
+  )
 }
 
 function readCache(id: number): TourState | null {
@@ -85,57 +105,100 @@ function markCompleted(key: string) {
   })
 }
 
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
-/** Steps whose element is on the page, waiting a moment for elements that render late. */
-async function availableSteps(steps: TourStep[]): Promise<TourStep[]> {
-  const deadline = Date.now() + TARGET_WAIT_MS
+/** Polls `find` until it returns something or `timeoutMs` passes. */
+async function waitFor<T>(find: () => T | null, timeoutMs: number): Promise<T | null> {
+  const deadline = Date.now() + timeoutMs
   for (;;) {
-    const found = steps.filter((step) => !step.target || findTourTarget(step.target))
-    if (found.length === steps.length || Date.now() >= deadline) return found
-    await sleep(100)
+    const found = find()
+    if (found || Date.now() >= deadline) return found
+    await new Promise((resolve) => setTimeout(resolve, 50))
   }
 }
 
+const changesScreen = (step: TourStep) => Boolean(step.route || step.before)
+
 /**
- * Starts `tour` with the steps whose elements exist (menus the user can't see are skipped). A mandatory
- * tour the user already finished (e.g. replayed from the help button) can be closed like any other.
+ * Drops steps whose element isn't on the page (menus the user can't see, empty lists), waiting a moment
+ * for late elements. Steps from the first one that navigates or runs an action on are kept: their
+ * elements only appear once the tour gets there.
+ */
+async function availableSteps(steps: TourStep[]): Promise<TourStep[]> {
+  const firstChange = steps.findIndex(changesScreen)
+  const head = firstChange === -1 ? steps : steps.slice(0, firstChange)
+  const tail = firstChange === -1 ? [] : steps.slice(firstChange)
+  const present = () => head.filter((step) => !step.target || findTourTarget(step.target))
+  await waitFor(() => (present().length === head.length ? true : null), TARGET_WAIT_MS)
+  return [...present(), ...tail]
+}
+
+/** Shows step `index`: navigates to its page and runs its action first when it has them. */
+async function goTo(index: number) {
+  const tour = active.value
+  if (!tour) return
+  const mine = ++token
+  ready.value = false
+  stepIndex.value = index
+  const step = tour.steps[index]
+  if (step.route && router.currentRoute.value.path !== step.route) {
+    tourPath = step.route
+    await router.push(step.route)
+  }
+  if (step.before) {
+    const name = step.before
+    const action = await waitFor(() => actions.get(name) ?? null, ACTION_WAIT_MS)
+    if (mine !== token) return
+    action?.()
+    await nextTick()
+  }
+  if (step.target) {
+    const target = step.target
+    await waitFor(() => findTourTarget(target), TARGET_WAIT_MS)
+  }
+  // Missing element: the step still shows, centered.
+  if (mine === token && active.value === tour) ready.value = true
+}
+
+/**
+ * Starts `tour` with the steps that apply to this user. A mandatory tour the user already finished
+ * (e.g. replayed from the help button) can be closed like any other.
  */
 async function start(tour: TourDefinition): Promise<boolean> {
-  const token = ++startToken
+  const mine = ++token
   active.value = null
+  ready.value = false
+  tourPath = router.currentRoute.value.path
   const steps = await availableSteps(tour.steps)
-  if (token !== startToken || !steps.length) return false
-  stepIndex.value = 0
+  if (mine !== token || !steps.length) return false
   active.value = { ...tour, steps, mandatory: tour.mandatory && !completed.value.has(tour.key) }
+  await goTo(0)
   return true
 }
 
 /** Drops the running tour without marking it finished. */
 function cancel() {
-  startToken++
+  token++
+  ready.value = false
   active.value = null
 }
 
 function finish() {
   const tour = active.value
   if (!tour) return
-  active.value = null
+  cancel()
   markCompleted(tour.key)
+  tour.alsoCompletes?.forEach(markCompleted)
   // Right after the first-visit menu tour, continue with the tour of the page the user is on.
   if (tour.key === SIDEBAR_TOUR_KEY) void autoStart(lastRouteName)
 }
 
 function next() {
-  if (!active.value) return
+  if (!active.value || !ready.value) return
   if (stepIndex.value >= active.value.steps.length - 1) finish()
-  else stepIndex.value++
+  else void goTo(stepIndex.value + 1)
 }
 
 function back() {
-  if (stepIndex.value > 0) stepIndex.value--
+  if (ready.value && stepIndex.value > 0) void goTo(stepIndex.value - 1)
 }
 
 /** Close button / Escape: a skipped tour counts as seen. Mandatory tours can't be skipped. */
@@ -157,6 +220,19 @@ async function autoStart(routeName: string): Promise<void> {
   }
   const tour = pageTour(routeName)
   if (tour && pageToursEnabled.value && !completed.value.has(tour.key)) await start(tour)
+}
+
+/** After navigation: a tour the user left (browser back, a link) ends, then the new page's tour may start. */
+function onRouteChange(path: string, routeName: string, isPublic: boolean) {
+  if (active.value && path !== tourPath) cancel()
+  if (!isPublic && routeName) void autoStart(routeName)
+}
+
+/** A walkthrough offered after an action (e.g. the first product saved), once, unless tours are off. */
+async function offer(tour: TourDefinition): Promise<void> {
+  await ensureLoaded()
+  if (active.value || !pageToursEnabled.value || completed.value.has(tour.key)) return
+  await start(tour)
 }
 
 /** Help button: this page's tour, or the menu tour on pages without one. */
@@ -189,7 +265,8 @@ async function resetAll(routeName: string): Promise<void> {
   await autoStart(routeName)
 }
 
-const currentStep = computed(() => active.value?.steps[stepIndex.value] ?? null)
+/** The step on screen; null while none is (no tour, or the next step is still being prepared). */
+const currentStep = computed(() => (ready.value ? (active.value?.steps[stepIndex.value] ?? null) : null))
 
 export function useTour() {
   return {
@@ -197,12 +274,12 @@ export function useTour() {
     stepIndex,
     currentStep,
     pageToursEnabled: computed(() => pageToursEnabled.value),
-    autoStart,
+    onRouteChange,
+    offer,
     replay,
     next,
     back,
     skip,
-    cancel,
     setPageToursEnabled,
     resetAll,
   }

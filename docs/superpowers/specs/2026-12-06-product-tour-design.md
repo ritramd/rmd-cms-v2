@@ -16,8 +16,19 @@ where everything moved. The tour has to be forced once, and easy to replay or sw
 ## Non-goals
 - Tours for every page. First batch: Dashboard, Daftar Produk, Rekap Penjualan, Vending Sales (+ Digital),
   Stok Vending, Daftar Vending, Flashsale. More are one entry each in `src/config/tours.ts`.
-- Migrating the Figma Flashsale onboarding (`useOnboarding`). It is a hands-on walkthrough tied to modals and only
-  reachable through `/product?onboarding=1`; it stays as is, and the tour never starts while it runs.
+
+## Flashsale onboarding (Figma 9.3–9.8), migrated
+The old `useOnboarding` flow started after every product save, placed its tooltips at hard-coded positions and
+had placeholder copy. It now runs on the tour engine:
+- `PRODUCT_FLASHSALE_TOUR` (`flow:product-flashsale`) is offered once after a product is saved (unless page
+  tours are off): Kelola Vending and Atur Promo in the sidebar, then it navigates to `/flashsale` and walks the
+  Tambah Flashsale button, the Add New Flashsale modal, the Flashsale Item modal and a flashsale's items.
+- The Flashsale steps are also the Flashsale page tour; finishing the flow marks both done (`alsoCompletes`).
+- Steps can carry `route` (navigate first) and `before` (an action the page registers with `useTourActions`,
+  e.g. opening a modal). Nothing is saved; closing the tour leaves an open modal for the user to fill in.
+- The overlay lives in `App.vue` (survives navigation) and is a modal `<dialog>` reopened per step, so it stays
+  above AppModal's native dialogs in the browser's top layer.
+- Removed: `useOnboarding`, `OnboardingStep`, the tooltips inside the pages and modals, `?onboarding=1`/`?step=`.
 
 ## Approaches considered
 1. **Own engine (chosen):** elements carry `data-tour="<id>"`; `useTour` holds state; `TourOverlay` dims the page,
@@ -36,8 +47,9 @@ localStorage only (tour repeats on every new browser).
   accounts.
 - **Frontend:** `src/config/tours.ts` (content; the menu tour is built from `visibleNavigation(user)`),
   `src/composables/useTour.ts` (state, server sync with a localStorage copy per user; still works if `/tours` is
-  missing), `src/components/tour/TourOverlay.vue` + `TourHelpButton.vue` (mounted in `DashboardLayout`),
-  `OnboardingTooltip.vue` gained step count, back button and an adjustable pointer.
+  missing), `src/components/tour/TourOverlay.vue` + `TourHelpButton.vue`,
+  `OnboardingTooltip.vue` gained step count, back button and an adjustable pointer. The overlay is mounted in
+  `App.vue`, the help button in `DashboardLayout`.
 - Steps whose element isn't on the page (menus hidden by role, sidebar below `lg`, empty lists) are skipped; a
   starting tour waits up to 1.5 s for elements that render after data loads.
 - Keyboard: ←/→ to move, Esc to close (page tours only), focus kept in the tooltip.
