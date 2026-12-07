@@ -13,8 +13,6 @@ withDefaults(
   }>(),
   {
     scale: 1,
-    machineName: 'SmartVen Alpha',
-    machineCode: 'VMENIG010',
   },
 )
 </script>

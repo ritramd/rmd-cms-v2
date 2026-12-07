@@ -19,7 +19,7 @@ defineEmits<{
   close: []
 }>()
 
-const selectedMachineCode = ref(props.machines[0]?.code || 'VMENIG010')
+const selectedMachineCode = ref(props.machines[0]?.code ?? '')
 const screenView = ref<'home' | 'idle'>('home')
 const fullSize = ref(false)
 const iframeRef = ref<InstanceType<typeof SmartvenKioskIframe> | null>(null)

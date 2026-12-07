@@ -15,6 +15,7 @@ import VendingMachine3DViewer from '@/components/editor/VendingMachine3DViewer.v
 import MediaPreviewModal from '@/components/ui-material/MediaPreviewModal.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { fetchAdvertisements } from '@/services/advertisements'
+import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
 import {
   fetchKelolaVendingMachineByCode,
@@ -77,6 +78,13 @@ const savedPhysicalConfig = ref<PhysicalConfig>({ ...DEFAULT_PHYSICAL_CONFIG })
 const savedPaymentConfig = ref<PaymentConfig>({ ...DEFAULT_PAYMENT_CONFIG })
 const activeTab = ref<'antarmuka' | 'fisik' | 'pembayaran'>('antarmuka')
 const loadingConfig = ref(false)
+// A failed read is shown with "Coba lagi"; while the machine's own settings haven't loaded, saving is
+// blocked so the defaults on screen can't overwrite them.
+const machinesError = ref<string | null>(null)
+const configError = ref<string | null>(null)
+const materialsError = ref<string | null>(null)
+const loadError = computed(() => machinesError.value ?? configError.value ?? materialsError.value)
+const errorMessage = (err: unknown, fallback: string) => (err instanceof ApiError ? err.message : fallback)
 
 function shallowEqualRecord<T extends object>(a: T, b: T): boolean {
   const keys = Object.keys(a) as (keyof T)[]
@@ -199,7 +207,7 @@ const selectedMachine = computed(() => {
 })
 
 const machineLabel = computed(() =>
-  selectedMachine.value ? `${selectedMachine.value.code} - ${selectedMachine.value.name}` : 'SmartVen Alpha',
+  selectedMachine.value ? `${selectedMachine.value.code} - ${selectedMachine.value.name}` : selectedMachineCode.value || '-',
 )
 
 const backendTypeMachine = computed(() => {
@@ -227,15 +235,25 @@ watch(
   { immediate: true },
 )
 
+const loadingMachines = ref(true)
 async function loadMachines() {
+  loadingMachines.value = true
+  machinesError.value = null
   try {
     machines.value = await fetchKelolaVendingMachines()
     if (!selectedMachineCode.value && machines.value.length > 0) {
       selectedMachineCode.value = machines.value[0].code
     }
-  } catch {
-    // Graceful fallback
+  } catch (err) {
+    machinesError.value = errorMessage(err, 'Gagal memuat daftar vending machine.')
+  } finally {
+    loadingMachines.value = false
   }
+}
+
+function retryLoad() {
+  if (machinesError.value) void loadMachines()
+  else if (selectedMachineCode.value) void loadMachineConfig(selectedMachineCode.value)
 }
 
 let configRequestId = 0
@@ -245,6 +263,8 @@ async function loadMachineConfig(code: string) {
   loadingConfig.value = true
   loadingMaterials.value = true
   machineDetail.value = null
+  configError.value = null
+  materialsError.value = null
 
   const nextUi: UiEditorConfig = { ...DEFAULT_UI_CONFIG }
   const nextPhysical: PhysicalConfig = {
@@ -261,6 +281,12 @@ async function loadMachineConfig(code: string) {
       fetchAdvertisements({ vmcode: code }),
     ])
     if (id !== configRequestId) return
+
+    const failed = [vmConfRes, detailRes, machConfRes].find((r) => r.status === 'rejected')
+    if (failed) {
+      configError.value = errorMessage(failed.reason, 'Gagal memuat konfigurasi mesin.')
+      return
+    }
 
     if (vmConfRes.status === 'fulfilled') {
       const form = vmConfRes.value?.form
@@ -295,10 +321,11 @@ async function loadMachineConfig(code: string) {
       nextPhysical.dropSensorEnabled = machConfRes.value.isDropSensor
     }
 
-    if (adsRes.status === 'fulfilled' && adsRes.value) {
+    if (adsRes.status === 'fulfilled') {
       machineAds.value = adsRes.value.data.filter((ad) => ad.vmcode.includes(code))
     } else {
       machineAds.value = []
+      materialsError.value = errorMessage(adsRes.reason, 'Gagal memuat materi UI mesin ini.')
     }
 
     uiConfig.value = { ...nextUi }
@@ -309,7 +336,7 @@ async function loadMachineConfig(code: string) {
     savedPaymentConfig.value = { ...nextPayment }
   } catch (err) {
     if (id !== configRequestId) return
-    console.error('Gagal memuat konfigurasi mesin:', err)
+    configError.value = errorMessage(err, 'Gagal memuat konfigurasi mesin.')
   } finally {
     if (id === configRequestId) {
       loadingConfig.value = false
@@ -411,6 +438,11 @@ function handleDiscardDraft() {
 
 async function handleSave() {
   if (!selectedMachineCode.value || saving.value || !hasUnsavedChanges.value) return
+  if (loadingConfig.value || configError.value) {
+    toastVariant.value = 'error'
+    toast.value = 'Konfigurasi mesin belum termuat. Muat ulang dulu sebelum menyimpan.'
+    return
+  }
   if (uiConfig.value.module === 'keypad' && uiConfig.value.journey !== 'SinglePurchase') {
     toastVariant.value = 'error'
     toast.value = 'Keypad hanya bisa dipakai dengan alur Single Purchase.'
@@ -445,9 +477,8 @@ async function handleSave() {
     toastVariant.value = 'success'
     toast.value = 'Perubahan draft berhasil disimpan dan diterapkan ke mesin.'
   } catch (err) {
-    console.error('Gagal menyimpan konfigurasi mesin:', err)
     toastVariant.value = 'error'
-    toast.value = 'Gagal menyimpan konfigurasi ke backend.'
+    toast.value = errorMessage(err, 'Gagal menyimpan konfigurasi ke backend.')
   } finally {
     saving.value = false
   }
@@ -703,6 +734,24 @@ onUnmounted(() => {
               @click="previewMode = 'screen'"
             >
               <span>Layar UI Kiosk</span>
+            </button>
+          </div>
+
+          <!-- Failed load or no machine yet: says so instead of showing defaults as the machine's settings. -->
+          <div
+            v-if="loadError || (!loadingMachines && !machines.length && !selectedMachineCode)"
+            class="pointer-events-auto absolute top-[120px] left-1/2 z-30 flex max-w-[min(560px,calc(100%-3rem))] -translate-x-1/2 items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-card"
+            :class="loadError ? 'border-danger/30 bg-danger-soft text-danger-strong' : 'border-line bg-surface text-ink'"
+            :role="loadError ? 'alert' : 'status'"
+          >
+            <span class="min-w-0 flex-1">{{ loadError ?? 'Belum ada vending machine di akun kamu untuk dipratinjau.' }}</span>
+            <button
+              v-if="loadError"
+              type="button"
+              class="shrink-0 font-semibold underline-offset-2 hover:underline"
+              @click="retryLoad"
+            >
+              Coba lagi
             </button>
           </div>
 
