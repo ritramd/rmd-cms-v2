@@ -14,9 +14,9 @@ import { ApiError, apiDownload, apiGet, apiSendJson } from './api'
 
 /** Month-to-date / week-to-date / today sales for the logged-in account. */
 export async function fetchRecapSales(): Promise<RecapSales> {
-  const body = await apiGet<{ data: RecapSales | null }>('/recap-sales')
+  const body = await apiGet<{ data: RecapSales | null } | undefined>('/recap-sales')
   // The backend answers { data: null } when its query fails.
-  if (!body.data) throw new ApiError(500, 'Data penjualan tidak tersedia saat ini.')
+  if (!body?.data) throw new ApiError(500, 'Data penjualan tidak tersedia saat ini.')
   return body.data
 }
 
@@ -43,8 +43,12 @@ export async function fetchSalesMachines(
 ): Promise<{ data: SalesMachine[]; pagination: Pagination }> {
   const params = new URLSearchParams({ page: String(query.page), itemPerPage: String(query.itemPerPage) })
   if (query.search) params.set('search', query.search)
-  const body = await apiGet<{ data: SalesMachine[]; pagination: Pagination }>(`/vending-machines?${params}`)
-  return { data: body.data ?? [], pagination: body.pagination }
+  // 204 (no machines) has no body.
+  const body = await apiGet<{ data: SalesMachine[]; pagination: Pagination } | undefined>(`/vending-machines?${params}`)
+  return {
+    data: body?.data ?? [],
+    pagination: body?.pagination ?? { page: query.page, itemPerPage: query.itemPerPage, totalItem: 0, totalPage: 1 },
+  }
 }
 
 function filterParams(filter: SalesFilter): URLSearchParams {

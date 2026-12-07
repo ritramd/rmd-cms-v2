@@ -4,10 +4,10 @@ import { apiDelete, apiGet, apiSendJson } from './api'
 
 /** GET /tours: the tours this user finished and whether page tours start on their own. */
 export async function fetchTourState(): Promise<TourState> {
-  const body = await apiGet<{ data?: Partial<TourState> }>('/tours')
+  const body = await apiGet<{ data?: Partial<TourState> } | undefined>('/tours')
   return {
-    completed: Array.isArray(body.data?.completed) ? body.data.completed : [],
-    pageToursEnabled: body.data?.pageToursEnabled ?? true,
+    completed: Array.isArray(body?.data?.completed) ? body.data.completed : [],
+    pageToursEnabled: body?.data?.pageToursEnabled ?? true,
   }
 }
 

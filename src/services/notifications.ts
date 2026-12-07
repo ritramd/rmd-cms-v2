@@ -8,17 +8,17 @@ export async function fetchNotifications(
   itemPerPage: number,
 ): Promise<{ notifications: AppNotification[]; pagination: Pagination }> {
   const params = new URLSearchParams({ page: String(page), itemPerPage: String(itemPerPage) })
-  const body = await apiGet<{ data?: AppNotification[]; pagination?: Pagination }>(`/notifications?${params}`)
+  const body = await apiGet<{ data?: AppNotification[]; pagination?: Pagination } | undefined>(`/notifications?${params}`)
   return {
-    notifications: body.data ?? [],
-    pagination: body.pagination ?? { page, itemPerPage, totalItem: 0, totalPage: 1 },
+    notifications: body?.data ?? [],
+    pagination: body?.pagination ?? { page, itemPerPage, totalItem: 0, totalPage: 1 },
   }
 }
 
 /** Number of unread notifications (GET /notifications/unread-count). */
 export async function fetchNotificationUnreadCount(): Promise<number> {
-  const body = await apiGet<{ data?: { unread_count?: number } }>('/notifications/unread-count')
-  return Number(body.data?.unread_count ?? 0)
+  const body = await apiGet<{ data?: { unread_count?: number } } | undefined>('/notifications/unread-count')
+  return Number(body?.data?.unread_count ?? 0)
 }
 
 /** PUT /notifications/:id/read */
