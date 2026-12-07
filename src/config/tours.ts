@@ -96,7 +96,7 @@ const SALES_MACHINE_STEPS: TourStep[] = [
 
 /**
  * Flashsale walkthrough (Figma 9.5–9.8). /flashsale first asks for a machine; on /flashsale/:machine the
- * `before` actions registered by FlashsalePage open the two modals so each step shows the real screen
+ * `before` actions registered by FlashsalePage open the two modals (the item step uses the first flashsale) so each step shows the real screen
  * (nothing is saved).
  */
 /** FlashsalePage action that closes what the tour opened. */
@@ -113,28 +113,28 @@ const FLASHSALE_STEPS: TourStep[] = [
   {
     target: 'flashsale-add',
     title: 'Tambahkan Flashsale',
-    description: 'Semua produk flashsale mesin ini ada di daftar di bawah. Buat yang baru lewat tombol ini.',
+    description: 'Flashsale mesin ini ada di daftar di bawah. Buat yang baru lewat tombol ini.',
     placement: 'bottom',
     before: 'flashsale:list',
   },
   {
     target: 'flashsale-info-modal',
     title: 'Atur Jadwal & Diskon',
-    description: 'Isi tanggal, jam, hari, dan besar diskonnya, lalu lanjut pilih produk.',
+    description: 'Beri nama, isi tanggal, jam, hari, dan besar diskonnya, lalu lanjut tambah item.',
     placement: 'left',
     before: 'flashsale:add-modal',
   },
   {
     target: 'flashsale-item-modal',
-    title: 'Pilih Item Flashsale',
-    description: 'Centang produk mesin yang ikut didiskon, lalu simpan.',
+    title: 'Tambah Item Flashsale',
+    description: 'Tambah produk mesin lewat Tambah Item Lainnya. Harga flashsale dihitung dari diskonnya.',
     placement: 'left',
     before: 'flashsale:item-modal',
   },
   {
     target: 'flashsale-items',
     title: 'Item Flashsale',
-    description: 'Produk yang dipilih muncul di sini dan tampil di mesin sesuai jadwalnya. Aktifkan atau hapus dari sini.',
+    description: 'Flashsale tampil di mesin sesuai jadwalnya. Aktifkan, ubah, tambah item, atau hapus dari sini.',
     placement: 'top',
     before: 'flashsale:items',
   },
