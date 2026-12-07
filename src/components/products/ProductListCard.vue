@@ -13,6 +13,8 @@ const props = defineProps<{
   categories: ProductCategory[]
   loading?: boolean
   error?: string | null
+  /** A search or category filter is applied, so "no rows" means no match. */
+  filtered?: boolean
 }>()
 
 defineEmits<{
@@ -88,17 +90,23 @@ const columns = [
           </tr>
         </thead>
         <tbody :aria-busy="loading">
-          <tr v-if="loading">
-            <td :colspan="columns.length" class="py-16 text-center text-sm text-ink-soft">Memuat produk…</td>
-          </tr>
+          <template v-if="loading">
+            <tr v-for="n in 5" :key="n" class="animate-pulse border-t border-line-soft">
+              <td v-for="col in columns" :key="col.label" class="px-8 py-5">
+                <div class="h-4 w-3/4 rounded bg-surface-muted" />
+              </td>
+            </tr>
+          </template>
           <tr v-else-if="error">
-            <td :colspan="columns.length" class="py-16 text-center text-sm text-ink-soft">
+            <td :colspan="columns.length" class="py-16 text-center text-sm text-ink-soft" role="alert">
               {{ error }}
               <button type="button" class="ml-2 font-medium text-brand hover:underline" @click="$emit('retry')">Coba lagi</button>
             </td>
           </tr>
           <tr v-else-if="!products.length">
-            <td :colspan="columns.length" class="py-16 text-center text-sm text-ink-soft">Tidak ada produk yang cocok.</td>
+            <td :colspan="columns.length" class="py-16 text-center text-sm text-ink-soft">
+              {{ filtered ? 'Tidak ada produk yang cocok.' : 'Belum ada produk. Klik Tambah Produk untuk menambahkan produk pertama.' }}
+            </td>
           </tr>
           <template v-else>
             <ProductTableRow
