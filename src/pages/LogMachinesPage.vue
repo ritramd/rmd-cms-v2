@@ -2,18 +2,16 @@
 // Log Transaksi / Log Error: machine list leading to each machine's log (v1 pages/log-transaksi/index.vue,
 // pages/log-error/index.vue). No Figma frame; the Penjualan machine list layout (1097:20195) is reused.
 // v1's error-log downloads point at /log-error/download, which the backend doesn't have, so there are none here.
-import { computed, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogNotice from '@/components/log/LogNotice.vue'
 import MachineSearchField from '@/components/sales/MachineSearchField.vue'
 import SalesMachineTable from '@/components/sales/SalesMachineTable.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
-import { ApiError } from '@/services/api'
+import { usePagedList } from '@/composables/usePagedList'
 import { getSession } from '@/services/auth'
 import { fetchSalesMachines } from '@/services/sales'
-import type { Pagination } from '@/types/product'
-import type { SalesMachine } from '@/types/sales'
 import { hasAnyPackage } from '@/utils/access'
 
 const props = defineProps<{
@@ -21,7 +19,6 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
-const router = useRouter()
 
 const title = computed(() => (props.kind === 'transaction' ? 'Log Transaksi' : 'Log Error'))
 const basePath = computed(() => (props.kind === 'transaction' ? '/log-transaksi' : '/log-error'))
@@ -32,57 +29,21 @@ const hasAccess = props.kind === 'error' || hasAnyPackage(getSession())
 // Filters live in the URL like v1 (?search=&page=&itemPerPage=), so "back" from a machine keeps them.
 const queryText = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : '')
 const search = ref(queryText('search'))
-const page = ref(Number(queryText('page')) || 1)
-const pageSize = ref(Number(queryText('itemPerPage')) || 10)
 
-const machines = shallowRef<SalesMachine[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
-const loading = ref(true)
-const error = ref<string | null>(null)
-
-function syncQuery() {
-  const query: Record<string, string> = {}
-  if (search.value.trim()) query.search = search.value.trim()
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchSalesMachines({
-      page: page.value,
-      itemPerPage: pageSize.value,
-      search: search.value.trim() || undefined,
-    })
-    if (id !== requestId) return // a newer request superseded this one
-    machines.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat daftar mesin.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-watch(search, () => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(reloadFromFirstPage, 300)
+const {
+  rows: machines,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList({
+  fetch: (page, itemPerPage) => fetchSalesMachines({ page, itemPerPage, search: search.value.trim() || undefined }),
+  fallbackError: 'Gagal memuat daftar mesin.',
+  query: () => ({ search: search.value.trim() }),
+  typed: [search],
 })
-watch(pageSize, reloadFromFirstPage)
-watch(page, () => void load())
 if (hasAccess) void load()
 </script>
 
@@ -113,6 +74,7 @@ if (hasAccess) void load()
       :downloadable="false"
       :loading="loading"
       :error="error"
+      :empty-text="search.trim() ? 'Tidak ada mesin yang cocok dengan pencarian.' : 'Belum ada mesin di akun kamu.'"
       @retry="load"
     />
   </DashboardLayout>

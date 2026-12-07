@@ -10,7 +10,7 @@ import { useTour } from '@/composables/useTour'
 import { storageUrl } from '@/config/env'
 import { PRODUCT_FLASHSALE_TOUR } from '@/config/tours'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
-// import { ApiError } from '@/services/api'
+import { ApiError } from '@/services/api'
 import { fetchProductCategories, fetchProducts } from '@/services/products'
 import type { CatalogProduct, Pagination, ProductCategory, ProductRecord } from '@/types/product'
 
@@ -27,53 +27,6 @@ const categories = ref<ProductCategory[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
 
-const DEFAULT_CATALOG_ROWS: ProductRecord[] = [
-  {
-    id: 1,
-    name: 'Bright Stuff Face Scrub',
-    display_name: 'Bright Stuff Face Scrub 50 ml',
-    sku: '808',
-    price: 21000,
-    photo: '',
-    categories: '22#Internal 50 ml',
-    category_id: 1,
-    ownership: 1,
-  },
-  {
-    id: 2,
-    name: 'AQUA Mineral Water',
-    display_name: 'AQUA Mineral 600ml',
-    sku: '1220001',
-    price: 5000,
-    photo: '',
-    categories: 'Air Mineral',
-    category_id: 1,
-    ownership: 1,
-  },
-  {
-    id: 3,
-    name: 'Teh Botol Sosro',
-    display_name: 'Teh Botol Sosro Kotak 250ml',
-    sku: '330101',
-    price: 4500,
-    photo: '',
-    categories: 'Teh',
-    category_id: 1,
-    ownership: 1,
-  },
-  {
-    id: 4,
-    name: 'Pocari Sweat Can',
-    display_name: 'Pocari Sweat Can 330ml',
-    sku: '440101',
-    price: 8000,
-    photo: '',
-    categories: 'Minuman Isotonik',
-    category_id: 1,
-    ownership: 1,
-  },
-]
-
 let requestId = 0
 async function load() {
   const id = ++requestId
@@ -87,17 +40,11 @@ async function load() {
       categoryId: categoryId.value,
     })
     if (id !== requestId) return // a newer request superseded this one
-    if (result.data.length > 0 || search.value.trim() || categoryId.value) {
-      rows.value = result.data
-      pagination.value = result.pagination
-    } else {
-      rows.value = DEFAULT_CATALOG_ROWS
-      pagination.value = { page: 1, itemPerPage: 10, totalItem: DEFAULT_CATALOG_ROWS.length, totalPage: 1 }
-    }
+    rows.value = result.data
+    pagination.value = result.pagination
   } catch (err) {
     if (id !== requestId) return
-    rows.value = DEFAULT_CATALOG_ROWS
-    pagination.value = { page: 1, itemPerPage: 10, totalItem: DEFAULT_CATALOG_ROWS.length, totalPage: 1 }
+    error.value = err instanceof ApiError ? err.message : 'Gagal memuat daftar produk.'
   } finally {
     if (id === requestId) loading.value = false
   }
@@ -139,21 +86,8 @@ function openAdd() {
 
 function openEdit(product: CatalogProduct) {
   const found = rows.value.find((p) => p.id === product.id)
-  if (found) {
-    editing.value = found
-  } else {
-    editing.value = {
-      id: product.id ?? 1,
-      sku: product.code,
-      name: product.name,
-      display_name: product.description,
-      price: product.price,
-      photo: product.image ?? '',
-      categories: product.variant,
-      category_id: categories.value[0]?.id ?? 1,
-      ownership: null,
-    }
-  }
+  if (!found) return
+  editing.value = found
   formOpen.value = true
 }
 
@@ -200,6 +134,7 @@ const products = computed<CatalogProduct[]>(() =>
         :categories="categories"
         :loading="loading"
         :error="error"
+        :filtered="!!search.trim() || !!categoryId"
         @retry="load"
         @edit="openEdit"
       />

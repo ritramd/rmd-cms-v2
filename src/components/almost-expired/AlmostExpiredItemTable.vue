@@ -11,7 +11,12 @@ const props = withDefaults(
     items: AlmostExpiredItem[]
     selectedIds: number[]
     loading?: boolean
+    error?: string | null
+    /** A search is applied, so "no rows" means no match. */
+    filtered?: boolean
     startIndex?: number
+    /** Row ids whose status change is in flight. */
+    statusBusyIds?: number[]
   }>(),
   {
     loading: false,
@@ -22,6 +27,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:selectedIds': [ids: number[]]
   edit: [item: AlmostExpiredItem]
+  toggleStatus: [item: AlmostExpiredItem, active: boolean]
+  retry: []
 }>()
 
 const allSelected = computed(() => {
@@ -71,6 +78,7 @@ function toggleItemSelection(id: number, selected: boolean) {
               :model-value="allSelected"
               :indeterminate="isIndeterminate"
               label="Pilih semua item"
+              :disabled="loading || !!error || items.length === 0"
               @update:model-value="toggleSelectAll"
             />
           </th>
@@ -106,7 +114,7 @@ function toggleItemSelection(id: number, selected: boolean) {
           </th>
           <th
             scope="col"
-            class="w-24 px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="w-32 px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
           >
             STATUS
           </th>
@@ -128,10 +136,17 @@ function toggleItemSelection(id: number, selected: boolean) {
             <td class="px-6 py-4"><div class="h-4 w-52 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-4 w-24 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-4 w-32 rounded bg-surface-muted" /></td>
-            <td class="px-6 py-4"><div class="h-4 w-8 rounded bg-surface-muted" /></td>
+            <td class="px-6 py-4"><div class="h-6 w-11 rounded-full bg-surface-muted" /></td>
             <td class="px-6 py-4 text-right"><div class="ml-auto size-9 rounded-xl bg-surface-muted" /></td>
           </tr>
         </template>
+
+        <tr v-else-if="error">
+          <td colspan="8" class="py-12 text-center text-sm text-danger-strong" role="alert">
+            {{ error }}
+            <button class="ml-2 font-medium text-link hover:underline" @click="emit('retry')">Coba lagi</button>
+          </td>
+        </tr>
 
         <!-- Data rows -->
         <template v-else-if="items.length > 0">
@@ -142,14 +157,20 @@ function toggleItemSelection(id: number, selected: boolean) {
             :index="startIndex + index"
             :selected="selectedIds.includes(item.id)"
             @update:selected="(val) => toggleItemSelection(item.id, val)"
+            :status-busy="statusBusyIds?.includes(item.id)"
             @edit="emit('edit', item)"
+            @toggle-status="(row, active) => emit('toggleStatus', row, active)"
           />
         </template>
 
         <!-- Empty state -->
         <tr v-else>
           <td colspan="8" class="py-12 text-center text-sm text-ink-muted">
-            Tidak ada produk yang mendekati kedaluwarsa pada vending machine ini.
+            {{
+              filtered
+                ? 'Tidak ada produk yang cocok dengan pencarian.'
+                : 'Tidak ada produk yang mendekati kedaluwarsa (15 hari atau kurang) pada vending machine ini.'
+            }}
           </td>
         </tr>
       </tbody>

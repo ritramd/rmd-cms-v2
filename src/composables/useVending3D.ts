@@ -55,7 +55,7 @@ export function useVending3D() {
     right: null,
   })
 
-  // Three.js non-reactive internals (kept outside Vue reactivity for 60fps performance)
+  // Three.js non-reactive internals (kept outside Vue reactivity)
   let scene: THREE.Scene | null = null
   let cssScene: THREE.Scene | null = null
   let camera: THREE.PerspectiveCamera | null = null
@@ -81,6 +81,37 @@ export function useVending3D() {
 
   // Active custom uploaded textures map to dispose cleanly without touching model defaults
   const activeTextures = new Map<StickerSide, THREE.Texture>()
+
+  /**
+   * Renders on demand: asks for one frame, which is all a still scene needs. Camera moves arrive
+   * through OrbitControls' `change` event; scene edits, resizes and auto-rotate call this directly.
+   */
+  function invalidate() {
+    if (animationFrameId === null && renderer) animationFrameId = requestAnimationFrame(renderFrame)
+  }
+
+  function renderFrame() {
+    animationFrameId = null
+    if (!renderer || !scene || !camera) return
+    // Hidden behind v-show (Layar UI Kiosk mode): skip it; the ResizeObserver asks again once it shows.
+    if (!containerRef.value?.clientWidth) return
+
+    // While damping settles or auto-rotate runs, update() moves the camera and fires `change`, which
+    // asks for the next frame; once the camera is still, nothing does and the loop stops.
+    controls?.update()
+
+    if (cssObject) {
+      if (screenFrameMetrics.value.supported && isLiveScreenEnabled.value) {
+        toCameraVec.subVectors(camera.position, screenWorldPos).normalize()
+        cssObject.visible = screenNormal.dot(toCameraVec) > 0.08
+      } else {
+        cssObject.visible = false
+      }
+    }
+
+    renderer.render(scene, camera)
+    if (cssRenderer && cssScene) cssRenderer.render(cssScene, camera)
+  }
 
   function buildModelByType(type: Vending3DModelType): VendingModelInstance {
     if (type === 'CARDSHACK') return buildCardshackModel()
@@ -145,6 +176,7 @@ export function useVending3D() {
       cssObject.element.style.height = `${pxH}px`
       cssObject.visible = supported && isLiveScreenEnabled.value
     }
+    invalidate()
   }
 
   /**
@@ -277,31 +309,11 @@ export function useVending3D() {
     controls.autoRotate = false
     controls.autoRotateSpeed = 2.0
 
-    // 8. Render loop
-    const animate = () => {
-      animationFrameId = requestAnimationFrame(animate)
-      if (controls) controls.update()
+    // 8. On-demand rendering (see invalidate)
+    controls.addEventListener('change', invalidate)
+    invalidate()
 
-      if (cssObject && camera) {
-        if (screenFrameMetrics.value.supported && isLiveScreenEnabled.value) {
-          toCameraVec.subVectors(camera.position, screenWorldPos).normalize()
-          const facingCamera = screenNormal.dot(toCameraVec) > 0.08
-          cssObject.visible = facingCamera
-        } else {
-          cssObject.visible = false
-        }
-      }
-
-      if (renderer && scene && camera) {
-        renderer.render(scene, camera)
-      }
-      if (cssRenderer && cssScene && camera) {
-        cssRenderer.render(cssScene, camera)
-      }
-    }
-    animate()
-
-    // 9. Resize Observer
+    // 9. Resize Observer (also fires when the view is shown again after v-show hid it)
     resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width: w, height: h } = entry.contentRect
@@ -310,6 +322,7 @@ export function useVending3D() {
           camera.updateProjectionMatrix()
           renderer.setSize(w, h)
           cssRenderer?.setSize(w, h)
+          invalidate()
         }
       }
     })
@@ -352,6 +365,7 @@ export function useVending3D() {
         targetMesh.material.needsUpdate = true
       }
     })
+    invalidate()
   }
 
   /**
@@ -412,6 +426,7 @@ export function useVending3D() {
             file: fileOrUrl instanceof File ? fileOrUrl : undefined,
           }
 
+          invalidate()
           resolve()
         },
         undefined,
@@ -442,10 +457,12 @@ export function useVending3D() {
 
     modelInstance.resetStickerMaterial(side)
     stickers.value[side] = null
+    invalidate()
   }
 
   function setScreenAccent(color: string) {
     modelInstance?.updateScreenTexture(color)
+    invalidate()
   }
 
   function setScreenInteractive(interactive: boolean) {
@@ -463,6 +480,7 @@ export function useVending3D() {
     if (!enabled) {
       setScreenInteractive(false)
     }
+    invalidate()
   }
 
   /**
@@ -506,6 +524,7 @@ export function useVending3D() {
     if (!controls) return
     isAutoRotating.value = force !== undefined ? force : !isAutoRotating.value
     controls.autoRotate = isAutoRotating.value
+    invalidate()
   }
 
   function rotateByStep(angle: number) {

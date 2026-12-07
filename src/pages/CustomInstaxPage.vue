@@ -105,7 +105,9 @@ const cardClass = 'rounded-2xl bg-surface p-8 shadow-card'
     title="Custom Fujifilm"
     subtitle="Batas pembelian dengan persetujuan PDP dan verifikasi OTP untuk produk Instax."
   >
-    <p v-if="loading" :class="cardClass" class="text-center text-sm text-ink-muted">Memuat konfigurasi…</p>
+    <div v-if="loading" :class="cardClass" class="flex flex-col gap-4" aria-busy="true">
+      <div v-for="n in 4" :key="n" class="h-11 animate-pulse rounded-xl bg-surface-muted" />
+    </div>
     <div v-else-if="loadError || !config" :class="cardClass" class="flex flex-col items-center gap-3">
       <p class="text-sm font-medium text-danger-strong">{{ loadError }}</p>
       <AppButton variant="primary" @click="loadConfig">Coba Lagi</AppButton>

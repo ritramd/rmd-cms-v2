@@ -1,83 +1,45 @@
 <script setup lang="ts">
 // Figma: Stok → Stok Vending (1097:23235). Logic from rmd-cms v1 pages/stok-vending/index.vue.
 // The design's product search and date fields aren't used here: stock levels are per machine and current.
-import { computed, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import downloadIcon from '@/assets/sales/download.svg'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import StockReportModal from '@/components/stock/StockReportModal.vue'
 import StockTable from '@/components/stock/StockTable.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { downloadStockReport, fetchStockMachines } from '@/services/stock'
-import type { Pagination } from '@/types/product'
 import type { StockMachine, StockReportType } from '@/types/stock'
 
 const route = useRoute()
-const router = useRouter()
 
 // Filters live in the URL like v1 (?search=&page=&itemPerPage=), plus the stock level order.
 const queryText = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : '')
-const queryNumber = (key: string, fallback: number) => Number(queryText(key)) || fallback
 
 const search = ref(queryText('search'))
-const page = ref(queryNumber('page', 1))
-const pageSize = ref(queryNumber('itemPerPage', 10))
 const sortDir = ref<'asc' | 'desc'>(queryText('sortDir') === 'desc' ? 'desc' : 'asc')
 
-const machines = shallowRef<StockMachine[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
-const selected = ref<StockMachine[]>([])
-const loading = ref(true)
-const error = ref<string | null>(null)
-const toast = ref<string | null>(null)
-
-function syncQuery() {
-  const query: Record<string, string> = {}
-  if (search.value.trim()) query.search = search.value.trim()
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  if (sortDir.value !== 'asc') query.sortDir = sortDir.value
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchStockMachines({
-      page: page.value,
-      itemPerPage: pageSize.value,
-      search: search.value.trim() || undefined,
-      sortDir: sortDir.value,
-    })
-    if (id !== requestId) return // a newer request superseded this one
-    machines.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat stok mesin.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-watch(search, () => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(reloadFromFirstPage, 300)
+const {
+  rows: machines,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList({
+  fetch: (page, itemPerPage) =>
+    fetchStockMachines({ page, itemPerPage, search: search.value.trim() || undefined, sortDir: sortDir.value }),
+  fallbackError: 'Gagal memuat stok mesin.',
+  query: () => ({ search: search.value.trim(), sortDir: sortDir.value !== 'asc' ? sortDir.value : undefined }),
+  filters: [sortDir],
+  typed: [search],
 })
-watch([pageSize, sortDir], reloadFromFirstPage)
-watch(page, () => void load())
+const selected = ref<StockMachine[]>([])
+const toast = ref<string | null>(null)
 void load()
 
 // Download: one machine from its row, or the selection from the header; both ask Ringkasan or Detail first.

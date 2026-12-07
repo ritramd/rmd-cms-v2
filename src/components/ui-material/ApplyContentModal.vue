@@ -83,20 +83,13 @@ async function handleApply() {
   errorMessage.value = null
 
   try {
-    const selectedMachines = props.machines.filter((m) => selectedMachineIds.value.includes(m.id))
-    const vmcodes = selectedMachines.map((m) => m.code)
-
-    await updateAdvertisement(
-      props.ad.id,
-      {
-        vending_machine_id: selectedMachineIds.value,
-        start_date: useSchedule.value && startDate.value ? startDate.value : null,
-        end_date: useSchedule.value && endDate.value ? endDate.value : null,
-        start_hour: useSchedule.value && startHour.value ? startHour.value : null,
-        end_hour: useSchedule.value && endHour.value ? endHour.value : null,
-      },
-      vmcodes,
-    )
+    await updateAdvertisement(props.ad.id, {
+      vending_machine_id: selectedMachineIds.value,
+      start_date: useSchedule.value && startDate.value ? startDate.value : null,
+      end_date: useSchedule.value && endDate.value ? endDate.value : null,
+      start_hour: useSchedule.value && startHour.value ? startHour.value : null,
+      end_hour: useSchedule.value && endHour.value ? endHour.value : null,
+    })
 
     emit('applied', props.ad.id)
     emit('close')

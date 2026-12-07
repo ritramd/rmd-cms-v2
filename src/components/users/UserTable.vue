@@ -8,6 +8,9 @@ import UserTableRow from './UserTableRow.vue'
 defineProps<{
   users: UserAndVending[]
   loading?: boolean
+  error?: string | null
+  /** A search is applied, so "no rows" means no match. */
+  filtered?: boolean
   page: number
   pageSize: number
   sortField?: UserSortField | null
@@ -19,6 +22,7 @@ defineEmits<{
   edit: [user: UserAndVending]
   delete: [user: UserAndVending]
   showVendings: [user: UserAndVending]
+  retry: []
 }>()
 </script>
 
@@ -88,11 +92,18 @@ defineEmits<{
           </tr>
         </template>
 
+        <tr v-else-if="error">
+          <td colspan="7" class="px-6 py-12 text-center font-inter text-sm text-danger-strong" role="alert">
+            {{ error }}
+            <button class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+          </td>
+        </tr>
+
         <!-- Empty State -->
         <template v-else-if="users.length === 0">
           <tr>
             <td colspan="7" class="px-6 py-12 text-center text-ink-muted font-inter text-sm">
-              Tidak ada data user ditemukan.
+              {{ filtered ? 'Tidak ada user yang cocok dengan pencarian.' : 'Belum ada sub-user. Klik Tambah User untuk menambahkan.' }}
             </td>
           </tr>
         </template>

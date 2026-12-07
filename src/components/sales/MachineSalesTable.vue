@@ -6,6 +6,7 @@ import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import type { SaleRecord, SaleSortKey } from '@/types/sales'
 import { formatRupiah } from '@/utils/format'
 import SortHeader from '@/components/ui/SortHeader.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 
 const props = defineProps<{
   sales: SaleRecord[]
@@ -87,9 +88,7 @@ const columnCount = computed(() => (props.showOtp ? 10 : 9))
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">Memuat transaksi…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="columnCount" />
           <tr v-else-if="error">
             <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
               {{ error }}

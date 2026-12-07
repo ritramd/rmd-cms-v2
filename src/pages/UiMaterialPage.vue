@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Figma: 5.7-D-UI Material (1097:16416), 5.14-D-Apply Filter (1097:18682), 5.15-D-Tambah Konten (1097:19197),
 // 5.16-D-Tambah Konten With Jadwal (1097:19663), 5.11-D-UI Editor (1097:17962)
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AddContentModal from '@/components/ui-material/AddContentModal.vue'
@@ -20,6 +20,7 @@ import {
   deleteAdvertisement,
   fetchAdvertisements,
 } from '@/services/advertisements'
+import { ApiError } from '@/services/api'
 import { fetchKelolaVendingMachines } from '@/services/kelolaVending'
 import type { Advertisement, AdvertisementClient } from '@/types/advertisement'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
@@ -34,11 +35,14 @@ const page = ref(1)
 const pageSize = ref(10)
 
 // Data states
-const items = ref<Advertisement[]>([])
-const clients = ref<AdvertisementClient[]>([])
-const machines = ref<KelolaVendingMachine[]>([])
+const items = shallowRef<Advertisement[]>([])
+const clients = shallowRef<AdvertisementClient[]>([])
+const machines = shallowRef<KelolaVendingMachine[]>([])
 const selectedIds = ref<number[]>([])
 const loading = ref(true)
+const error = ref<string | null>(null)
+// The date range the shown rows were loaded with (the inputs may have changed since).
+const loadedWithRange = ref(false)
 
 // Modals
 const showAddModal = ref(false)
@@ -56,9 +60,14 @@ const deleteError = ref<string | null>(null)
 const toast = ref<string | null>(null)
 const toastVariant = ref<'success' | 'error'>('success')
 
+let requestId = 0
 async function loadData() {
+  const id = ++requestId
+  const withRange = !!(startDate.value || endDate.value)
   loading.value = true
+  error.value = null
   try {
+    // The machine list feeds Terapkan Konten and the UI Editor, so the page needs both.
     const [adsResult, machinesResult] = await Promise.all([
       fetchAdvertisements({
         startDate: startDate.value || undefined,
@@ -66,15 +75,20 @@ async function loadData() {
       }),
       fetchKelolaVendingMachines(),
     ])
+    if (id !== requestId) return
 
     items.value = adsResult.data
     clients.value = adsResult.clients
     machines.value = machinesResult
-  } catch {
-    toastVariant.value = 'error'
-    toast.value = 'Gagal memuat data UI Material.'
+    loadedWithRange.value = withRange
+    const ids = new Set(adsResult.data.map((ad) => ad.id))
+    selectedIds.value = selectedIds.value.filter((adId) => ids.has(adId))
+    if (page.value > totalPages.value) page.value = totalPages.value
+  } catch (err) {
+    if (id !== requestId) return
+    error.value = err instanceof ApiError ? err.message : 'Gagal memuat data UI Material.'
   } finally {
-    loading.value = false
+    if (id === requestId) loading.value = false
   }
 }
 
@@ -108,6 +122,8 @@ const paginatedItems = computed(() => {
 const totalPages = computed(() => {
   return Math.ceil(items.value.length / pageSize.value) || 1
 })
+
+watch(pageSize, () => (page.value = 1))
 
 // Selection handlers
 function toggleSelectAll() {
@@ -165,7 +181,7 @@ async function confirmDelete() {
     activeAdForDelete.value = null
     void loadData()
   } catch (err: unknown) {
-    deleteError.value = err instanceof Error ? err.message : 'Gagal menghapus konten.'
+    deleteError.value = err instanceof ApiError ? err.message : 'Gagal menghapus konten.'
   } finally {
     deleteBusy.value = false
   }
@@ -223,6 +239,10 @@ onMounted(() => {
           :items="paginatedItems"
           :selected-ids="selectedIds"
           :loading="loading"
+          :error="error"
+          :filtered="loadedWithRange"
+          :start-index="(page - 1) * pageSize + 1"
+          @retry="loadData"
           @toggle-select-all="toggleSelectAll"
           @toggle-select="toggleSelect"
           @preview-media="handlePreviewMedia"
@@ -237,7 +257,7 @@ onMounted(() => {
           :count="paginatedItems.length"
           :total="items.length"
           :total-pages="totalPages"
-          :hidden="loading || items.length === 0"
+          :hidden="loading || !!error || items.length === 0"
         />
       </div>
     </div>

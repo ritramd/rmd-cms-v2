@@ -2,6 +2,7 @@
 // Rekap Penjualan per Produk (v1 pages/sales-recap-product ElTable: sortable columns, gross descending by
 // default, TOTAL summary row), in the table style of Vending Sales detail (Figma 1097:33488).
 import SortHeader from '@/components/ui/SortHeader.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import type { ProductRecapRow, ProductRecapSortKey, ProductRecapSummary } from '@/types/salesRecap'
 import { formatRupiah } from '@/utils/format'
 import { formatCount } from '@/utils/salesRecap'
@@ -66,9 +67,7 @@ const tdClass = 'px-6 py-4 whitespace-nowrap'
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td colspan="4" class="py-16 text-center text-ink-muted">Memuat rekap per produk…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="4" />
           <tr v-else-if="error">
             <td colspan="4" class="py-16 text-center text-ink-muted">
               {{ error }}

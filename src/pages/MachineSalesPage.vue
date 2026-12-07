@@ -2,8 +2,8 @@
 // Figma: Penjualan → Vending Sales detail (1097:33354). Logic from rmd-cms v1 pages/vending-sales/[machine].vue.
 // The item filter searches by product, SKU or slot (SalesItemFilter); the header's machine search is gone,
 // it didn't belong on one machine's page.
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { useRoute } from 'vue-router'
 import downloadIcon from '@/assets/sales/download.svg'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import DateField from '@/components/sales/DateField.vue'
@@ -12,10 +12,10 @@ import SalesItemFilter from '@/components/sales/SalesItemFilter.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { downloadMachineSales, fetchSoldProducts, fetchMachineName, fetchMachineSales } from '@/services/sales'
-import type { Pagination } from '@/types/product'
-import type { SalesItemFilterBy, SoldProduct, SaleRecord, SaleSortKey } from '@/types/sales'
+import type { SalesItemFilterBy, SoldProduct, SaleSortKey } from '@/types/sales'
 
 const props = defineProps<{
   /** Machine code from the URL, e.g. "VMENIG010". */
@@ -25,12 +25,10 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
-const router = useRouter()
 
 // Filters live in the URL like v1 (?productId=&startDate=&endDate=&page=&itemPerPage=), plus the sort and
 // ?sku= / ?slot=. productId holds one or more ids, comma-separated. One item filter at a time.
 const queryText = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : '')
-const queryNumber = (key: string) => Number(queryText(key)) || null
 
 const productIds = ref<number[]>(
   queryText('productId')
@@ -45,17 +43,11 @@ const sku = computed(() => (filterBy.value === 'sku' ? filterText.value.trim() :
 const slot = computed(() => (filterBy.value === 'slot' ? filterText.value.trim() : ''))
 const startDate = ref(queryText('startDate'))
 const endDate = ref(queryText('endDate'))
-const page = ref(queryNumber('page') ?? 1)
-const pageSize = ref(queryNumber('itemPerPage') ?? 10)
 const sortBy = ref<SaleSortKey>(queryText('sortBy') === 'payment_type' ? 'payment_type' : 'transaction_time')
 const sortDir = ref<'asc' | 'desc'>(queryText('sortDir') === 'asc' ? 'asc' : 'desc')
 
-const sales = shallowRef<SaleRecord[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
 const products = shallowRef<SoldProduct[]>([])
 const machineName = ref<string | null>(null)
-const loading = ref(true)
-const error = ref<string | null>(null)
 const toast = ref<string | null>(null)
 
 const rangeError = computed(() =>
@@ -67,37 +59,19 @@ const hasFilters = computed(() =>
   Boolean(productIds.value.length || sku.value || slot.value || startDate.value || endDate.value),
 )
 
-function syncQuery() {
-  const query: Record<string, string> = {}
-  if (productIds.value.length) query.productId = productIds.value.join(',')
-  if (sku.value) query.sku = sku.value
-  if (slot.value) query.slot = slot.value
-  if (startDate.value) query.startDate = startDate.value
-  if (endDate.value) query.endDate = endDate.value
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  if (sortBy.value !== 'transaction_time' || sortDir.value !== 'desc') {
-    query.sortBy = sortBy.value
-    query.sortDir = sortDir.value
-  }
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  // A half-finished range would only confuse the list; the toast explains it.
-  if (rangeError.value) {
-    toast.value = rangeError.value
-    return
-  }
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchMachineSales(props.machine, {
-      page: page.value,
-      itemPerPage: pageSize.value,
+const {
+  rows: sales,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList({
+  fetch: (page, itemPerPage) =>
+    fetchMachineSales(props.machine, {
+      page,
+      itemPerPage,
       productIds: productIds.value,
       sku: sku.value,
       slot: slot.value,
@@ -106,32 +80,29 @@ async function load() {
       sortBy: sortBy.value,
       sortDir: sortDir.value,
       withOtp: props.withOtp,
-    })
-    if (id !== requestId) return // a newer request superseded this one
-    sales.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat transaksi.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-// No "Apply" button in this design: filters apply as soon as they change.
-watch([productIds, startDate, endDate, pageSize, sortBy, sortDir], reloadFromFirstPage)
-// Typed SKU / slot waits for a pause in typing.
-let textTimer: ReturnType<typeof setTimeout> | undefined
-watch([sku, slot], () => {
-  clearTimeout(textTimer)
-  textTimer = setTimeout(reloadFromFirstPage, 300)
+    }),
+  fallbackError: 'Gagal memuat transaksi.',
+  query: () => {
+    const sorted = sortBy.value !== 'transaction_time' || sortDir.value !== 'desc'
+    return {
+      productId: productIds.value.join(','),
+      sku: sku.value,
+      slot: slot.value,
+      startDate: startDate.value,
+      endDate: endDate.value,
+      sortBy: sorted ? sortBy.value : undefined,
+      sortDir: sorted ? sortDir.value : undefined,
+    }
+  },
+  // No "Apply" button in this design: filters apply as soon as they change; typed SKU / slot waits for a pause.
+  filters: [productIds, startDate, endDate, sortBy, sortDir],
+  typed: [sku, slot],
+  beforeLoad: () => {
+    if (!rangeError.value) return true
+    toast.value = rangeError.value
+    return false
+  },
 })
-watch(page, () => void load())
 
 onMounted(() => {
   void load()

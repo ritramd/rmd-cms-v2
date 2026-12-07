@@ -126,10 +126,11 @@ export async function fetchBillingHistory(
   const params = historyParams(query)
   params.set('page', String(query.page))
   params.set('itemPerPage', String(query.itemPerPage))
-  const body = await apiGet<{ data: BillingHistoryRecord[] | null; pagination?: Pagination }>(
+  const body = await apiGet<{ data: BillingHistoryRecord[] | null; pagination?: Pagination } | undefined>(
     `/billing-payment/history?${params}`,
   )
-  // The model answers data: null when its query fails.
+  // 204 (no payments yet) has no body; the model answers data: null when its query fails.
+  if (!body) return { data: [], pagination: null }
   if (!body.data) throw new ApiError(500, 'Riwayat perpanjangan tidak tersedia saat ini.')
   return { data: body.data, pagination: body.pagination ?? null }
 }

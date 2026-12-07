@@ -1,44 +1,47 @@
+// Flashsale campaigns (Figma "Atur Promo › Flashsale"; backend rmd-api-cms flashsaleCampaign.controller.ts).
+// A campaign is a named schedule + discount for one machine; each of its items is one product. The backend
+// keeps v1's per-product flashsale rows in step, so machines and CMS v1 see the same flashsale.
 import type { Pagination } from './product'
 
-export interface FlashsaleItem {
+export type FlashsaleStatus = 'scheduled' | 'suspended'
+
+/** Row of GET /flashsale-campaigns/:vmcode (dates "YYYY-MM-DD", hours "HH:mm"). */
+export interface FlashsaleCampaign {
   id: number
   vmcode: string
-  product_id: number
-  amount: number
+  name: string
   start_date: string
   end_date: string
   start_hour: string
   end_hour: string
-  status: 'scheduled' | 'suspended'
-  days: string
-  product: string
-  price: number
-  photo: string
-}
-
-export interface FlashsaleRule {
-  id: number
-  vmcode: string
-  name: string
+  /** Indonesian day names in week order. */
   days: string[]
-  startDate: string
-  endDate: string
-  startTime: string
-  endTime: string
-  discountValue: number
-  status: 'scheduled' | 'suspended'
-  items?: FlashsaleItemDetail[]
+  /** Discount in %. */
+  amount: number
+  status: FlashsaleStatus
+  item_count: number
 }
 
-export interface FlashsaleItemDetail {
-  id: number
-  flashsaleId?: number
-  productId: number
+/** Body of POST /flashsale-campaigns/:vmcode and PUT /flashsale-campaigns/:id. */
+export interface FlashsaleCampaignInput {
   name: string
-  displayName?: string
-  sku: string
+  start_date: string
+  end_date: string
+  start_hour: string
+  end_hour: string
+  days: string[]
+  amount: number
+}
+
+/** Row of GET /flashsale-campaigns/:id/items. */
+export interface FlashsaleCampaignItem {
+  flashsale_id: number
+  product_id: number
+  name: string
+  photo: string | null
   price: number
-  photo: string
+  /** The product price after the campaign's discount. */
+  flashsale_price: number
 }
 
 export interface FlashsaleQuery {
@@ -47,28 +50,7 @@ export interface FlashsaleQuery {
   search?: string
 }
 
-export interface CreateFlashsalePayload {
-  vmcode: string
-  name: string
-  startDate: string
-  endDate: string
-  startTime: string
-  endTime: string
-  days: string[]
-  discountValue: number
-  productIds?: number[]
-}
-
-export interface AddFlashsaleItemsPayload {
-  flashsaleId: number
-  vmcode: string
-  items: Array<{
-    productId: number
-    price: number
-  }>
-}
-
-export interface FlashsaleListResponse {
-  data: FlashsaleItem[]
+export interface FlashsaleCampaignListResponse {
+  data: FlashsaleCampaign[]
   pagination: Pagination
 }

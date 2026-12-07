@@ -1,12 +1,25 @@
 <script setup lang="ts">
 // Figma: div.w-11 / User Avatar (1097:42292, square) and div.w-10 (1097:22038, round)
-withDefaults(
+// Accounts have no photo, so without `src` the frame shows the user's initials.
+import { computed } from 'vue'
+
+const props = withDefaults(
   defineProps<{
-    src: string
+    src?: string
     name: string
     shape?: 'square' | 'round'
   }>(),
   { shape: 'square' },
+)
+
+const initials = computed(
+  () =>
+    props.name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase() ?? '')
+      .join('') || '?',
 )
 </script>
 
@@ -17,10 +30,20 @@ withDefaults(
     :title="name"
   >
     <img
+      v-if="src"
       :src="src"
       :alt="name"
       class="size-full border-2 border-white object-cover"
       :class="shape === 'round' ? 'rounded-full' : 'rounded-2xl'"
     />
+    <span
+      v-else
+      class="flex size-full items-center justify-center border-2 border-white bg-primary-soft text-sm font-bold text-primary"
+      :class="shape === 'round' ? 'rounded-full' : 'rounded-2xl'"
+      role="img"
+      :aria-label="name"
+    >
+      {{ initials }}
+    </span>
   </span>
 </template>

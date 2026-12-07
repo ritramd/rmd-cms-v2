@@ -6,6 +6,7 @@ import { RouterLink } from 'vue-router'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import type { SalesMachine } from '@/types/sales'
 
 const props = withDefaults(
@@ -23,6 +24,8 @@ const props = withDefaults(
     selectable?: boolean
     /** Per-machine "Download" column. */
     downloadable?: boolean
+    /** Shown when there are no rows. */
+    emptyText?: string
   }>(),
   { selectable: true, downloadable: true },
 )
@@ -92,9 +95,7 @@ const linkClass =
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">Memuat mesin…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="columnCount" />
           <tr v-else-if="error">
             <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
               {{ error }}
@@ -102,7 +103,7 @@ const linkClass =
             </td>
           </tr>
           <tr v-else-if="!machines.length">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">Tidak ada mesin yang cocok.</td>
+            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">{{ emptyText ?? 'Tidak ada mesin yang cocok.' }}</td>
           </tr>
           <tr
             v-for="(machine, i) in machines"

@@ -19,9 +19,9 @@ interface StatusVendingResume {
 
 /** Machine counts for the logged-in account; "online" = seen in the last 15 minutes. */
 export async function fetchVendingStatus(): Promise<VendingStatusSummary> {
-  const body = await apiGet<{ data: StatusVendingResume | null }>('/status-vending/resume')
+  const body = await apiGet<{ data: StatusVendingResume | null } | undefined>('/status-vending/resume')
   // The backend answers { data: null } when its query fails.
-  if (!body.data) throw new ApiError(500, 'Status mesin tidak tersedia saat ini.')
+  if (!body?.data) throw new ApiError(500, 'Status mesin tidak tersedia saat ini.')
   return {
     total: Number(body.data.total ?? 0),
     online: Number(body.data.online ?? 0),
@@ -52,7 +52,9 @@ interface StatusRealtime {
  * and the caller paginates on the client.
  */
 export async function fetchVendingMachines(): Promise<VendingMachine[]> {
-  const body = await apiGet<{ data: StatusRealtime[] | null }>('/status-vending?page=1&itemPerPage=1000')
+  const body = await apiGet<{ data: StatusRealtime[] | null } | undefined>('/status-vending?page=1&itemPerPage=1000')
+  // 204 (no machine with products) has no body; { data: null } means the query failed.
+  if (!body) return []
   if (!body.data) throw new ApiError(500, 'Daftar mesin tidak tersedia saat ini.')
   return body.data.map((row) => ({
     id: row.vmcode,

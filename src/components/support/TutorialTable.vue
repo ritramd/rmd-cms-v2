@@ -16,6 +16,8 @@ const props = withDefaults(
     loading?: boolean
     error?: string | null
     isAdmin?: boolean
+    /** A search or filter is applied, so "no rows" means no match. */
+    filtered?: boolean
   }>(),
   {
     loading: false,
@@ -90,7 +92,7 @@ const actionClass =
           <!-- Empty State -->
           <tr v-else-if="items.length === 0">
             <td :colspan="isAdmin ? 5 : 4" class="py-16 text-center text-ink-muted">
-              Tidak ada data panduan yang cocok dengan kriteria pencarian.
+              {{ filtered ? 'Tidak ada data panduan yang cocok dengan kriteria pencarian.' : 'Belum ada panduan.' }}
             </td>
           </tr>
 

@@ -4,6 +4,7 @@
 import type { SalesRecapGroupBy, SalesRecapRow, SalesRecapSummary } from '@/types/salesRecap'
 import { formatRupiah } from '@/utils/format'
 import { formatCount, formatRecapPeriod } from '@/utils/salesRecap'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 
 defineProps<{
   rows: SalesRecapRow[]
@@ -36,9 +37,7 @@ const tdClass = 'px-6 py-4 whitespace-nowrap'
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td colspan="5" class="py-16 text-center text-ink-muted">Memuat rekap penjualan…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="5" />
           <tr v-else-if="error">
             <td colspan="5" class="py-16 text-center text-ink-muted">
               {{ error }}

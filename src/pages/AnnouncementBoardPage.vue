@@ -94,7 +94,9 @@ watch(
       </div>
 
       <section class="rounded-2xl bg-surface p-8 shadow-card">
-        <p v-if="loading" class="py-12 text-center text-sm text-ink-muted">Memuat pengumuman…</p>
+<div v-if="loading" class="flex flex-col gap-4" aria-busy="true">
+          <div v-for="n in 5" :key="n" class="h-14 animate-pulse rounded-xl bg-surface-muted" />
+        </div>
         <div v-else-if="error" class="flex flex-col items-center gap-3 py-12">
           <p class="text-sm font-medium text-danger-strong">{{ error }}</p>
           <AppButton variant="primary" @click="reload">Coba Lagi</AppButton>

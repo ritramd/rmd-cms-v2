@@ -3,6 +3,7 @@
 // detail / activate-deactivate / delete.
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import type { SalesVoucher } from '@/types/salesVoucher'
 import { isVoucherActive, voucherDiscountText, voucherUntilText } from '@/utils/salesVoucher'
 
@@ -52,9 +53,7 @@ const columnCount = 7
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">Memuat voucher…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="columnCount" />
           <tr v-else-if="error">
             <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
               {{ error }}

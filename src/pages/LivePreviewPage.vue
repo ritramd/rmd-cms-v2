@@ -10,10 +10,12 @@ import LivePreviewControls from '@/components/editor/LivePreviewControls.vue'
 import LivePreviewEditorSidebar from '@/components/editor/LivePreviewEditorSidebar.vue'
 import LivePreviewFullscreenHeader from '@/components/editor/LivePreviewFullscreenHeader.vue'
 import LivePreviewMachineMockup from '@/components/editor/LivePreviewMachineMockup.vue'
+import LivePreviewStatus from '@/components/editor/LivePreviewStatus.vue'
 import VendingMachine3DViewer from '@/components/editor/VendingMachine3DViewer.vue'
 import MediaPreviewModal from '@/components/ui-material/MediaPreviewModal.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { fetchAdvertisements } from '@/services/advertisements'
+import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
 import {
   fetchKelolaVendingMachineByCode,
@@ -76,6 +78,13 @@ const savedPhysicalConfig = ref<PhysicalConfig>({ ...DEFAULT_PHYSICAL_CONFIG })
 const savedPaymentConfig = ref<PaymentConfig>({ ...DEFAULT_PAYMENT_CONFIG })
 const activeTab = ref<'antarmuka' | 'fisik' | 'pembayaran'>('antarmuka')
 const loadingConfig = ref(false)
+// A failed read is shown with "Coba lagi"; while the machine's own settings haven't loaded, saving is
+// blocked so the defaults on screen can't overwrite them.
+const machinesError = ref<string | null>(null)
+const configError = ref<string | null>(null)
+const materialsError = ref<string | null>(null)
+const loadError = computed(() => machinesError.value ?? configError.value ?? materialsError.value)
+const errorMessage = (err: unknown, fallback: string) => (err instanceof ApiError ? err.message : fallback)
 
 function shallowEqualRecord<T extends object>(a: T, b: T): boolean {
   const keys = Object.keys(a) as (keyof T)[]
@@ -175,7 +184,8 @@ const effectiveScale = computed(() => {
 })
 
 function updateAutoFit() {
-  if (!previewContainerRef.value) return
+  // Fullscreen keeps the scale it had (the preview container used to be standard-mode only).
+  if (isFullscreen.value || !previewContainerRef.value) return
   const rect = previewContainerRef.value.getBoundingClientRect()
   // Kiosk body height is ~672px + shadow ~684px.
   // Reserve space for top breadcrumb/switcher and bottom controls so the kiosk frame never overlaps them.
@@ -195,6 +205,10 @@ const selectedMachine = computed(() => {
     null
   )
 })
+
+const machineLabel = computed(() =>
+  selectedMachine.value ? `${selectedMachine.value.code} - ${selectedMachine.value.name}` : selectedMachineCode.value || '-',
+)
 
 const backendTypeMachine = computed(() => {
   if (machineDetail.value && machineDetail.value.code === selectedMachineCode.value) {
@@ -221,15 +235,25 @@ watch(
   { immediate: true },
 )
 
+const loadingMachines = ref(true)
 async function loadMachines() {
+  loadingMachines.value = true
+  machinesError.value = null
   try {
     machines.value = await fetchKelolaVendingMachines()
     if (!selectedMachineCode.value && machines.value.length > 0) {
       selectedMachineCode.value = machines.value[0].code
     }
-  } catch {
-    // Graceful fallback
+  } catch (err) {
+    machinesError.value = errorMessage(err, 'Gagal memuat daftar vending machine.')
+  } finally {
+    loadingMachines.value = false
   }
+}
+
+function retryLoad() {
+  if (machinesError.value) void loadMachines()
+  else if (selectedMachineCode.value) void loadMachineConfig(selectedMachineCode.value)
 }
 
 let configRequestId = 0
@@ -239,6 +263,8 @@ async function loadMachineConfig(code: string) {
   loadingConfig.value = true
   loadingMaterials.value = true
   machineDetail.value = null
+  configError.value = null
+  materialsError.value = null
 
   const nextUi: UiEditorConfig = { ...DEFAULT_UI_CONFIG }
   const nextPhysical: PhysicalConfig = {
@@ -255,6 +281,12 @@ async function loadMachineConfig(code: string) {
       fetchAdvertisements({ vmcode: code }),
     ])
     if (id !== configRequestId) return
+
+    const failed = [vmConfRes, detailRes, machConfRes].find((r) => r.status === 'rejected')
+    if (failed) {
+      configError.value = errorMessage(failed.reason, 'Gagal memuat konfigurasi mesin.')
+      return
+    }
 
     if (vmConfRes.status === 'fulfilled') {
       const form = vmConfRes.value?.form
@@ -289,10 +321,11 @@ async function loadMachineConfig(code: string) {
       nextPhysical.dropSensorEnabled = machConfRes.value.isDropSensor
     }
 
-    if (adsRes.status === 'fulfilled' && adsRes.value) {
+    if (adsRes.status === 'fulfilled') {
       machineAds.value = adsRes.value.data.filter((ad) => ad.vmcode.includes(code))
     } else {
       machineAds.value = []
+      materialsError.value = errorMessage(adsRes.reason, 'Gagal memuat materi UI mesin ini.')
     }
 
     uiConfig.value = { ...nextUi }
@@ -303,7 +336,7 @@ async function loadMachineConfig(code: string) {
     savedPaymentConfig.value = { ...nextPayment }
   } catch (err) {
     if (id !== configRequestId) return
-    console.error('Gagal memuat konfigurasi mesin:', err)
+    configError.value = errorMessage(err, 'Gagal memuat konfigurasi mesin.')
   } finally {
     if (id === configRequestId) {
       loadingConfig.value = false
@@ -405,6 +438,11 @@ function handleDiscardDraft() {
 
 async function handleSave() {
   if (!selectedMachineCode.value || saving.value || !hasUnsavedChanges.value) return
+  if (loadingConfig.value || configError.value) {
+    toastVariant.value = 'error'
+    toast.value = 'Konfigurasi mesin belum termuat. Muat ulang dulu sebelum menyimpan.'
+    return
+  }
   if (uiConfig.value.module === 'keypad' && uiConfig.value.journey !== 'SinglePurchase') {
     toastVariant.value = 'error'
     toast.value = 'Keypad hanya bisa dipakai dengan alur Single Purchase.'
@@ -439,9 +477,8 @@ async function handleSave() {
     toastVariant.value = 'success'
     toast.value = 'Perubahan draft berhasil disimpan dan diterapkan ke mesin.'
   } catch (err) {
-    console.error('Gagal menyimpan konfigurasi mesin:', err)
     toastVariant.value = 'error'
-    toast.value = 'Gagal menyimpan konfigurasi ke backend.'
+    toast.value = errorMessage(err, 'Gagal menyimpan konfigurasi ke backend.')
   } finally {
     saving.value = false
   }
@@ -539,366 +576,268 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <!-- ================= FULLSCREEN MODE (Figma: 5.9-D-Editor Visual 1097:12209) ================= -->
-  <div
-    v-if="isFullscreen"
-    class="flex h-screen w-screen flex-col bg-[#eff6ff] overflow-hidden select-none"
-  >
-    <!-- TopNavBar (Figma: 1097:12210) -->
-    <LivePreviewFullscreenHeader
-      :saving="saving"
-      :has-unsaved-changes="hasUnsavedChanges"
-      @exit-fullscreen="exitFullscreen"
-      @save="handleSave"
-    />
-
-    <!-- Main Content Area (Figma: 1097:12230) -->
-    <div class="relative flex flex-1 w-full min-h-0 overflow-hidden">
-      <!-- Left Sidebar: Editor (Figma: 1097:12231) -->
-      <LivePreviewEditorSidebar
-        v-model:active-tab="activeTab"
-        v-model:config="uiConfig"
-        v-model:physical-config="physicalConfig"
-        v-model:payment-config="paymentConfig"
-        :model3d-type="model3dType"
-        :machine-type="backendTypeMachine"
-        :stickers="stickers"
-        :machine-code="selectedMachine?.code"
-        :machine-name="selectedMachine?.name"
-        :fullscreen="true"
+  <!-- Fullscreen (Figma: 5.9-D-Editor Visual 1097:12209) and standard mode (Figma: 5.5-D-Planogram 1097:21680 &
+       5.10-D-Physics UI Preview 1097:21468) share one tree, so toggling between them keeps the 3D scene and the
+       kiosk iframe instead of rebuilding them. -->
+  <DashboardLayout title="Live Preview" :no-padding="true" :hide-header="true" :bare="isFullscreen">
+    <div class="flex h-screen w-full flex-col overflow-hidden" :class="isFullscreen ? 'bg-[#eff6ff] select-none' : 'bg-canvas'">
+      <!-- TopNavBar (Figma: 1097:12210) -->
+      <LivePreviewFullscreenHeader
+        v-if="isFullscreen"
         :saving="saving"
         :has-unsaved-changes="hasUnsavedChanges"
-        :dirty-tabs="dirtyTabs"
-        :loading-config="loadingConfig"
-        :can-use-cart="canUseCart"
-        :machine-ads="machineAds"
-        :loading-materials="loadingMaterials"
-        @reset="handleReset"
-        @discard="handleDiscardDraft"
+        @exit-fullscreen="exitFullscreen"
         @save="handleSave"
-        @preview-ad="openAdPreview"
-        @upload-sticker="handleStickerUpload"
-        @remove-sticker="handleStickerRemove"
-        @download-preview="handleDownloadPreview"
       />
 
-      <!-- Right: Preview Area (Figma: 1097:12333) -->
-      <div
-        class="relative flex flex-1 flex-col items-center justify-between overflow-hidden bg-[#eff6ff]"
-      >
-        <!-- Floating Top Bar: Label, 3D Model Type Dropdown & View Switcher -->
-        <div class="absolute inset-x-6 top-6 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-          <!-- Floating Label (Figma: 1097:12341) -->
-          <div class="pointer-events-auto flex max-w-[360px] items-center gap-2 rounded-full border border-white/60 bg-white/85 px-4 py-2 shadow-xs backdrop-blur-md">
-            <span class="relative flex size-2 shrink-0">
-              <span
-                class="absolute inline-flex size-full animate-ping rounded-full opacity-75"
-                :class="hasUnsavedChanges ? 'bg-amber-400' : 'bg-emerald-400'"
-              />
-              <span
-                class="relative inline-flex size-2 rounded-full"
-                :class="hasUnsavedChanges ? 'bg-amber-500' : 'bg-emerald-500'"
-              />
-            </span>
-            <div class="flex min-w-0 items-center gap-1 text-xs text-[#4b5563]">
-              <span class="shrink-0 font-medium">{{ hasUnsavedChanges ? 'Draft Preview:' : 'Live Preview:' }}</span>
-              <span
-                class="truncate font-bold text-[#111827]"
-                :title="selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : 'SmartVen Alpha'"
-              >
-                {{ selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : 'SmartVen Alpha' }}
-              </span>
-            </div>
-            <!-- Quick Machine Selector dropdown -->
-            <div v-if="machines.length > 1" class="relative shrink-0 flex items-center pl-1 cursor-pointer">
-              <select
-                :value="selectedMachineCode"
-                class="absolute inset-0 size-full cursor-pointer opacity-0"
-                title="Pilih Mesin"
-                @change="onMachineSelectChange"
-              >
-                <option v-for="m in machines" :key="m.code" :value="m.code">
-                  {{ m.code }} - {{ m.name }}
-                </option>
-              </select>
-              <AppIcon name="line-chevron-down" class="size-3 text-slate-400 pointer-events-none" />
-            </div>
-          </div>
+      <div class="relative flex min-h-0 w-full flex-1 overflow-hidden">
+        <!-- LEFT in fullscreen: Editor sidebar (Figma: 1097:12231) -->
+        <LivePreviewEditorSidebar
+          v-if="isFullscreen"
+          v-model:active-tab="activeTab"
+          v-model:config="uiConfig"
+          v-model:physical-config="physicalConfig"
+          v-model:payment-config="paymentConfig"
+          :model3d-type="model3dType"
+          :machine-type="backendTypeMachine"
+          :stickers="stickers"
+          :machine-code="selectedMachine?.code"
+          :machine-name="selectedMachine?.name"
+          :fullscreen="true"
+          :saving="saving"
+          :has-unsaved-changes="hasUnsavedChanges"
+          :dirty-tabs="dirtyTabs"
+          :loading-config="loadingConfig"
+          :can-use-cart="canUseCart"
+          :machine-ads="machineAds"
+          :loading-materials="loadingMaterials"
+          @reset="handleReset"
+          @discard="handleDiscardDraft"
+          @save="handleSave"
+          @preview-ad="openAdPreview"
+          @upload-sticker="handleStickerUpload"
+          @remove-sticker="handleStickerRemove"
+          @download-preview="handleDownloadPreview"
+        />
 
-          <div class="pointer-events-auto flex flex-wrap items-center gap-2.5">
-            <!-- 3D Model Indicator Pill (auto-resolved from backend type_machine) -->
-            <div
-              v-if="previewMode === '3d'"
-              class="flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-3.5 py-1.5 shadow-xs backdrop-blur-md"
-              :title="backendTypeMachine ? `Tipe Mesin: ${backendTypeMachine}` : 'Default: SV 22 Chiller'"
-            >
-              <span class="text-[11px] font-semibold text-ink-subtle">Tipe 3D:</span>
-              <span class="text-xs font-bold text-ink-heading">{{ active3DModelMeta.shortName }}</span>
-              <span
-                v-if="backendTypeMachine"
-                class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-ink-subtle"
-              >
-                {{ backendTypeMachine }}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Centered Fixed View Mode Switcher Pill (3D vs Layar UI Kiosk) -->
-        <div class="pointer-events-auto absolute top-[68px] xl:top-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 rounded-full border border-white/70 bg-white/95 p-1 shadow-xs backdrop-blur-md whitespace-nowrap">
-          <button
-            type="button"
-            class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
-            :class="previewMode === '3d' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
-            @click="previewMode = '3d'"
-          >
-            <span>Model 3D</span>
-          </button>
-          <button
-            type="button"
-            class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
-            :class="previewMode === 'screen' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
-            @click="previewMode = 'screen'"
-          >
-            <span>Layar UI Kiosk</span>
-          </button>
-        </div>
-
-        <!-- 3D Vending Canvas View (v-show preserves WebGL scene & textures across mode switches) -->
-        <div v-show="previewMode === '3d'" class="size-full">
-          <VendingMachine3DViewer
-            ref="viewer3DRef"
-            :machine-name="selectedMachine?.name"
-            :machine-code="selectedMachineCode || selectedMachine?.code"
-            :accent-color="uiConfig.buttonColor"
-            :screen-prefix="uiConfig.prefixUrl"
-            :screen-reload-key="screenReloadKey"
-            :model-type="model3dType"
-            :initial-stickers="stickers"
-            class="size-full"
-          />
-        </div>
-
-        <!-- 2D Screen UI Kiosk Embed (lazy-mounted once, preserved with v-show across 3D tab switches) -->
-        <template v-if="hasOpenedScreen">
+        <!-- PREVIEW AREA (Figma: 1097:12333 fullscreen / 1097:21735 / 1097:21523) -->
+        <div
+          ref="previewContainerRef"
+          class="relative flex flex-1 overflow-hidden bg-[#eff6ff]"
+          :class="isFullscreen ? 'flex-col items-center justify-between' : 'items-center justify-center select-none'"
+          :style="
+            isFullscreen
+              ? undefined
+              : 'background-image: radial-gradient(circle, rgba(148, 163, 184, 0.25) 1px, transparent 1px); background-size: 20px 20px;'
+          "
+        >
+          <!-- Floating Top Bar: status label or breadcrumb + machine selector, and the 3D type pill -->
           <div
-            v-show="previewMode === 'screen'"
-            class="relative z-10 my-auto flex size-full items-center justify-center p-8 pt-20 pb-16 overflow-hidden"
+            class="pointer-events-none absolute inset-x-6 z-20 flex flex-wrap items-center justify-between"
+            :class="isFullscreen ? 'top-6 gap-3' : 'top-5 gap-2.5'"
           >
-            <LivePreviewMachineMockup
-              :config="uiConfig"
-              :physical-config="physicalConfig"
+            <!-- Floating Label (Figma: 1097:12341) -->
+            <div
+              v-if="isFullscreen"
+              class="pointer-events-auto flex max-w-[360px] items-center gap-2 rounded-full border border-white/60 bg-white/85 px-4 py-2 shadow-xs backdrop-blur-md"
+            >
+              <LivePreviewStatus :draft="hasUnsavedChanges" :machine-label="machineLabel" />
+              <!-- Quick Machine Selector dropdown -->
+              <div v-if="machines.length > 1" class="relative shrink-0 flex items-center pl-1 cursor-pointer">
+                <select
+                  :value="selectedMachineCode"
+                  class="absolute inset-0 size-full cursor-pointer opacity-0"
+                  title="Pilih Mesin"
+                  @change="onMachineSelectChange"
+                >
+                  <option v-for="m in machines" :key="m.code" :value="m.code">
+                    {{ m.code }} - {{ m.name }}
+                  </option>
+                </select>
+                <AppIcon name="line-chevron-down" class="size-3 text-slate-400 pointer-events-none" />
+              </div>
+            </div>
+
+            <div v-else class="pointer-events-auto flex flex-wrap items-center gap-2.5">
+              <!-- Breadcrumb (Figma: 1097:21737) -->
+              <AppBreadcrumb
+                class="shrink-0 whitespace-nowrap"
+                :items="[
+                  { label: 'Home', to: '/' },
+                  { label: 'Daftar Vending', to: '/kelola-vending' },
+                  { label: 'Live Preview' },
+                ]"
+              />
+
+              <!-- Machine Quick Selector Pill -->
+              <div
+                class="relative flex min-w-[160px] max-w-[230px] shrink-0 items-center gap-2 rounded-2xl border border-line-soft bg-surface/95 px-3.5 py-2 shadow-xs backdrop-blur transition hover:border-line hover:bg-surface cursor-pointer select-none"
+                :title="selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : selectedMachineCode"
+              >
+                <span class="shrink-0 text-xs font-semibold text-ink-subtle">Mesin:</span>
+                <span class="min-w-0 flex-1 truncate text-xs font-bold text-ink-strong">
+                  {{ selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : selectedMachineCode || 'Pilih Mesin' }}
+                </span>
+                <AppIcon name="line-chevron-down" class="size-3.5 shrink-0 text-ink-subtle pointer-events-none" />
+
+                <!-- Invisible native select overlay for accessible click interaction -->
+                <select
+                  :value="selectedMachineCode"
+                  class="absolute inset-0 size-full cursor-pointer opacity-0"
+                  title="Pilih Mesin"
+                  @change="onMachineSelectChange"
+                >
+                  <option v-for="m in machines" :key="m.code" :value="m.code">
+                    {{ m.code }} - {{ m.name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pointer-events-auto flex flex-wrap items-center" :class="isFullscreen ? 'gap-2.5' : 'gap-2'">
+              <!-- 3D Model Indicator Pill (auto-resolved from backend type_machine) -->
+              <div
+                v-if="previewMode === '3d'"
+                class="flex items-center rounded-full border border-white/70 px-3.5 py-1.5 shadow-xs backdrop-blur-md"
+                :class="isFullscreen ? 'gap-2 bg-white/90' : 'gap-1.5 bg-white/95'"
+                :title="backendTypeMachine ? `Tipe Mesin: ${backendTypeMachine}` : 'Default: SV 22 Chiller'"
+              >
+                <span class="text-[11px] font-semibold text-ink-subtle">Tipe 3D:</span>
+                <span class="text-xs font-bold text-ink-heading">{{ active3DModelMeta.shortName }}</span>
+                <span
+                  v-if="backendTypeMachine"
+                  class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-ink-subtle"
+                >
+                  {{ backendTypeMachine }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Centered Fixed View Mode Switcher Pill (Model 3D vs Layar UI Kiosk) -->
+          <div
+            class="pointer-events-auto absolute top-[68px] left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 rounded-full border border-white/70 bg-white/95 p-1 shadow-xs backdrop-blur-md whitespace-nowrap"
+            :class="{ 'xl:top-6': isFullscreen }"
+          >
+            <button
+              type="button"
+              class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
+              :class="previewMode === '3d' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
+              @click="previewMode = '3d'"
+            >
+              <span>Model 3D</span>
+            </button>
+            <button
+              type="button"
+              class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
+              :class="previewMode === 'screen' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
+              @click="previewMode = 'screen'"
+            >
+              <span>Layar UI Kiosk</span>
+            </button>
+          </div>
+
+          <!-- Failed load or no machine yet: says so instead of showing defaults as the machine's settings. -->
+          <div
+            v-if="loadError || (!loadingMachines && !machines.length && !selectedMachineCode)"
+            class="pointer-events-auto absolute top-[120px] left-1/2 z-30 flex max-w-[min(560px,calc(100%-3rem))] -translate-x-1/2 items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-card"
+            :class="loadError ? 'border-danger/30 bg-danger-soft text-danger-strong' : 'border-line bg-surface text-ink'"
+            :role="loadError ? 'alert' : 'status'"
+          >
+            <span class="min-w-0 flex-1">{{ loadError ?? 'Belum ada vending machine di akun kamu untuk dipratinjau.' }}</span>
+            <button
+              v-if="loadError"
+              type="button"
+              class="shrink-0 font-semibold underline-offset-2 hover:underline"
+              @click="retryLoad"
+            >
+              Coba lagi
+            </button>
+          </div>
+
+          <!-- 3D Vending Canvas View (v-show preserves WebGL scene & textures across mode switches) -->
+          <div v-show="previewMode === '3d'" class="size-full">
+            <VendingMachine3DViewer
+              ref="viewer3DRef"
               :machine-name="selectedMachine?.name"
               :machine-code="selectedMachineCode || selectedMachine?.code"
-              :scale="effectiveScale"
+              :accent-color="uiConfig.buttonColor"
+              :screen-prefix="uiConfig.prefixUrl"
+              :screen-reload-key="screenReloadKey"
+              :model-type="model3dType"
+              :initial-stickers="stickers"
+              class="size-full"
             />
           </div>
 
-          <!-- View Controls (Figma: 1097:12336 at bottom-right) -->
-          <div v-show="previewMode === 'screen'" class="absolute bottom-8 right-8 z-20">
-            <LivePreviewControls
-              :scale="scale"
-              :is-fullscreen="true"
-              @zoom-in="zoomIn"
-              @zoom-out="zoomOut"
-              @reset="resetZoom"
-              @toggle-fullscreen="toggleFullscreen"
-            />
-          </div>
-        </template>
-      </div>
-    </div>
-
-    <!-- Notification Toast -->
-    <AppToast v-model="toast" :variant="toastVariant" />
-  </div>
-
-  <!-- ================= STANDARD MODE (Figma: 5.5-D-Planogram 1097:21680 & 5.10-D-Physics UI Preview 1097:21468) ================= -->
-  <DashboardLayout v-else title="Live Preview" :no-padding="true" :hide-header="true">
-    <div class="flex h-screen w-full overflow-hidden bg-canvas">
-      <!-- CENTER: PREVIEW AREA (Figma: 1097:21735 / 1097:21523) -->
-      <div
-        ref="previewContainerRef"
-        class="relative flex flex-1 items-center justify-center overflow-hidden bg-[#eff6ff] select-none"
-        style="
-          background-image: radial-gradient(circle, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
-          background-size: 20px 20px;
-        "
-      >
-        <!-- Floating Top Bar: Breadcrumb, Machine Selector, 3D Type Dropdown & View Switcher -->
-        <div class="pointer-events-none absolute inset-x-6 top-5 z-20 flex flex-wrap items-center justify-between gap-2.5">
-          <div class="pointer-events-auto flex flex-wrap items-center gap-2.5">
-            <!-- Breadcrumb (Figma: 1097:21737) -->
-            <AppBreadcrumb
-              class="shrink-0 whitespace-nowrap"
-              :items="[
-                { label: 'Home', to: '/' },
-                { label: 'Daftar Vending', to: '/kelola-vending' },
-                { label: 'Live Preview' },
-              ]"
-            />
-
-            <!-- Machine Quick Selector Pill -->
+          <!-- 2D Screen UI Kiosk Embed (lazy-mounted once, preserved with v-show across 3D tab switches) -->
+          <template v-if="hasOpenedScreen">
             <div
-              class="relative flex min-w-[160px] max-w-[230px] shrink-0 items-center gap-2 rounded-2xl border border-line-soft bg-surface/95 px-3.5 py-2 shadow-xs backdrop-blur transition hover:border-line hover:bg-surface cursor-pointer select-none"
-              :title="selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : selectedMachineCode"
+              v-show="previewMode === 'screen'"
+              class="relative z-10 flex size-full items-center justify-center"
+              :class="isFullscreen ? 'my-auto p-8 pt-20 pb-16 overflow-hidden' : 'pt-28 pb-14'"
             >
-              <span class="shrink-0 text-xs font-semibold text-ink-subtle">Mesin:</span>
-              <span class="min-w-0 flex-1 truncate text-xs font-bold text-ink-strong">
-                {{ selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : selectedMachineCode || 'Pilih Mesin' }}
-              </span>
-              <AppIcon name="line-chevron-down" class="size-3.5 shrink-0 text-ink-subtle pointer-events-none" />
-
-              <!-- Invisible native select overlay for accessible click interaction -->
-              <select
-                :value="selectedMachineCode"
-                class="absolute inset-0 size-full cursor-pointer opacity-0"
-                title="Pilih Mesin"
-                @change="onMachineSelectChange"
-              >
-                <option v-for="m in machines" :key="m.code" :value="m.code">
-                  {{ m.code }} - {{ m.name }}
-                </option>
-              </select>
+              <LivePreviewMachineMockup
+                :config="uiConfig"
+                :physical-config="physicalConfig"
+                :machine-name="selectedMachine?.name"
+                :machine-code="selectedMachineCode || selectedMachine?.code"
+                :scale="effectiveScale"
+              />
             </div>
-          </div>
 
-          <div class="pointer-events-auto flex flex-wrap items-center gap-2">
-            <!-- 3D Model Indicator Pill (auto-resolved from backend type_machine) -->
+            <!-- Floating Bottom Left: Status Label (Figma: 1097:21749) -->
             <div
-              v-if="previewMode === '3d'"
-              class="flex items-center gap-1.5 rounded-full border border-white/70 bg-white/95 px-3.5 py-1.5 shadow-xs backdrop-blur-md"
-              :title="backendTypeMachine ? `Tipe Mesin: ${backendTypeMachine}` : 'Default: SV 22 Chiller'"
+              v-if="!isFullscreen"
+              v-show="previewMode === 'screen'"
+              class="absolute bottom-8 left-8 z-20 flex max-w-[calc(50%-180px)] items-center gap-2 rounded-full border border-white/60 bg-white/80 px-4 py-2 shadow-sm backdrop-blur-md"
             >
-              <span class="text-[11px] font-semibold text-ink-subtle">Tipe 3D:</span>
-              <span class="text-xs font-bold text-ink-heading">{{ active3DModelMeta.shortName }}</span>
-              <span
-                v-if="backendTypeMachine"
-                class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-ink-subtle"
-              >
-                {{ backendTypeMachine }}
-              </span>
+              <LivePreviewStatus :draft="hasUnsavedChanges" :machine-label="machineLabel" />
             </div>
-          </div>
-        </div>
 
-        <!-- Centered Fixed View Mode Switcher Pill (Model 3D vs Layar UI Kiosk) -->
-        <div class="pointer-events-auto absolute top-[68px] left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 rounded-full border border-white/70 bg-white/95 p-1 shadow-xs backdrop-blur-md whitespace-nowrap">
-          <button
-            type="button"
-            class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
-            :class="previewMode === '3d' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
-            @click="previewMode = '3d'"
-          >
-            <span>Model 3D</span>
-          </button>
-          <button
-            type="button"
-            class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
-            :class="previewMode === 'screen' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
-            @click="previewMode = 'screen'"
-          >
-            <span>Layar UI Kiosk</span>
-          </button>
-        </div>
-
-        <!-- 3D Vending Canvas View (v-show preserves WebGL scene & textures across mode switches) -->
-        <div v-show="previewMode === '3d'" class="size-full">
-          <VendingMachine3DViewer
-            ref="viewer3DRef"
-            :machine-name="selectedMachine?.name"
-            :machine-code="selectedMachineCode || selectedMachine?.code"
-            :accent-color="uiConfig.buttonColor"
-            :screen-prefix="uiConfig.prefixUrl"
-            :screen-reload-key="screenReloadKey"
-            :model-type="model3dType"
-            :initial-stickers="stickers"
-            class="size-full"
-          />
-        </div>
-
-        <!-- 2D Screen UI Kiosk Embed (lazy-mounted once, preserved with v-show across 3D tab switches) -->
-        <template v-if="hasOpenedScreen">
-          <div
-            v-show="previewMode === 'screen'"
-            class="relative z-10 flex size-full items-center justify-center pt-28 pb-14"
-          >
-            <LivePreviewMachineMockup
-              :config="uiConfig"
-              :physical-config="physicalConfig"
-              :machine-name="selectedMachine?.name"
-              :machine-code="selectedMachineCode || selectedMachine?.code"
-              :scale="effectiveScale"
-            />
-          </div>
-
-          <!-- Floating Bottom Left: Status Label (Figma: 1097:21749) -->
-          <div
-            v-show="previewMode === 'screen'"
-            class="absolute bottom-8 left-8 z-20 flex max-w-[calc(50%-180px)] items-center gap-2 rounded-full border border-white/60 bg-white/80 px-4 py-2 shadow-sm backdrop-blur-md"
-          >
-            <span class="relative flex size-2 shrink-0">
-              <span
-                class="absolute inline-flex size-full animate-ping rounded-full opacity-75"
-                :class="hasUnsavedChanges ? 'bg-amber-400' : 'bg-emerald-400'"
+            <!-- Floating Bottom Right: View Controls (Figma: 1097:12336 / 1097:21744) -->
+            <div v-show="previewMode === 'screen'" class="absolute bottom-8 right-8 z-20">
+              <LivePreviewControls
+                :scale="scale"
+                :is-fullscreen="isFullscreen"
+                @zoom-in="zoomIn"
+                @zoom-out="zoomOut"
+                @reset="resetZoom"
+                @toggle-fullscreen="toggleFullscreen"
               />
-              <span
-                class="relative inline-flex size-2 rounded-full"
-                :class="hasUnsavedChanges ? 'bg-amber-500' : 'bg-emerald-500'"
-              />
-            </span>
-            <div class="flex min-w-0 items-center gap-1 text-xs text-[#4b5563]">
-              <span class="shrink-0 font-medium">{{ hasUnsavedChanges ? 'Draft Preview:' : 'Live Preview:' }}</span>
-              <span
-                class="truncate font-bold text-[#111827]"
-                :title="selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : 'SmartVen Alpha'"
-              >
-                {{ selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : 'SmartVen Alpha' }}
-              </span>
             </div>
-          </div>
+          </template>
+        </div>
 
-          <!-- Floating Bottom Right: View Controls (Figma: 1097:21744) -->
-          <div v-show="previewMode === 'screen'" class="absolute bottom-8 right-8 z-20">
-            <LivePreviewControls
-              :scale="scale"
-              :is-fullscreen="false"
-              @zoom-in="zoomIn"
-              @zoom-out="zoomOut"
-              @reset="resetZoom"
-              @toggle-fullscreen="toggleFullscreen"
-            />
-          </div>
-        </template>
+        <!-- RIGHT in standard mode: Editor sidebar (Figma: 1097:21756) -->
+        <LivePreviewEditorSidebar
+          v-if="!isFullscreen"
+          v-model:active-tab="activeTab"
+          v-model:config="uiConfig"
+          v-model:physical-config="physicalConfig"
+          v-model:payment-config="paymentConfig"
+          :model3d-type="model3dType"
+          :machine-type="backendTypeMachine"
+          :stickers="stickers"
+          :machine-code="selectedMachine?.code"
+          :machine-name="selectedMachine?.name"
+          :fullscreen="false"
+          :saving="saving"
+          :has-unsaved-changes="hasUnsavedChanges"
+          :dirty-tabs="dirtyTabs"
+          :loading-config="loadingConfig"
+          :can-use-cart="canUseCart"
+          :machine-ads="machineAds"
+          :loading-materials="loadingMaterials"
+          @reset="handleReset"
+          @discard="handleDiscardDraft"
+          @save="handleSave"
+          @preview-ad="openAdPreview"
+          @upload-sticker="handleStickerUpload"
+          @remove-sticker="handleStickerRemove"
+          @download-preview="handleDownloadPreview"
+        />
       </div>
-
-      <!-- RIGHT: EDITOR SIDEBAR (Figma: 1097:21756) -->
-      <LivePreviewEditorSidebar
-        v-model:active-tab="activeTab"
-        v-model:config="uiConfig"
-        v-model:physical-config="physicalConfig"
-        v-model:payment-config="paymentConfig"
-        :model3d-type="model3dType"
-        :machine-type="backendTypeMachine"
-        :stickers="stickers"
-        :machine-code="selectedMachine?.code"
-        :machine-name="selectedMachine?.name"
-        :fullscreen="false"
-        :saving="saving"
-        :has-unsaved-changes="hasUnsavedChanges"
-        :dirty-tabs="dirtyTabs"
-        :loading-config="loadingConfig"
-        :can-use-cart="canUseCart"
-        :machine-ads="machineAds"
-        :loading-materials="loadingMaterials"
-        @reset="handleReset"
-        @discard="handleDiscardDraft"
-        @save="handleSave"
-        @preview-ad="openAdPreview"
-        @upload-sticker="handleStickerUpload"
-        @remove-sticker="handleStickerRemove"
-        @download-preview="handleDownloadPreview"
-      />
     </div>
 
     <!-- Notification Toast -->

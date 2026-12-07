@@ -1,54 +1,58 @@
 <script setup lang="ts">
-// Figma: Add New Flashsale Modal (1097:39795 / 1097:40210)
-import { reactive, ref, watch } from 'vue'
+// Figma: Add New Flashsale Category (1097:39190 / 1097:39795) and Edit Campaign (1097:36127). A campaign's name,
+// schedule and discount; "Save & Continue Add Items" saves it and the page opens its items (1097:36852).
+// Validation follows v1 (components/flashsale/modal-add.vue) plus the name; the backend checks the same.
+import { reactive, ref, useId, watch } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
-import type { CreateFlashsalePayload } from '@/types/flashsale'
+import type { FlashsaleCampaign, FlashsaleCampaignInput } from '@/types/flashsale'
 
 const props = defineProps<{
   open: boolean
-  vmcode: string
+  /** The campaign being edited; none for a new one. */
+  campaign?: FlashsaleCampaign | null
+  busy?: boolean
+  /** Why saving failed (from the server). */
+  error?: string | null
 }>()
 
 const emit = defineEmits<{
   close: []
-  saved: [payload: CreateFlashsalePayload]
+  submit: [input: FlashsaleCampaignInput]
 }>()
 
 const DAYS_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
+const nameId = useId()
 
 const form = reactive({
-  name: 'Flashsale 1',
+  name: '',
   startDate: '',
   endDate: '',
-  startTime: '00:00',
-  endTime: '00:00',
-  days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as string[],
-  discountValue: 12,
+  startTime: '',
+  endTime: '',
+  days: [] as string[],
+  discountValue: null as number | null,
 })
 
-const submitting = ref(false)
 const errorMessage = ref<string | null>(null)
 
 function toggleDay(day: string) {
   const idx = form.days.indexOf(day)
-  if (idx >= 0) {
-    form.days.splice(idx, 1)
-  } else {
-    form.days.push(day)
-  }
+  if (idx >= 0) form.days.splice(idx, 1)
+  else form.days.push(day)
 }
 
 function reset() {
-  form.name = 'Flashsale 1'
-  form.startDate = ''
-  form.endDate = ''
-  form.startTime = '00:00'
-  form.endTime = '00:00'
-  form.days = [...DAYS_LIST]
-  form.discountValue = 12
+  const c = props.campaign
+  form.name = c?.name ?? ''
+  form.startDate = c?.start_date ?? ''
+  form.endDate = c?.end_date ?? ''
+  form.startTime = c?.start_hour ?? ''
+  form.endTime = c?.end_hour ?? ''
+  form.days = c ? [...c.days] : [...DAYS_LIST]
+  form.discountValue = c?.amount ?? null
   errorMessage.value = null
 }
 
@@ -59,51 +63,57 @@ watch(
   },
 )
 
+function validate(): string | null {
+  if (!form.name.trim()) return 'Nama flashsale diperlukan!'
+  if (!form.startDate) return 'Tanggal mulai diperlukan!'
+  if (!form.endDate) return 'Tanggal berakhir diperlukan!'
+  if (form.endDate < form.startDate) return 'Tanggal berakhir tidak boleh sebelum tanggal mulai.'
+  if (!form.startTime) return 'Jam mulai diperlukan!'
+  if (!form.endTime) return 'Jam berakhir diperlukan!'
+  if (!form.days.length) return 'Pilih minimal satu hari.'
+  const amount = form.discountValue
+  if (amount === null || !Number.isInteger(amount) || amount < 1 || amount > 99) return 'Diskon harus antara 1 dan 99 persen.'
+  return null
+}
+
 function submit() {
-  if (!form.name.trim()) {
-    errorMessage.value = 'Nama Flashsale wajib diisi.'
-    return
-  }
-  if (!form.discountValue || form.discountValue <= 0) {
-    errorMessage.value = 'Nilai diskon harus lebih besar dari 0%.'
-    return
-  }
-
-  const payload: CreateFlashsalePayload = {
-    vmcode: props.vmcode,
+  errorMessage.value = validate()
+  if (errorMessage.value) return
+  emit('submit', {
     name: form.name.trim(),
-    startDate: form.startDate || new Date().toISOString().slice(0, 10),
-    endDate: form.endDate || new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
-    startTime: form.startTime || '00:00',
-    endTime: form.endTime || '23:59',
-    days: form.days.length > 0 ? form.days : [...DAYS_LIST],
-    discountValue: form.discountValue,
-  }
-
-  emit('saved', payload)
+    start_date: form.startDate,
+    end_date: form.endDate,
+    start_hour: form.startTime,
+    end_hour: form.endTime,
+    // In the week's order, as v1 sends them.
+    days: DAYS_LIST.filter((day) => form.days.includes(day)),
+    amount: form.discountValue!,
+  })
 }
 </script>
 
 <template>
   <AppModal
     :open="open"
-    title="Add New Flashsale"
-    max-width="max-w-[900px]"
-    :busy="submitting"
+    :title="campaign ? 'Edit Campaign' : 'Add New Flashsale Category'"
+    width="w-[900px]"
+    :busy="busy"
     @close="emit('close')"
   >
 
     <form class="flex flex-col gap-6" novalidate @submit.prevent="submit">
       <!-- Flashsale Name -->
       <div class="flex flex-col gap-1.5">
-        <label class="font-inter text-xs font-bold uppercase tracking-wider text-ink-subtle">
-          FLASHSALE NAME
+        <label :for="nameId" class="font-inter text-xs font-bold uppercase tracking-wider text-ink-subtle">
+          Flashsale Name
         </label>
         <input
+          :id="nameId"
           v-model="form.name"
           type="text"
+          maxlength="100"
           placeholder="Flashsale 1"
-          class="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm font-medium text-ink-heading placeholder:text-ink-subtle focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+          class="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm font-medium text-ink-heading focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
         />
       </div>
 
@@ -166,7 +176,7 @@ function submit() {
 
         <div class="flex flex-col gap-1.5">
           <label class="font-inter text-xs font-medium text-ink-muted">
-            END Time
+            End Time
           </label>
           <div class="relative flex items-center">
             <span class="pointer-events-none absolute left-3.5 text-ink-subtle">
@@ -212,7 +222,9 @@ function submit() {
             v-model.number="form.discountValue"
             type="number"
             min="1"
-            max="100"
+            max="99"
+            step="1"
+            placeholder="0"
             class="h-11 w-full rounded-xl border border-line bg-surface pl-3.5 pr-11 text-sm font-medium text-ink-heading focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
           />
           <span
@@ -223,17 +235,17 @@ function submit() {
         </div>
       </div>
 
-      <p v-if="errorMessage" role="alert" class="text-sm text-danger-strong">
-        {{ errorMessage }}
+      <p v-if="errorMessage || error" role="alert" class="text-sm text-danger-strong">
+        {{ errorMessage || error }}
       </p>
 
       <!-- Footer Buttons -->
       <div class="sticky -bottom-5 -mx-6 -mb-5 flex items-center justify-end gap-3 px-6 py-4 border-t border-line/40 bg-surface z-10">
-        <AppButton type="button" @click="emit('close')">
+        <AppButton type="button" :disabled="busy" @click="emit('close')">
           Cancel
         </AppButton>
-        <AppButton type="submit" variant="primary" :disabled="submitting">
-          Save &amp; Continue Add Items
+        <AppButton type="submit" variant="primary" :disabled="busy">
+          {{ busy ? 'Menyimpan…' : 'Save & Continue Add Items' }}
         </AppButton>
       </div>
     </form>

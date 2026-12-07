@@ -10,6 +10,7 @@ import EditButton from '@/components/products/EditButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import { ApiError } from '@/services/api'
 import {
   canModifyCategory,
@@ -160,9 +161,7 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
               </tr>
             </thead>
             <tbody :aria-busy="loading">
-              <tr v-if="loading">
-                <td colspan="5" class="py-16 text-center text-ink-soft">Memuat kategori…</td>
-              </tr>
+              <TableSkeletonRows v-if="loading" :columns="5" />
               <tr v-else-if="error">
                 <td colspan="5" class="py-16 text-center text-ink-soft">
                   {{ error }}

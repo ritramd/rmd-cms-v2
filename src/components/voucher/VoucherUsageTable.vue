@@ -2,6 +2,7 @@
 // Voucher uses at the machines (v1 pages/sales-voucher-usages): code, transaction, machine, amounts and status.
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import type { VoucherUsage } from '@/types/salesVoucher'
 import { formatRupiah, formatWibDateTime } from '@/utils/format'
 
@@ -53,9 +54,7 @@ const columnCount = 8
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">Memuat riwayat…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="columnCount" />
           <tr v-else-if="error">
             <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
               {{ error }}

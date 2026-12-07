@@ -5,6 +5,7 @@ import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import type { PlanogramItem } from '@/types/planogram'
 import PlanogramTableRow from './PlanogramTableRow.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -71,9 +72,7 @@ const thClass = 'px-4 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
           </tr>
         </thead>
         <tbody :aria-busy="loading">
-          <tr v-if="loading">
-            <td colspan="10" class="py-16 text-center text-sm text-ink-muted">Memuat planogram…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="10" />
           <tr v-else-if="error">
             <td colspan="10" class="py-16 text-center text-sm text-ink-muted">
               {{ error }}

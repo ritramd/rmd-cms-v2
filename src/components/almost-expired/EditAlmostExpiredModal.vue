@@ -1,55 +1,53 @@
 <script setup lang="ts">
 // Figma: 7.12-D-Vending Sales-almost expired-Items (1097:30646) & 7.13-D- (1097:31104)
-// Modal for editing price of single or batch almost expired items
+// Discount per day before expiry for one or more products. The backend keeps a discount % for each of
+// H-1 … H-n (n = the product's shelf life in days), not a price: v1 components/diskon-kedaluarsa/modal-edit.vue.
 import { ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
-import defaultProductImg from '@/assets/demo/face-scrub.png'
 import closeIcon from '@/assets/form/close.svg'
-import { formatCurrencyInput, parseCurrencyInput } from '@/utils/format'
-import type { AlmostExpiredItem, UpdateAlmostExpiredItemPayload } from '@/types/almostExpired'
+import type { AlmostExpiredItem } from '@/types/almostExpired'
 
 const props = defineProps<{
   open: boolean
   items: AlmostExpiredItem[]
   busy?: boolean
+  error?: string | null
 }>()
 
 const emit = defineEmits<{
   close: []
-  save: [payload: UpdateAlmostExpiredItemPayload[]]
+  save: [payload: { productId: number; rules: number[] }[]]
 }>()
 
 interface ItemEditState {
   item: AlmostExpiredItem
-  priceInput: string
+  rules: number[]
 }
 
 const editStates = ref<ItemEditState[]>([])
 
 watch(
-  () => props.items,
-  (newItems) => {
-    editStates.value = newItems.map((item) => ({
-      item,
-      priceInput: formatCurrencyInput(item.price),
-    }))
+  () => [props.open, props.items] as const,
+  ([open, items]) => {
+    if (open) editStates.value = items.map((item) => ({ item, rules: [...item.rules] }))
   },
-  { immediate: true, deep: true },
+  { immediate: true },
 )
 
-function onPriceChange(state: ItemEditState, event: Event) {
+function onRuleInput(state: ItemEditState, day: number, event: Event) {
   const input = event.target as HTMLInputElement
-  const rawNum = parseCurrencyInput(input.value)
-  state.priceInput = rawNum > 0 ? formatCurrencyInput(rawNum) : input.value.replace(/[^0-9]/g, '')
+  const value = Math.min(99, Math.max(0, Math.trunc(Number(input.value.replace(/[^0-9]/g, '')) || 0)))
+  state.rules[day] = value
+  input.value = String(value)
 }
 
 function handleSave() {
-  const payload: UpdateAlmostExpiredItemPayload[] = editStates.value.map((state) => ({
-    id: state.item.id,
-    productId: state.item.productId,
-    price: parseCurrencyInput(state.priceInput),
-  }))
-  emit('save', payload)
+  emit(
+    'save',
+    editStates.value
+      .filter((state) => state.item.expiredDays > 0)
+      .map((state) => ({ productId: state.item.productId, rules: state.rules })),
+  )
 }
 
 function handleClose() {
@@ -71,7 +69,7 @@ function handleClose() {
       <!-- Modal Header -->
       <div class="flex items-center justify-between pb-4 border-b border-line-soft">
         <h2 id="modal-title" class="font-jakarta text-2xl font-bold text-ink-strong">
-          Edit Items Kedaluwarsa
+          Atur Diskon Kedaluwarsa
         </h2>
         <button
           type="button"
@@ -85,72 +83,58 @@ function handleClose() {
       </div>
 
       <!-- Modal Body (scrollable if multiple items) -->
-      <div class="my-6 overflow-y-auto max-h-[60vh] pr-2 space-y-6">
-        <div
-          v-for="state in editStates"
-          :key="state.item.id"
-          class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"
+      <div class="my-6 max-h-[60vh] space-y-6 overflow-y-auto pr-2">
+        <p
+          v-if="error"
+          class="rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger-strong"
+          role="alert"
         >
-          <!-- Left: Pilih Item selector display -->
-          <div class="flex flex-col gap-1.5">
-            <span class="block text-xs font-bold uppercase tracking-[1px] text-[#9ca3af] leading-5">
-              PILIH ITEM
-            </span>
-            <div
-              class="flex h-[48px] items-center justify-between rounded-lg border border-[#e3e8ee] bg-surface px-3 shadow-2xs transition"
-            >
-              <div class="flex items-center gap-3 min-w-0">
-                <div
-                  class="size-[34px] shrink-0 overflow-hidden rounded-md border border-line-soft bg-surface-muted p-0.5"
-                >
-                  <img
-                    :src="state.item.photo || defaultProductImg"
-                    :alt="state.item.name"
-                    class="size-full object-contain pointer-events-none"
-                  />
-                </div>
-                <div class="min-w-0 flex flex-col justify-center">
-                  <p class="truncate text-sm font-normal text-ink-strong leading-tight">
-                    {{ state.item.internalName || state.item.name }}
-                  </p>
-                  <p class="truncate text-xs text-ink-muted leading-tight mt-0.5">
-                    {{ state.item.name }}
-                  </p>
-                </div>
-              </div>
-              <div class="shrink-0 text-ink-muted pl-2">
-                <AppIcon name="line-chevron-down" class="size-4" />
-              </div>
+          {{ error }}
+        </p>
+
+        <section v-for="state in editStates" :key="state.item.id" class="space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="size-[34px] shrink-0 overflow-hidden rounded-md border border-line-soft bg-surface-muted p-0.5">
+              <img
+                v-if="state.item.photo"
+                :src="state.item.photo"
+                :alt="state.item.name"
+                class="pointer-events-none size-full object-contain"
+              />
+              <span v-else class="flex size-full items-center justify-center text-ink-placeholder">
+                <AppIcon name="package" class="size-4" />
+              </span>
+            </div>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-ink-strong">{{ state.item.name }}</p>
+              <p class="text-xs text-ink-muted">Masa kedaluwarsa {{ state.item.expiredDays }} hari</p>
             </div>
           </div>
 
-          <!-- Right: Price input -->
-          <div class="flex flex-col gap-1.5">
-            <label
-              :for="'price-input-' + state.item.id"
-              class="block text-xs font-bold uppercase tracking-[1px] text-[#9ca3af] leading-5"
-            >
-              PRICE
-            </label>
-            <div
-              class="flex h-[48px] w-full items-stretch rounded-lg border border-[#e2e8f0] bg-surface shadow-2xs transition focus-within:border-primary focus-within:ring-1 focus-within:ring-primary overflow-hidden"
-            >
+          <p v-if="state.item.expiredDays === 0" class="text-sm text-ink-muted">
+            Produk ini belum punya masa kedaluwarsa di data produk, jadi belum ada hari yang bisa diberi diskon.
+          </p>
+          <div v-else class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            <label v-for="(_, day) in state.rules" :key="day" class="flex flex-col gap-1.5">
+              <span class="text-xs font-bold uppercase tracking-[1px] text-[#9ca3af]">H-{{ day + 1 }}</span>
               <span
-                class="flex h-full w-10 shrink-0 items-center justify-center border-r border-[#e2e8f0] bg-[#cbd5e1] text-sm font-normal text-[#334155]"
+                class="flex h-10 items-stretch overflow-hidden rounded-lg border border-[#e2e8f0] bg-surface shadow-2xs transition focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
               >
-                Rp
+                <input
+                  :value="state.rules[day]"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="2"
+                  :aria-label="`Diskon ${state.item.name} H-${day + 1} kedaluwarsa`"
+                  class="h-full w-full min-w-0 bg-transparent px-3 text-sm text-ink-strong outline-none"
+                  :disabled="busy"
+                  @change="onRuleInput(state, day, $event)"
+                />
+                <span class="flex w-9 shrink-0 items-center justify-center border-l border-[#e2e8f0] bg-[#cbd5e1] text-sm text-[#334155]">%</span>
               </span>
-              <input
-                :id="'price-input-' + state.item.id"
-                :value="state.priceInput"
-                type="text"
-                placeholder="0"
-                class="h-full w-full bg-transparent px-3 text-sm text-ink-strong outline-none placeholder:text-ink-subtle"
-                @input="onPriceChange(state, $event)"
-              />
-            </div>
+            </label>
           </div>
-        </div>
+        </section>
       </div>
 
       <!-- Modal Footer -->
@@ -161,7 +145,7 @@ function handleClose() {
           :disabled="busy"
           @click="handleClose"
         >
-          Cancel
+          Batal
         </button>
         <button
           type="button"
@@ -170,7 +154,7 @@ function handleClose() {
           @click="handleSave"
         >
           <span v-if="busy">Menyimpan...</span>
-          <span v-else>Save</span>
+          <span v-else>Simpan</span>
         </button>
       </div>
     </div>

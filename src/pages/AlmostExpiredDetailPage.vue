@@ -2,8 +2,8 @@
 // Figma: 7.11-D-Vending Sales-almost expired-detail (1097:30280)
 // Detail view for almost expired items of a specific vending machine
 // Mirrored from legacy rmd-cms (pages/diskon-kedaluarsa/[machine].vue)
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
@@ -13,32 +13,37 @@ import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import AlmostExpiredItemTable from '@/components/almost-expired/AlmostExpiredItemTable.vue'
 import EditAlmostExpiredModal from '@/components/almost-expired/EditAlmostExpiredModal.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
-import {
-  fetchAlmostExpiredItems,
-  updateAlmostExpiredPrices,
-} from '@/services/almostExpired'
-import type {
-  AlmostExpiredItem,
-  UpdateAlmostExpiredItemPayload,
-} from '@/types/almostExpired'
+import { usePagedList } from '@/composables/usePagedList'
+import { fetchAlmostExpiredItems, saveAlmostExpiredRules, toggleAlmostExpiredStatus } from '@/services/almostExpired'
+import { ApiError } from '@/services/api'
+import type { AlmostExpiredItem } from '@/types/almostExpired'
 
 const route = useRoute()
-const router = useRouter()
 
-const machineCode = computed(() => (route.params.machine as string) || 'VMENIG010')
+const machineCode = computed(() => String(route.params.machine ?? ''))
+const searchQuery = ref(typeof route.query.search === 'string' ? route.query.search : '')
 
-// Reactive state
-const items = shallowRef<AlmostExpiredItem[]>([])
-const loading = ref(false)
-const isSubmitting = ref(false)
+const {
+  rows: items,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load: loadData,
+  reloadFromFirstPage,
+} = usePagedList<AlmostExpiredItem>({
+  fetch: (p, itemPerPage) =>
+    fetchAlmostExpiredItems(machineCode.value, { page: p, itemPerPage, search: searchQuery.value.trim() || undefined }),
+  fallbackError: 'Gagal memuat produk yang mendekati kedaluwarsa.',
+  query: () => ({ search: searchQuery.value.trim() || undefined }),
+  typed: [searchQuery],
+})
+
 const selectedIds = ref<number[]>([])
-const totalItems = ref(0)
-const totalPages = ref(1)
-
-// Query params & filter state
-const searchQuery = ref((route.query.search as string) || '')
-const pageSize = ref(Number(route.query.itemPerPage) || 10)
-const page = ref(Number(route.query.page) || 1)
+const statusBusyIds = ref<number[]>([])
+const isSubmitting = ref(false)
+const saveError = ref<string | null>(null)
 
 // Modal state
 const showEditModal = ref(false)
@@ -55,93 +60,59 @@ const breadcrumbItems = computed(() => [
 
 const startIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
-function syncQueryParams() {
-  const query: Record<string, string> = {}
-  if (searchQuery.value) query.search = searchQuery.value
-  if (page.value > 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function loadData() {
-  const currentReq = ++requestId
-  loading.value = true
-  try {
-    const result = await fetchAlmostExpiredItems(machineCode.value, {
-      page: page.value,
-      itemPerPage: pageSize.value,
-      search: searchQuery.value || undefined,
-    })
-
-    if (currentReq !== requestId) return
-
-    items.value = result.data
-    totalItems.value = result.pagination.totalItem
-    totalPages.value = result.pagination.totalPage
-
-    // Keep only selections that still exist in fetched items
-    const validIds = new Set(result.data.map((i) => i.id))
-    selectedIds.value = selectedIds.value.filter((id) => validIds.has(id))
-  } catch {
-    if (currentReq !== requestId) return
-    items.value = []
-    totalItems.value = 0
-    totalPages.value = 1
-  } finally {
-    if (currentReq === requestId) {
-      loading.value = false
-    }
-  }
+function openEditor(list: AlmostExpiredItem[]) {
+  itemsToEdit.value = list
+  saveError.value = null
+  showEditModal.value = true
 }
 
 // Open modal for a single item (Figma 1097:30646)
 function onSingleEdit(item: AlmostExpiredItem) {
-  itemsToEdit.value = [item]
-  showEditModal.value = true
+  openEditor([item])
 }
 
-// Open modal for batch selected items (Figma 1097:30408 -> 1097:31104)
+// Open modal for the checked items, or every item on the page when none is checked (Figma 1097:30408 -> 1097:31104)
 function onBatchEdit() {
-  if (selectedIds.value.length === 0) {
-    // If none checked, default to all visible items
-    itemsToEdit.value = [...items.value]
-  } else {
-    itemsToEdit.value = items.value.filter((i) => selectedIds.value.includes(i.id))
-  }
-  showEditModal.value = true
+  const checked = items.value.filter((i) => selectedIds.value.includes(i.id))
+  openEditor(checked.length ? checked : [...items.value])
 }
 
-async function handleSavePrices(updates: UpdateAlmostExpiredItemPayload[]) {
+async function handleSaveRules(updates: { productId: number; rules: number[] }[]) {
   isSubmitting.value = true
+  saveError.value = null
+  let saved = 0
   try {
-    await updateAlmostExpiredPrices({
-      vmcode: machineCode.value,
-      items: updates,
-    })
+    // One request per product, as v1 (POST /discount-to-expiration takes a single product).
+    for (const update of updates) {
+      await saveAlmostExpiredRules(machineCode.value, update.productId, update.rules)
+      saved++
+    }
     showEditModal.value = false
-    toastMessage.value = updates.length > 1 ? 'Harga item-item berhasil diubah!' : 'Harga item berhasil diubah!'
     toastType.value = 'success'
-    void loadData()
-  } catch {
-    toastMessage.value = 'Gagal menyimpan perubahan harga.'
-    toastType.value = 'error'
+    toastMessage.value = 'Diskon berhasil diubah!'
+  } catch (err) {
+    const reason = err instanceof ApiError ? err.message : 'Gagal menyimpan diskon.'
+    saveError.value = saved ? `${saved} dari ${updates.length} produk tersimpan. ${reason}` : reason
   } finally {
     isSubmitting.value = false
+    if (saved) void loadData()
   }
 }
 
-watch([pageSize, searchQuery], () => {
-  page.value = 1
-  syncQueryParams()
-  void loadData()
-})
-
-watch(page, () => {
-  syncQueryParams()
-  void loadData()
-})
+async function handleToggleStatus(item: AlmostExpiredItem, active: boolean) {
+  statusBusyIds.value = [...statusBusyIds.value, item.id]
+  try {
+    await toggleAlmostExpiredStatus(item.id, machineCode.value, active)
+    items.value = items.value.map((row) => (row.id === item.id ? { ...row, status: active } : row))
+    toastType.value = 'success'
+    toastMessage.value = 'Status berhasil diubah!'
+  } catch (err) {
+    toastType.value = 'error'
+    toastMessage.value = err instanceof ApiError ? err.message : 'Terjadi kesalahan saat mengubah status!'
+  } finally {
+    statusBusyIds.value = statusBusyIds.value.filter((id) => id !== item.id)
+  }
+}
 
 onMounted(() => {
   void loadData()
@@ -155,7 +126,7 @@ onMounted(() => {
         v-model:search="searchQuery"
         title="Almost Expired Item"
         search-placeholder="Cari mesin..."
-        @submit="loadData"
+        @submit="reloadFromFirstPage"
       >
         <!-- Secondary Search bar matching Figma 1097:30378 -->
         <div class="flex items-center gap-6">
@@ -170,7 +141,7 @@ onMounted(() => {
               type="search"
               placeholder="Cari produk apa"
               class="w-full rounded-lg border border-line bg-surface py-2.5 pr-3.5 pl-9 text-sm text-ink-strong outline-none placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
-              @keydown.enter="loadData"
+              @keydown.enter="reloadFromFirstPage"
             />
           </div>
         </div>
@@ -189,14 +160,15 @@ onMounted(() => {
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
           <EntriesSelect v-model="pageSize" />
 
-          <!-- Ubah Harga button (Figma Component 7: 1097:30408) -->
+          <!-- Batch edit button (Figma Component 7: 1097:30408; discount rules as v1, not a price) -->
           <button
             type="button"
-            class="inline-flex items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold text-white shadow-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary transition cursor-pointer"
+            class="inline-flex items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold text-white shadow-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="loading || !!error || items.length === 0"
             @click="onBatchEdit"
           >
             <AppIcon name="line-pencil" class="size-4" />
-            <span>Ubah Harga</span>
+            <span>Atur Diskon</span>
           </button>
         </div>
 
@@ -205,8 +177,13 @@ onMounted(() => {
           v-model:selected-ids="selectedIds"
           :items="items"
           :loading="loading"
+          :error="error"
+          :filtered="!!searchQuery.trim()"
           :start-index="startIndex"
+          :status-busy-ids="statusBusyIds"
           @edit="onSingleEdit"
+          @toggle-status="handleToggleStatus"
+          @retry="loadData"
         />
 
         <!-- Table Footer: Showing X to Y of Z entries + Pagination -->
@@ -214,9 +191,9 @@ onMounted(() => {
           v-model:page="page"
           :page-size="pageSize"
           :count="items.length"
-          :total="totalItems"
-          :total-pages="totalPages"
-          :hidden="loading && items.length === 0"
+          :total="pagination.totalItem"
+          :total-pages="pagination.totalPage"
+          :hidden="loading || !!error || items.length === 0"
         />
       </div>
     </div>
@@ -226,8 +203,9 @@ onMounted(() => {
       :open="showEditModal"
       :items="itemsToEdit"
       :busy="isSubmitting"
+      :error="saveError"
       @close="showEditModal = false"
-      @save="handleSavePrices"
+      @save="handleSaveRules"
     />
 
     <!-- Feedback Toast -->

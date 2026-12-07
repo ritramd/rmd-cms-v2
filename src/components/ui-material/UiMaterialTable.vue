@@ -9,6 +9,12 @@ const props = defineProps<{
   items: Advertisement[]
   selectedIds: number[]
   loading?: boolean
+  /** Load failure, shown in place of the rows with a retry. */
+  error?: string | null
+  /** A date range is applied, so "no rows" means no match rather than no content yet. */
+  filtered?: boolean
+  /** Row number of the first item (the page's offset + 1). */
+  startIndex?: number
 }>()
 
 const emit = defineEmits<{
@@ -17,6 +23,7 @@ const emit = defineEmits<{
   previewMedia: [ad: Advertisement]
   apply: [ad: Advertisement]
   delete: [ad: Advertisement]
+  retry: []
 }>()
 
 const allSelected = computed(() => {
@@ -33,7 +40,7 @@ const allSelected = computed(() => {
             <AppCheckbox
               :model-value="allSelected"
               label="Pilih semua konten"
-              :disabled="items.length === 0"
+              :disabled="loading || !!error || items.length === 0"
               @update:model-value="emit('toggleSelectAll')"
             />
           </th>
@@ -49,10 +56,30 @@ const allSelected = computed(() => {
         </tr>
       </thead>
 
-      <tbody v-if="loading" class="divide-y divide-[#f1f5f9]">
+      <!-- Loading: skeleton rows shaped like the columns -->
+      <tbody v-if="loading" class="divide-y divide-[#f1f5f9]" aria-busy="true">
         <tr v-for="i in 5" :key="i" class="animate-pulse">
-          <td colspan="10" class="px-[24px] py-[16px]">
-            <div class="h-6 w-full rounded bg-[#f1f5f9]" />
+          <td class="px-[24px] py-[16px]"><div class="mx-auto size-4 rounded bg-[#f1f5f9]" /></td>
+          <td class="px-[24px] py-[16px]"><div class="h-4 w-5 rounded bg-[#f1f5f9]" /></td>
+          <td class="px-[24px] py-[16px]"><div class="h-4 w-28 rounded bg-[#f1f5f9]" /></td>
+          <td class="px-[24px] py-[16px]"><div class="h-4 w-24 rounded bg-[#f1f5f9]" /></td>
+          <td class="px-[24px] py-[16px]"><div class="h-4 w-16 rounded bg-[#f1f5f9]" /></td>
+          <td class="py-[16px]"><div class="mx-auto h-[60px] w-[100px] rounded-lg bg-[#f1f5f9]" /></td>
+          <td class="px-[24px] py-[16px]"><div class="ml-auto h-4 w-24 rounded bg-[#f1f5f9]" /></td>
+          <td class="px-[24px] py-[16px]"><div class="mx-auto h-6 w-20 rounded-full bg-[#f1f5f9]" /></td>
+          <td class="px-[24px] py-[16px]"><div class="ml-auto h-4 w-16 rounded bg-[#f1f5f9]" /></td>
+          <td class="px-[24px] py-[16px]"><div class="ml-auto h-8 w-20 rounded-lg bg-[#f1f5f9]" /></td>
+        </tr>
+      </tbody>
+
+      <tbody v-else-if="error">
+        <tr>
+          <td colspan="10" class="py-16 px-4 text-center" role="alert">
+            <p class="text-base font-semibold text-danger-strong">Data UI Material gagal dimuat</p>
+            <p class="mt-1 text-sm text-[#64748b]">
+              {{ error }}
+              <button class="ml-2 font-medium text-link hover:underline" @click="emit('retry')">Coba lagi</button>
+            </p>
           </td>
         </tr>
       </tbody>
@@ -60,8 +87,14 @@ const allSelected = computed(() => {
       <tbody v-else-if="items.length === 0">
         <tr>
           <td colspan="10" class="py-16 px-4 text-center">
-            <p class="text-base font-semibold text-[#0f172a]">Tidak ada data UI Material</p>
-            <p class="mt-1 text-sm text-[#64748b]">Belum ada konten iklan atau tidak ada data yang cocok dengan rentang tanggal.</p>
+            <template v-if="filtered">
+              <p class="text-base font-semibold text-[#0f172a]">Tidak ada konten di rentang tanggal ini</p>
+              <p class="mt-1 text-sm text-[#64748b]">Coba ubah atau reset filter tanggal.</p>
+            </template>
+            <template v-else>
+              <p class="text-base font-semibold text-[#0f172a]">Belum ada konten UI Material</p>
+              <p class="mt-1 text-sm text-[#64748b]">Klik Tambah Konten untuk mengunggah gambar atau video iklan pertama.</p>
+            </template>
           </td>
         </tr>
       </tbody>
@@ -71,7 +104,7 @@ const allSelected = computed(() => {
           v-for="(item, idx) in items"
           :key="item.id"
           :ad="item"
-          :index="idx + 1"
+          :index="(startIndex ?? 1) + idx"
           :selected="selectedIds.includes(item.id)"
           @toggle-select="emit('toggleSelect', $event)"
           @preview-media="emit('previewMedia', $event)"

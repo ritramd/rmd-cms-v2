@@ -5,6 +5,7 @@ import { computed } from 'vue'
 import TransactionStatusBadge from '@/components/log/TransactionStatusBadge.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import type { TransactionLogRecord } from '@/types/logs'
 import { formatRupiah } from '@/utils/format'
 
@@ -66,9 +67,7 @@ const columnCount = 9
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">Memuat transaksi…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="columnCount" />
           <tr v-else-if="error">
             <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
               {{ error }}

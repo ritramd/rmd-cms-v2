@@ -2,8 +2,8 @@
 // Log Transaksi of one machine: transactions that never settled (v1 pages/log-transaksi/[machine].vue).
 // No Figma frame; header and table follow Vending Sales detail (1097:33354). v1's search box is left out:
 // GET /transaction-log/:vmcode ignores `search`.
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
 import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
@@ -13,12 +13,12 @@ import DateField from '@/components/sales/DateField.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
 import { downloadTransactionLog, fetchTransactionLog } from '@/services/logs'
 import { fetchMachineName } from '@/services/sales'
-import type { TransactionLogRecord, TransactionLogStatus } from '@/types/logs'
-import type { Pagination } from '@/types/product'
+import type { TransactionLogStatus } from '@/types/logs'
 import { hasAnyPackage } from '@/utils/access'
 
 const props = defineProps<{
@@ -27,7 +27,6 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
-const router = useRouter()
 const hasAccess = hasAnyPackage(getSession())
 
 // Labels as TransactionStatusBadge shows them; "Gagal" also covers "failed" on the backend.
@@ -47,14 +46,8 @@ const queryStatus = STATUS_OPTIONS.find((o) => o.value && o.value === queryText(
 const status = ref<TransactionLogStatus | ''>(queryStatus)
 const startDate = ref(queryText('startDate'))
 const endDate = ref(queryText('endDate'))
-const page = ref(Number(queryText('page')) || 1)
-const pageSize = ref(Number(queryText('itemPerPage')) || 10)
 
-const rows = shallowRef<TransactionLogRecord[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
 const machineName = ref<string | null>(null)
-const loading = ref(true)
-const error = ref<string | null>(null)
 const toast = ref<string | null>(null)
 
 const rangeError = computed(() =>
@@ -64,53 +57,33 @@ const rangeError = computed(() =>
 )
 const hasFilters = computed(() => Boolean(status.value || startDate.value || endDate.value))
 
-function syncQuery() {
-  const query: Record<string, string> = {}
-  if (status.value) query.status = status.value
-  if (startDate.value) query.startDate = startDate.value
-  if (endDate.value) query.endDate = endDate.value
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  if (rangeError.value) {
-    toast.value = rangeError.value
-    return
-  }
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchTransactionLog(props.machine, {
-      page: page.value,
-      itemPerPage: pageSize.value,
+const {
+  rows,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList({
+  fetch: (page, itemPerPage) =>
+    fetchTransactionLog(props.machine, {
+      page,
+      itemPerPage,
       startDate: startDate.value,
       endDate: endDate.value,
       status: status.value || undefined,
-    })
-    if (id !== requestId) return // a newer request superseded this one
-    rows.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat log transaksi.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-// Filters apply as soon as they change, like the other v2 pages (v1 had a "Terapkan" button).
-watch([status, startDate, endDate, pageSize], reloadFromFirstPage)
-watch(page, () => void load())
+    }),
+  fallbackError: 'Gagal memuat log transaksi.',
+  query: () => ({ status: status.value, startDate: startDate.value, endDate: endDate.value }),
+  // Filters apply as soon as they change, like the other v2 pages (v1 had a "Terapkan" button).
+  filters: [status, startDate, endDate],
+  beforeLoad: () => {
+    if (!rangeError.value) return true
+    toast.value = rangeError.value
+    return false
+  },
+})
 
 onMounted(() => {
   if (!hasAccess) return

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Figma: compact page header on Atur Produk (1097:22028) — title, bordered search, round bell and avatar.
 // Penjualan (1097:20239) adds a filter row below it through the default slot.
-import avatarPlaceholder from '@/assets/demo/avatar-admin.png'
 import NotificationMenu from '@/components/announcement/NotificationMenu.vue'
 import ProfileMenu from '@/components/profile/ProfileMenu.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
@@ -44,7 +43,7 @@ const userName = getSession()?.name ?? 'Admin'
         </label>
         <NotificationMenu trigger="round" data-tour="notifications" />
         <!-- User avatar with profile dropdown (Figma 1097:12648) -->
-        <ProfileMenu :src="avatarPlaceholder" :name="userName" shape="round" />
+        <ProfileMenu :name="userName" shape="round" />
       </div>
     </div>
     <slot />

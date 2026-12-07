@@ -23,8 +23,6 @@ const props = withDefaults(
     initialStickers?: Record<StickerSide, StickerItem | null>
   }>(),
   {
-    machineName: 'SmartVen Alpha',
-    machineCode: 'VMENIG010',
     accentColor: '#5F93EC',
     screenPrefix: 'smartven',
     screenReloadKey: 0,
@@ -195,7 +193,7 @@ defineExpose({
       </span>
       <div class="text-xs">
         <span class="font-medium text-ink-subtle">Live 3D Preview: </span>
-        <span class="font-bold text-ink-strong">{{ machineName }} ({{ machineCode }})</span>
+        <span class="font-bold text-ink-strong">{{ machineName || '-' }}<template v-if="machineCode"> ({{ machineCode }})</template></span>
       </div>
     </div>
 

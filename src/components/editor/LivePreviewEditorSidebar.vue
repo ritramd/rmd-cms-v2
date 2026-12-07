@@ -46,8 +46,6 @@ const props = withDefaults(
   {
     fullscreen: false,
     saving: false,
-    machineCode: 'VMENIG010',
-    machineName: 'SmartVen Alpha',
     machineType: '',
     model3dType: 'SV22',
     stickers: () => ({ front: null, back: null, left: null, right: null }),
@@ -425,7 +423,7 @@ function isVideoFile(url: string, type?: string): boolean {
             </h3>
             <div class="border-b border-line pb-2">
               <span class="text-xs font-bold uppercase tracking-wider text-ink-heading">
-                {{ machineCode || 'VMENIG010' }}
+                {{ machineCode || '-' }}
               </span>
             </div>
           </div>

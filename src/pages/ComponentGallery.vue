@@ -17,7 +17,7 @@ import OutlineButton from '@/components/editor/OutlineButton.vue'
 import SaveButton from '@/components/editor/SaveButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import essenceMask from '@/assets/demo/essence-mask.png'
-import faceScrub from '@/assets/demo/face-scrub.png'
+import faceScrub from '@/assets/demo/face-scrub.webp'
 import lipScrub from '@/assets/demo/lip-scrub.png'
 import magicPotion from '@/assets/demo/magic-potion.png'
 import NotificationBell from '@/components/products/NotificationBell.vue'
@@ -196,9 +196,9 @@ const showDeleteUserModal = ref(false)
 const gallerySelectedUser = ref<UserAndVending | null>(null)
 
 const sampleAlmostExpiredMachines: AlmostExpiredMachine[] = [
-  { id: 1, code: 'VMENIG010', location: 'VM - CIMB EVENT XTRA XPO MEDAN 001', totalItem: 20 },
-  { id: 2, code: 'VMENIG011', location: 'VM - CIMB EVENT XTRA XPO MEDAN 002', totalItem: 12 },
-  { id: 3, code: 'VMENIG012', location: 'VM - CIMB NIAGA Panakukkang Makassar', totalItem: 20 },
+  { id: 1, code: 'VMENIG010', location: 'VM - CIMB EVENT XTRA XPO MEDAN 001' },
+  { id: 2, code: 'VMENIG011', location: 'VM - CIMB EVENT XTRA XPO MEDAN 002' },
+  { id: 3, code: 'VMENIG012', location: 'VM - CIMB NIAGA Panakukkang Makassar' },
 ]
 
 const sampleAlmostExpiredItems: AlmostExpiredItem[] = [
@@ -209,7 +209,8 @@ const sampleAlmostExpiredItems: AlmostExpiredItem[] = [
     internalName: 'Bright Stuff Face Scrub',
     photo: faceScrub,
     price: 200000,
-    expiredDate: 'Rabu, 8 April 2026',
+    expiredDays: 5,
+    rules: [10, 10, 20, 30, 50],
     status: true,
   },
   {
@@ -219,7 +220,8 @@ const sampleAlmostExpiredItems: AlmostExpiredItem[] = [
     internalName: 'Bright Stuff Face Scrub',
     photo: faceScrub,
     price: 150000,
-    expiredDate: 'Rabu, 8 April 2026',
+    expiredDays: 5,
+    rules: [10, 10, 20, 30, 50],
     status: true,
   },
 ]
