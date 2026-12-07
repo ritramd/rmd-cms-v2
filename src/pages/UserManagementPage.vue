@@ -331,6 +331,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
 
           <!-- Tambah User Button (Figma 1097:28257) -->
           <button
+            data-tour="page-action"
             type="button"
             class="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white shadow-primary hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand transition-colors cursor-pointer"
             @click="onOpenAddUser"
@@ -351,6 +352,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
 
       <!-- User Table Component -->
       <UserTable
+        data-tour="page-content"
         :users="paginatedUsers"
         :loading="loading"
         :error="loadError"

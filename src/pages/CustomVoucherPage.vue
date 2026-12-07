@@ -64,8 +64,9 @@ function onCreated(code: string | null) {
 <template>
   <DashboardLayout title="Buat Voucher Subscription" subtitle="Tagihan custom untuk mesin client, dibayar dengan voucher.">
     <div class="grid items-start gap-6 2xl:grid-cols-[minmax(0,32rem)_1fr]">
-      <CustomVoucherForm :clients="clients" @created="onCreated" @failed="failure = $event" />
+      <CustomVoucherForm data-tour="page-action" :clients="clients" @created="onCreated" @failed="failure = $event" />
       <CustomVoucherTable
+        data-tour="page-content"
         v-model:page="page"
         v-model:page-size="pageSize"
         :rows="rows"

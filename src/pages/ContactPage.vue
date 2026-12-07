@@ -24,7 +24,7 @@ const failure = ref<string | null>(null)
     subtitle="Punya kritik dan saran, atau menemukan masalah di sistem kami? Tulis di sini."
   >
     <div class="flex max-w-3xl flex-col gap-6">
-      <div role="tablist" aria-label="Kategori" class="flex w-full max-w-md gap-2 rounded-xl bg-surface p-2 shadow-card">
+      <div data-tour="contact-category" role="tablist" aria-label="Kategori" class="flex w-full max-w-md gap-2 rounded-xl bg-surface p-2 shadow-card">
         <button
           v-for="c in CATEGORIES"
           :key="c.id"
@@ -43,7 +43,7 @@ const failure = ref<string | null>(null)
         </button>
       </div>
 
-      <section class="rounded-2xl bg-surface p-8 shadow-card">
+      <section data-tour="page-content" class="rounded-2xl bg-surface p-8 shadow-card">
         <FeedbackForm v-if="category === 'kritik-saran'" @sent="success = $event" @failed="failure = $event" />
         <BugReportForm v-else @sent="success = $event" @failed="failure = $event" />
       </section>

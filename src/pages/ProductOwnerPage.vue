@@ -141,6 +141,7 @@ const emptyText = computed(() => (search.value.trim() ? 'Tidak ada produk yang c
     </template>
 
     <ProductOwnerTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       :products="filtered"

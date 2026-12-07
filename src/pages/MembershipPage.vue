@@ -206,13 +206,14 @@ const emptyText = computed(() =>
           <div class="ml-auto flex flex-wrap items-center gap-3">
             <AppButton icon="download" @click="downloadTemplate">Template</AppButton>
             <AppButton @click="uploadOpen = true">Mass Insert</AppButton>
-            <AppButton variant="primary" icon="add" @click="openAdd">Tambah Member</AppButton>
+            <AppButton data-tour="page-action" variant="primary" icon="add" @click="openAdd">Tambah Member</AppButton>
           </div>
         </div>
       </PageHeader>
     </template>
 
     <MemberTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       :rows="rows"

@@ -249,13 +249,14 @@ const emptyText = computed(() =>
           <div class="ml-auto flex flex-wrap items-center gap-3">
             <LogDownloadButton :busy="downloading" @click="download" />
             <AppButton @click="openBulk">Upload Massal</AppButton>
-            <AppButton variant="primary" icon="add" @click="createOpen = true">Buat Voucher</AppButton>
+            <AppButton data-tour="page-action" variant="primary" icon="add" @click="createOpen = true">Buat Voucher</AppButton>
           </div>
         </div>
       </PageHeader>
     </template>
 
     <VoucherTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       :rows="rows"

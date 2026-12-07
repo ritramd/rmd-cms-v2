@@ -119,6 +119,7 @@ const emptyText = computed(() =>
     </template>
 
     <InstaxOtpTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       :rows="rows"

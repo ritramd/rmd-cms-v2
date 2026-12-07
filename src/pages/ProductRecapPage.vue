@@ -122,7 +122,7 @@ const emptyText = computed(() =>
       tertentu.
     </p>
 
-    <div v-if="summary && !loading && !error" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div data-tour="page-summary" v-if="summary && !loading && !error" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
       <RecapStatCard label="Total Penjualan (Gross)" :value="formatRupiah(summary.gross)" />
       <RecapStatCard label="Produk Terjual" :value="formatCount(summary.products)" />
       <RecapStatCard label="Transaksi" :value="formatCount(summary.transactions)" />
@@ -130,6 +130,7 @@ const emptyText = computed(() =>
     </div>
 
     <ProductRecapTable
+      data-tour="page-content"
       v-model:sort-by="sortBy"
       v-model:sort-dir="sortDir"
       :rows="visibleRows"

@@ -170,6 +170,7 @@ const emptyText = computed(() =>
           <div class="ml-auto flex shrink-0 items-center gap-4">
             <AppButton v-if="hasFilters" icon="line-rotate-ccw" @click="resetFilters">Reset</AppButton>
             <button
+              data-tour="page-download"
               type="button"
               class="inline-flex items-center justify-center gap-2 rounded-lg border border-cta-border bg-cta px-[25px] py-[11px] font-inter text-sm font-medium whitespace-nowrap text-white shadow-hairline transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-70"
               :disabled="downloading"
@@ -184,6 +185,7 @@ const emptyText = computed(() =>
     </template>
 
     <MachineSalesTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       v-model:sort-by="sortBy"

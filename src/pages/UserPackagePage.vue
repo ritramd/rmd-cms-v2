@@ -165,6 +165,7 @@ const emptyText = computed(() =>
     </template>
 
     <PackageUserTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       :users="filtered"

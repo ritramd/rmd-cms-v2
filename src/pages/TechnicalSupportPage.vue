@@ -26,7 +26,7 @@ const failure = ref<string | null>(null)
 
 <template>
   <DashboardLayout title="Technical Support" subtitle="Catat masalah mesin dan penanganannya.">
-    <section class="max-w-2xl rounded-2xl bg-surface p-6 shadow-card">
+    <section data-tour="page-content" class="max-w-2xl rounded-2xl bg-surface p-6 shadow-card">
       <div v-if="options.loading.value" class="flex flex-col gap-4" aria-busy="true">
         <div v-for="n in 4" :key="n" class="h-11 animate-pulse rounded-xl bg-surface-muted" />
         <div class="h-28 animate-pulse rounded-xl bg-surface-muted" />

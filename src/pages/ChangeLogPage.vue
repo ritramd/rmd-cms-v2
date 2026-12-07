@@ -169,6 +169,7 @@ const emptyText = computed(() =>
         Riwayat perubahan harga, produk, dan planogram beserta pengguna yang melakukannya.
       </p>
       <ChangeLogTable
+        data-tour="page-content"
         v-model:page="page"
         v-model:page-size="pageSize"
         :rows="rows"

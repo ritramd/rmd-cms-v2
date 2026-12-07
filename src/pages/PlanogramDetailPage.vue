@@ -272,7 +272,7 @@ async function handleConfirmDelete(item: PlanogramItem) {
         search-placeholder="Cari mesin..."
         @submit="searchMachines"
       >
-        <PlanogramInfoBanner :meta="machineMeta" :loading="loading && !machineMeta" />
+        <PlanogramInfoBanner data-tour="page-info" :meta="machineMeta" :loading="loading && !machineMeta" />
 
         <div class="flex flex-wrap items-center justify-between gap-4">
           <label class="relative block w-[480px] max-w-full">
@@ -290,6 +290,7 @@ async function handleConfirmDelete(item: PlanogramItem) {
           </label>
 
           <button
+            data-tour="page-action"
             v-if="canManagePlanogram"
             type="button"
             class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-primary transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -313,6 +314,7 @@ async function handleConfirmDelete(item: PlanogramItem) {
       </div>
 
       <PlanogramTable
+        data-tour="page-content"
         v-model:page="page"
         v-model:page-size="pageSize"
         :items="paginatedItems"

@@ -136,6 +136,7 @@ const emptyText = computed(() =>
       message="Hanya akun utama yang dapat melihat riwayat perpanjangan subscription."
     />
     <BillingHistoryTable
+      data-tour="page-content"
       v-else
       v-model:page="page"
       v-model:page-size="pageSize"

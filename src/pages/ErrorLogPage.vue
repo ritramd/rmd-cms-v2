@@ -131,6 +131,7 @@ const emptyText = computed(() =>
     </template>
 
     <ErrorLogTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       :rows="rows"

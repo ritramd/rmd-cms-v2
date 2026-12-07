@@ -129,10 +129,10 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
             Kustom Anda: {{ customCount }}
           </span>
         </div>
-        <AddButton v-if="!subUser" @click="openAdd">Tambah Kategori</AddButton>
+        <AddButton data-tour="page-action" v-if="!subUser" @click="openAdd">Tambah Kategori</AddButton>
       </div>
 
-      <section class="overflow-clip rounded-3xl border border-line bg-surface font-inter shadow-[0_2px_4px_rgb(0_0_0/0.02),0_1px_2px_rgb(0_0_0/0.03)]">
+      <section data-tour="page-content" class="overflow-clip rounded-3xl border border-line bg-surface font-inter shadow-[0_2px_4px_rgb(0_0_0/0.02),0_1px_2px_rgb(0_0_0/0.03)]">
         <div class="overflow-x-auto">
           <table class="w-full min-w-[760px] table-fixed text-left text-sm">
             <colgroup>

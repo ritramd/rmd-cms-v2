@@ -146,9 +146,9 @@ onMounted(loadData)
     title="FAQ"
     subtitle="Temukan berbagai topik dan pertanyaan seputar pengoperasian CMS Smartven."
   >
-    <div class="flex flex-col gap-6">
+    <div data-tour="page-content" class="flex flex-col gap-6">
       <div v-if="isAdmin" class="flex justify-end">
-        <AppButton variant="primary" icon="add" @click="onOpenAddModal">
+        <AppButton data-tour="page-action" variant="primary" icon="add" @click="onOpenAddModal">
           Tambah FAQ
         </AppButton>
       </div>

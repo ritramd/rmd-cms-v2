@@ -233,8 +233,8 @@ function handleSuccessConfirmed() {
     </template>
 
     <div class="flex flex-col items-center gap-6">
-      <SubscriptionStatusBanner :status="subscription" />
-      <BillingTabs v-model="tab" />
+      <SubscriptionStatusBanner data-tour="page-info" :status="subscription" />
+      <BillingTabs data-tour="billing-tabs" v-model="tab" />
       <p
         v-if="isPolling"
         role="status"
@@ -255,6 +255,7 @@ function handleSuccessConfirmed() {
         @pay="handleSelfBillingPay"
       />
       <RedeemVoucherCard
+        data-tour="page-content"
         v-else
         :loading="loadingVoucher"
         :error="voucherError"

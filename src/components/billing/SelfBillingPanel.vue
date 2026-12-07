@@ -99,7 +99,7 @@ function confirm() {
     Belum ada mesin yang bisa ditagihkan untuk akun ini.
   </div>
 
-  <div v-else class="grid w-full items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+  <div v-else data-tour="page-content" class="grid w-full items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
       <header class="flex flex-col gap-1">
         <h2 class="text-lg font-bold text-ink-strong">Pembayaran Langsung</h2>

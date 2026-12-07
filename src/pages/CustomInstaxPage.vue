@@ -115,7 +115,7 @@ const cardClass = 'rounded-2xl bg-surface p-8 shadow-card'
 
     <form v-else class="flex flex-col gap-6" @submit.prevent="save">
       <div :class="cardClass">
-        <InstaxGeneralFields v-model="config" />
+        <InstaxGeneralFields data-tour="page-content" v-model="config" />
       </div>
 
       <section :class="cardClass" class="flex flex-col gap-4">
@@ -126,6 +126,7 @@ const cardClass = 'rounded-2xl bg-surface p-8 shadow-card'
           </p>
         </div>
         <InstaxProductPicker
+          data-tour="instax-products"
           :products="products.data.value ?? []"
           :exclude-ids="config.product_ids"
           :loading="products.loading.value"
@@ -146,7 +147,7 @@ const cardClass = 'rounded-2xl bg-surface p-8 shadow-card'
       </div>
 
       <div class="flex justify-end">
-        <AppButton variant="primary" type="submit" :disabled="saving">
+        <AppButton data-tour="page-action" variant="primary" type="submit" :disabled="saving">
           {{ saving ? 'Menyimpan…' : 'Simpan Konfigurasi' }}
         </AppButton>
       </div>
