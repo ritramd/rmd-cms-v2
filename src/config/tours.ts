@@ -352,7 +352,7 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
   'vm-config': [
     step('page-filters', 'Pilih mesin', 'Pilih mesin yang konfigurasinya ingin diubah.'),
     content('Konfigurasi', 'Atur metode pembayaran dan pengaturan mesin lainnya.'),
-    step('page-action', 'Simpan', 'Simpan perubahan konfigurasi mesin ini.'),
+    step('page-action', 'Simpan', 'Simpan perubahan. Mesin memakainya sekitar 15 menit setelah disimpan.'),
   ],
 
   // ── Atur Promo ──
