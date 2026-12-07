@@ -163,7 +163,7 @@ function getMachineImage(): string {
               <div class="mt-1 flex items-center gap-2">
                 <AppIcon name="thermometer" class="size-5 text-warning-strong" />
                 <span class="text-base font-bold text-ink-heading">
-                  {{ machine.temperature || '19°C' }}
+                  {{ machine.temperature }}
                 </span>
               </div>
             </div>

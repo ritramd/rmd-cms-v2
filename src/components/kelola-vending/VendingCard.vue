@@ -147,7 +147,7 @@ function getMachineImage(): string {
         <!-- Suhu Row -->
         <div class="flex items-center text-[12px] text-[#475569] leading-[16px]">
           <AppIcon name="thermometer" class="size-4 shrink-0 mr-2 text-[#9ca3af]" />
-          <span>Suhu: {{ machine.temperature || '19°C' }}</span>
+          <span>Suhu: {{ machine.temperature }}</span>
         </div>
 
         <!-- Terakhir Online Row -->

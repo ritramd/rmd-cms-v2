@@ -7,11 +7,13 @@ import VendingCard from '@/components/kelola-vending/VendingCard.vue'
 import VendingDetailModal from '@/components/kelola-vending/VendingDetailModal.vue'
 import VendingFilterBar from '@/components/kelola-vending/VendingFilterBar.vue'
 import AppToast from '@/components/ui/AppToast.vue'
+import StatePanel from '@/components/ui/StatePanel.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import {
   fetchKelolaVendingMachines,
   updateVendingMachineName,
 } from '@/services/kelolaVending'
+import { ApiError } from '@/services/api'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
 
 const route = useRoute()
@@ -22,20 +24,24 @@ const selectedFilter = ref((route.query.machine as string) || 'Semua')
 
 const machines = ref<KelolaVendingMachine[]>([])
 const loading = ref(true)
+const error = ref<string | null>(null)
 const toast = ref<string | null>(null)
 const toastVariant = ref<'success' | 'error'>('success')
 
 const activeDetailMachine = ref<KelolaVendingMachine | null>(null)
 
+let requestId = 0
 async function loadMachines() {
+  const id = ++requestId
   loading.value = true
+  error.value = null
   try {
-    machines.value = await fetchKelolaVendingMachines(search.value)
-  } catch {
-    toastVariant.value = 'error'
-    toast.value = 'Gagal memuat daftar vending machine.'
+    const list = await fetchKelolaVendingMachines(search.value)
+    if (id === requestId) machines.value = list
+  } catch (err) {
+    if (id === requestId) error.value = err instanceof ApiError ? err.message : 'Gagal memuat daftar vending machine.'
   } finally {
-    loading.value = false
+    if (id === requestId) loading.value = false
   }
 }
 
@@ -66,21 +72,22 @@ watch(selectedFilter, () => {
 })
 
 async function handleRename(code: string, newName: string) {
-  const success = await updateVendingMachineName(code, newName)
-  if (success) {
-    const idx = machines.value.findIndex((m) => m.code === code)
-    if (idx !== -1) {
-      machines.value[idx].name = newName
-    }
-    if (activeDetailMachine.value?.code === code) {
-      activeDetailMachine.value.name = newName
-    }
-    toastVariant.value = 'success'
-    toast.value = `Nama mesin ${code} berhasil diperbarui menjadi "${newName}".`
-  } else {
+  try {
+    await updateVendingMachineName(code, newName)
+  } catch (err) {
     toastVariant.value = 'error'
-    toast.value = `Gagal memperbarui nama mesin ${code}.`
+    toast.value = err instanceof ApiError ? err.message : `Gagal memperbarui nama mesin ${code}.`
+    return
   }
+  const idx = machines.value.findIndex((m) => m.code === code)
+  if (idx !== -1) {
+    machines.value[idx].name = newName
+  }
+  if (activeDetailMachine.value?.code === code) {
+    activeDetailMachine.value.name = newName
+  }
+  toastVariant.value = 'success'
+  toast.value = `Nama mesin ${code} berhasil diperbarui menjadi "${newName}".`
 }
 
 function openDetail(machine: KelolaVendingMachine) {
@@ -134,14 +141,25 @@ onMounted(async () => {
         />
       </div>
 
+      <StatePanel
+        v-else-if="error"
+        variant="error"
+        title="Daftar vending machine gagal dimuat"
+        :description="error"
+        @retry="loadMachines"
+      />
+
       <!-- Empty State -->
-      <div
+      <StatePanel
+        v-else-if="filteredMachines.length === 0 && (search.trim() || selectedFilter !== 'Semua')"
+        title="Tidak ada vending machine yang cocok"
+        description="Coba ubah kata kunci pencarian atau filter mesin di atas."
+      />
+      <StatePanel
         v-else-if="filteredMachines.length === 0"
-        class="flex flex-col items-center justify-center rounded-2xl border border-line bg-surface py-16 px-4 text-center shadow-card"
-      >
-        <p class="text-base font-semibold text-ink-heading">Tidak ada vending machine yang cocok</p>
-        <p class="mt-1 text-sm text-ink-muted">Coba ubah kata kunci pencarian atau filter mesin di atas.</p>
-      </div>
+        title="Belum ada vending machine"
+        description="Vending machine yang terdaftar di akun kamu akan tampil di sini."
+      />
 
       <!-- Machine Cards Grid -->
       <div v-else class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
