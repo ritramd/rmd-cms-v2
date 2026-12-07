@@ -1,30 +1,38 @@
 <script setup lang="ts">
-// Figma: Add New Flashsale Modal (1097:39795 / 1097:40210). Step 1 of 2: the schedule and discount that
-// every product chosen next gets (v1 components/flashsale/modal-add.vue; the backend has no flashsale name).
-import { reactive, ref, watch } from 'vue'
+// Figma: Add New Flashsale Category (1097:39190 / 1097:39795) and Edit Campaign (1097:36127). A campaign's name,
+// schedule and discount; "Save & Continue Add Items" saves it and the page opens its items (1097:36852).
+// Validation follows v1 (components/flashsale/modal-add.vue) plus the name; the backend checks the same.
+import { reactive, ref, useId, watch } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
-import type { FlashsaleSchedule } from '@/types/flashsale'
+import type { FlashsaleCampaign, FlashsaleCampaignInput } from '@/types/flashsale'
 
 const props = defineProps<{
   open: boolean
+  /** The campaign being edited; none for a new one. */
+  campaign?: FlashsaleCampaign | null
+  busy?: boolean
+  /** Why saving failed (from the server). */
+  error?: string | null
 }>()
 
 const emit = defineEmits<{
   close: []
-  next: [schedule: FlashsaleSchedule]
+  submit: [input: FlashsaleCampaignInput]
 }>()
 
 const DAYS_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
+const nameId = useId()
 
 const form = reactive({
+  name: '',
   startDate: '',
   endDate: '',
   startTime: '',
   endTime: '',
-  days: [...DAYS_LIST],
+  days: [] as string[],
   discountValue: null as number | null,
 })
 
@@ -37,12 +45,14 @@ function toggleDay(day: string) {
 }
 
 function reset() {
-  form.startDate = ''
-  form.endDate = ''
-  form.startTime = ''
-  form.endTime = ''
-  form.days = [...DAYS_LIST]
-  form.discountValue = null
+  const c = props.campaign
+  form.name = c?.name ?? ''
+  form.startDate = c?.start_date ?? ''
+  form.endDate = c?.end_date ?? ''
+  form.startTime = c?.start_hour ?? ''
+  form.endTime = c?.end_hour ?? ''
+  form.days = c ? [...c.days] : [...DAYS_LIST]
+  form.discountValue = c?.amount ?? null
   errorMessage.value = null
 }
 
@@ -54,26 +64,28 @@ watch(
 )
 
 function validate(): string | null {
+  if (!form.name.trim()) return 'Nama flashsale diperlukan!'
   if (!form.startDate) return 'Tanggal mulai diperlukan!'
-  if (!form.endDate) return 'Tanggal akhir diperlukan!'
-  if (form.endDate < form.startDate) return 'Tanggal akhir tidak boleh sebelum tanggal mulai.'
+  if (!form.endDate) return 'Tanggal berakhir diperlukan!'
+  if (form.endDate < form.startDate) return 'Tanggal berakhir tidak boleh sebelum tanggal mulai.'
   if (!form.startTime) return 'Jam mulai diperlukan!'
-  if (!form.endTime) return 'Jam selesai diperlukan!'
-  if (!form.days.length) return 'Pilih minimal satu hari flashsale.'
+  if (!form.endTime) return 'Jam berakhir diperlukan!'
+  if (!form.days.length) return 'Pilih minimal satu hari.'
   const amount = form.discountValue
-  if (amount === null || !Number.isInteger(amount) || amount < 1 || amount > 99) return 'Diskon harus angka 1–99%.'
+  if (amount === null || !Number.isInteger(amount) || amount < 1 || amount > 99) return 'Diskon harus antara 1 dan 99 persen.'
   return null
 }
 
 function submit() {
   errorMessage.value = validate()
   if (errorMessage.value) return
-  emit('next', {
+  emit('submit', {
+    name: form.name.trim(),
     start_date: form.startDate,
     end_date: form.endDate,
     start_hour: form.startTime,
     end_hour: form.endTime,
-    // In the week's order, as v1's checkbox group sends them.
+    // In the week's order, as v1 sends them.
     days: DAYS_LIST.filter((day) => form.days.includes(day)),
     amount: form.discountValue!,
   })
@@ -83,12 +95,28 @@ function submit() {
 <template>
   <AppModal
     :open="open"
-    title="Add New Flashsale"
-    max-width="max-w-[900px]"
+    :title="campaign ? 'Edit Campaign' : 'Add New Flashsale Category'"
+    width="w-[900px]"
+    :busy="busy"
     @close="emit('close')"
   >
 
     <form class="flex flex-col gap-6" novalidate @submit.prevent="submit">
+      <!-- Flashsale Name -->
+      <div class="flex flex-col gap-1.5">
+        <label :for="nameId" class="font-inter text-xs font-bold uppercase tracking-wider text-ink-subtle">
+          Flashsale Name
+        </label>
+        <input
+          :id="nameId"
+          v-model="form.name"
+          type="text"
+          maxlength="100"
+          placeholder="Flashsale 1"
+          class="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm font-medium text-ink-heading focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+        />
+      </div>
+
       <!-- Date Range -->
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div class="flex flex-col gap-1.5">
@@ -148,7 +176,7 @@ function submit() {
 
         <div class="flex flex-col gap-1.5">
           <label class="font-inter text-xs font-medium text-ink-muted">
-            END Time
+            End Time
           </label>
           <div class="relative flex items-center">
             <span class="pointer-events-none absolute left-3.5 text-ink-subtle">
@@ -207,17 +235,17 @@ function submit() {
         </div>
       </div>
 
-      <p v-if="errorMessage" role="alert" class="text-sm text-danger-strong">
-        {{ errorMessage }}
+      <p v-if="errorMessage || error" role="alert" class="text-sm text-danger-strong">
+        {{ errorMessage || error }}
       </p>
 
       <!-- Footer Buttons -->
       <div class="sticky -bottom-5 -mx-6 -mb-5 flex items-center justify-end gap-3 px-6 py-4 border-t border-line/40 bg-surface z-10">
-        <AppButton type="button" @click="emit('close')">
+        <AppButton type="button" :disabled="busy" @click="emit('close')">
           Cancel
         </AppButton>
-        <AppButton type="submit" variant="primary">
-          Save &amp; Continue Add Items
+        <AppButton type="submit" variant="primary" :disabled="busy">
+          {{ busy ? 'Menyimpan…' : 'Save & Continue Add Items' }}
         </AppButton>
       </div>
     </form>

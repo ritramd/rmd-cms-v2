@@ -1,29 +1,30 @@
-// Flashsale (v1: rmd-cms/pages/flashsale; backend: rmd-api-cms flashsale.controller.ts / flashsale.model.ts).
-// A flashsale row is one product of one machine with its own schedule and discount.
+// Flashsale campaigns (Figma "Atur Promo › Flashsale"; backend rmd-api-cms flashsaleCampaign.controller.ts).
+// A campaign is a named schedule + discount for one machine; each of its items is one product. The backend
+// keeps v1's per-product flashsale rows in step, so machines and CMS v1 see the same flashsale.
 import type { Pagination } from './product'
 
 export type FlashsaleStatus = 'scheduled' | 'suspended'
 
-/** Row of GET /flashsale/:vmcode (dates "YYYY-MM-DD", hours "HH:mm", days "Senin, Selasa"). */
-export interface FlashsaleItem {
+/** Row of GET /flashsale-campaigns/:vmcode (dates "YYYY-MM-DD", hours "HH:mm"). */
+export interface FlashsaleCampaign {
   id: number
   vmcode: string
-  product_id: number
-  /** Discount in %. */
-  amount: number
+  name: string
   start_date: string
   end_date: string
   start_hour: string
   end_hour: string
+  /** Indonesian day names in week order. */
+  days: string[]
+  /** Discount in %. */
+  amount: number
   status: FlashsaleStatus
-  days: string
-  product: string
-  price: number
-  photo: string | null
+  item_count: number
 }
 
-/** The schedule and discount of POST /flashsale/:vmcode; applied to every chosen product. */
-export interface FlashsaleSchedule {
+/** Body of POST /flashsale-campaigns/:vmcode and PUT /flashsale-campaigns/:id. */
+export interface FlashsaleCampaignInput {
+  name: string
   start_date: string
   end_date: string
   start_hour: string
@@ -32,13 +33,24 @@ export interface FlashsaleSchedule {
   amount: number
 }
 
+/** Row of GET /flashsale-campaigns/:id/items. */
+export interface FlashsaleCampaignItem {
+  flashsale_id: number
+  product_id: number
+  name: string
+  photo: string | null
+  price: number
+  /** The product price after the campaign's discount. */
+  flashsale_price: number
+}
+
 export interface FlashsaleQuery {
   page: number
   itemPerPage: number
   search?: string
 }
 
-export interface FlashsaleListResponse {
-  data: FlashsaleItem[]
+export interface FlashsaleCampaignListResponse {
+  data: FlashsaleCampaign[]
   pagination: Pagination
 }
