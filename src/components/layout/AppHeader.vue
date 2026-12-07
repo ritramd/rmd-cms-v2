@@ -1,6 +1,5 @@
 <script setup lang="ts">
 // Figma: header.sticky (1097:42276)
-import avatarPlaceholder from '@/assets/demo/avatar-admin.webp'
 import NotificationMenu from '@/components/announcement/NotificationMenu.vue'
 import SearchInput from '@/components/layout/SearchInput.vue'
 import ProfileMenu from '@/components/profile/ProfileMenu.vue'
@@ -25,7 +24,7 @@ const search = defineModel<string>('search', { default: '' })
         <SearchInput v-model="search" data-tour="page-search" placeholder="Cari mesin, lokasi, atau transaksi..." class="w-80 max-w-[50vw]" />
         <NotificationMenu data-tour="notifications" />
         <!-- User avatar with profile dropdown (Figma 1097:12648) -->
-        <ProfileMenu :src="avatarPlaceholder" :name="userName" />
+        <ProfileMenu :name="userName" />
       </div>
     </div>
   </header>

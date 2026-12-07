@@ -1,6 +1,5 @@
 <script setup lang="ts">
 // Figma: TopNavBar (1097:12210)
-import avatarPlaceholder from '@/assets/demo/avatar-admin.webp'
 import ProfileMenu from '@/components/profile/ProfileMenu.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 
@@ -97,7 +96,7 @@ const emit = defineEmits<{
         </button>
 
         <ProfileMenu
-          :src="avatarPlaceholder"
+         
           shape="round"
           align="right"
           class="shrink-0"
