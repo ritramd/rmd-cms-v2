@@ -17,7 +17,7 @@ import emptyIllustration from '@/assets/flashsale/empty-flashsale.png'
         Belum Ada Flashsale
       </h2>
       <p class="font-inter text-[16px] font-normal leading-[24px] text-ink-muted">
-        Yuk buat kategori flashsale dan pilih produk yang ingin kan
+        Yuk atur jadwal flashsale dan pilih produk yang ingin didiskon
       </p>
     </div>
   </div>

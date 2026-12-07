@@ -154,10 +154,15 @@ export const router = createRouter({
     },
     // Promo & Flash sale: preserves v1 paths and matches Figma (1097:35691)
     {
-      path: '/flashsale/:machine?',
+      // Pick a machine (v1 pages/flashsale/index.vue), then its flashsale list (kelola-[machine].vue).
+      path: '/flashsale',
       name: 'flashsale',
+      component: () => import('@/pages/FlashsaleMachinesPage.vue'),
+    },
+    {
+      path: '/flashsale/:machine',
+      name: 'flashsale-machine',
       component: () => import('@/pages/FlashsalePage.vue'),
-      props: true,
     },
     {
       path: '/flashsale/kelola-:machine',
