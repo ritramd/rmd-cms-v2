@@ -206,13 +206,8 @@ async function handleConfirmPayment() {
         },
       })
     } else {
-      // In local testing/mock environments where window.snap is absent,
-      // simulate settlement confirmation gracefully.
-      const simulatedOrderId = `sub_${Date.now()}`
-      await confirmPayment({ order_id: simulatedOrderId })
-      showConfirmModal.value = false
-      paidAmount.value = amountNumeric
-      showSuccessModal.value = true
+      // Without Midtrans Snap nothing was paid: say so instead of confirming an order that doesn't exist.
+      throw new Error('Halaman pembayaran Midtrans gagal dimuat. Periksa koneksi lalu coba lagi.')
     }
   } catch (err) {
     const message = err instanceof ApiError || err instanceof Error ? err.message : 'Gagal memproses pembayaran.'
