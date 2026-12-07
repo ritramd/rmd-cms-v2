@@ -2,7 +2,7 @@
 // Mirrored from legacy rmd-cms (pages/users/index.vue, pages/ganti-password/index.vue, utils/promptGlobalLogout.ts).
 
 import { router } from '@/router'
-import { apiDelete, apiGet, apiSendJson } from './api'
+import { ApiError, apiDelete, apiGet, apiSendJson } from './api'
 import { clearSession, getSession } from './auth'
 import type { ChangePasswordPayload, ChangePasswordResponse } from '@/types/profile'
 import type {
@@ -94,8 +94,10 @@ export async function createUser(payload: AddUserPayload): Promise<boolean> {
     ...payload,
     userId: payload.userId ?? session?.id,
   }
-  const resp = await apiSendJson<{ data?: boolean; message?: string }>('/add/user', 'POST', fullPayload)
-  return !!resp?.data
+  const resp = await apiSendJson<{ data?: boolean; message?: string } | undefined>('/add/user', 'POST', fullPayload)
+  // v1 treats a body without `data` as refused and shows its message.
+  if (!resp?.data) throw new ApiError(422, resp?.message ?? 'Gagal menambahkan user.')
+  return true
 }
 
 /**

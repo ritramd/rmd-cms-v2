@@ -14,6 +14,7 @@ import EditUserModal from '@/components/users/EditUserModal.vue'
 import UserTable from '@/components/users/UserTable.vue'
 import UserVendingListModal from '@/components/users/UserVendingListModal.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
 import {
   assignVendingsToUser,
@@ -40,7 +41,8 @@ const router = useRouter()
 const users = shallowRef<UserAndVending[]>([])
 const yourVendings = shallowRef<YourVending[]>([])
 const listParent = shallowRef<ListParent[]>([])
-const loading = ref(false)
+const loading = ref(true)
+const loadError = ref<string | null>(null)
 const isSubmitting = ref(false)
 
 // Query params & filter state
@@ -86,93 +88,25 @@ watch([searchQuery, page, pageSize, sortField, sortDir], () => {
   syncQueryParams()
 })
 
-// Fallback data matching Figma 1097:28128
-const DEFAULT_USERS: UserAndVending[] = [
-  {
-    userId: 101,
-    userName: 'Axel Sungkar',
-    email: 'a.xels@gmail.com',
-    roleId: 2,
-    roleName: 'Pro',
-    totalCount: 9,
-    lastUpdate: '2026-04-08T22:10:00.000Z',
-    vendingMachineNames: [
-      'SV-JKT-001 - Grand Indonesia',
-      'SV-JKT-002 - Plaza Indonesia',
-      'SV-BDG-003 - Paris Van Java',
-      'SV-SBY-004 - Tunjungan Plaza',
-      'SV-TGR-005 - Summarecon Serpong',
-      'SV-DPS-006 - Beachwalk Bali',
-      'SV-MDN-007 - Sun Plaza Medan',
-      'SV-SMG-008 - Paragon Mall',
-      'SV-YOG-009 - Pakuwon Mall Jogja',
-    ],
-  },
-  {
-    userId: 102,
-    userName: 'Lina Prasetyo',
-    email: 'lina.pras@mail.co',
-    roleId: 3,
-    roleName: 'Priority',
-    totalCount: 4,
-    lastUpdate: '2026-04-08T22:10:00.000Z',
-    vendingMachineNames: [
-      'SV-JKT-010 - Senayan City',
-      'SV-JKT-011 - Central Park',
-      'SV-BDG-012 - 23 Paskal',
-      'SV-SBY-013 - Galaxy Mall',
-    ],
-  },
-]
-
-const DEFAULT_VENDINGS: YourVending[] = [
-  { vendingId: 1, name: 'SV-JKT-001 - Grand Indonesia' },
-  { vendingId: 2, name: 'SV-JKT-002 - Plaza Indonesia' },
-  { vendingId: 3, name: 'SV-BDG-003 - Paris Van Java' },
-  { vendingId: 4, name: 'SV-SBY-004 - Tunjungan Plaza' },
-  { vendingId: 5, name: 'SV-TGR-005 - Summarecon Serpong' },
-  { vendingId: 6, name: 'SV-DPS-006 - Beachwalk Bali' },
-  { vendingId: 7, name: 'SV-MDN-007 - Sun Plaza Medan' },
-  { vendingId: 8, name: 'SV-SMG-008 - Paragon Mall' },
-  { vendingId: 9, name: 'SV-YOG-009 - Pakuwon Mall Jogja' },
-  { vendingId: 10, name: 'SV-JKT-010 - Senayan City' },
-  { vendingId: 11, name: 'SV-JKT-011 - Central Park' },
-  { vendingId: 12, name: 'SV-BDG-012 - 23 Paskal' },
-  { vendingId: 13, name: 'SV-SBY-013 - Galaxy Mall' },
-]
-
-// Fetch initial data
+// Users, your machines (for the pickers and the sub-user quota) and, for Dev/Ops, the parent accounts.
 let fetchId = 0
 async function loadData() {
   const id = ++fetchId
   loading.value = true
-  errorMessage.value = null
+  loadError.value = null
   try {
     const [userData, vendingsData, parentsData] = await Promise.all([
-      fetchUsersAndVendings().catch(() => []),
-      fetchYourVendings().catch(() => []),
-      isInternalUser.value ? fetchListParent().catch(() => []) : Promise.resolve([]),
+      fetchUsersAndVendings(),
+      fetchYourVendings(),
+      isInternalUser.value ? fetchListParent() : Promise.resolve([]),
     ])
-
     if (id !== fetchId) return
-    if (userData.length > 0 || searchQuery.value.trim()) {
-      users.value = userData
-    } else {
-      users.value = DEFAULT_USERS
-    }
-
-    if (vendingsData.length > 0) {
-      yourVendings.value = vendingsData
-    } else {
-      yourVendings.value = DEFAULT_VENDINGS
-    }
+    users.value = userData
+    yourVendings.value = vendingsData
     listParent.value = parentsData
-  } catch {
+  } catch (err) {
     if (id !== fetchId) return
-    if (!searchQuery.value.trim()) {
-      users.value = DEFAULT_USERS
-      yourVendings.value = DEFAULT_VENDINGS
-    }
+    loadError.value = err instanceof ApiError ? err.message : 'Gagal memuat daftar user.'
   } finally {
     if (id === fetchId) loading.value = false
   }
@@ -212,6 +146,11 @@ function checkAddUserQuota(): { allowed: boolean; message?: string } {
 }
 
 function onOpenAddUser() {
+  // The quota is counted from the loaded users and machines.
+  if (loading.value || loadError.value) {
+    errorMessage.value = loadError.value ? 'Muat ulang daftar user dulu sebelum menambah user.' : 'Daftar user masih dimuat.'
+    return
+  }
   const quota = checkAddUserQuota()
   if (!quota.allowed) {
     errorMessage.value = quota.message ?? 'Tidak dapat menambah sub-user.'
@@ -296,62 +235,27 @@ watch(searchQuery, () => {
   page.value = 1
 })
 
-// Handle Create User
+function failMessage(err: unknown, fallback: string): string {
+  return err instanceof ApiError ? err.message : fallback
+}
+
+// Handle Create User (v1: POST /add/user with the machines to assign)
 async function handleCreateUserSubmit(payload: AddUserPayload, selectedMachineIds: number[]) {
   isSubmitting.value = true
   errorMessage.value = null
   try {
-    await createUser(payload).catch(() => null)
-
-    let updatedUsers: UserAndVending[] = []
-    try {
-      updatedUsers = await fetchUsersAndVendings()
-    } catch {
-      // offline / demo fallback
-    }
-
-    if (updatedUsers.length > 0) {
-      users.value = updatedUsers
-      if (selectedMachineIds.length > 0) {
-        const newUser = updatedUsers.find(
-          (u) => u.email.toLowerCase() === payload.newEmail.toLowerCase(),
-        )
-        if (newUser) {
-          await assignVendingsToUser({
-            assignUserId: newUser.userId,
-            assignVendingId: selectedMachineIds,
-          }).catch(() => null)
-          users.value = await fetchUsersAndVendings().catch(() => updatedUsers)
-        }
-      }
-    } else {
-      const selectedNames = yourVendings.value
-        .filter((v) => selectedMachineIds.includes(v.vendingId))
-        .map((v) => v.name)
-      const newUser: UserAndVending = {
-        userId: Date.now(),
-        userName: payload.newName,
-        email: payload.newEmail,
-        roleId: payload.newPackage === 'Priority' ? 3 : 2,
-        roleName: payload.newPackage,
-        category: payload.newCategory,
-        totalCount: selectedMachineIds.length,
-        vendingMachineNames: selectedNames,
-        lastUpdate: new Date().toISOString(),
-      }
-      users.value = [newUser, ...users.value]
-    }
-
+    await createUser({ ...payload, assignVendingIds: selectedMachineIds })
     showAddUserModal.value = false
-    successMessage.value = `User ${payload.newName} berhasil ditambahkan.`
+    successMessage.value = `User ${payload.newName} dibuat. Password sementara dikirim ke ${payload.newEmail}.`
+    void loadData()
   } catch (err) {
-    errorMessage.value = err instanceof Error ? err.message : 'Gagal menambahkan user.'
+    errorMessage.value = failMessage(err, 'Gagal menambahkan user.')
   } finally {
     isSubmitting.value = false
   }
 }
 
-// Handle Edit User
+// Handle Edit User: machines (PUT /assign/vending), then the package when it changed.
 async function handleEditUserSubmit(
   targetUser: UserAndVending,
   newRole: string,
@@ -360,62 +264,29 @@ async function handleEditUserSubmit(
   isSubmitting.value = true
   errorMessage.value = null
   try {
-    // 1. Assign vending machines
     await assignVendingsToUser({
       assignUserId: targetUser.userId,
       assignVendingId: selectedMachineIds,
-    }).catch(() => null)
+    })
 
-    // 2. Update role if changed
     if (newRole && newRole !== targetUser.roleName) {
       const roleMap: Record<string, number> = {
         Starter: 59,
         Pro: 60,
         Priority: 61,
       }
-      const roleId = roleMap[newRole] ?? targetUser.roleId
-      await updateUserPackage(targetUser.userId, {
-        role_id: roleId,
-      }).catch(() => null)
-    }
-
-    // Refresh list from API or update locally
-    const selectedNames = yourVendings.value
-      .filter((v) => selectedMachineIds.includes(v.vendingId))
-      .map((v) => v.name)
-
-    try {
-      const updated = await fetchUsersAndVendings()
-      if (updated.length > 0) {
-        users.value = updated
-      } else {
-        updateLocalUser()
-      }
-    } catch {
-      updateLocalUser()
-    }
-
-    function updateLocalUser() {
-      users.value = users.value.map((u) =>
-        u.userId === targetUser.userId
-          ? {
-              ...u,
-              roleName: newRole,
-              totalCount: selectedMachineIds.length,
-              vendingMachineNames: selectedNames,
-              lastUpdate: new Date().toISOString(),
-            }
-          : u,
-      )
+      await updateUserPackage(targetUser.userId, { role_id: roleMap[newRole] ?? targetUser.roleId })
     }
 
     showEditUserModal.value = false
     selectedUser.value = null
     successMessage.value = `Data user ${targetUser.userName} berhasil diperbarui.`
   } catch (err) {
-    errorMessage.value = err instanceof Error ? err.message : 'Gagal memperbarui data user.'
+    errorMessage.value = failMessage(err, 'Gagal memperbarui data user.')
   } finally {
     isSubmitting.value = false
+    // Machines may be saved even when the package change failed: show what the server has.
+    void loadData()
   }
 }
 
@@ -424,24 +295,13 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
   isSubmitting.value = true
   errorMessage.value = null
   try {
-    await deleteUserById(targetUser.userId).catch(() => null)
-
-    try {
-      const updated = await fetchUsersAndVendings()
-      if (updated.length > 0) {
-        users.value = updated
-      } else {
-        users.value = users.value.filter((u) => u.userId !== targetUser.userId)
-      }
-    } catch {
-      users.value = users.value.filter((u) => u.userId !== targetUser.userId)
-    }
-
+    await deleteUserById(targetUser.userId)
     showDeleteUserModal.value = false
     userToDelete.value = null
     successMessage.value = `User ${targetUser.userName} berhasil dihapus.`
+    void loadData()
   } catch (err) {
-    errorMessage.value = err instanceof Error ? err.message : 'Gagal menghapus user.'
+    errorMessage.value = failMessage(err, 'Gagal menghapus user.')
   } finally {
     isSubmitting.value = false
   }
@@ -493,6 +353,8 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
       <UserTable
         :users="paginatedUsers"
         :loading="loading"
+        :error="loadError"
+        :filtered="!!searchQuery.trim()"
         :page="page"
         :pageSize="pageSize"
         :sortField="sortField"
@@ -501,6 +363,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
         @edit="onOpenEditUser"
         @delete="onOpenDeleteUser"
         @show-vendings="onShowVendings"
+        @retry="loadData"
       />
 
       <!-- Pagination Footer -->
@@ -510,7 +373,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
         :count="paginatedUsers.length"
         :total="totalEntries"
         :total-pages="totalPages"
-        :hidden="loading || totalEntries === 0"
+        :hidden="loading || !!loadError || totalEntries === 0"
       />
     </div>
 

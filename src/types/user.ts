@@ -56,6 +56,8 @@ export interface AddUserPayload {
   crossUser?: number | string
   newSubRole?: string
   userId?: number
+  /** Machines to give the new user, assigned in the same request (v1). */
+  assignVendingIds?: number[]
 }
 
 /** Payload for PUT /user/package/management/:userId */
