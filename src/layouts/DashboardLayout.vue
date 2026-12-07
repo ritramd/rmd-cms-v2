@@ -11,10 +11,13 @@ withDefaults(
     subtitle?: string
     noPadding?: boolean
     hideHeader?: boolean
+    /** Leaves out the app sidebar and help button (Live Preview fullscreen) while the page stays mounted. */
+    bare?: boolean
   }>(),
   {
     noPadding: false,
     hideHeader: false,
+    bare: false,
   },
 )
 
@@ -25,7 +28,7 @@ const userName = getSession()?.name ?? 'Admin'
 <template>
   <div class="flex min-h-screen bg-canvas">
     <!-- No mobile menu in the design yet; the sidebar shows from the lg breakpoint. -->
-    <AppSidebar class="sticky top-0 hidden h-screen shrink-0 lg:flex" />
+    <AppSidebar v-if="!bare" class="sticky top-0 hidden h-screen shrink-0 lg:flex" />
     <div class="flex min-w-0 flex-1 flex-col">
       <!-- Pages whose design has a different header (e.g. Atur Produk) pass their own. -->
       <slot v-if="!hideHeader" name="header">
@@ -36,6 +39,6 @@ const userName = getSession()?.name ?? 'Admin'
       </main>
     </div>
     <!-- Replays the product tour (the overlay itself lives in App.vue). -->
-    <TourHelpButton />
+    <TourHelpButton v-if="!bare" />
   </div>
 </template>
