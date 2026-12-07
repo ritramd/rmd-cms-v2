@@ -1,26 +1,25 @@
-// Type definitions for Almost Expired Item feature
-// Matching Figma nodes 1097:27019, 1097:30280, 1097:30646, 1097:31104
-// and mirroring legacy rmd-cms /diskon-kedaluarsa
+// Almost Expired Item (Figma 1097:27019, 1097:30280, 1097:30646, 1097:31104), mirroring v1 /diskon-kedaluarsa.
 
 export interface AlmostExpiredMachine {
-  id: number | string
+  id: number
   code: string
   location: string
-  totalItem: number
 }
 
+/** A product expiring within 15 days (GET /discount-to-expiration/:vmcode). */
 export interface AlmostExpiredItem {
+  /** expired_setting row id (used by change-status). */
   id: number
   productId: number
   name: string
+  internalName?: string
   photo?: string
   price: number
-  originalPrice?: number
-  expiredDate: string
-  daysRemaining?: number
+  /** The product's shelf life in days (description.expired): how many H-n discount steps it has. */
+  expiredDays: number
   status: boolean
-  internalName?: string
-  rules?: number[]
+  /** Discount % for H-1 … H-expiredDays. */
+  rules: number[]
 }
 
 export interface AlmostExpiredQuery {
@@ -34,15 +33,4 @@ export interface AlmostExpiredPagination {
   itemPerPage: number
   totalItem: number
   totalPage: number
-}
-
-export interface UpdateAlmostExpiredItemPayload {
-  id: number
-  productId: number
-  price: number
-}
-
-export interface UpdateAlmostExpiredBatchPayload {
-  vmcode: string
-  items: UpdateAlmostExpiredItemPayload[]
 }

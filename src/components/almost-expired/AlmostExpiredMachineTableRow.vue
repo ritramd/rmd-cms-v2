@@ -27,11 +27,6 @@ defineProps<{
       {{ machine.location }}
     </td>
 
-    <!-- Jumlah Item -->
-    <td class="px-6 py-4 text-sm font-normal text-ink">
-      {{ machine.totalItem }}
-    </td>
-
     <!-- Action -->
     <td class="w-[142px] px-6 py-4 text-right">
       <RouterLink

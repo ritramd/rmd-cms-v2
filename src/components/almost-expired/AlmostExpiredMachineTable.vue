@@ -8,6 +8,9 @@ withDefaults(
   defineProps<{
     machines: AlmostExpiredMachine[]
     loading?: boolean
+    error?: string | null
+    /** A search is applied, so "no rows" means no match. */
+    filtered?: boolean
     startIndex?: number
   }>(),
   {
@@ -15,6 +18,8 @@ withDefaults(
     startIndex: 1,
   },
 )
+
+defineEmits<{ retry: [] }>()
 </script>
 
 <template>
@@ -42,12 +47,6 @@ withDefaults(
           </th>
           <th
             scope="col"
-            class="px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
-          >
-            Jumlah Item
-          </th>
-          <th
-            scope="col"
             class="w-[142px] px-6 py-4 text-right text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
           >
             Action
@@ -61,10 +60,16 @@ withDefaults(
             <td class="px-6 py-4"><div class="h-4 w-6 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-4 w-28 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-4 w-64 rounded bg-surface-muted" /></td>
-            <td class="px-6 py-4"><div class="h-4 w-12 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4 text-right"><div class="ml-auto h-4 w-12 rounded bg-surface-muted" /></td>
           </tr>
         </template>
+
+        <tr v-else-if="error">
+          <td colspan="4" class="py-12 text-center text-sm text-danger-strong" role="alert">
+            {{ error }}
+            <button class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+          </td>
+        </tr>
 
         <!-- Data rows -->
         <template v-else-if="machines.length > 0">
@@ -78,8 +83,8 @@ withDefaults(
 
         <!-- Empty state -->
         <tr v-else>
-          <td colspan="5" class="py-12 text-center text-sm text-ink-muted">
-            Tidak ada vending machine dengan item hampir kedaluwarsa.
+          <td colspan="4" class="py-12 text-center text-sm text-ink-muted">
+            {{ filtered ? 'Tidak ada vending machine yang cocok dengan pencarian.' : 'Belum ada vending machine di akun kamu.' }}
           </td>
         </tr>
       </tbody>
