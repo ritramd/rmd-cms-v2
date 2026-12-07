@@ -153,8 +153,11 @@ async function loadProducts(candidateParentId?: number | null) {
   try {
     const list = await fetchPlanogramProducts(candidateParentId)
     if (id === productReqId) products.value = list
-  } catch {
-    if (id === productReqId) products.value = []
+  } catch (err) {
+    if (id !== productReqId) return
+    products.value = []
+    // Loaded in the background first; opening the form retries, and only then the failure is shown.
+    if (formOpen.value) formError.value = err instanceof ApiError ? err.message : 'Gagal memuat daftar produk.'
   } finally {
     if (id === productReqId) loadingProducts.value = false
   }

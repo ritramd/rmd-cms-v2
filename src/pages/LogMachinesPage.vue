@@ -74,6 +74,7 @@ if (hasAccess) void load()
       :downloadable="false"
       :loading="loading"
       :error="error"
+      :empty-text="search.trim() ? 'Tidak ada mesin yang cocok dengan pencarian.' : 'Belum ada mesin di akun kamu.'"
       @retry="load"
     />
   </DashboardLayout>

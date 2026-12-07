@@ -201,7 +201,9 @@ onMounted(() => {
       <p v-if="!selectedCode" class="py-10 text-center text-sm text-ink-muted">
         Belum ada mesin yang dipilih.
       </p>
-      <p v-else-if="loading" class="py-10 text-center text-sm text-ink-muted">Memuat konfigurasi…</p>
+      <div v-else-if="loading" class="grid gap-6 xl:grid-cols-2" aria-busy="true">
+        <div v-for="n in 2" :key="n" class="h-80 animate-pulse rounded-2xl bg-surface shadow-card" />
+      </div>
       <div v-else-if="loadError" class="flex flex-col items-center gap-2 py-10 text-sm text-ink-muted">
         {{ loadError }}
         <button type="button" class="font-bold text-primary hover:underline" @click="loadConfigs(selectedCode)">

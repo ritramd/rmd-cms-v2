@@ -45,7 +45,7 @@ const perPage = ref(Number(route.query.itemPerPage) || 10)
 
 // Data state
 const guides = ref<GuideItem[]>([])
-const loading = ref(false)
+const loading = ref(true) // loaded on mount: no empty-state flash first
 const error = ref<string | null>(null)
 
 // Toast state
@@ -268,6 +268,7 @@ onMounted(loadData)
       :loading="loading"
       :error="error"
       :is-admin="isAdmin"
+      :filtered="!!search.trim() || typeFilter !== 'all'"
       @add="onOpenAddModal"
       @edit="onOpenEditModal"
       @delete="onConfirmDelete"

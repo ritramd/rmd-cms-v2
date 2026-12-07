@@ -195,6 +195,7 @@ const buttonClass =
       :downloading-id="downloadingId"
       :loading="loading"
       :error="error"
+      :empty-text="search.trim() ? 'Tidak ada mesin yang cocok dengan pencarian.' : 'Belum ada mesin di akun kamu.'"
       @retry="load"
       @download="requestDownloadOne"
     />

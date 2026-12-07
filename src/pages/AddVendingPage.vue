@@ -96,6 +96,7 @@ async function submit() {
       class="mb-6 rounded-2xl bg-danger-soft px-6 py-4 text-sm font-medium text-danger-strong"
     >
       {{ owners.error.value }}
+      <button type="button" class="ml-2 font-semibold underline-offset-2 hover:underline" @click="owners.reload">Coba lagi</button>
     </p>
 
     <form class="flex flex-col gap-6" @submit.prevent="submit">

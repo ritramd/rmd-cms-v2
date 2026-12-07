@@ -17,7 +17,7 @@ const user = getSession()
 const isAdmin = computed(() => user?.role_id === 1)
 
 const search = ref('')
-const loading = ref(false)
+const loading = ref(true) // loaded on mount: no empty-state flash first
 const error = ref<string | null>(null)
 const faqs = ref<FaqItem[]>([])
 const openIds = ref<Set<number>>(new Set())
@@ -154,20 +154,23 @@ onMounted(loadData)
       </div>
 
       <!-- Loading State -->
-      <div v-if="loading" class="flex min-h-[300px] items-center justify-center rounded-2xl bg-surface p-8 shadow-card">
-        <p class="text-sm text-ink-muted">Memuat FAQ…</p>
+      <div v-if="loading" class="flex flex-col gap-3" aria-busy="true">
+        <div v-for="n in 5" :key="n" class="h-16 animate-pulse rounded-2xl bg-surface shadow-card" />
       </div>
 
       <!-- Error State -->
-      <div v-else-if="error" class="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl bg-surface p-8 shadow-card">
+      <div v-else-if="error" class="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl bg-surface p-8 shadow-card" role="alert">
         <p class="text-sm font-medium text-danger-strong">{{ error }}</p>
         <AppButton variant="primary" @click="loadData">Coba Lagi</AppButton>
       </div>
 
       <!-- Empty State -->
       <div v-else-if="filteredFaqs.length === 0" class="flex min-h-[300px] flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-8 text-center shadow-card">
-        <p class="text-base font-bold text-ink-strong">Belum Ada FAQ</p>
-        <p class="text-sm text-ink-muted">Tidak ada pertanyaan yang sesuai dengan pencarian Anda.</p>
+        <template v-if="search.trim()">
+          <p class="text-base font-bold text-ink-strong">FAQ tidak ditemukan</p>
+          <p class="text-sm text-ink-muted">Tidak ada pertanyaan yang sesuai dengan pencarian Anda.</p>
+        </template>
+        <p v-else class="text-base font-bold text-ink-strong">Belum Ada FAQ</p>
       </div>
 
       <FaqAccordionList
