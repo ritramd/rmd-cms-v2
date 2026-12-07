@@ -3,7 +3,7 @@
 // and mirroring legacy rmd-cms /diskon-kedaluarsa
 
 import { apiGet, apiSendJson, ApiError } from './api'
-import faceScrubImg from '@/assets/demo/face-scrub.png'
+import faceScrubImg from '@/assets/demo/face-scrub.webp'
 import type {
   AlmostExpiredMachine,
   AlmostExpiredItem,

@@ -3,7 +3,7 @@
 // Legacy parity: rmd-cms promptGlobalLogout.ts & drawer-menu.vue
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import avatarPlaceholder from '@/assets/demo/avatar-admin.png'
+import avatarPlaceholder from '@/assets/demo/avatar-admin.webp'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
 import ChangePasswordModal from '@/components/profile/ChangePasswordModal.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'

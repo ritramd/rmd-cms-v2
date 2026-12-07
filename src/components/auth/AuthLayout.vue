@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Figma: shared shell of 0.2-D-Login (1097:12965) and 0.5-D-Reset Pass (1097:13751).
-import heroImage from '@/assets/brand/auth-hero.jpg'
+import heroImage from '@/assets/brand/auth-hero.webp'
 import SmartvenLogo from '@/components/ui/SmartvenLogo.vue'
 
 defineProps<{

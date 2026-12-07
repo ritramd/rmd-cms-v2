@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Figma: compact page header on Atur Produk (1097:22028) — title, bordered search, round bell and avatar.
 // Penjualan (1097:20239) adds a filter row below it through the default slot.
-import avatarPlaceholder from '@/assets/demo/avatar-admin.png'
+import avatarPlaceholder from '@/assets/demo/avatar-admin.webp'
 import NotificationMenu from '@/components/announcement/NotificationMenu.vue'
 import ProfileMenu from '@/components/profile/ProfileMenu.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'

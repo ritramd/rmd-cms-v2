@@ -2,7 +2,7 @@
 // Figma: Flashsale Item Modal (1097:37474 / 1097:37897)
 // Sliced from node 1097:37897 matching Figma layout, styling tokens, staged items, and confirmed items.
 import { computed, onMounted, ref, watch } from 'vue'
-import defaultFaceScrub from '@/assets/demo/face-scrub.png'
+import defaultFaceScrub from '@/assets/demo/face-scrub.webp'
 import AppModal from '@/components/ui/AppModal.vue'
 import { storageUrl } from '@/config/env'
 import { fetchMachineProducts } from '@/services/flashsale'

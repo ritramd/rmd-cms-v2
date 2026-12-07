@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Figma: Daftar Produk Table Container on Flashsale (1097:22366 / 1097:22044)
 import { computed, ref } from 'vue'
-import defaultFaceScrub from '@/assets/demo/face-scrub.png'
+import defaultFaceScrub from '@/assets/demo/face-scrub.webp'
 import EditButton from '@/components/products/EditButton.vue'
 import ProductPagination from '@/components/products/ProductPagination.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'

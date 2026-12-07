@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Figma: header.sticky (1097:42276)
-import avatarPlaceholder from '@/assets/demo/avatar-admin.png'
+import avatarPlaceholder from '@/assets/demo/avatar-admin.webp'
 import NotificationMenu from '@/components/announcement/NotificationMenu.vue'
 import SearchInput from '@/components/layout/SearchInput.vue'
 import ProfileMenu from '@/components/profile/ProfileMenu.vue'

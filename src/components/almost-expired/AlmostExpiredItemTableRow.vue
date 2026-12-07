@@ -3,7 +3,7 @@
 // Row in Almost Expired Item detail table with checkbox, thumbnail, price, expiry date, and edit button
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
-import defaultProductImg from '@/assets/demo/face-scrub.png'
+import defaultProductImg from '@/assets/demo/face-scrub.webp'
 import { formatRupiah } from '@/utils/format'
 import type { AlmostExpiredItem } from '@/types/almostExpired'
 

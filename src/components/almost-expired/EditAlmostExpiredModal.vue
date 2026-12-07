@@ -3,7 +3,7 @@
 // Modal for editing price of single or batch almost expired items
 import { ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
-import defaultProductImg from '@/assets/demo/face-scrub.png'
+import defaultProductImg from '@/assets/demo/face-scrub.webp'
 import closeIcon from '@/assets/form/close.svg'
 import { formatCurrencyInput, parseCurrencyInput } from '@/utils/format'
 import type { AlmostExpiredItem, UpdateAlmostExpiredItemPayload } from '@/types/almostExpired'
