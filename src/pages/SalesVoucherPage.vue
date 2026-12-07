@@ -2,8 +2,8 @@
 // Voucher › Voucher Promo Mesin (v1 pages/sales-voucher/index.vue): list with search / status (and owner for
 // dev), export, create, Excel bulk upload, detail, activate/deactivate and delete. Not in Figma; v1's tabs
 // are modals here, like the other v2 list pages.
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { useRoute } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
 import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
@@ -15,6 +15,7 @@ import VoucherDetailModal from '@/components/voucher/VoucherDetailModal.vue'
 import VoucherFormModal from '@/components/voucher/VoucherFormModal.vue'
 import VoucherTable from '@/components/voucher/VoucherTable.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
 import {
@@ -29,7 +30,6 @@ import {
   setVoucherActive,
   uploadVouchers,
 } from '@/services/salesVoucher'
-import type { Pagination } from '@/types/product'
 import type {
   MineClient,
   NewVoucherPayload,
@@ -41,7 +41,6 @@ import type {
 import { isVoucherActive } from '@/utils/salesVoucher'
 
 const route = useRoute()
-const router = useRouter()
 /** v1: only dev picks the voucher owner; everyone else creates for their main client. */
 const isDev = (getSession()?.subRole ?? '').includes('dev')
 const defaultOwner = defaultVoucherOwner()
@@ -58,14 +57,8 @@ const isActive = ref<VoucherActiveFilter>(
   queryText('isActive') === 'true' || queryText('isActive') === 'false' ? (queryText('isActive') as VoucherActiveFilter) : '',
 )
 const ownerFilter = ref(Number(queryText('ownerUserId')) || 0)
-const page = ref(Number(queryText('page')) || 1)
-const pageSize = ref(Number(queryText('itemPerPage')) || 10)
 
-const rows = shallowRef<SalesVoucher[]>([])
 const clients = shallowRef<MineClient[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
-const loading = ref(true)
-const error = ref<string | null>(null)
 const success = ref<string | null>(null)
 const failure = ref<string | null>(null)
 
@@ -85,48 +78,25 @@ const filter = computed<VoucherFilter>(() => ({
   ownerUserId: ownerFilter.value || undefined,
 }))
 
-function syncQuery() {
-  const query: Record<string, string> = {}
-  const f = filter.value
-  if (f.search) query.search = f.search
-  if (f.isActive) query.isActive = f.isActive
-  if (f.ownerUserId) query.ownerUserId = String(f.ownerUserId)
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchVouchers({ ...filter.value, page: page.value, itemPerPage: pageSize.value })
-    if (id !== requestId) return // a newer request superseded this one
-    rows.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat voucher.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-watch(search, () => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(reloadFromFirstPage, 300)
+const {
+  rows,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+  reloadFromFirstPage,
+} = usePagedList({
+  fetch: (page, itemPerPage) => fetchVouchers({ ...filter.value, page, itemPerPage }),
+  fallbackError: 'Gagal memuat voucher.',
+  query: () => {
+    const f = filter.value
+    return { search: f.search, isActive: f.isActive, ownerUserId: f.ownerUserId ? String(f.ownerUserId) : undefined }
+  },
+  filters: [isActive, ownerFilter],
+  typed: [search],
 })
-watch([isActive, ownerFilter, pageSize], reloadFromFirstPage)
-watch(page, () => void load())
 onMounted(() => {
   void load()
   if (isDev) {

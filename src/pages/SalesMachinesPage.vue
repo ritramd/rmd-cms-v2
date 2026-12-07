@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Figma: Penjualan → Vending Sales Digital (1097:20195). The same layout serves Vending Sales;
 // logic from rmd-cms v1 (pages/vending-sales/index.vue, pages/sales-digital/index.vue).
-import { computed, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import downloadIcon from '@/assets/sales/download.svg'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import DateField from '@/components/sales/DateField.vue'
@@ -12,9 +12,9 @@ import SalesMachineTable from '@/components/sales/SalesMachineTable.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { downloadSales, fetchSalesMachines } from '@/services/sales'
-import type { Pagination } from '@/types/product'
 import type { SalesChannel, SalesMachine } from '@/types/sales'
 
 const props = defineProps<{
@@ -22,70 +22,30 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
-const router = useRouter()
 
 // Filters live in the URL like v1 (?startDate=&endDate=&page=&itemPerPage=&search=), so "back" from a detail page keeps them.
 const queryText = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : '')
-const queryNumber = (key: string, fallback: number) => Number(queryText(key)) || fallback
-
 const startDate = ref(queryText('startDate'))
 const endDate = ref(queryText('endDate'))
 const search = ref(queryText('search'))
-const page = ref(queryNumber('page', 1))
-const pageSize = ref(queryNumber('itemPerPage', 10))
 
-const machines = shallowRef<SalesMachine[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
-const selected = ref<SalesMachine[]>([])
-const loading = ref(true)
-const error = ref<string | null>(null)
-const toast = ref<string | null>(null)
-
-function syncQuery() {
-  const query: Record<string, string> = {}
-  if (startDate.value) query.startDate = startDate.value
-  if (endDate.value) query.endDate = endDate.value
-  if (search.value.trim()) query.search = search.value.trim()
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchSalesMachines({
-      page: page.value,
-      itemPerPage: pageSize.value,
-      search: search.value.trim() || undefined,
-    })
-    if (id !== requestId) return // a newer request superseded this one
-    machines.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat daftar mesin.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-watch(search, () => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(reloadFromFirstPage, 300)
+const {
+  rows: machines,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+  syncQuery,
+} = usePagedList({
+  fetch: (page, itemPerPage) => fetchSalesMachines({ page, itemPerPage, search: search.value.trim() || undefined }),
+  fallbackError: 'Gagal memuat daftar mesin.',
+  query: () => ({ startDate: startDate.value, endDate: endDate.value, search: search.value.trim() }),
+  typed: [search],
 })
-watch(pageSize, reloadFromFirstPage)
-watch(page, () => void load())
+const selected = ref<SalesMachine[]>([])
+const toast = ref<string | null>(null)
 void load()
 
 const rangeError = computed(() =>

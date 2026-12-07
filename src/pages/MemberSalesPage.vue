@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Penjualan › Vending Sales Membership, one machine (v1 pages/vending-sales-membership/[machine].vue): sales
 // paid with a member card. Not in Figma; filters follow Vending Sales detail and apply as they change.
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { useRoute } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
 import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
@@ -12,11 +12,11 @@ import ProductSearchField from '@/components/sales/ProductSearchField.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { downloadMemberSales, fetchMemberSales } from '@/services/membership'
 import { fetchSoldProducts } from '@/services/sales'
-import type { MemberPaymentType, MemberSale, MemberSalesFilter } from '@/types/membership'
-import type { Pagination } from '@/types/product'
+import type { MemberPaymentType, MemberSalesFilter } from '@/types/membership'
 import type { SoldProduct } from '@/types/sales'
 
 const props = defineProps<{
@@ -24,7 +24,6 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
-const router = useRouter()
 
 const PAYMENT_OPTIONS: { label: string; value: MemberPaymentType }[] = [
   { label: 'Semua', value: '' },
@@ -44,14 +43,8 @@ const paymentType = ref<MemberPaymentType>(
 )
 const startDate = ref(queryText('startDate'))
 const endDate = ref(queryText('endDate'))
-const page = ref(Number(queryText('page')) || 1)
-const pageSize = ref(Number(queryText('itemPerPage')) || 10)
 
-const sales = shallowRef<MemberSale[]>([])
 const products = shallowRef<SoldProduct[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
-const loading = ref(true)
-const error = ref<string | null>(null)
 const toast = ref<string | null>(null)
 
 const rangeError = computed(() =>
@@ -69,47 +62,30 @@ const hasFilters = computed(() =>
   Boolean(productIds.value.length || paymentType.value || startDate.value || endDate.value),
 )
 
-function syncQuery() {
-  const query: Record<string, string> = {}
-  if (productIds.value.length) query.productId = productIds.value.join(',')
-  if (paymentType.value) query.paymentType = paymentType.value
-  if (startDate.value) query.startDate = startDate.value
-  if (endDate.value) query.endDate = endDate.value
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  if (rangeError.value) {
+const {
+  rows: sales,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList({
+  fetch: (page, itemPerPage) => fetchMemberSales(props.machine, { ...filter.value, page, itemPerPage }),
+  fallbackError: 'Gagal memuat transaksi.',
+  query: () => ({
+    productId: productIds.value.join(','),
+    paymentType: paymentType.value,
+    startDate: startDate.value,
+    endDate: endDate.value,
+  }),
+  filters: [productIds, paymentType, startDate, endDate],
+  beforeLoad: () => {
+    if (!rangeError.value) return true
     toast.value = rangeError.value
-    return
-  }
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchMemberSales(props.machine, { ...filter.value, page: page.value, itemPerPage: pageSize.value })
-    if (id !== requestId) return // a newer request superseded this one
-    sales.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat transaksi.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-watch([productIds, paymentType, startDate, endDate, pageSize], reloadFromFirstPage)
-watch(page, () => void load())
+    return false
+  },
+})
 onMounted(() => {
   void load()
   fetchSoldProducts(props.machine)

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Refill History of one machine (v1 pages/refill-history/[machine].vue): date range, sort, and a search by
 // product, SKU or slot. Not in Figma; header and table follow the Log pages. Filters apply as they change.
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import SearchInput from '@/components/layout/SearchInput.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
@@ -12,17 +12,16 @@ import RefillHistoryTable from '@/components/stock/RefillHistoryTable.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { downloadRefillHistory, fetchRefillHistory } from '@/services/refillHistory'
-import type { Pagination } from '@/types/product'
-import type { RefillFilter, RefillRecord, RefillSearchBy, RefillSortBy } from '@/types/refillHistory'
+import type { RefillFilter, RefillSearchBy, RefillSortBy } from '@/types/refillHistory'
 
 const props = defineProps<{
   machine: string
 }>()
 
 const route = useRoute()
-const router = useRouter()
 
 type SortValue = `${RefillSortBy}:${'asc' | 'desc'}`
 const SORT_OPTIONS: { label: string; value: SortValue }[] = [
@@ -51,13 +50,7 @@ const searchBy = ref<RefillSearchBy | ''>(
   SEARCH_BY_OPTIONS.some((o) => o.value === queryText('searchBy')) ? (queryText('searchBy') as RefillSearchBy) : 'product',
 )
 const search = ref(queryText('search'))
-const page = ref(Number(queryText('page')) || 1)
-const pageSize = ref(Number(queryText('itemPerPage')) || 10)
 
-const rows = shallowRef<RefillRecord[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
-const loading = ref(true)
-const error = ref<string | null>(null)
 const toast = ref<string | null>(null)
 
 const rangeError = computed(() =>
@@ -78,57 +71,37 @@ const filter = computed<RefillFilter>(() => {
 })
 const hasFilters = computed(() => Boolean(startDate.value || endDate.value || search.value.trim()))
 
-function syncQuery() {
-  const query: Record<string, string> = {}
-  const f = filter.value
-  if (f.startDate) query.startDate = f.startDate
-  if (f.endDate) query.endDate = f.endDate
-  if (f.search) query.search = f.search
-  if (f.searchBy !== 'product') query.searchBy = f.searchBy ?? 'product'
-  if (sort.value && sort.value !== DEFAULT_SORT) {
-    query.sortBy = f.sortBy ?? 'syncTime'
-    query.sortOrder = f.sortOrder ?? 'desc'
-  }
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  if (rangeError.value) {
+const {
+  rows,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList({
+  fetch: (page, itemPerPage) => fetchRefillHistory(props.machine, { ...filter.value, page, itemPerPage }),
+  fallbackError: 'Gagal memuat refill history.',
+  query: () => {
+    const f = filter.value
+    const sorted = sort.value && sort.value !== DEFAULT_SORT
+    return {
+      startDate: f.startDate,
+      endDate: f.endDate,
+      search: f.search,
+      searchBy: f.searchBy !== 'product' ? (f.searchBy ?? 'product') : undefined,
+      sortBy: sorted ? (f.sortBy ?? 'syncTime') : undefined,
+      sortOrder: sorted ? (f.sortOrder ?? 'desc') : undefined,
+    }
+  },
+  filters: [startDate, endDate, sort, searchBy],
+  typed: [search],
+  beforeLoad: () => {
+    if (!rangeError.value) return true
     toast.value = rangeError.value
-    return
-  }
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchRefillHistory(props.machine, { ...filter.value, page: page.value, itemPerPage: pageSize.value })
-    if (id !== requestId) return // a newer request superseded this one
-    rows.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat refill history.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-watch([startDate, endDate, sort, searchBy, pageSize], reloadFromFirstPage)
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-watch(search, () => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(reloadFromFirstPage, 300)
+    return false
+  },
 })
-watch(page, () => void load())
 onMounted(() => void load())
 
 function resetFilters() {

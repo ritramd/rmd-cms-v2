@@ -1,33 +1,25 @@
 <script setup lang="ts">
 // Voucher › Riwayat Penggunaan Voucher (v1 pages/sales-voucher-usages): where and how vouchers were used,
 // searchable, and per owner for dev. Not in Figma; header and table follow the other list pages.
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { useRoute } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import VoucherUsageTable from '@/components/voucher/VoucherUsageTable.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
-import { ApiError } from '@/services/api'
+import { usePagedList } from '@/composables/usePagedList'
 import { getSession } from '@/services/auth'
 import { fetchMineClients, fetchVoucherUsages } from '@/services/salesVoucher'
-import type { Pagination } from '@/types/product'
-import type { MineClient, VoucherUsage } from '@/types/salesVoucher'
+import type { MineClient } from '@/types/salesVoucher'
 
 const route = useRoute()
-const router = useRouter()
 const isDev = (getSession()?.subRole ?? '').includes('dev')
 
 const queryText = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : '')
 const search = ref(queryText('search'))
 const ownerFilter = ref(Number(queryText('ownerUserId')) || 0)
-const page = ref(Number(queryText('page')) || 1)
-const pageSize = ref(Number(queryText('itemPerPage')) || 10)
 
-const rows = shallowRef<VoucherUsage[]>([])
 const clients = shallowRef<MineClient[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
-const loading = ref(true)
-const error = ref<string | null>(null)
 
 const ownerOptions = computed(() => [
   { label: 'Semua owner', value: '' },
@@ -38,51 +30,27 @@ const ownerText = computed({
   set: (v: string) => (ownerFilter.value = Number(v) || 0),
 })
 
-function syncQuery() {
-  const query: Record<string, string> = {}
-  if (search.value.trim()) query.search = search.value.trim()
-  if (ownerFilter.value) query.ownerUserId = String(ownerFilter.value)
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchVoucherUsages({
-      page: page.value,
-      itemPerPage: pageSize.value,
+const {
+  rows,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList({
+  fetch: (page, itemPerPage) =>
+    fetchVoucherUsages({
+      page,
+      itemPerPage,
       search: search.value.trim() || undefined,
       ownerUserId: ownerFilter.value || undefined,
-    })
-    if (id !== requestId) return // a newer request superseded this one
-    rows.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat riwayat voucher.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-watch(search, () => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(reloadFromFirstPage, 300)
+    }),
+  fallbackError: 'Gagal memuat riwayat voucher.',
+  query: () => ({ search: search.value.trim(), ownerUserId: ownerFilter.value ? String(ownerFilter.value) : undefined }),
+  filters: [ownerFilter],
+  typed: [search],
 })
-watch([ownerFilter, pageSize], reloadFromFirstPage)
-watch(page, () => void load())
 onMounted(() => {
   void load()
   if (isDev) {

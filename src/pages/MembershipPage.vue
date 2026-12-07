@@ -3,8 +3,8 @@
 // Excel mass insert. dev / ops_sv can also browse and assign another client's members. Not in Figma; header
 // and table follow the other list pages. Search by NFC runs on the backend (v1 filtered one page locally).
 // v1's daily-limit dialog had no way to open it and is left out.
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { useRoute } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import MemberFormModal from '@/components/membership/MemberFormModal.vue'
 import MemberTable from '@/components/membership/MemberTable.vue'
@@ -14,6 +14,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
 import {
@@ -27,11 +28,9 @@ import {
 } from '@/services/membership'
 import { fetchClientOptions } from '@/services/user'
 import type { Member, MemberFormValues } from '@/types/membership'
-import type { Pagination } from '@/types/product'
 import type { ClientOption } from '@/types/user'
 
 const route = useRoute()
-const router = useRouter()
 const subRole = getSession()?.subRole ?? ''
 /** v1 hasRequiredRole: may pick the client (it checked "ops-sv"; the sub role is spelled ops_sv). */
 const canPickClient = ['dev', 'ops_sv'].some((role) => subRole.includes(role))
@@ -39,14 +38,8 @@ const canPickClient = ['dev', 'ops_sv'].some((role) => subRole.includes(role))
 const queryText = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : '')
 const search = ref(queryText('search'))
 const clientId = ref(Number(queryText('client')) || 0)
-const page = ref(Number(queryText('page')) || 1)
-const pageSize = ref(Number(queryText('itemPerPage')) || 10)
 
-const rows = shallowRef<Member[]>([])
 const clients = shallowRef<ClientOption[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
-const loading = ref(true)
-const error = ref<string | null>(null)
 const success = ref<string | null>(null)
 const failure = ref<string | null>(null)
 
@@ -59,51 +52,22 @@ const clientText = computed({
   set: (v: string) => (clientId.value = Number(v) || 0),
 })
 
-function syncQuery() {
-  const query: Record<string, string> = {}
-  if (search.value.trim()) query.search = search.value.trim()
-  if (clientId.value) query.client = String(clientId.value)
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchMembers({
-      page: page.value,
-      itemPerPage: pageSize.value,
-      search: search.value.trim() || undefined,
-      clientId: clientId.value || undefined,
-    })
-    if (id !== requestId) return // a newer request superseded this one
-    rows.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat data member.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-watch(search, () => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(reloadFromFirstPage, 300)
+const {
+  rows,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList({
+  fetch: (page, itemPerPage) =>
+    fetchMembers({ page, itemPerPage, search: search.value.trim() || undefined, clientId: clientId.value || undefined }),
+  fallbackError: 'Gagal memuat data member.',
+  query: () => ({ search: search.value.trim(), client: clientId.value ? String(clientId.value) : undefined }),
+  filters: [clientId],
+  typed: [search],
 })
-watch([clientId, pageSize], reloadFromFirstPage)
-watch(page, () => void load())
 onMounted(() => {
   void load()
   if (canPickClient) {

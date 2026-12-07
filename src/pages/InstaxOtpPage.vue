@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Client Custom › Fujifilm Instax › OTP Number (v1 pages/instax-otp-number/index.vue). Not in Figma; header
 // and table follow the Log pages. Filters apply as they change (v1 had a "Terapkan" button).
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import InstaxOtpTable from '@/components/instax/InstaxOtpTable.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
@@ -11,13 +11,12 @@ import DateField from '@/components/sales/DateField.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { downloadInstaxOtps, fetchInstaxOtps } from '@/services/instax'
-import type { InstaxOtp, InstaxOtpFilter, InstaxRedeemedFilter } from '@/types/instax'
-import type { Pagination } from '@/types/product'
+import type { InstaxOtpFilter, InstaxRedeemedFilter } from '@/types/instax'
 
 const route = useRoute()
-const router = useRouter()
 
 const REDEEMED_OPTIONS: { label: string; value: InstaxRedeemedFilter }[] = [
   { label: 'Semua', value: '' },
@@ -32,13 +31,7 @@ const redeemed = ref<InstaxRedeemedFilter>(
   queryText('redeemed') === '0' || queryText('redeemed') === '1' ? (queryText('redeemed') as InstaxRedeemedFilter) : '',
 )
 const search = ref(queryText('search'))
-const page = ref(Number(queryText('page')) || 1)
-const pageSize = ref(Number(queryText('itemPerPage')) || 10)
 
-const rows = shallowRef<InstaxOtp[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
-const loading = ref(true)
-const error = ref<string | null>(null)
 const toast = ref<string | null>(null)
 
 const rangeError = computed(() =>
@@ -54,53 +47,29 @@ const filter = computed<InstaxOtpFilter>(() => ({
 }))
 const hasFilters = computed(() => Boolean(startDate.value || endDate.value || redeemed.value || search.value.trim()))
 
-function syncQuery() {
-  const query: Record<string, string> = {}
-  const f = filter.value
-  if (f.startDate) query.startDate = f.startDate
-  if (f.endDate) query.endDate = f.endDate
-  if (f.redeemed) query.redeemed = f.redeemed
-  if (f.search) query.search = f.search
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  if (rangeError.value) {
+const {
+  rows,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList({
+  fetch: (page, itemPerPage) => fetchInstaxOtps({ ...filter.value, page, itemPerPage }),
+  fallbackError: 'Gagal memuat nomor OTP.',
+  query: () => {
+    const f = filter.value
+    return { startDate: f.startDate, endDate: f.endDate, redeemed: f.redeemed, search: f.search }
+  },
+  filters: [startDate, endDate, redeemed],
+  typed: [search],
+  beforeLoad: () => {
+    if (!rangeError.value) return true
     toast.value = rangeError.value
-    return
-  }
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchInstaxOtps({ ...filter.value, page: page.value, itemPerPage: pageSize.value })
-    if (id !== requestId) return // a newer request superseded this one
-    rows.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat nomor OTP.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-watch([startDate, endDate, redeemed, pageSize], reloadFromFirstPage)
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-watch(search, () => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(reloadFromFirstPage, 300)
+    return false
+  },
 })
-watch(page, () => void load())
 onMounted(() => void load())
 
 function resetFilters() {

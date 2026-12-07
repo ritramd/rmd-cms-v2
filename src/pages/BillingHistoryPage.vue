@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Riwayat Perpanjangan: the client's subscription renewals (v1 pages/dashboard/billing-history.vue,
 // which only dev accounts could open). No Figma frame; header and filters follow the log pages.
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import BillingHistoryTable from '@/components/billing/BillingHistoryTable.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
@@ -12,6 +12,7 @@ import DateField from '@/components/sales/DateField.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
 import { downloadBillingHistory, fetchBillingHistory } from '@/services/billing'
@@ -20,7 +21,6 @@ import type { Pagination } from '@/types/product'
 import { canSeeBilling } from '@/utils/access'
 
 const route = useRoute()
-const router = useRouter()
 const hasAccess = canSeeBilling(getSession())
 
 const STATUS_OPTIONS: { label: string; value: BillingHistoryStatusFilter | '' }[] = [
@@ -37,13 +37,7 @@ const search = ref(queryText('search'))
 const status = ref<BillingHistoryStatusFilter | ''>(isStatus(queryText('status')) ? (queryText('status') as BillingHistoryStatusFilter) : '')
 const startDate = ref(queryText('startDate'))
 const endDate = ref(queryText('endDate'))
-const page = ref(Number(queryText('page')) || 1)
-const pageSize = ref(Number(queryText('itemPerPage')) || 10)
 
-const rows = shallowRef<BillingHistoryRecord[]>([])
-const pagination = ref<Pagination | null>(null)
-const loading = ref(true)
-const error = ref<string | null>(null)
 const downloading = ref(false)
 const toast = ref<string | null>(null)
 
@@ -61,53 +55,31 @@ const filters = () => ({
   endDate: endDate.value || undefined,
 })
 
-function syncQuery() {
-  const query: Record<string, string> = {}
-  for (const [key, value] of Object.entries(filters())) if (value) query[key] = value
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  if (!hasAccess) return
-  if (rangeError.value) {
+const {
+  rows,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList<BillingHistoryRecord, Pagination | null>({
+  fetch: (page, itemPerPage) => fetchBillingHistory({ page, itemPerPage, ...filters() }),
+  fallbackError: 'Gagal memuat riwayat perpanjangan.',
+  query: filters,
+  // Filters apply as soon as they change; typing in the search waits for a short pause.
+  filters: [status, startDate, endDate],
+  typed: [search],
+  typingDelay: 400,
+  initialPagination: null,
+  beforeLoad: () => {
+    if (!hasAccess) return false
+    if (!rangeError.value) return true
     toast.value = rangeError.value
-    return
-  }
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchBillingHistory({ page: page.value, itemPerPage: pageSize.value, ...filters() })
-    if (id !== requestId) return // a newer request superseded this one
-    rows.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat riwayat perpanjangan.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-// Filters apply as soon as they change; typing in the search waits for a short pause.
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-watch(search, () => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(reloadFromFirstPage, 400)
+    return false
+  },
 })
-watch([status, startDate, endDate, pageSize], reloadFromFirstPage)
-watch(page, () => void load())
 onMounted(() => void load())
-onBeforeUnmount(() => clearTimeout(searchTimer))
 
 function resetFilters() {
   search.value = ''

@@ -2,8 +2,8 @@
 // Log Error of one machine (v1 pages/log-error/[machine].vue). No Figma frame; header follows Vending Sales
 // detail (1097:33354). Status filter and download are v2 additions (v1's download was "coming soon"):
 // GET /log-error/download takes the same filters as the list.
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import ErrorLogTable from '@/components/log/ErrorLogTable.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
@@ -12,6 +12,7 @@ import DateField from '@/components/sales/DateField.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { downloadErrorLog, fetchErrorLog } from '@/services/logs'
 import { fetchMachineName } from '@/services/sales'
@@ -24,7 +25,6 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
-const router = useRouter()
 
 const STATUS_OPTIONS: { label: string; value: ErrorLogStatus | '' }[] = [
   { label: 'Semua Status', value: '' },
@@ -37,14 +37,8 @@ const queryStatus = STATUS_OPTIONS.find((o) => o.value && o.value === queryText(
 const status = ref<ErrorLogStatus | ''>(queryStatus)
 const startDate = ref(queryText('startDate'))
 const endDate = ref(queryText('endDate'))
-const page = ref(Number(queryText('page')) || 1)
-const pageSize = ref(Number(queryText('itemPerPage')) || 10)
 
-const rows = shallowRef<ErrorLogRecord[]>([])
-const pagination = ref<Pagination | null>(null)
 const machineName = ref<string | null>(null)
-const loading = ref(true)
-const error = ref<string | null>(null)
 const toast = ref<string | null>(null)
 
 const rangeError = computed(() =>
@@ -61,47 +55,27 @@ const filter = computed<ErrorLogFilter>(() => ({
   status: status.value || undefined,
 }))
 
-function syncQuery() {
-  const query: Record<string, string> = {}
-  if (status.value) query.status = status.value
-  if (startDate.value) query.startDate = startDate.value
-  if (endDate.value) query.endDate = endDate.value
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  if (rangeError.value) {
+const {
+  rows,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList<ErrorLogRecord, Pagination | null>({
+  fetch: (page, itemPerPage) => fetchErrorLog(props.machine, { page, itemPerPage, ...filter.value }),
+  fallbackError: 'Gagal memuat log error.',
+  query: () => ({ status: status.value, startDate: startDate.value, endDate: endDate.value }),
+  // Filters apply as soon as they change, like the other v2 pages (v1 had a "Terapkan" button).
+  filters: [status, startDate, endDate],
+  initialPagination: null,
+  beforeLoad: () => {
+    if (!rangeError.value) return true
     toast.value = rangeError.value
-    return
-  }
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchErrorLog(props.machine, { page: page.value, itemPerPage: pageSize.value, ...filter.value })
-    if (id !== requestId) return // a newer request superseded this one
-    rows.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat log error.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-// Filters apply as soon as they change, like the other v2 pages (v1 had a "Terapkan" button).
-watch([status, startDate, endDate, pageSize], reloadFromFirstPage)
-watch(page, () => void load())
+    return false
+  },
+})
 
 onMounted(() => {
   void load()

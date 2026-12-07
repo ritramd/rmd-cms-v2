@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Log Perubahan: price, product and planogram changes with who made them (v1 pages/log-perubahan/index.vue).
 // No Figma frame; header and table follow the Penjualan pages. Defaults to the last 30 days, as v1.
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import ChangeLogTable from '@/components/log/ChangeLogTable.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
@@ -12,15 +12,14 @@ import DateField from '@/components/sales/DateField.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
 import { downloadChangeLogs, fetchChangeLogs } from '@/services/logs'
-import type { ChangeAction, ChangeEntityType, ChangeLogFilter, ChangeLogRecord } from '@/types/logs'
-import type { Pagination } from '@/types/product'
+import type { ChangeAction, ChangeEntityType, ChangeLogFilter } from '@/types/logs'
 import { hasAnyPackage } from '@/utils/access'
 
 const route = useRoute()
-const router = useRouter()
 /** v1: Log Perubahan needs a package (ALL_CAN). */
 const hasAccess = hasAnyPackage(getSession())
 
@@ -51,13 +50,7 @@ const action = ref<ChangeAction | ''>(
   ACTION_OPTIONS.some((o) => o.value === queryText('action')) ? (queryText('action') as ChangeAction) : '',
 )
 const search = ref(queryText('search') ?? '')
-const page = ref(Number(queryText('page')) || 1)
-const pageSize = ref(Number(queryText('itemPerPage')) || 10)
 
-const rows = shallowRef<ChangeLogRecord[]>([])
-const pagination = ref<Pagination>({ page: 1, itemPerPage: 10, totalItem: 0, totalPage: 1 })
-const loading = ref(true)
-const error = ref<string | null>(null)
 const toast = ref<string | null>(null)
 
 const rangeError = computed(() =>
@@ -81,55 +74,30 @@ const isDefaultFilter = computed(
     !search.value.trim(),
 )
 
-function syncQuery() {
-  const query: Record<string, string> = {}
-  const f = filter.value
-  if (f.startDate) query.startDate = f.startDate
-  if (f.endDate) query.endDate = f.endDate
-  if (f.entityType) query.entityType = f.entityType
-  if (f.action) query.action = f.action
-  if (f.search) query.search = f.search
-  if (page.value !== 1) query.page = String(page.value)
-  if (pageSize.value !== 10) query.itemPerPage = String(pageSize.value)
-  void router.replace({ query })
-}
-
-let requestId = 0
-async function load() {
-  if (rangeError.value) {
+const {
+  rows,
+  pagination,
+  page,
+  pageSize,
+  loading,
+  error,
+  load,
+} = usePagedList({
+  fetch: (page, itemPerPage) => fetchChangeLogs({ ...filter.value, page, itemPerPage }),
+  fallbackError: 'Gagal memuat log perubahan.',
+  query: () => {
+    const f = filter.value
+    return { startDate: f.startDate, endDate: f.endDate, entityType: f.entityType, action: f.action, search: f.search }
+  },
+  // Filters apply as soon as they change (v1 had a "Terapkan" button); typing in search waits a moment.
+  filters: [startDate, endDate, entityType, action],
+  typed: [search],
+  beforeLoad: () => {
+    if (!rangeError.value) return true
     toast.value = rangeError.value
-    return
-  }
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  syncQuery()
-  try {
-    const result = await fetchChangeLogs({ ...filter.value, page: page.value, itemPerPage: pageSize.value })
-    if (id !== requestId) return // a newer request superseded this one
-    rows.value = result.data
-    pagination.value = result.pagination
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat log perubahan.'
-  } finally {
-    if (id === requestId) loading.value = false
-  }
-}
-
-function reloadFromFirstPage() {
-  if (page.value === 1) void load()
-  else page.value = 1
-}
-
-// Filters apply as soon as they change (v1 had a "Terapkan" button); typing in search waits a moment.
-watch([startDate, endDate, entityType, action, pageSize], reloadFromFirstPage)
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-watch(search, () => {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(reloadFromFirstPage, 300)
+    return false
+  },
 })
-watch(page, () => void load())
 
 onMounted(() => {
   if (hasAccess) void load()
