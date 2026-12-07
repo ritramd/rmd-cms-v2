@@ -6,6 +6,7 @@ import MachineFilterPopover from '@/components/dashboard/MachineFilterPopover.vu
 import AppButton from '@/components/ui/AppButton.vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import VendingTableRow from '@/components/ui/VendingTableRow.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import type { MachineFilterOptions, StockFilterRange, VendingMachine, VendingStatus, VendingType } from '@/types/vending'
 
 const props = withDefaults(
@@ -14,6 +15,8 @@ const props = withDefaults(
     pageSize?: number
     loading?: boolean
     error?: string | null
+    /** Shown when there are no rows. */
+    emptyText?: string
   }>(),
   { pageSize: 4 },
 )
@@ -231,9 +234,7 @@ function ariaSort(key?: SortKey) {
           </tr>
         </thead>
         <tbody :aria-busy="loading">
-          <tr v-if="loading">
-            <td :colspan="columns.length" class="py-12 text-center text-sm text-ink-muted">Memuat data mesin…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="columns.length" />
           <tr v-else-if="error">
             <td :colspan="columns.length" class="py-12 text-center text-sm text-ink-muted">
               {{ error }}
@@ -251,7 +252,7 @@ function ariaSort(key?: SortKey) {
               @actions="$emit('actions', $event)"
             />
             <tr v-if="!pageRows.length">
-              <td :colspan="columns.length" class="py-12 text-center text-sm text-ink-muted">Tidak ada mesin yang cocok.</td>
+              <td :colspan="columns.length" class="py-12 text-center text-sm text-ink-muted">{{ emptyText ?? 'Tidak ada mesin yang cocok.' }}</td>
             </tr>
           </template>
         </tbody>

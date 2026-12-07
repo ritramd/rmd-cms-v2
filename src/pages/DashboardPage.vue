@@ -15,7 +15,7 @@ import { fetchRecapSales, fetchRevenueTarget, saveRevenueTarget } from '@/servic
 import { fetchVendingMachines, fetchVendingStatus } from '@/services/vending'
 import type { AttentionItem } from '@/types/dashboard'
 import type { RevenueTargetProgress } from '@/types/sales'
-import type { MachineFilterOptions, VendingMachine } from '@/types/vending'
+import type { MachineFilterOptions } from '@/types/vending'
 import { canEditRevenueTarget } from '@/utils/access'
 import { buildAttentionItems } from '@/utils/attention'
 import { downloadCsv } from '@/utils/csv'
@@ -28,20 +28,13 @@ const filters = ref<MachineFilterOptions>({
   stockRange: 'all',
   type: 'all',
 })
-const greeting = `Selamat datang kembali, ${getSession()?.name ?? 'Admin'}.`
+const userName = getSession()?.name
+const greeting = userName ? `Selamat datang kembali, ${userName}.` : 'Selamat datang kembali.'
 
 const recap = useAsyncData(fetchRecapSales, 'Gagal memuat total pendapatan.') // GET /recap-sales
 const revenueTarget = useAsyncData(fetchRevenueTarget, 'Gagal memuat target pendapatan.') // GET /client/revenue-target
 const status = useAsyncData(fetchVendingStatus, 'Gagal memuat status mesin.') // GET /status-vending/resume
 const list = useAsyncData(fetchVendingMachines, 'Gagal memuat daftar mesin.') // GET /status-vending
-
-/** Preview machines matching Figma 1097:42239 when account has no live machines */
-const DEFAULT_DASHBOARD_MACHINES: VendingMachine[] = [
-  { id: '829232', name: 'VM-001 Snack', type: 'snack', location: 'Lobby Utama', status: 'online', stock: 85, revenue: 1250000 },
-  { id: '829235', name: 'VM-002 Minuman', type: 'drink', location: 'Kantin Lt. 2', status: 'offline', stock: 32, revenue: 450000 },
-  { id: '829240', name: 'VM-003 Snack', type: 'snack', location: 'Area Parkir B', status: 'online', stock: 49, revenue: 890000 },
-  { id: '829299', name: 'VM-004 Kopi', type: 'coffee', location: 'Ruang Meeting', status: 'maintenance', stock: 95, revenue: 0 },
-]
 
 /** "2026-11-01 sampai 2026-11-03" → "Bulan ini · 1–3 Nov 2026" */
 const revenuePeriod = computed(() => {
@@ -49,19 +42,7 @@ const revenuePeriod = computed(() => {
   return start && end ? `Bulan ini · ${formatDateRange(start, end)}` : 'Bulan ini'
 })
 
-/**
- * Figma sample data only for an account whose machine list has loaded and is empty. Never while
- * loading: the samples used to flash in (growth badge, target bar, VM-001…) and vanish once the
- * real list arrived. Never after an error either, where they would pass for real figures.
- */
-const isDefaultMachines = computed(() => !list.loading.value && !list.error.value && !list.data.value?.length)
-
-// Real figures whenever /recap-sales answered; the Figma sample values only for the demo dashboard.
-const revenueGrowth = computed(() => {
-  if (recap.data.value) return recap.data.value.growth?.monthlySales.percentage
-  if (recap.loading.value) return undefined
-  return isDefaultMachines.value ? 12.5 : undefined
-})
+const revenueGrowth = computed(() => recap.data.value?.growth?.monthlySales.percentage)
 
 /** "2026-10-01 00:00:00 sampai 2026-10-21 14:30:00" → "Dibanding 1–21 Okt 2026" */
 const growthCompare = computed(() => {
@@ -82,7 +63,6 @@ const revenueTargetView = computed<{ amount: number; isDefault: boolean } | null
   const saved = revenueTarget.data.value?.target_amount
   if (saved) return { amount: saved, isDefault: false }
   if (revenueTarget.loading.value || recap.loading.value || list.loading.value || status.loading.value) return null
-  if (isDefaultMachines.value && !recap.data.value) return { amount: 150000000, isDefault: false }
   return { amount: defaultTarget.value, isDefault: true }
 })
 
@@ -130,13 +110,10 @@ async function onSaveTarget(amount: number) {
   }
 }
 
-const machines = computed(() => (isDefaultMachines.value ? DEFAULT_DASHBOARD_MACHINES : (list.data.value ?? [])))
+const machines = computed(() => list.data.value ?? [])
 const attention = computed(() => buildAttentionItems(machines.value))
 
 const vendingSummary = computed(() => {
-  if (isDefaultMachines.value) {
-    return { total: 24, online: 21, offline: 3 }
-  }
   const apiTotal = Number(status.data.value?.total ?? 0)
   const apiOnline = Number(status.data.value?.online ?? 0)
   const apiOffline = Number(status.data.value?.offline ?? 0)
@@ -206,7 +183,7 @@ function exportMachines() {
       <RevenueCard
         data-tour="dashboard-revenue"
         class="md:col-span-2 xl:col-span-2"
-        :revenue="recap.data.value?.total.monthlySales ?? (isDefaultMachines ? 124500000 : null)"
+        :revenue="recap.data.value?.total.monthlySales ?? null"
         :loading="recap.loading.value"
         :error="recap.error.value"
         :period-label="revenuePeriod"
@@ -247,11 +224,12 @@ function exportMachines() {
       :machines="filteredMachines"
       :loading="list.loading.value"
       :error="list.error.value"
+      :empty-text="machines.length ? 'Tidak ada mesin yang cocok.' : 'Belum ada mesin yang terdaftar di akun kamu.'"
       @retry="list.reload"
       @download="exportMachines"
     >
       <template #subtitle>
-        {{ list.loading.value ? 'Memuat data mesin…' : `Memantau performa ${isDefaultMachines ? 24 : machines.length} mesin aktif hari ini` }}
+        {{ list.loading.value ? 'Memuat data mesin…' : machines.length ? `Memantau performa ${machines.length} mesin aktif hari ini` : 'Belum ada mesin yang terdaftar di akun kamu' }}
       </template>
     </MachineTable>
 
