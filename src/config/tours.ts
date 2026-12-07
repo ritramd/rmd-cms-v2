@@ -140,6 +140,43 @@ const FLASHSALE_STEPS: TourStep[] = [
   },
 ]
 
+/*
+ * Markers most pages share (a step whose marker isn't on screen is left out, e.g. a button the user's role
+ * doesn't get):
+ *   page-search   search box of PageHeader      page-filters  filter row under PageHeader
+ *   page-download Download button (log pages)   page-action   the page's main button
+ *   page-content  the page's main table, list or form
+ */
+const step = (target: string, title: string, description: string, placement?: TourStep['placement']): TourStep => ({
+  target,
+  title,
+  description,
+  placement,
+})
+const content = (title: string, description: string): TourStep => step('page-content', title, description, 'top')
+const download = (description = 'Simpan data sesuai filter yang dipakai sebagai file Excel.'): TourStep =>
+  step('page-download', 'Unduh Excel', description)
+
+/** Machine pickers that lead to a machine's own page (logs, planogram, refill history). */
+const machinePickerSteps = (what: string): TourStep[] => [
+  step('page-filters', 'Cari mesin', 'Ketik kode atau nama mesin untuk menyaring daftar.'),
+  content('Pilih mesin', `Klik mesin untuk membuka ${what}-nya.`),
+]
+
+/** Detail pages of one machine: filters, download, table. */
+const machineDetailSteps = (filters: string, table: string): TourStep[] => [
+  step('page-filters', 'Filter', filters),
+  download(),
+  content('Hasil', table),
+]
+
+/** Live Preview (also /editor-visual). */
+const LIVE_PREVIEW_STEPS: TourStep[] = [
+  step('live-machine', 'Pilih mesin', 'Ganti mesin yang tampilannya ingin dilihat.'),
+  step('live-preview-area', 'Pratinjau', 'Tampilan layar mesin dan model 3D-nya, sesuai pengaturan di editor.', 'right'),
+  step('live-editor', 'Editor', 'Atur tampilan fisik mesin, antarmuka layar, dan metode pembayaran. Hasilnya langsung terlihat di pratinjau, lalu Simpan Perubahan.', 'left'),
+]
+
 /** Page tours, keyed by route name (src/router/index.ts). */
 const PAGE_TOURS: Record<string, TourStep[]> = {
   dashboard: [
@@ -245,13 +282,211 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
   ],
   flashsale: [FLASHSALE_PICK_MACHINE_STEP],
   'flashsale-machine': FLASHSALE_STEPS,
+
+  // ── Produk ──
+  'product-categories': [
+    step('page-action', 'Tambah kategori', 'Buat kategori baru untuk mengelompokkan produk.'),
+    step('page-search', 'Cari kategori', 'Cari kategori berdasarkan nama.'),
+    content('Daftar kategori', 'Ubah atau hapus kategori milikmu. Kategori umum dari sistem tidak bisa diubah.'),
+  ],
+  'product-owner-management': [
+    step('page-search', 'Cari produk', 'Cari berdasarkan nama produk atau SKU.'),
+    step('page-filters', 'Filter client', 'Tampilkan produk milik client tertentu saja.'),
+    content('Pemilik produk', 'Klik ubah untuk memindahkan kepemilikan produk ke client lain.'),
+  ],
+
+  // ── Penjualan ──
+  'sales-recap-product': [
+    step('page-search', 'Cari produk', 'Cari berdasarkan nama produk atau SKU.'),
+    step('page-filters', 'Periode', 'Pilih tanggal awal dan akhir yang ingin direkap.'),
+    download('Simpan rekap per produk periode ini sebagai file Excel.'),
+    step('page-summary', 'Ringkasan', 'Total penjualan, produk terjual, transaksi, dan qty pada periode ini.'),
+    content('Rekap per produk', 'Penjualan tiap produk dari semua mesin pada periode ini.'),
+  ],
+  'vending-sales-machine': [
+    step('page-filters', 'Filter', 'Cari transaksi per produk, SKU, atau slot dan pilih periodenya. Klik Reset untuk kembali ke awal.'),
+    step('page-download', 'Unduh laporan', 'Simpan transaksi mesin ini sesuai filter sebagai file Excel.'),
+    content('Transaksi', 'Setiap penjualan di mesin ini, lengkap dengan produk, harga, dan metode bayarnya.'),
+  ],
+  'vending-sales-membership': SALES_MACHINE_STEPS,
+  'vending-sales-membership-machine': machineDetailSteps(
+    'Saring per produk, metode bayar, dan periode. Klik Reset untuk kembali ke awal.',
+    'Transaksi member di mesin ini.',
+  ),
+  'instax-sales-otp': SALES_MACHINE_STEPS,
+  'instax-sales-otp-machine': [
+    step('page-filters', 'Filter', 'Cari transaksi per produk, SKU, atau slot dan pilih periodenya.'),
+    step('page-download', 'Unduh laporan', 'Simpan transaksi mesin ini sesuai filter sebagai file Excel.'),
+    content('Transaksi dengan OTP', 'Penjualan mesin ini yang memakai nomor OTP.'),
+  ],
+
+  // ── Stok ──
+  'refill-history': [
+    step('page-filters', 'Cari & periode', 'Cari mesin dan pilih periode isi ulang yang ingin dilihat.'),
+    content('Pilih mesin', 'Klik mesin untuk melihat riwayat isi ulangnya.'),
+  ],
+  'refill-history-machine': machineDetailSteps(
+    'Pilih periode dan urutan, lalu cari berdasarkan produk atau SKU.',
+    'Setiap isi ulang di mesin ini: produk, jumlah, dan waktunya.',
+  ),
+
+  // ── Kelola Vending ──
+  planogram: machinePickerSteps('planogram'),
+  'planogram-detail': [
+    step('page-info', 'Info mesin', 'Suhu mesin, cek suhu terakhir, dan kapan mesin terakhir online.'),
+    step('page-action', 'Tambah produk', 'Pasang produk ke slot mesin, lengkap dengan harga dan kapasitasnya.'),
+    content('Isi slot', 'Daftar slot mesin. Klik baris untuk melihat detail, mengubah, atau mengosongkan slot.'),
+  ],
+  'ui-material': [
+    step('page-filters', 'Filter & tambah materi', 'Saring materi per tanggal tayang, tambah materi baru, atau buka editor UI.'),
+    content('Daftar materi', 'Centang materi untuk menerapkannya ke mesin. Klik materi untuk melihat atau mengubahnya.'),
+  ],
+  'live-preview': LIVE_PREVIEW_STEPS,
+  'editor-visual': LIVE_PREVIEW_STEPS,
+  'tambah-vending': [
+    content('Data mesin', 'Isi kode, nama, tipe, pemilik, dan lokasi mesin baru. Di bawahnya: konfigurasi awalnya.'),
+    step('page-action', 'Simpan', 'Simpan mesin beserta konfigurasi awalnya.'),
+  ],
+
+  // ── Konfigurasi Mesin ──
+  'vm-config': [
+    step('page-filters', 'Pilih mesin', 'Pilih mesin yang konfigurasinya ingin diubah.'),
+    content('Konfigurasi', 'Atur metode pembayaran dan pengaturan mesin lainnya.'),
+    step('page-action', 'Simpan', 'Simpan perubahan konfigurasi mesin ini.'),
+  ],
+
+  // ── Atur Promo ──
+  'almost-expired': [
+    step('page-search', 'Cari mesin', 'Cari mesin berdasarkan nama atau kode.'),
+    content('Pilih mesin', 'Klik mesin untuk mengatur diskon produk yang hampir kedaluwarsa.'),
+  ],
+  'almost-expired-detail': [
+    step('page-action', 'Atur diskon', 'Centang beberapa produk lalu atur diskonnya sekaligus. Tanpa centang, semua produk ikut diatur.'),
+    content('Produk hampir kedaluwarsa', 'Atur diskon per hari menjelang kedaluwarsa, dan aktifkan atau matikan per produk.'),
+  ],
+
+  // ── Membership ──
+  membership: [
+    step('page-action', 'Tambah member', 'Daftarkan kartu member baru. Banyak sekaligus? Pakai Template lalu Mass Insert.'),
+    step('page-search', 'Cari member', 'Cari berdasarkan nomor NFC.'),
+    content('Data member', 'Ubah atau hapus member langsung dari tabel ini.'),
+  ],
+  'membership-redeem': [
+    step('page-filters', 'Cari kartu', 'Masukkan identifier kartu member untuk melihat pembeliannya.'),
+    content('Riwayat pembelian', 'Pembelian yang memakai kartu ini muncul di sini.'),
+  ],
+
+  // ── Log ──
+  'log-transaksi': machinePickerSteps('log transaksi'),
+  'log-transaksi-machine': machineDetailSteps(
+    'Saring per status dan periode. Klik Reset untuk kembali ke awal.',
+    'Setiap transaksi di mesin ini beserta statusnya.',
+  ),
+  'log-error': machinePickerSteps('log error'),
+  'log-error-machine': machineDetailSteps(
+    'Saring per status dan periode. Klik Reset untuk kembali ke awal.',
+    'Error yang dilaporkan mesin ini, lengkap dengan waktunya.',
+  ),
+  'log-perubahan': machineDetailSteps(
+    'Saring per periode, tipe data, dan aksi. Klik Reset untuk kembali ke awal.',
+    'Siapa mengubah apa dan kapan, di semua mesinmu.',
+  ),
+
+  // ── Billing ──
+  'subscription-end': [
+    step('page-info', 'Status langganan', 'Masa aktif langganan mesinmu.'),
+    step('billing-tabs', 'Cara bayar', 'Bayar sendiri tagihan mesin, atau tukarkan voucher langganan.'),
+    content('Tagihan', 'Pilih mesin yang ingin diperpanjang, lalu lanjutkan pembayaran.'),
+  ],
+  'billing-history': [
+    step('page-filters', 'Filter', 'Saring pembayaran per periode dan status.'),
+    download('Simpan riwayat pembayaran sesuai filter sebagai file Excel.'),
+    content('Riwayat pembayaran', 'Setiap pembayaran langganan beserta statusnya.'),
+  ],
+  'billing-custom': [
+    step('page-action', 'Buat voucher', 'Isi client, mesin, dan harga yang disepakati. Voucher ditukarkan client di halaman Billing.'),
+    content('Voucher dibuat', 'Voucher langganan yang sudah dibuat dan statusnya.'),
+  ],
+
+  // ── Voucher ──
+  'sales-voucher': [
+    step('page-action', 'Buat voucher', 'Buat satu voucher, atau pakai Upload Massal untuk banyak sekaligus.'),
+    step('page-search', 'Cari voucher', 'Cari berdasarkan kode atau nama owner.'),
+    step('page-filters', 'Filter', 'Saring per status dan owner, atau unduh daftarnya ke Excel.'),
+    content('Daftar voucher', 'Klik voucher untuk melihat detail dan mengubahnya.'),
+  ],
+  'sales-voucher-usages': [
+    step('page-search', 'Cari voucher', 'Cari berdasarkan kode voucher.'),
+    step('page-filters', 'Filter', 'Tampilkan pemakaian voucher milik owner tertentu.'),
+    content('Riwayat pemakaian', 'Kapan dan di mesin mana tiap voucher dipakai.'),
+  ],
+
+  // ── Client Custom (Instax) ──
+  'custom-instax': [
+    content('Pengaturan umum', 'Aktifkan persetujuan data dan OTP, serta batas pembelian.'),
+    step('instax-products', 'Produk dengan OTP', 'Pilih produk yang butuh OTP dan atur batasnya masing-masing.'),
+    step('page-action', 'Simpan', 'Simpan pengaturan Instax.'),
+  ],
+  'instax-otp-number': [
+    step('page-search', 'Cari nomor', 'Cari berdasarkan nomor HP.'),
+    step('page-filters', 'Filter', 'Saring per periode dan status penukaran.'),
+    download(),
+    content('Nomor OTP', 'Nomor HP yang meminta OTP dan apakah sudah dipakai.'),
+  ],
+
+  // ── Operasional & Bantuan ──
+  'technical-support': [content('Laporan kendala', 'Catat masalah mesin dan penanganannya.')],
+  tutorial: [
+    step('page-filters', 'Cari panduan', 'Cari panduan atau pilih kategorinya.'),
+    content('Daftar panduan', 'Panduan penggunaan CMS dan troubleshoot mesin. Unduh PDF-nya dari tabel ini.'),
+  ],
+  faq: [
+    step('page-search', 'Cari FAQ', 'Ketik kata kunci untuk menyaring pertanyaan.'),
+    step('page-action', 'Tambah FAQ', 'Tambahkan pertanyaan dan jawaban baru.'),
+    content('Pertanyaan umum', 'Klik pertanyaan untuk membaca jawabannya.'),
+  ],
+  contact: [
+    step('contact-category', 'Jenis pesan', 'Pilih kritik dan saran, atau laporkan masalah di sistem.'),
+    content('Tulis pesan', 'Isi pesanmu lalu kirim. Tim Smartven akan menindaklanjutinya.'),
+  ],
+  announcement: [
+    step('page-filters', 'Kategori', 'Tampilkan pengumuman per kategori.'),
+    content('Pengumuman', 'Pengumuman terbaru dari tim Smartven.'),
+  ],
+
+  // ── Akun ──
+  users: [
+    step('page-action', 'Tambah user', 'Buat sub-akun dan pilih mesin yang boleh diaksesnya.'),
+    content('Daftar user', 'Ubah akses mesin, lihat mesin yang dipegang, atau hapus user.'),
+  ],
+  'change-password': [
+    step('page-content', 'Ganti password', 'Masukkan password lama, lalu password baru dan konfirmasinya.', 'left'),
+    step('page-action', 'Buka lagi', 'Dialognya tertutup? Buka lagi dari tombol ini.'),
+  ],
+
+  // ── Admin & Tools ──
+  'user-package-management': [
+    step('page-search', 'Cari user', 'Cari berdasarkan nama, email, paket, atau role.'),
+    step('page-filters', 'Sub role', 'Tampilkan user dengan sub role tertentu.'),
+    content('Paket user', 'Klik ubah untuk mengganti paket atau role user.'),
+  ],
+  'subscription-management': [
+    step('page-search', 'Cari mesin', 'Cari berdasarkan kode atau nama mesin.'),
+    step('page-filters', 'Filter', 'Saring per status langganan dan owner. Angka di tiap status adalah jumlah mesinnya.'),
+    content('Langganan mesin', 'Ubah masa langganan dan pemilik tiap mesin.'),
+  ],
+  'client-onboarding': [
+    content('Data user', 'Isi data client baru dan paketnya. Di bawahnya: mesin pertama dan konfigurasinya.'),
+    step('page-action', 'Proses onboarding', 'Buat user, mesin, dan konfigurasinya sekaligus.'),
+  ],
+  'tag-transaction-refund': [content('Tandai refund', 'Masukkan order ID transaksi yang sudah dikembalikan dananya.')],
+  'test-mid': [content('Test MID', 'Isi MID/TID merchant lalu buat QRIS kecil, bayar, dan cek settlement-nya.')],
 }
 
 export function pageTourKey(routeName: string): string {
   return `page:${routeName}`
 }
 
-/** The tour of a page, or null when the page has none yet. */
 /** Tour actions run when a page's tour ends (registered by that page). */
 const PAGE_TOUR_AFTER: Record<string, string> = {
   'flashsale-machine': FLASHSALE_TOUR_END,
