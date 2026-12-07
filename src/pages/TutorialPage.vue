@@ -227,7 +227,7 @@ onMounted(loadData)
     title="Tutorial & Troubleshoot"
     subtitle="Tata Cara Penggunaan Cloud Management System & Troubleshoot Vending Machine Smartven"
   >
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div data-tour="page-filters" class="flex flex-wrap items-center justify-between gap-4">
       <div class="relative w-full max-w-[480px]">
         <input
           v-model="search"
@@ -261,6 +261,7 @@ onMounted(loadData)
     </div>
 
     <TutorialTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:per-page="perPage"
       :items="paginatedItems"

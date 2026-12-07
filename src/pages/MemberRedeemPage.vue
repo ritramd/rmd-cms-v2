@@ -42,7 +42,7 @@ if (identifier.value) void search()
 <template>
   <DashboardLayout title="Membership Redeem" subtitle="Lihat transaksi yang dibayar dengan kartu member.">
     <div class="flex flex-col gap-6">
-      <form class="flex max-w-xl flex-wrap items-end gap-3 rounded-2xl bg-surface p-6 shadow-card" @submit.prevent="search">
+      <form data-tour="page-filters" class="flex max-w-xl flex-wrap items-end gap-3 rounded-2xl bg-surface p-6 shadow-card" @submit.prevent="search">
         <label class="flex min-w-60 flex-1 flex-col gap-2">
           <span :class="fieldLabelClass">Unique Identifier</span>
           <input
@@ -56,6 +56,7 @@ if (identifier.value) void search()
       </form>
 
       <MemberRedeemTable
+        data-tour="page-content"
         v-if="searched"
         :rows="rows"
         :loading="loading"

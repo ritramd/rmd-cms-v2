@@ -41,7 +41,7 @@ async function confirm() {
 
 <template>
   <DashboardLayout title="Tag Transaction Refund" subtitle="Tandai transaksi sebagai refund berdasarkan order ID.">
-    <form class="flex max-w-xl flex-wrap items-end gap-3 rounded-2xl bg-surface p-6 shadow-card" @submit.prevent="ask">
+    <form data-tour="page-content" class="flex max-w-xl flex-wrap items-end gap-3 rounded-2xl bg-surface p-6 shadow-card" @submit.prevent="ask">
       <label class="flex min-w-64 flex-1 flex-col gap-2">
         <span :class="fieldLabelClass">Order ID</span>
         <input

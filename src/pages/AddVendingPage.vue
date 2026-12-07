@@ -100,7 +100,7 @@ async function submit() {
     </p>
 
     <form class="flex flex-col gap-6" @submit.prevent="submit">
-      <NewVendingForm v-model="identity" :owners="owners.data.value ?? []" :errors="identityErrors" />
+      <NewVendingForm data-tour="page-content" v-model="identity" :owners="owners.data.value ?? []" :errors="identityErrors" />
       <div class="grid gap-6 xl:grid-cols-2">
         <VmConfigForm
           v-model="vmForm"
@@ -120,7 +120,7 @@ async function submit() {
         />
       </div>
       <div class="flex justify-end">
-        <AppButton variant="primary" type="submit" :disabled="saving">
+        <AppButton data-tour="page-action" variant="primary" type="submit" :disabled="saving">
           {{ saving ? 'Menyimpan…' : 'Tambah Vending' }}
         </AppButton>
       </div>

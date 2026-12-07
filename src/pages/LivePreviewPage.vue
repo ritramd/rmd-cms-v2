@@ -593,6 +593,7 @@ onUnmounted(() => {
       <div class="relative flex min-h-0 w-full flex-1 overflow-hidden">
         <!-- LEFT in fullscreen: Editor sidebar (Figma: 1097:12231) -->
         <LivePreviewEditorSidebar
+          data-tour="live-editor"
           v-if="isFullscreen"
           v-model:active-tab="activeTab"
           v-model:config="uiConfig"
@@ -622,6 +623,7 @@ onUnmounted(() => {
 
         <!-- PREVIEW AREA (Figma: 1097:12333 fullscreen / 1097:21735 / 1097:21523) -->
         <div
+          data-tour="live-preview-area"
           ref="previewContainerRef"
           class="relative flex flex-1 overflow-hidden bg-[#eff6ff]"
           :class="isFullscreen ? 'flex-col items-center justify-between' : 'items-center justify-center select-none'"
@@ -639,6 +641,7 @@ onUnmounted(() => {
             <!-- Floating Label (Figma: 1097:12341) -->
             <div
               v-if="isFullscreen"
+              data-tour="live-machine"
               class="pointer-events-auto flex max-w-[360px] items-center gap-2 rounded-full border border-white/60 bg-white/85 px-4 py-2 shadow-xs backdrop-blur-md"
             >
               <LivePreviewStatus :draft="hasUnsavedChanges" :machine-label="machineLabel" />
@@ -671,6 +674,7 @@ onUnmounted(() => {
 
               <!-- Machine Quick Selector Pill -->
               <div
+                data-tour="live-machine"
                 class="relative flex min-w-[160px] max-w-[230px] shrink-0 items-center gap-2 rounded-2xl border border-line-soft bg-surface/95 px-3.5 py-2 shadow-xs backdrop-blur transition hover:border-line hover:bg-surface cursor-pointer select-none"
                 :title="selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : selectedMachineCode"
               >
@@ -811,6 +815,7 @@ onUnmounted(() => {
 
         <!-- RIGHT in standard mode: Editor sidebar (Figma: 1097:21756) -->
         <LivePreviewEditorSidebar
+          data-tour="live-editor"
           v-if="!isFullscreen"
           v-model:active-tab="activeTab"
           v-model:config="uiConfig"

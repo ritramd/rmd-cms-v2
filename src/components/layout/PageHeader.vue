@@ -46,6 +46,9 @@ const userName = getSession()?.name ?? 'Admin'
         <ProfileMenu :name="userName" shape="round" />
       </div>
     </div>
-    <slot />
+    <!-- Same spacing as before; the wrapper only marks the filter row for the page tours. -->
+    <div v-if="$slots.default" data-tour="page-filters" class="flex flex-col gap-6">
+      <slot />
+    </div>
   </header>
 </template>

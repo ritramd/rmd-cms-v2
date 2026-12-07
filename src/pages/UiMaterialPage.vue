@@ -210,6 +210,7 @@ onMounted(() => {
     <div class="space-y-8 font-inter">
       <!-- Filter Bar matching Figma 1097:16416 -->
       <UiMaterialFilterBar
+        data-tour="page-filters"
         v-model:start-date="startDate"
         v-model:end-date="endDate"
         @apply-filter="handleApplyFilter"
@@ -236,6 +237,7 @@ onMounted(() => {
 
         <!-- Table Section -->
         <UiMaterialTable
+          data-tour="page-content"
           :items="paginatedItems"
           :selected-ids="selectedIds"
           :loading="loading"

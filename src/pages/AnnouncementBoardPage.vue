@@ -74,7 +74,7 @@ watch(
 <template>
   <DashboardLayout title="Pengumuman" subtitle="Informasi dan kabar terbaru dari Smartven">
     <div class="flex flex-col gap-6">
-      <div v-if="categories.length" role="tablist" aria-label="Kategori" class="flex flex-wrap gap-2">
+      <div data-tour="page-filters" v-if="categories.length" role="tablist" aria-label="Kategori" class="flex flex-wrap gap-2">
         <button
           v-for="c in [{ id: 0, name: 'Semua' }, ...categories]"
           :key="c.id"
@@ -93,7 +93,7 @@ watch(
         </button>
       </div>
 
-      <section class="rounded-2xl bg-surface p-8 shadow-card">
+      <section data-tour="page-content" class="rounded-2xl bg-surface p-8 shadow-card">
 <div v-if="loading" class="flex flex-col gap-4" aria-busy="true">
           <div v-for="n in 5" :key="n" class="h-14 animate-pulse rounded-xl bg-surface-muted" />
         </div>

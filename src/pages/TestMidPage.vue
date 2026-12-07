@@ -105,7 +105,7 @@ const pretty = (value: unknown) => (typeof value === 'string' ? value : JSON.str
 <template>
   <DashboardLayout title="Test MID" subtitle="Uji MID/TID merchant dengan QRIS kecil, lalu cek settlement-nya.">
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,26rem)_1fr]">
-      <TestMidForm :busy="generating" :has-result="!!qr" @generate="generate" @reset="reset" />
+      <TestMidForm data-tour="page-content" :busy="generating" :has-result="!!qr" @generate="generate" @reset="reset" />
 
       <div class="flex flex-col gap-6">
         <TestMidResult

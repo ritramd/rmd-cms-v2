@@ -30,7 +30,7 @@ function handleClose() {
     <div class="flex min-h-[500px] items-center justify-center">
       <div class="flex flex-col items-center gap-4 text-center">
         <p class="text-sm text-ink-muted">Dialog ganti password sedang aktif.</p>
-        <AppButton variant="primary" @click="showModal = true">
+        <AppButton data-tour="page-action" variant="primary" @click="showModal = true">
           Buka Dialog Ganti Password
         </AppButton>
       </div>
@@ -38,6 +38,7 @@ function handleClose() {
 
     <!-- Modal Dialog -->
     <ChangePasswordModal
+      data-tour="page-content"
       :open="showModal"
       @close="handleClose"
       @success="handleSuccess"

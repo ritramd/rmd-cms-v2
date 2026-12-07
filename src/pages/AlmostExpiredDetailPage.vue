@@ -162,6 +162,7 @@ onMounted(() => {
 
           <!-- Batch edit button (Figma Component 7: 1097:30408; discount rules as v1, not a price) -->
           <button
+            data-tour="page-action"
             type="button"
             class="inline-flex items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold text-white shadow-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             :disabled="loading || !!error || items.length === 0"
@@ -174,6 +175,7 @@ onMounted(() => {
 
         <!-- Detail Table -->
         <AlmostExpiredItemTable
+          data-tour="page-content"
           v-model:selected-ids="selectedIds"
           :items="items"
           :loading="loading"

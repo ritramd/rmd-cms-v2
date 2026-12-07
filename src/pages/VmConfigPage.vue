@@ -175,7 +175,7 @@ onMounted(() => {
     </section>
 
     <template v-else>
-      <section class="flex flex-col gap-3 rounded-2xl bg-surface p-6 shadow-card">
+      <section data-tour="page-filters" class="flex flex-col gap-3 rounded-2xl bg-surface p-6 shadow-card">
         <div class="flex flex-col gap-1">
           <h2 class="text-sm font-bold text-ink-strong">Pilih Mesin</h2>
           <p class="text-xs text-ink-muted">Pilih mesin vending untuk melihat dan mengubah konfigurasinya.</p>
@@ -212,7 +212,7 @@ onMounted(() => {
       </div>
 
       <template v-else-if="vmForm && machineForm">
-        <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div data-tour="page-content" class="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <VmConfigForm
             v-model="vmForm"
             :code="selectedCode"
@@ -228,7 +228,7 @@ onMounted(() => {
           class="sticky bottom-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-surface px-6 py-4 shadow-card"
         >
           <p class="text-sm text-ink-muted">Perubahan diterapkan ke mesin sekitar 15 menit setelah disimpan.</p>
-          <AppButton variant="primary" :disabled="saving" @click="requestSave">Simpan Konfigurasi</AppButton>
+          <AppButton data-tour="page-action" variant="primary" :disabled="saving" @click="requestSave">Simpan Konfigurasi</AppButton>
         </div>
       </template>
     </template>

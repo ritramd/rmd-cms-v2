@@ -63,6 +63,7 @@ if (hasAccess) void load()
       message="Aktifkan paket Starter, Pro, atau Priority untuk melihat log transaksi."
     />
     <SalesMachineTable
+      data-tour="page-content"
       v-else
       v-model:page="page"
       v-model:page-size="pageSize"

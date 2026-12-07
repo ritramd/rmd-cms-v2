@@ -104,7 +104,7 @@ const input = (invalid?: string) => [fieldClass, fieldStateClass(!!invalid), 'h-
 <template>
   <DashboardLayout title="On Boarding Client" subtitle="Buat client baru beserta mesin pertama dan konfigurasinya.">
     <form class="flex flex-col gap-6" novalidate @submit.prevent="ask">
-      <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
+      <section data-tour="page-content" class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
         <header class="flex flex-col gap-1">
           <h2 class="text-lg font-bold text-ink-strong">Data User</h2>
           <p class="text-sm text-ink-muted">Dibuat sebagai main client.</p>
@@ -152,7 +152,7 @@ const input = (invalid?: string) => [fieldClass, fieldStateClass(!!invalid), 'h-
       </div>
 
       <div class="flex justify-end">
-        <AppButton variant="primary" type="submit">Proses Onboarding</AppButton>
+        <AppButton data-tour="page-action" variant="primary" type="submit">Proses Onboarding</AppButton>
       </div>
     </form>
 

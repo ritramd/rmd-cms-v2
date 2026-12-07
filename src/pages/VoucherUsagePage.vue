@@ -76,6 +76,7 @@ const emptyText = computed(() =>
     </template>
 
     <VoucherUsageTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       :rows="rows"

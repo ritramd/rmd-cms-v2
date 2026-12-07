@@ -155,6 +155,7 @@ const emptyText = computed(() =>
         Transaksi yang tidak selesai dibayar: menunggu, kedaluwarsa, gagal, dibatalkan, atau di-refund.
       </p>
       <TransactionLogTable
+        data-tour="page-content"
         v-model:page="page"
         v-model:page-size="pageSize"
         :rows="rows"

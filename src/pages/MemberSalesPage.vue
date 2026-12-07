@@ -141,6 +141,7 @@ const emptyText = computed(() =>
     </template>
 
     <MemberSalesTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       :sales="sales"

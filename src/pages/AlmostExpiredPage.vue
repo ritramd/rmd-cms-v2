@@ -78,6 +78,7 @@ onMounted(() => {
 
       <!-- Machines Table -->
       <AlmostExpiredMachineTable
+        data-tour="page-content"
         :machines="machines"
         :loading="loading"
         :error="error"

@@ -106,6 +106,7 @@ async function download(machine: SalesMachine) {
     </template>
 
     <SalesMachineTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       :machines="machines"

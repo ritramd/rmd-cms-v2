@@ -146,6 +146,7 @@ const emptyText = computed(() =>
     </template>
 
     <SubscriptionMachineTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       :machines="filtered"

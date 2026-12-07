@@ -48,6 +48,7 @@ const detailPath = (code: string) => `/planogram/${encodeURIComponent(code)}`
     </template>
 
     <SalesMachineTable
+      data-tour="page-content"
       v-model:page="page"
       v-model:page-size="pageSize"
       :machines="machines"
