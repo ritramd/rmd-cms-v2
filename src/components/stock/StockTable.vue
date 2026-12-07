@@ -7,6 +7,7 @@ import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import type { StockMachine } from '@/types/stock'
 import StockLevelBar from './StockLevelBar.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 
 const props = defineProps<{
   machines: StockMachine[]
@@ -98,9 +99,7 @@ const linkClass =
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td colspan="6" class="py-16 text-center text-ink-muted">Memuat stok…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="6" />
           <tr v-else-if="error">
             <td colspan="6" class="py-16 text-center text-ink-muted">
               {{ error }}

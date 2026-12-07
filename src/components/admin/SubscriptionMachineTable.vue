@@ -4,6 +4,7 @@
 import { computed } from 'vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import type { MachineSubscriptionStatus, SubscriptionMachine } from '@/types/admin'
 import {
   MACHINE_SUBSCRIPTION_LABELS,
@@ -59,9 +60,7 @@ const columnCount = 6
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">Memuat mesin…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="columnCount" />
           <tr v-else-if="error">
             <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
               {{ error }}

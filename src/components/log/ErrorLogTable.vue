@@ -5,6 +5,7 @@
 import { computed } from 'vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import type { ErrorLogRecord } from '@/types/logs'
 import type { Pagination } from '@/types/product'
 
@@ -54,9 +55,7 @@ const pagerClass =
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td colspan="4" class="py-16 text-center text-ink-muted">Memuat log error…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="4" />
           <tr v-else-if="error">
             <td colspan="4" class="py-16 text-center text-ink-muted">
               {{ error }}

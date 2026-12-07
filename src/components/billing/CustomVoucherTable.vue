@@ -2,6 +2,7 @@
 // "Riwayat Tagihan Custom" (v1 pages/billing-custom history table): voucher, package, client, months, amount.
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import type { CustomVoucherRecord } from '@/types/billing'
 import { formatRupiah, formatWibDateTime } from '@/utils/format'
 
@@ -47,9 +48,7 @@ const columnCount = 7
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">Memuat riwayat…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="columnCount" />
           <tr v-else-if="error">
             <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
               {{ error }}

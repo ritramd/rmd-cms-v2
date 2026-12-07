@@ -4,6 +4,7 @@
 import { computed } from 'vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import type { BillingHistoryRecord, BillingPaymentStatus } from '@/types/billing'
 import type { Pagination } from '@/types/product'
 import { formatRupiah, formatWibDateTime } from '@/utils/format'
@@ -84,9 +85,7 @@ const thClass = 'px-5 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
-          <tr v-if="loading">
-            <td colspan="9" class="py-16 text-center text-ink-muted">Memuat riwayat perpanjangan…</td>
-          </tr>
+          <TableSkeletonRows v-if="loading" :columns="9" />
           <tr v-else-if="error">
             <td colspan="9" class="py-16 text-center text-ink-muted">
               {{ error }}
