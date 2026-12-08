@@ -3,6 +3,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
+import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
 import PlanogramDeleteModal from '@/components/planogram/PlanogramDeleteModal.vue'
 import PlanogramDetailModal from '@/components/planogram/PlanogramDetailModal.vue'
 import PlanogramFormModal from '@/components/planogram/PlanogramFormModal.vue'
@@ -17,6 +18,7 @@ import { getSession } from '@/services/auth'
 import {
   addPlanogramItem,
   deletePlanogramItem,
+  downloadPlanogram,
   fetchPlanogram,
   fetchPlanogramMachineMeta,
   fetchPlanogramProducts,
@@ -190,6 +192,19 @@ function searchMachines(query: string) {
   })
 }
 
+const downloading = ref(false)
+async function download() {
+  downloading.value = true
+  try {
+    await downloadPlanogram(props.machine)
+  } catch (err) {
+    toastVariant.value = 'error'
+    toast.value = err instanceof ApiError ? err.message : 'Gagal mengunduh planogram.'
+  } finally {
+    downloading.value = false
+  }
+}
+
 function showSuccess(message: string) {
   toastVariant.value = 'success'
   toast.value = message
@@ -289,7 +304,10 @@ async function handleConfirmDelete(item: PlanogramItem) {
             />
           </label>
 
-          <button
+          <div class="flex items-center gap-3">
+            <LogDownloadButton :busy="downloading" @click="download" />
+
+            <button
             data-tour="page-action"
             v-if="canManagePlanogram"
             type="button"
@@ -303,7 +321,8 @@ async function handleConfirmDelete(item: PlanogramItem) {
               />
             </svg>
             <span>Tambah Produk</span>
-          </button>
+            </button>
+          </div>
         </div>
       </PageHeader>
     </template>
