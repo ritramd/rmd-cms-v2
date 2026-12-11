@@ -5,7 +5,7 @@ import type {
   PlanogramPayload,
   PlanogramProductOption,
 } from '@/types/planogram'
-import { apiDelete, apiGet, apiSendJson } from './api'
+import { apiDelete, apiDownload, apiGet, apiSendJson } from './api'
 
 interface RawPlanogramRow {
   id?: number | string
@@ -181,6 +181,11 @@ export async function updatePlanogramItem(
     vmcode: code,
   })
   return normalizePlanogramList(body?.data)
+}
+
+/** The machine's planogram as .xlsx (GET /planogram/:code/download). */
+export function downloadPlanogram(code: string): Promise<void> {
+  return apiDownload(`/planogram/${encodeURIComponent(code)}/download`, `planogram-${code}.xlsx`)
 }
 
 /** Deletes a planogram item by vp_id (DELETE /planogram/:id). */
