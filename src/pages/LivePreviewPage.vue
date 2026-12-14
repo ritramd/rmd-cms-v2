@@ -2,6 +2,7 @@
 // Figma: 5.10-D-Physics UI Preview (1097:21468) & 5.9-D-Editor Visual Fullscreen (1097:12209)
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import MobileTopBar from '@/components/layout/MobileTopBar.vue'
 import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
@@ -580,7 +581,11 @@ onUnmounted(() => {
        5.10-D-Physics UI Preview 1097:21468) share one tree, so toggling between them keeps the 3D scene and the
        kiosk iframe instead of rebuilding them. -->
   <DashboardLayout title="Live Preview" :no-padding="true" :hide-header="true" :bare="isFullscreen">
-    <div class="flex h-screen w-full flex-col overflow-hidden" :class="isFullscreen ? 'bg-[#eff6ff] select-none' : 'bg-canvas'">
+    <MobileTopBar v-if="!isFullscreen" title="Live Preview" />
+    <div
+      class="flex h-screen w-full flex-col overflow-hidden"
+      :class="isFullscreen ? 'bg-[#eff6ff] select-none max-lg:h-dvh' : 'bg-canvas max-lg:h-[calc(100dvh-3.5rem)]'"
+    >
       <!-- TopNavBar (Figma: 1097:12210) -->
       <LivePreviewFullscreenHeader
         v-if="isFullscreen"

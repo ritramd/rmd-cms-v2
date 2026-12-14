@@ -15,9 +15,12 @@ import { getSession } from '@/services/auth'
 const props = withDefaults(
   defineProps<{
     persist?: boolean
+    /** Inside the navigation drawer, which has its own header: only the menu, and tapping a group just opens it. */
+    embedded?: boolean
   }>(),
   {
     persist: true,
+    embedded: false,
   },
 )
 
@@ -141,10 +144,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <aside class="flex h-full w-64 flex-col border-r border-line bg-surface">
+  <aside class="flex flex-col bg-surface" :class="embedded ? 'w-full' : 'h-full w-64 border-r border-line'">
     <!-- Live Preview TopNavBar (Figma 1097:21688 / 1097:21476) -->
     <div
-      v-if="isLivePreviewHeader"
+      v-if="isLivePreviewHeader && !embedded"
       class="flex h-[57px] shrink-0 items-center gap-4 border-b border-line-soft px-6 bg-surface"
     >
       <button
@@ -161,7 +164,7 @@ onBeforeUnmount(() => {
 
     <!-- Standard Brand Header -->
     <div
-      v-else
+      v-else-if="!embedded"
       class="flex h-20 shrink-0 items-center gap-3 border-b border-line-soft px-8"
     >
       <span
@@ -173,7 +176,7 @@ onBeforeUnmount(() => {
       <span class="text-xl font-bold text-ink-strong">Smartven</span>
     </div>
 
-    <nav ref="navRef" class="flex flex-1 flex-col gap-1 overflow-y-auto px-4 pt-6 pb-6" aria-label="Menu utama" @scroll="handleNavScroll">
+    <nav ref="navRef" class="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-6" :class="embedded && 'pt-3'" aria-label="Menu utama" @scroll="handleNavScroll">
       <template v-for="(entry, i) in entries" :key="i">
         <hr v-if="entry === 'divider'" class="border-line-soft" />
         <SidebarNavGroup
@@ -182,7 +185,7 @@ onBeforeUnmount(() => {
           :data-tour="navTourId(entry.label)"
           :label="entry.label"
           :icon="entry.icon"
-          :to="entry.to"
+          :to="embedded ? undefined : entry.to"
         >
           <template v-for="child in entry.children" :key="isNavSubGroup(child) ? child.label : child.to">
             <SidebarSubGroup

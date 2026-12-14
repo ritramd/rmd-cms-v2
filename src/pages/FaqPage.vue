@@ -143,6 +143,7 @@ onMounted(loadData)
 <template>
   <DashboardLayout
     v-model:search="search"
+    searchable
     title="FAQ"
     subtitle="Temukan berbagai topik dan pertanyaan seputar pengoperasian CMS Smartven."
   >

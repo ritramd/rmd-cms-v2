@@ -177,7 +177,7 @@ function exportMachines() {
 </script>
 
 <template>
-  <DashboardLayout v-model:search="search" title="Ringkasan Bisnis" :subtitle="greeting">
+  <DashboardLayout v-model:search="search" searchable title="Ringkasan Bisnis" :subtitle="greeting">
     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
       <!-- Growth from /recap-sales (month to date vs. the same days last month); target from /client/revenue-target, main clients set it by clicking it. -->
       <RevenueCard

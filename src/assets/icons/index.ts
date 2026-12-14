@@ -79,6 +79,9 @@ export type IconName =
   | 'fullscreen-exit'
   | 'fullscreen'
   | 'fullscreen-exit'
+  // Mobile page bar (1097:56298, 1097:61085)
+  | 'menu'
+  | 'back'
   | LineIconName
 
 /** Stroke-drawn vectors (`line-*`). Unlike the glyph icons above, these export upright. */
@@ -128,6 +131,8 @@ const UPRIGHT_ICONS = new Set<string>([
   'check',
   'fullscreen',
   'fullscreen-exit',
+  'menu',
+  'back',
 ])
 
 /** Icon-font glyphs are exported upside-down (Figma flips the vector node); `line-*` and SVG vectors are not. */
