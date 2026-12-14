@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // "Pilih Mesin" list of v1 pages/subscription-end.vue. Machines with outstanding months are always
 // part of the payment (the server adds them anyway), so they show checked and locked.
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
 import { fieldLabelClass } from '@/components/products/formStyles'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { BillingMachine, OutstandingMachine } from '@/types/billing'
 
 const props = defineProps<{
@@ -24,12 +26,28 @@ function toggle(id: number, on: boolean) {
   selected.value = on ? [...selected.value, id] : selected.value.filter((v) => v !== id)
 }
 
-const optionalIds = computed(() => props.machines.map((m) => m.id).filter((id) => !props.requiredIds.has(id)))
+// Phones: search in the list (Figma mobile 1097:74475). It only changes what is shown, never what is picked.
+const { isMobile } = useBreakpoint()
+const search = ref('')
+watch(isMobile, (mobile) => {
+  if (!mobile) search.value = ''
+})
+const shownMachines = computed(() => {
+  const query = search.value.trim().toLowerCase()
+  if (!query) return props.machines
+  return props.machines.filter((m) => `${m.code} ${m.name ?? ''}`.toLowerCase().includes(query))
+})
+
+const optionalIds = computed(() => shownMachines.value.map((m) => m.id).filter((id) => !props.requiredIds.has(id)))
 const allOptionalSelected = computed(
   () => optionalIds.value.length > 0 && optionalIds.value.every((id) => selectedSet.value.has(id)),
 )
+const someOptionalSelected = computed(() => optionalIds.value.some((id) => selectedSet.value.has(id)))
+/** "Pilih semua" goes for the machines shown; picks hidden by the search stay as they are. */
 function toggleAll(on: boolean) {
-  selected.value = on ? optionalIds.value : []
+  const shown = new Set(optionalIds.value)
+  const hidden = selected.value.filter((id) => !shown.has(id))
+  selected.value = on ? [...hidden, ...optionalIds.value] : hidden
 }
 </script>
 
@@ -37,19 +55,23 @@ function toggleAll(on: boolean) {
   <section class="flex flex-col gap-2">
     <div class="flex items-center justify-between gap-3">
       <span :class="fieldLabelClass">Pilih Mesin</span>
-      <label v-if="optionalIds.length > 1" class="flex items-center gap-2 text-xs text-ink-muted">
+      <label v-if="optionalIds.length > 1 || (search.trim() && optionalIds.length)" class="flex items-center gap-2 text-xs text-ink-muted max-md:min-h-11 max-md:text-sm">
         <AppCheckbox
           :model-value="allOptionalSelected"
-          :indeterminate="selected.length > 0 && !allOptionalSelected"
-          label="Pilih semua mesin"
+          :indeterminate="someOptionalSelected && !allOptionalSelected"
+          :label="search.trim() ? 'Pilih semua mesin yang tampil' : 'Pilih semua mesin'"
           @update:model-value="toggleAll"
         />
-        Pilih semua
+        {{ search.trim() ? 'Pilih yang tampil' : 'Pilih semua' }}
       </label>
     </div>
 
-    <ul class="max-h-72 divide-y divide-line-soft overflow-y-auto rounded-xl border border-line">
-      <li v-for="vm in machines" :key="vm.id">
+    <HeaderSearchField v-if="isMobile" v-model="search" placeholder="Cari mesin" />
+    <p v-if="!shownMachines.length" class="rounded-xl border border-line px-4 py-8 text-center text-sm text-ink-muted">
+      Tidak ada mesin yang cocok.
+    </p>
+    <ul v-else class="max-h-72 divide-y divide-line-soft overflow-y-auto rounded-xl border border-line">
+      <li v-for="vm in shownMachines" :key="vm.id">
         <label class="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 hover:bg-surface-muted">
           <span class="flex min-w-0 items-center gap-3">
             <AppCheckbox

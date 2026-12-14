@@ -20,7 +20,7 @@ const MIN_MONTHS = 1
 const MAX_MONTHS = 12
 
 const stepperClass =
-  'flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-lg font-bold text-ink-strong transition-colors enabled:hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40'
+  'flex size-9 max-md:size-11 items-center justify-center rounded-lg border border-line bg-surface text-lg font-bold text-ink-strong transition-colors enabled:hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40'
 </script>
 
 <template>
@@ -31,19 +31,19 @@ const stepperClass =
         <label
           v-for="p in PACKAGES"
           :key="p.value"
-          class="flex cursor-pointer flex-col gap-1 rounded-xl border px-4 py-3 transition-colors"
+          class="flex cursor-pointer flex-col gap-1 max-md:min-h-13 max-md:flex-row max-md:items-center max-md:justify-between rounded-xl border px-4 py-3 transition-colors"
           :class="pkg === p.value ? 'border-primary bg-primary-soft' : 'border-line hover:border-line-strong'"
         >
           <span class="flex items-center gap-2">
             <input v-model="pkg" type="radio" :name="groupId" :value="p.value" class="accent-primary" />
             <span class="text-sm font-bold" :class="pkg === p.value ? 'text-primary' : 'text-ink-strong'">{{ p.label }}</span>
           </span>
-          <span class="text-xs text-ink-muted">{{ formatRupiah(PACKAGE_PRICES[p.value]) }} / mesin / bulan</span>
+          <span class="text-xs text-ink-muted max-md:text-right">{{ formatRupiah(PACKAGE_PRICES[p.value]) }} / mesin / bulan</span>
         </label>
       </div>
     </fieldset>
 
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2 max-md:flex-row max-md:items-center max-md:justify-between">
       <span :class="fieldLabelClass">Durasi Baru</span>
       <div class="flex items-center gap-3">
         <button

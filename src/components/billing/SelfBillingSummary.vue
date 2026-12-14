@@ -22,7 +22,7 @@ const includePPH = defineModel<boolean>('includePph', { required: true })
 </script>
 
 <template>
-  <section class="flex flex-col gap-4 rounded-2xl bg-surface p-6 shadow-card">
+  <section class="flex flex-col gap-4 rounded-2xl bg-surface p-4 md:p-6 shadow-card">
     <h2 class="text-lg font-bold text-ink-strong">Rincian Tagihan</h2>
 
     <dl class="flex flex-col gap-2 text-sm">
@@ -57,7 +57,7 @@ const includePPH = defineModel<boolean>('includePph', { required: true })
     </dl>
 
     <template v-if="canUsePph">
-      <label class="flex items-center gap-2 text-sm text-ink">
+      <label class="flex items-center gap-2 text-sm text-ink max-md:min-h-11">
         <AppCheckbox v-model="includePPH" label="Bayar dengan potongan PPh" />
         Bayar dengan potongan PPh
       </label>
@@ -68,7 +68,8 @@ const includePPH = defineModel<boolean>('includePph', { required: true })
       </p>
     </template>
 
-    <AppButton variant="primary" class="justify-center" :disabled="!canPay || !!busyLabel" @click="$emit('pay')">
+    <!-- Phones: PayBar, pinned to the bottom. -->
+    <AppButton variant="primary" class="justify-center max-md:hidden" :disabled="!canPay || !!busyLabel" @click="$emit('pay')">
       {{ busyLabel ?? 'Bayar Sekarang' }}
     </AppButton>
     <p class="text-center text-xs text-ink-muted">Pembayaran diproses dengan aman melalui Midtrans.</p>

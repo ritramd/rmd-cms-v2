@@ -92,7 +92,7 @@ const ppnAmount = computed(() => subtotalWithoutMdr.value - baseAmount.value)
     </div>
 
     <!-- Actions -->
-    <div class="mt-2 flex items-center justify-end gap-3">
+    <div class="sheet-footer mt-2 flex items-center justify-end gap-3 max-md:mt-5">
       <button
         type="button"
         :disabled="busy"

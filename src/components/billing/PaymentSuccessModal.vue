@@ -38,7 +38,7 @@ const emit = defineEmits<{
       <p v-if="activeUntil" class="text-sm font-medium text-ink-strong">{{ formatSubscriptionDate(activeUntil) }}</p>
 
       <div class="mt-4 flex w-full justify-center">
-        <AppButton variant="primary" data-autofocus @click="emit('confirm')">
+        <AppButton variant="primary" class="max-md:min-h-11 max-md:w-full max-md:justify-center" data-autofocus @click="emit('confirm')">
           Ke Dashboard
         </AppButton>
       </div>

@@ -59,7 +59,7 @@ const rowClass = 'flex justify-between gap-4 border-b border-line-soft py-2'
       Total = (biaya dasar × {{ invoice.pph > 0 ? '1,09' : '1,11' }}) + MDR. Pembayaran diproses melalui Midtrans; langganan
       aktif setelah transaksi berhasil.
     </p>
-    <div class="flex justify-end gap-3">
+    <div class="sheet-footer flex justify-end gap-3 max-md:mt-4">
       <AppButton :disabled="busy" @click="$emit('close')">Batal</AppButton>
       <AppButton variant="primary" :disabled="busy" data-autofocus @click="$emit('confirm')">
         {{ busy ? 'Memproses…' : 'Lanjutkan Pembayaran' }}
