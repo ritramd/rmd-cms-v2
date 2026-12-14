@@ -350,8 +350,18 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
     ),
   ],
   'ui-material': [
-    step('page-filters', 'Filter & tambah materi', 'Saring materi per tanggal tayang, tambah materi baru, atau buka editor UI.'),
-    content('Daftar materi', 'Centang materi untuk menerapkannya ke mesin. Klik materi untuk melihat atau mengubahnya.'),
+    step(
+      'page-filters',
+      'Filter & tambah materi',
+      'Saring materi per tanggal tayang, tambah materi baru, atau buka editor UI.',
+      undefined,
+      'Cari materi atau kode mesin. Saring per pengiklan dan posisi dari ikon filter di atas, dan tambah materi dari tombol Tambah.',
+    ),
+    content(
+      'Daftar materi',
+      'Centang materi untuk menerapkannya ke mesin. Klik materi untuk melihat atau mengubahnya.',
+      'Ketuk gambar untuk melihat materi. Ketuk titik tiga untuk menerapkannya ke mesin atau menghapusnya.',
+    ),
   ],
   'live-preview': LIVE_PREVIEW_STEPS,
   'editor-visual': LIVE_PREVIEW_STEPS,
@@ -456,7 +466,11 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
   'technical-support': [content('Laporan kendala', 'Catat masalah mesin dan penanganannya.')],
   tutorial: [
     step('page-filters', 'Cari panduan', 'Cari panduan atau pilih kategorinya.'),
-    content('Daftar panduan', 'Panduan penggunaan CMS dan troubleshoot mesin. Unduh PDF-nya dari tabel ini.'),
+    content(
+      'Daftar panduan',
+      'Panduan penggunaan CMS dan troubleshoot mesin. Unduh PDF-nya dari tabel ini.',
+      'Panduan penggunaan CMS dan troubleshoot mesin. Ketuk Unduh untuk menyimpan PDF-nya.',
+    ),
   ],
   faq: [
     step('page-search', 'Cari FAQ', 'Ketik kata kunci untuk menyaring pertanyaan.'),
@@ -475,7 +489,11 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
   // ── Akun ──
   users: [
     step('page-action', 'Tambah user', 'Buat sub-akun dan pilih mesin yang boleh diaksesnya.'),
-    content('Daftar user', 'Ubah akses mesin, lihat mesin yang dipegang, atau hapus user.'),
+    content(
+      'Daftar user',
+      'Ubah akses mesin, lihat mesin yang dipegang, atau hapus user.',
+      'Ketuk titik tiga untuk mengubah akses mesin, melihat mesin yang dipegang, atau menghapus user.',
+    ),
   ],
   'change-password': [
     step('page-content', 'Ganti password', 'Masukkan password lama, lalu password baru dan konfirmasinya.', 'left'),
