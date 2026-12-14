@@ -34,7 +34,7 @@ const numberClass =
         {{ names.get(rule.product_id) ?? `Produk #${rule.product_id}` }}
         <span class="text-xs font-normal text-ink-muted">(ID {{ rule.product_id }})</span>
       </span>
-      <span class="flex items-center gap-2 text-xs whitespace-nowrap text-ink-muted">
+      <span class="flex flex-wrap items-center gap-2 text-xs whitespace-nowrap text-ink-muted">
         Maks
         <input
           :value="rule.max_quantity"

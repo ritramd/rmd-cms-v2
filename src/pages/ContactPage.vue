@@ -43,7 +43,7 @@ const failure = ref<string | null>(null)
         </button>
       </div>
 
-      <section data-tour="page-content" class="rounded-2xl bg-surface p-8 shadow-card">
+      <section data-tour="page-content" class="rounded-2xl bg-surface p-4 md:p-8 shadow-card">
         <FeedbackForm v-if="category === 'kritik-saran'" @sent="success = $event" @failed="failure = $event" />
         <BugReportForm v-else @sent="success = $event" @failed="failure = $event" />
       </section>

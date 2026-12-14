@@ -101,11 +101,11 @@ function isVideoFile(url: string, type?: string): boolean {
 
 <template>
   <div
-    class="flex h-full w-[440px] max-w-[440px] shrink-0 flex-col bg-surface shadow-card overflow-hidden z-20"
+    class="flex h-full w-[440px] max-w-[440px] shrink-0 flex-col bg-surface shadow-card overflow-hidden z-20 max-md:h-auto max-md:min-h-0 max-md:w-full max-md:max-w-none max-md:flex-1"
     :class="fullscreen ? 'border-r border-line-soft' : 'border-l border-line-soft'"
   >
     <!-- Header: Status & Version (Figma: Header Text 1097:21545 / 1097:12232) -->
-    <div v-if="fullscreen" class="border-b border-line-soft px-8 pt-8 pb-6 space-y-3">
+    <div v-if="fullscreen" class="border-b border-line-soft px-4 pt-4 pb-4 space-y-3 md:px-8 md:pt-8 md:pb-6">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="inline-flex items-center rounded-lg bg-[#dcfce7] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#15803d]">
@@ -136,7 +136,7 @@ function isVideoFile(url: string, type?: string): boolean {
         </p>
       </div>
     </div>
-    <div v-else class="flex items-center justify-between border-b border-line-soft px-8 py-5">
+    <div v-else class="flex items-center justify-between border-b border-line-soft px-4 py-3 md:px-8 md:py-5">
       <div class="flex items-center gap-3">
         <span class="inline-flex items-center rounded-lg bg-[#dcfce7] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#15803d]">
           Online
@@ -159,7 +159,7 @@ function isVideoFile(url: string, type?: string): boolean {
     </div>
 
     <!-- Navigation Tabs (Figma: Tabs 1097:21675) -->
-    <div class="flex border-b border-line-soft px-8">
+    <div class="flex border-b border-line-soft px-4 md:px-8">
       <button
         type="button"
         class="flex items-center gap-2 border-b-2 py-3.5 px-3 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
@@ -232,7 +232,7 @@ function isVideoFile(url: string, type?: string): boolean {
     </div>
 
     <!-- Scrollable Editor Controls -->
-    <div class="flex-1 overflow-y-auto p-8 space-y-6">
+    <div class="flex-1 overflow-y-auto p-4 space-y-6 md:p-8">
       <!-- ================= TAB 1: ANTARMUKA ================= -->
       <template v-if="activeTab === 'antarmuka'">
         <!-- SECTION 1: TAMPILAN & ALUR BELANJA (Aligned with Konfigurasi Mesin & Backend PUT /config) -->

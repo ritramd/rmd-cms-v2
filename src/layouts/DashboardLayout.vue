@@ -46,7 +46,7 @@ const userName = getSession()?.name ?? 'Admin'
       <slot v-if="!hideHeader" name="header">
         <AppHeader v-model:search="search" :title="title" :subtitle="subtitle" :user-name="userName" :searchable="searchable" />
       </slot>
-      <main :class="noPadding ? 'flex flex-1 flex-col min-h-0' : 'flex flex-col gap-8 px-8 pb-12'">
+      <main :class="noPadding ? 'flex flex-1 flex-col min-h-0' : 'flex flex-col gap-4 px-4 pb-8 md:gap-8 md:px-8 md:pb-12'">
         <slot />
       </main>
     </div>

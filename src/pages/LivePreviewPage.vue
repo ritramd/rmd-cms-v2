@@ -595,7 +595,11 @@ onUnmounted(() => {
         @save="handleSave"
       />
 
-      <div class="relative flex min-h-0 w-full flex-1 overflow-hidden">
+      <!-- Phones: preview on top, settings below it. -->
+      <div
+        class="relative flex min-h-0 w-full flex-1 overflow-hidden"
+        :class="isFullscreen ? 'max-md:flex-col-reverse' : 'max-md:flex-col'"
+      >
         <!-- LEFT in fullscreen: Editor sidebar (Figma: 1097:12231) -->
         <LivePreviewEditorSidebar
           data-tour="live-editor"
@@ -630,7 +634,7 @@ onUnmounted(() => {
         <div
           data-tour="live-preview-area"
           ref="previewContainerRef"
-          class="relative flex flex-1 overflow-hidden bg-[#eff6ff]"
+          class="relative flex flex-1 overflow-hidden bg-[#eff6ff] max-md:h-2/5 max-md:flex-none"
           :class="isFullscreen ? 'flex-col items-center justify-between' : 'items-center justify-center select-none'"
           :style="
             isFullscreen

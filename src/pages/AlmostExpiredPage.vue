@@ -70,7 +70,7 @@ onMounted(() => {
       </PageHeader>
     </template>
 
-    <div class="rounded-2xl border border-line-faint bg-surface p-8 shadow-card font-inter">
+    <div class="rounded-2xl border border-line-faint bg-surface p-4 md:p-8 shadow-card font-inter">
       <!-- Table top bar: Show Entries -->
       <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <EntriesSelect v-model="pageSize" />

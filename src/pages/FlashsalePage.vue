@@ -227,7 +227,7 @@ useTourActions({
       </div>
 
       <!-- No flashsale yet (1097:35691) -->
-      <div v-if="isEmpty" class="rounded-2xl border border-line-faint bg-surface p-8 shadow-card">
+      <div v-if="isEmpty" class="rounded-2xl border border-line-faint bg-surface p-4 md:p-8 shadow-card">
         <FlashsaleEmptyState />
       </div>
 

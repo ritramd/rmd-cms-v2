@@ -46,7 +46,7 @@ const columns = [
 
 <template>
   <section class="overflow-clip rounded-3xl border border-line bg-surface font-inter shadow-[0_2px_4px_rgb(0_0_0/0.02),0_1px_2px_rgb(0_0_0/0.03)]">
-    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-surface-muted px-8 pt-6 pb-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-surface-muted px-4 md:px-8 pt-6 pb-6">
       <label class="flex items-center gap-4 text-sm text-ink-soft">
         Show
         <span class="relative">
@@ -121,7 +121,7 @@ const columns = [
       </table>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-4 bg-surface-muted/20 px-8 py-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 bg-surface-muted/20 px-4 md:px-8 py-6">
       <p class="text-xs text-ink-soft">{{ loading || error ? '' : summary }}</p>
       <ProductPagination v-if="!loading && !error && totalPages > 1" v-model:page="page" :total-pages="totalPages" />
     </div>

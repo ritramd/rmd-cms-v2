@@ -155,7 +155,7 @@ onMounted(() => {
       </div>
 
       <!-- Main card container -->
-      <div class="rounded-2xl border border-line-faint bg-surface p-8 shadow-card">
+      <div class="rounded-2xl border border-line-faint bg-surface p-4 md:p-8 shadow-card">
         <!-- Table Top Controls: Entries select + "Ubah Harga" button (Figma 1097:30408) -->
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
           <EntriesSelect v-model="pageSize" />

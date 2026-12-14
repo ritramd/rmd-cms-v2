@@ -21,7 +21,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <header class="relative z-30 flex h-[61px] w-full shrink-0 items-center justify-between border-b border-[#e3e8ee] bg-white px-6 shadow-sm">
+  <header class="relative z-30 flex h-[61px] w-full shrink-0 items-center justify-between border-b border-[#e3e8ee] bg-white px-3 shadow-sm md:px-6">
     <!-- Left: Back Button, Separator, Console Badge & Title (Figma: 1097:12211) -->
     <div class="flex items-center gap-4 shrink-0">
       <button
@@ -39,7 +39,7 @@ const emit = defineEmits<{
         <div class="flex size-8 shrink-0 items-center justify-center rounded-2xl bg-[rgba(95,147,236,0.1)] text-[#5f93ec]">
           <AppIcon name="tune-outline" class="size-4" />
         </div>
-        <h2 class="text-base font-bold tracking-tight text-[#111827] whitespace-nowrap shrink-0">
+        <h2 class="text-base font-bold tracking-tight text-[#111827] whitespace-nowrap shrink-0 max-md:hidden">
           SMARTVEN CONSOLE
         </h2>
       </div>

@@ -40,7 +40,7 @@ const thClass = 'px-4 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/80 bg-surface px-8 pt-7 pb-6 font-inter shadow-card">
+  <section class="rounded-2xl border border-line-faint/80 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-7 md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">

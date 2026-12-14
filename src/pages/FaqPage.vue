@@ -160,13 +160,13 @@ onMounted(loadData)
       </div>
 
       <!-- Error State -->
-      <div v-else-if="error" class="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl bg-surface p-8 shadow-card" role="alert">
+      <div v-else-if="error" class="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl bg-surface p-4 md:p-8 shadow-card" role="alert">
         <p class="text-sm font-medium text-danger-strong">{{ error }}</p>
         <AppButton variant="primary" @click="loadData">Coba Lagi</AppButton>
       </div>
 
       <!-- Empty State -->
-      <div v-else-if="filteredFaqs.length === 0" class="flex min-h-[300px] flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-8 text-center shadow-card">
+      <div v-else-if="filteredFaqs.length === 0" class="flex min-h-[300px] flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-4 md:p-8 text-center shadow-card">
         <template v-if="search.trim()">
           <p class="text-base font-bold text-ink-strong">FAQ tidak ditemukan</p>
           <p class="text-sm text-ink-muted">Tidak ada pertanyaan yang sesuai dengan pencarian Anda.</p>
