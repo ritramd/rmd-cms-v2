@@ -150,13 +150,15 @@ const FLASHSALE_STEPS: TourStep[] = [
  *   page-download Download button (log pages)   page-action   the page's main button
  *   page-content  the page's main table, list or form
  */
-const step = (target: string, title: string, description: string, placement?: TourStep['placement']): TourStep => ({
-  target,
-  title,
-  description,
-  placement,
-})
-const content = (title: string, description: string): TourStep => step('page-content', title, description, 'top')
+const step = (
+  target: string,
+  title: string,
+  description: string,
+  placement?: TourStep['placement'],
+  phoneDescription?: string,
+): TourStep => ({ target, title, description, placement, phoneDescription })
+const content = (title: string, description: string, phoneDescription?: string): TourStep =>
+  step('page-content', title, description, 'top', phoneDescription)
 const download = (description = 'Simpan data sesuai filter yang dipakai sebagai file Excel.'): TourStep =>
   step('page-download', 'Unduh Excel', description)
 
@@ -177,7 +179,8 @@ const machineDetailSteps = (filters: string, table: string): TourStep[] => [
 const LIVE_PREVIEW_STEPS: TourStep[] = [
   step('live-machine', 'Pilih mesin', 'Ganti mesin yang tampilannya ingin dilihat.'),
   step('live-preview-area', 'Pratinjau', 'Tampilan layar mesin dan model 3D-nya, sesuai pengaturan di editor.', 'right'),
-  step('live-editor', 'Editor', 'Atur tampilan fisik mesin, antarmuka layar, dan metode pembayaran. Hasilnya langsung terlihat di pratinjau, lalu Simpan Perubahan.', 'left'),
+  step('live-editor', 'Editor', 'Atur tampilan fisik mesin, antarmuka layar, dan metode pembayaran. Hasilnya langsung terlihat di pratinjau, lalu Simpan Perubahan.', 'left',
+    'Buka tab ini untuk mengatur tampilan fisik mesin, antarmuka layar, dan metode pembayaran. Lihat hasilnya di tab Pratinjau, lalu Simpan Perubahan.'),
 ]
 
 /** Page tours, keyed by route name (src/router/index.ts). */
@@ -340,7 +343,11 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
   'planogram-detail': [
     step('page-info', 'Info mesin', 'Suhu mesin, cek suhu terakhir, dan kapan mesin terakhir online.'),
     step('page-action', 'Tambah produk', 'Pasang produk ke slot mesin, lengkap dengan harga dan kapasitasnya.'),
-    content('Isi slot', 'Daftar slot mesin. Klik baris untuk melihat detail, mengubah, atau mengosongkan slot.'),
+    content(
+      'Isi slot',
+      'Daftar slot mesin. Klik baris untuk melihat detail, mengubah, atau mengosongkan slot.',
+      'Daftar slot mesin. Ketuk tombol titik tiga untuk melihat detail, mengubah, atau mengosongkan slot.',
+    ),
   ],
   'ui-material': [
     step('page-filters', 'Filter & tambah materi', 'Saring materi per tanggal tayang, tambah materi baru, atau buka editor UI.'),
@@ -366,7 +373,13 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
     content('Pilih mesin', 'Klik mesin untuk mengatur diskon produk yang hampir kedaluwarsa.'),
   ],
   'almost-expired-detail': [
-    step('page-action', 'Atur diskon', 'Centang beberapa produk lalu atur diskonnya sekaligus. Tanpa centang, semua produk ikut diatur.'),
+    step(
+      'page-action',
+      'Atur diskon',
+      'Centang beberapa produk lalu atur diskonnya sekaligus. Tanpa centang, semua produk ikut diatur.',
+      undefined,
+      'Ketuk Pilih untuk memilih beberapa produk, lalu atur diskonnya sekaligus.',
+    ),
     content('Produk hampir kedaluwarsa', 'Atur diskon per hari menjelang kedaluwarsa, dan aktifkan atau matikan per produk.'),
   ],
 
