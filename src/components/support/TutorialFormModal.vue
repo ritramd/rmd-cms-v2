@@ -4,6 +4,7 @@
 import { ref, watch } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import type { GuideItem, GuideType } from '@/types/support'
 
@@ -103,7 +104,7 @@ function onSubmit() {
   >
     <form class="flex flex-col gap-4 font-inter" @submit.prevent="onSubmit">
       <!-- Error notification -->
-      <div v-if="error" role="alert" class="rounded-lg bg-danger-soft p-3 text-xs font-medium text-danger-strong">
+      <div v-if="error" role="alert" class="max-md:hidden rounded-lg bg-danger-soft p-3 text-xs font-medium text-danger-strong">
         {{ error }}
       </div>
 
@@ -115,7 +116,7 @@ function onSubmit() {
           v-model="type"
           :disabled="busy || !!guide"
           chevron-class="right-3"
-          class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none focus:border-primary"
+          class="h-10 max-md:h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none focus:border-primary"
         >
           <option value="tutorial">Tutorial</option>
           <option value="troubleshoot">Troubleshoot</option>
@@ -144,7 +145,7 @@ function onSubmit() {
           v-model="status"
           :disabled="busy"
           chevron-class="right-3"
-          class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none focus:border-primary"
+          class="h-10 max-md:h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none focus:border-primary"
         >
           <option value="publish">Publish (Terlihat oleh pengguna)</option>
           <option value="draft">Draft (Hanya admin)</option>
@@ -170,7 +171,8 @@ function onSubmit() {
       </div>
 
       <!-- Action buttons -->
-      <div class="mt-4 flex items-center justify-end gap-3 border-t border-line-soft pt-4">
+      <div class="sheet-footer mt-4 flex items-center justify-end gap-3 border-t border-line-soft pt-4">
+        <SheetError :message="error" />
         <AppButton type="button" :disabled="busy" @click="$emit('close')">
           Batal
         </AppButton>

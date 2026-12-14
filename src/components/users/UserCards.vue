@@ -33,7 +33,7 @@ const displayName = (user: UserAndVending) => user.userName?.trim() || user.emai
 const actionUser = ref<UserAndVending | null>(null)
 const actions = computed<SheetAction[]>(() => [
   { key: 'edit', label: 'Ubah User', icon: 'line-pencil' },
-  ...(actionUser.value?.totalCount ? ([{ key: 'machines', label: 'Lihat Mesin', icon: 'storefront' }] satisfies SheetAction[]) : []),
+  ...(actionUser.value?.totalCount ? ([{ key: 'machines', label: 'Lihat Mesin', icon: 'devices' }] satisfies SheetAction[]) : []),
   { key: 'delete', label: 'Hapus User', icon: 'line-trash', danger: true },
 ])
 

@@ -3,11 +3,16 @@
 // Legacy parity: rmd-cms/pages/tutorial/index.vue, components/bantuan/tutorial.vue & troubleshoot.vue
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
+import GuideCards from '@/components/support/GuideCards.vue'
 import TutorialFormModal from '@/components/support/TutorialFormModal.vue'
 import TutorialTable from '@/components/support/TutorialTable.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import FilterTabs from '@/components/ui/FilterTabs.vue'
+import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
@@ -30,6 +35,7 @@ const CATEGORIES: { value: GuideCategoryFilter; label: string }[] = [
 
 const route = useRoute()
 const router = useRouter()
+const { isMobile } = useBreakpoint()
 
 // Session & permissions (v1 parity: role_id == 1 is Super Admin)
 const user = getSession()
@@ -89,20 +95,23 @@ async function loadData() {
   }
 }
 
-const filteredGuides = computed(() => {
-  let list = guides.value
-
-  if (typeFilter.value !== 'all') {
-    list = list.filter((g) => g.type === typeFilter.value)
-  }
-
-  if (search.value.trim()) {
-    const q = search.value.toLowerCase().trim()
-    list = list.filter((g) => g.title.toLowerCase().includes(q))
-  }
-
-  return list
+const foundGuides = computed(() => {
+  const q = search.value.toLowerCase().trim()
+  return q ? guides.value.filter((g) => g.title.toLowerCase().includes(q)) : guides.value
 })
+const filteredGuides = computed(() =>
+  typeFilter.value === 'all' ? foundGuides.value : foundGuides.value.filter((g) => g.type === typeFilter.value),
+)
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredGuides.value.length / perPage.value)))
+
+// Phones: the categories with how many guides match the search.
+const categoryTabs = computed(() =>
+  CATEGORIES.map(({ value, label }) => ({
+    id: value,
+    label,
+    count: value === 'all' ? foundGuides.value.length : foundGuides.value.filter((g) => g.type === value).length,
+  })),
+)
 
 const paginatedItems = computed(() => {
   const start = (page.value - 1) * perPage.value
@@ -227,7 +236,16 @@ onMounted(loadData)
     title="Tutorial & Troubleshoot"
     subtitle="Tata Cara Penggunaan Cloud Management System & Troubleshoot Vending Machine Smartven"
   >
-    <div data-tour="page-filters" class="flex flex-wrap items-center justify-between gap-4">
+    <div v-if="isMobile" data-tour="page-filters" class="flex flex-col gap-3">
+      <HeaderSearchField v-model="search" placeholder="Cari panduan apa" />
+      <FilterTabs
+        label="Kategori panduan"
+        :items="categoryTabs"
+        :model-value="typeFilter"
+        @update:model-value="typeFilter = $event as GuideCategoryFilter"
+      />
+    </div>
+    <div v-else data-tour="page-filters" class="flex flex-wrap items-center justify-between gap-4">
       <div class="relative w-full max-w-[480px]">
         <input
           v-model="search"
@@ -260,7 +278,26 @@ onMounted(loadData)
       </div>
     </div>
 
+    <template v-if="isMobile">
+      <GuideCards
+        data-tour="page-content"
+        v-model:page="page"
+        v-model:page-size="perPage"
+        :items="paginatedItems"
+        :total="filteredGuides.length"
+        :total-pages="totalPages"
+        :loading="loading"
+        :error="error"
+        :is-admin="isAdmin"
+        :filtered="!!search.trim() || typeFilter !== 'all'"
+        @edit="onOpenEditModal"
+        @delete="onConfirmDelete"
+        @retry="loadData"
+      />
+      <FloatingAddButton v-if="isAdmin" label="Tambah Dokumen" @click="onOpenAddModal" />
+    </template>
     <TutorialTable
+      v-else
       data-tour="page-content"
       v-model:page="page"
       v-model:per-page="perPage"
