@@ -17,6 +17,8 @@ import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { fetchAdvertisements } from '@/services/advertisements'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
+import { deleteMachineSticker, fetchMachineStickers, uploadMachineSticker } from '@/services/stickers'
+import { storageUrl } from '@/config/env'
 import {
   fetchKelolaVendingMachineByCode,
   fetchKelolaVendingMachines,
@@ -136,6 +138,15 @@ const SIDE_LABELS: Record<StickerSide, string> = {
   right: 'kanan',
 }
 
+const STICKER_SIDES: StickerSide[] = ['front', 'back', 'left', 'right']
+
+function revokeStickerObjectUrls(current: Record<StickerSide, StickerItem | null>) {
+  for (const side of STICKER_SIDES) {
+    const url = current[side]?.url
+    if (url?.startsWith('blob:')) URL.revokeObjectURL(url)
+  }
+}
+
 // Auto sync preview mode when sidebar tab switches
 watch(activeTab, (tab) => {
   if (tab === 'fisik') {
@@ -148,25 +159,53 @@ watch(activeTab, (tab) => {
 async function handleStickerUpload(side: StickerSide, file: File) {
   previewMode.value = '3d'
   await nextTick()
-  if (viewer3DRef.value) {
-    try {
-      await viewer3DRef.value.applySticker(side, file)
-      stickers.value = { ...viewer3DRef.value.stickers }
-      toastVariant.value = 'success'
-      toast.value = `Sticker sisi ${SIDE_LABELS[side]} berhasil diterapkan ke model 3D.`
-    } catch {
-      toastVariant.value = 'error'
-      toast.value = `Gagal memuat gambar sticker sisi ${SIDE_LABELS[side]}.`
-    }
+  if (!viewer3DRef.value) return
+  try {
+    await viewer3DRef.value.applySticker(side, file)
+  } catch {
+    toastVariant.value = 'error'
+    toast.value = `Gagal memuat gambar sticker sisi ${SIDE_LABELS[side]}.`
+    return
+  }
+  stickers.value = { ...viewer3DRef.value.stickers }
+  const code = selectedMachineCode.value
+  if (!code) {
+    toastVariant.value = 'success'
+    toast.value = `Sticker sisi ${SIDE_LABELS[side]} berhasil diterapkan ke model 3D.`
+    return
+  }
+  try {
+    await uploadMachineSticker(code, side, file)
+    toastVariant.value = 'success'
+    toast.value = `Sticker sisi ${SIDE_LABELS[side]} berhasil disimpan untuk mesin ${code}.`
+  } catch (err) {
+    toastVariant.value = 'error'
+    toast.value = `${errorMessage(err, 'Gagal menyimpan sticker.')} Pratinjau tetap tampil lokal.`
   }
 }
 
-function handleStickerRemove(side: StickerSide) {
-  if (viewer3DRef.value) {
-    viewer3DRef.value.removeSticker(side)
-    stickers.value = { ...viewer3DRef.value.stickers }
+async function handleStickerRemove(side: StickerSide) {
+  if (!viewer3DRef.value) return
+  viewer3DRef.value.removeSticker(side)
+  stickers.value = { ...viewer3DRef.value.stickers }
+  const code = selectedMachineCode.value
+  if (!code) {
     toastVariant.value = 'success'
     toast.value = `Sticker sisi ${SIDE_LABELS[side]} berhasil dihapus.`
+    return
+  }
+  try {
+    await deleteMachineSticker(code, side)
+    toastVariant.value = 'success'
+    toast.value = `Sticker sisi ${SIDE_LABELS[side]} berhasil dihapus dari mesin ${code}.`
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      toastVariant.value = 'success'
+      toast.value = `Sticker sisi ${SIDE_LABELS[side]} berhasil dihapus.`
+      return
+    }
+    toastVariant.value = 'error'
+    toast.value = `${errorMessage(err, 'Gagal menghapus sticker tersimpan.')} Pratinjau lokal tetap dihapus.`
   }
 }
 
@@ -265,6 +304,8 @@ async function loadMachineConfig(code: string) {
   machineDetail.value = null
   configError.value = null
   materialsError.value = null
+  revokeStickerObjectUrls(stickers.value)
+  stickers.value = { front: null, back: null, left: null, right: null }
 
   const nextUi: UiEditorConfig = { ...DEFAULT_UI_CONFIG }
   const nextPhysical: PhysicalConfig = {
@@ -274,11 +315,12 @@ async function loadMachineConfig(code: string) {
   const nextPayment: PaymentConfig = { ...DEFAULT_PAYMENT_CONFIG }
 
   try {
-    const [vmConfRes, detailRes, machConfRes, adsRes] = await Promise.allSettled([
+    const [vmConfRes, detailRes, machConfRes, adsRes, stickersRes] = await Promise.allSettled([
       fetchVmConfig(code),
       fetchKelolaVendingMachineByCode(code),
       fetchMachineConfig(code),
       fetchAdvertisements({ vmcode: code }),
+      fetchMachineStickers(code),
     ])
     if (id !== configRequestId) return
 
@@ -326,6 +368,28 @@ async function loadMachineConfig(code: string) {
     } else {
       machineAds.value = []
       materialsError.value = errorMessage(adsRes.reason, 'Gagal memuat materi UI mesin ini.')
+    }
+
+    // Saved 3D wraps are independent of the config draft: a sticker failure
+    // never blocks the config, and the viewer watcher applies them on arrival.
+    if (stickersRes.status === 'fulfilled') {
+      const bySide = new Map(stickersRes.value.map((s) => [s.side, s.file]))
+      const next: Record<StickerSide, StickerItem | null> = {
+        front: null,
+        back: null,
+        left: null,
+        right: null,
+      }
+      for (const side of STICKER_SIDES) {
+        const path = bySide.get(side)
+        if (!path) continue
+        const url = storageUrl(path)
+        if (!url) continue
+        const filename = path.split('/').pop() ?? `${side}_sticker.png`
+        const ext = filename.split('.').pop()?.toUpperCase() ?? 'IMG'
+        next[side] = { side, url, name: filename, sizeFormatted: `${ext} • Tersimpan` }
+      }
+      stickers.value = next
     }
 
     uiConfig.value = { ...nextUi }

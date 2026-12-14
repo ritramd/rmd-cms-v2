@@ -127,6 +127,35 @@ watch(
   },
 )
 
+function stickerIdentity(item: StickerItem | null | undefined): string | null {
+  if (!item) return null
+  return item.file ? `file:${item.name}:${item.sizeFormatted}` : `url:${item.url}`
+}
+
+// Reconciles externally provided stickers (e.g. persisted per-machine wraps loaded
+// after mount, or cleared on machine switch) with the live Three.js materials.
+watch(
+  () => props.initialStickers,
+  async (next) => {
+    if (!next) return
+    const sides: StickerSide[] = ['front', 'back', 'left', 'right']
+    for (const side of sides) {
+      const want = next[side] ?? null
+      if (stickerIdentity(want) === stickerIdentity(stickers.value[side])) continue
+      if (!want) {
+        if (stickers.value[side]) removeSticker(side)
+        continue
+      }
+      try {
+        await applySticker(side, want.file ?? want.url, want.name)
+      } catch {
+        // Keep the previous preview; the page surfaces load errors.
+      }
+    }
+  },
+  { deep: true },
+)
+
 // Expose composable methods so parent component (or sidebar) can trigger sticker uploads and snapshot
 defineExpose({
   applySticker: (side: StickerSide, file: File | string, name?: string) =>
