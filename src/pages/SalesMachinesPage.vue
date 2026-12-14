@@ -96,7 +96,9 @@ function stopSelecting() {
 
 // On wider screens nothing would show that machines were picked on the narrow one.
 watch(isMobile, (mobile) => {
-  if (!mobile && selecting.value) stopSelecting()
+  if (mobile) return
+  if (selecting.value) stopSelecting()
+  dateSheetOpen.value = false
 })
 
 const isConfirmOpen = ref(false)

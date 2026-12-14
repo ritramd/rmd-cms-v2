@@ -2,7 +2,7 @@
 // Figma: Penjualan → Vending Sales detail (1097:33354). Logic from rmd-cms v1 pages/vending-sales/[machine].vue.
 // The item filter searches by product, SKU or slot (SalesItemFilter); the header's machine search is gone,
 // it didn't belong on one machine's page.
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import calendarIcon from '@/assets/sales/calendar.svg'
 import downloadIcon from '@/assets/sales/download.svg'
@@ -132,6 +132,8 @@ function resetFilters() {
 // Phones: the dates and the order are in sheets.
 const { isMobile } = useBreakpoint()
 const openSheet = ref<'dates' | 'sort' | null>(null)
+// Left open on a narrow screen, a sheet would pop up again on the way back.
+watch(isMobile, (mobile) => !mobile && (openSheet.value = null))
 const periodText = computed(() => openDateRange(startDate.value, endDate.value))
 
 function applyDates(start: string, end: string) {

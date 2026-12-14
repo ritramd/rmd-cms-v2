@@ -4,11 +4,14 @@ export const LOW_STOCK_PERCENT = 40
 /** Below this level (%) a stock bar is orange instead of green. */
 export const MID_STOCK_PERCENT = 70
 
-/** Percent of a 0–1 stock ratio (MySQL decimal, may arrive as a string); null when the machine has no capacity set. */
+/**
+ * Percent of a 0–1 stock ratio (MySQL decimal, may arrive as a string), kept within 0–100 for overfilled or
+ * miscounted machines; null when the machine has no capacity set.
+ */
 export function stockPercent(isi: number | string | null): number | null {
   if (isi === null || isi === '') return null
   const ratio = Number(isi)
-  return Number.isNaN(ratio) ? null : Math.round(ratio * 100)
+  return Number.isNaN(ratio) ? null : Math.round(Math.min(Math.max(ratio, 0), 1) * 100)
 }
 
 /** Tabs of Stok Vending on phones: every machine, or one color band. */

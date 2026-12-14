@@ -109,6 +109,7 @@ const CARD_STEP = 20
 const cardLimit = ref(props.pageSize)
 const cards = computed(() => sorted.value.slice(0, cardLimit.value))
 const actionMachine = ref<VendingMachine | null>(null)
+watch(isMobile, (mobile) => !mobile && (actionMachine.value = null))
 
 function showMoreCards() {
   cardLimit.value = cardLimit.value < CARD_STEP ? CARD_STEP : cardLimit.value + CARD_STEP

@@ -75,16 +75,19 @@ const SALES_MACHINE_STEPS: TourStep[] = [
     target: 'sales-machine-search',
     title: 'Cari mesin',
     description: 'Ketik nama atau kode mesin untuk menyaring tabel.',
+    phoneDescription: 'Ketik nama atau kode mesin untuk menyaring daftarnya.',
   },
   {
     target: 'sales-period',
     title: 'Periode',
     description: 'Pilih tanggal awal dan akhir. Penjualan di tabel dan file unduhan mengikuti periode ini.',
+    phoneDescription: 'Pilih tanggal awal dan akhir. Penjualan di daftar dan file unduhan mengikuti periode ini.',
   },
   {
     target: 'sales-download',
     title: 'Unduh laporan',
     description: 'Centang beberapa mesin di tabel untuk mengunduh laporannya sekaligus, atau unduh semuanya.',
+    phoneDescription: 'Ketuk Pilih untuk memilih beberapa mesin, lalu unduh laporannya sekaligus.',
   },
   {
     target: 'sales-table',
@@ -189,6 +192,7 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
       target: 'dashboard-status',
       title: 'Status mesin',
       description: 'Jumlah mesin online dan offline. Klik salah satu status untuk menyaring tabel di bawah.',
+      phoneDescription: 'Jumlah mesin online dan offline. Ketuk salah satu status untuk menyaring daftar mesin.',
     },
     {
       target: 'dashboard-attention',
@@ -260,6 +264,7 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
       target: 'stock-download',
       title: 'Unduh laporan stok',
       description: 'Centang beberapa mesin di tabel untuk mengunduh laporan stoknya sekaligus.',
+      phoneDescription: 'Ketuk Pilih untuk memilih beberapa mesin, lalu unduh laporan stoknya sekaligus.',
     },
     {
       target: 'stock-table',

@@ -277,7 +277,7 @@ function exportMachines() {
       @download="exportMachines"
     >
       <template #subtitle>
-        {{ list.loading.value ? 'Memuat data mesin…' : machines.length ? `Memantau performa ${machines.length} mesin aktif hari ini` : 'Belum ada mesin yang terdaftar di akun kamu' }}
+        {{ list.loading.value ? 'Memuat data mesin…' : list.error.value && !list.data.value ? 'Data mesin gagal dimuat' : machines.length ? `Memantau performa ${machines.length} mesin aktif hari ini` : 'Belum ada mesin yang terdaftar di akun kamu' }}
       </template>
     </MachineTable>
 

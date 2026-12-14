@@ -2,7 +2,7 @@
 // Modal shell from the product form design (1097:23067): white panel, 24px bold title, close (X).
 // Below md it's a bottom sheet (mobile 1097:57955): full width, grab bar, at most 90% of the screen.
 // Native <dialog>: focus stays inside, Escape and backdrop clicks close it (unless `busy`).
-import { nextTick, onMounted, ref, useId, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import closeIcon from '@/assets/form/close.svg'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 
@@ -65,6 +65,8 @@ async function sync(open: boolean) {
 }
 
 watch(() => props.open, sync)
+// Mounted only while open (v-if): closing gives the focus back, just removing it doesn't.
+onBeforeUnmount(() => dialog.value?.open && dialog.value.close())
 onMounted(() => {
   // Capture-phase listener to catch bubbling cancel events from file inputs before they can close the dialog
   dialog.value?.addEventListener(
@@ -114,7 +116,7 @@ onMounted(() => {
           </button>
         </div>
         <div
-          class="flex-1 overflow-y-auto max-md:overscroll-contain px-4 py-5 md:px-6 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+          class="flex-1 overflow-y-auto max-md:overscroll-contain [--modal-pb:1.25rem] px-4 pt-5 pb-(--modal-pb) md:px-6 max-md:[--modal-pb:max(1.25rem,env(safe-area-inset-bottom))]"
         >
           <slot />
         </div>

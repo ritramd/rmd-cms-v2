@@ -23,6 +23,12 @@ const canGrow = computed(() => page.value === 1 && props.count < props.total && 
 function grow() {
   if (nextSize.value) pageSize.value = nextSize.value
 }
+
+/** The pager is at the end of the list; the next page starts at its top. */
+function goTo(target: number) {
+  page.value = target
+  window.scrollTo({ top: 0 })
+}
 </script>
 
 <template>
@@ -36,6 +42,6 @@ function grow() {
     {{ loading ? 'Memuat…' : 'Muat lebih banyak' }}
   </button>
   <div v-else-if="totalPages > 1" class="flex justify-center">
-    <EntriesPagination v-model:page="page" :total-pages="totalPages" />
+    <EntriesPagination :page="page" :total-pages="totalPages" @update:page="goTo" />
   </div>
 </template>

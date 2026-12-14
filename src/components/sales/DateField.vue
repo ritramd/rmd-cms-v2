@@ -2,6 +2,7 @@
 // Figma: Start Date / End Date fields on Penjualan (1097:20254, 1097:20265).
 import { useId } from 'vue'
 import calendarIcon from '@/assets/sales/calendar.svg'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 
 defineProps<{
   label: string
@@ -12,6 +13,7 @@ defineProps<{
 /** YYYY-MM-DD, or '' when empty. */
 const value = defineModel<string>({ default: '' })
 const id = useId()
+const { isMobile } = useBreakpoint()
 
 // The native picker indicator is hidden (the design puts the calendar on the left), so the whole field opens it.
 function openPicker(event: MouseEvent) {
@@ -40,7 +42,7 @@ function openPicker(event: MouseEvent) {
         v-if="!value"
         class="pointer-events-none absolute top-1/2 left-10 -translate-y-1/2 text-sm text-ink-placeholder peer-focus:hidden"
       >
-        Select date
+        {{ isMobile ? 'Pilih tanggal' : 'Select date' }}
       </span>
     </div>
   </div>

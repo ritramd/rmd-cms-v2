@@ -6,6 +6,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import OnboardingTooltip from '@/components/ui/OnboardingTooltip.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { findTourTarget, useTour } from '@/composables/useTour'
 import type { TourPlacement, TourStep } from '@/types/tour'
 
@@ -20,6 +21,7 @@ const POINTER = 30
 
 const route = useRoute()
 const tour = useTour()
+const { isMobile } = useBreakpoint()
 
 const dialogRef = ref<HTMLDialogElement | null>(null)
 const tooltipRef = ref<HTMLElement | null>(null)
@@ -249,7 +251,7 @@ onBeforeUnmount(() => {
         <OnboardingTooltip
           :key="`${tour.active.value?.key}-${shownIndex}`"
           :title="step.title"
-          :description="step.description"
+          :description="(isMobile && step.phoneDescription) || step.description"
           :button-text="isLast ? 'Selesai' : 'Lanjut'"
           :back-text="shownIndex > 0 ? 'Kembali' : undefined"
           :step-label="total > 1 ? `${shownIndex + 1} dari ${total}` : undefined"

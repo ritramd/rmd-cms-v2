@@ -35,7 +35,7 @@ const userName = getSession()?.name ?? 'Admin'
 </script>
 
 <template>
-  <div class="flex min-h-screen bg-canvas">
+  <div class="flex min-h-screen bg-canvas pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
     <!-- One of the two, never both: each keeps its own copy of the open groups and saves it when it closes. -->
     <template v-if="!bare">
       <AppSidebar v-if="isDesktop" class="sticky top-0 h-screen shrink-0" />

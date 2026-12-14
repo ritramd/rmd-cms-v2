@@ -123,16 +123,22 @@ function flushScrollState() {
   flush()
 }
 
-onMounted(() => {
+/** Back to where the menu was, or to the open page. Only works once the menu is on screen. */
+function restoreScroll() {
   const el = navRef.value
-  if (el) {
-    if (savedScrollTop.value !== null) {
-      el.scrollTop = savedScrollTop.value
-    } else {
-      const activeEl = el.querySelector<HTMLElement>('[aria-current="page"]')
-      activeEl?.scrollIntoView({ block: 'nearest' })
-    }
+  if (!el) return
+  if (savedScrollTop.value !== null) {
+    el.scrollTop = savedScrollTop.value
+  } else {
+    const activeEl = el.querySelector<HTMLElement>('[aria-current="page"]')
+    activeEl?.scrollIntoView({ block: 'nearest' })
   }
+}
+defineExpose({ restoreScroll })
+
+onMounted(() => {
+  // The drawer is still closed at this point and calls it after opening.
+  if (!props.embedded) restoreScroll()
   if (props.persist && typeof window !== 'undefined') {
     window.addEventListener('pagehide', flushScrollState)
   }
