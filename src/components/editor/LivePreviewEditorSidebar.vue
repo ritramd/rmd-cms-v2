@@ -101,7 +101,7 @@ function isVideoFile(url: string, type?: string): boolean {
 
 <template>
   <div
-    class="flex h-full w-[440px] max-w-[440px] shrink-0 flex-col bg-surface shadow-card overflow-hidden z-20 max-md:h-auto max-md:min-h-0 max-md:w-full max-md:max-w-none max-md:flex-1"
+    class="flex h-full w-[440px] max-w-[440px] shrink-0 flex-col bg-surface shadow-card overflow-hidden z-20 max-md:h-auto max-md:min-h-0 max-md:w-full max-md:max-w-none max-md:flex-1 max-md:border-0"
     :class="fullscreen ? 'border-r border-line-soft' : 'border-l border-line-soft'"
   >
     <!-- Header: Status & Version (Figma: Header Text 1097:21545 / 1097:12232) -->
@@ -136,7 +136,8 @@ function isVideoFile(url: string, type?: string): boolean {
         </p>
       </div>
     </div>
-    <div v-else class="flex items-center justify-between border-b border-line-soft px-4 py-3 md:px-8 md:py-5">
+    <!-- Not on phones: the draft banner below says the same. -->
+    <div v-else class="flex items-center justify-between border-b border-line-soft px-8 py-5 max-md:hidden">
       <div class="flex items-center gap-3">
         <span class="inline-flex items-center rounded-lg bg-[#dcfce7] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#15803d]">
           Online
@@ -159,10 +160,10 @@ function isVideoFile(url: string, type?: string): boolean {
     </div>
 
     <!-- Navigation Tabs (Figma: Tabs 1097:21675) -->
-    <div class="flex border-b border-line-soft px-4 md:px-8">
+    <div class="flex shrink-0 border-b border-line-soft px-4 max-md:overflow-x-auto max-md:px-2 md:px-8">
       <button
         type="button"
-        class="flex items-center gap-2 border-b-2 py-3.5 px-3 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+        class="flex items-center gap-2 border-b-2 py-3.5 px-3 text-xs font-bold uppercase tracking-wider transition cursor-pointer max-md:flex-1 max-md:justify-center max-md:gap-1.5 max-md:px-2 max-md:tracking-normal"
         :class="
           activeTab === 'fisik'
             ? 'border-primary text-primary'
@@ -177,7 +178,7 @@ function isVideoFile(url: string, type?: string): boolean {
 
       <button
         type="button"
-        class="flex items-center gap-2 border-b-2 py-3.5 px-3 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+        class="flex items-center gap-2 border-b-2 py-3.5 px-3 text-xs font-bold uppercase tracking-wider transition cursor-pointer max-md:flex-1 max-md:justify-center max-md:gap-1.5 max-md:px-2 max-md:tracking-normal"
         :class="
           activeTab === 'antarmuka'
             ? 'border-primary text-primary'
@@ -192,7 +193,7 @@ function isVideoFile(url: string, type?: string): boolean {
 
       <button
         type="button"
-        class="flex items-center gap-2 border-b-2 py-3.5 px-3 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+        class="flex items-center gap-2 border-b-2 py-3.5 px-3 text-xs font-bold uppercase tracking-wider transition cursor-pointer max-md:flex-1 max-md:justify-center max-md:gap-1.5 max-md:px-2 max-md:tracking-normal"
         :class="
           activeTab === 'pembayaran'
             ? 'border-primary text-primary'
@@ -209,7 +210,7 @@ function isVideoFile(url: string, type?: string): boolean {
     <!-- Draft Mode Banner -->
     <div
       v-if="hasUnsavedChanges"
-      class="flex items-center justify-between gap-2 border-b border-amber-200 bg-amber-50/90 px-8 py-2.5 text-xs text-amber-900"
+      class="flex items-center justify-between gap-2 border-b border-amber-200 bg-amber-50/90 px-4 py-2.5 md:px-8 text-xs text-amber-900"
     >
       <div class="flex items-center gap-2 min-w-0">
         <span class="size-2 shrink-0 rounded-full bg-amber-500" />
@@ -217,7 +218,7 @@ function isVideoFile(url: string, type?: string): boolean {
       </div>
       <button
         type="button"
-        class="shrink-0 font-bold text-amber-900 underline hover:text-amber-700 cursor-pointer"
+        class="touch-target shrink-0 font-bold text-amber-900 underline hover:text-amber-700 cursor-pointer"
         @click="emit('discard')"
       >
         Batalkan
@@ -225,7 +226,7 @@ function isVideoFile(url: string, type?: string): boolean {
     </div>
     <div
       v-else-if="loadingConfig"
-      class="flex items-center gap-2 border-b border-line-soft bg-surface-muted/60 px-8 py-2 text-[11px] text-ink-subtle"
+      class="flex items-center gap-2 border-b border-line-soft bg-surface-muted/60 px-4 py-2 md:px-8 text-[11px] text-ink-subtle"
     >
       <span class="size-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       <span>Memuat konfigurasi mesin...</span>
@@ -235,6 +236,9 @@ function isVideoFile(url: string, type?: string): boolean {
     <div class="flex-1 overflow-y-auto p-4 space-y-6 md:p-8">
       <!-- ================= TAB 1: ANTARMUKA ================= -->
       <template v-if="activeTab === 'antarmuka'">
+        <p class="rounded-xl border border-orange-200 bg-warning-soft px-4 py-3 text-xs leading-relaxed text-warning-strong md:hidden">
+          Mengatur tema dan warna lebih mudah di komputer, karena pratinjaunya tampil berdampingan.
+        </p>
         <!-- SECTION 1: TAMPILAN & ALUR BELANJA (Aligned with Konfigurasi Mesin & Backend PUT /config) -->
         <div class="space-y-4">
           <h3 class="text-xs font-bold uppercase tracking-wider text-ink-subtle">
@@ -345,7 +349,7 @@ function isVideoFile(url: string, type?: string): boolean {
             </h3>
             <RouterLink
               to="/ui-material"
-              class="text-xs font-bold text-primary hover:underline shrink-0"
+              class="touch-target text-xs font-bold text-primary hover:underline shrink-0"
             >
               Kelola Material UI ↗
             </RouterLink>
@@ -364,7 +368,7 @@ function isVideoFile(url: string, type?: string): boolean {
             </p>
             <RouterLink
               to="/ui-material"
-              class="inline-flex items-center gap-1.5 rounded-xl bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary hover:text-white"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-primary-soft px-3 py-1.5 max-md:min-h-11 text-xs font-bold text-primary transition hover:bg-primary hover:text-white"
             >
               <span>Atur di Material UI</span>
             </RouterLink>
@@ -493,7 +497,7 @@ function isVideoFile(url: string, type?: string): boolean {
           <div class="pt-2">
             <button
               type="button"
-              class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 px-4 text-xs font-bold text-white shadow-xs transition hover:bg-primary-hover active:scale-[0.98] cursor-pointer"
+              class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 px-4 text-xs font-bold text-white max-md:min-h-11 shadow-xs transition hover:bg-primary-hover active:scale-[0.98] cursor-pointer"
               @click="emit('downloadPreview')"
             >
               <AppIcon name="download" class="size-4" />
@@ -505,7 +509,8 @@ function isVideoFile(url: string, type?: string): boolean {
           <div class="rounded-xl border border-line-soft bg-surface-muted/40 p-3 pt-2">
             <button
               type="button"
-              class="flex w-full items-center justify-between text-xs font-bold uppercase tracking-wider text-ink-subtle cursor-pointer"
+              class="flex w-full items-center justify-between text-xs font-bold uppercase tracking-wider text-ink-subtle cursor-pointer max-md:-my-1 max-md:min-h-11"
+              :aria-expanded="showHardwareSettings"
               @click="showHardwareSettings = !showHardwareSettings"
             >
               <span>Pengaturan Sensor & Suhu</span>
@@ -548,7 +553,10 @@ function isVideoFile(url: string, type?: string): boolean {
                 </div>
                 <button
                   type="button"
-                  class="relative h-5 w-9 rounded-full transition-colors duration-200 cursor-pointer"
+                  role="switch"
+                  :aria-checked="physicalConfig.ledLightEnabled"
+                  aria-label="Lampu LED Kiosk"
+                  class="touch-target relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 cursor-pointer"
                   :class="physicalConfig.ledLightEnabled ? 'bg-primary' : 'bg-surface-muted border border-line'"
                   @click="
                     emit('update:physicalConfig', {
@@ -572,7 +580,10 @@ function isVideoFile(url: string, type?: string): boolean {
                 </div>
                 <button
                   type="button"
-                  class="relative h-5 w-9 rounded-full transition-colors duration-200 cursor-pointer"
+                  role="switch"
+                  :aria-checked="physicalConfig.dropSensorEnabled"
+                  aria-label="Sensor Deteksi Jatuh"
+                  class="touch-target relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 cursor-pointer"
                   :class="physicalConfig.dropSensorEnabled ? 'bg-primary' : 'bg-surface-muted border border-line'"
                   @click="
                     emit('update:physicalConfig', {
@@ -609,7 +620,10 @@ function isVideoFile(url: string, type?: string): boolean {
             </div>
             <button
               type="button"
-              class="relative h-6 w-11 rounded-full transition-colors duration-200 cursor-pointer"
+              role="switch"
+              :aria-checked="paymentConfig.qris"
+              aria-label="QRIS Dinamis"
+              class="touch-target relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 cursor-pointer"
               :class="paymentConfig.qris ? 'bg-primary' : 'bg-surface-muted border border-line'"
               @click="
                 emit('update:paymentConfig', {
@@ -635,7 +649,10 @@ function isVideoFile(url: string, type?: string): boolean {
             </div>
             <button
               type="button"
-              class="relative h-6 w-11 rounded-full transition-colors duration-200 cursor-pointer"
+              role="switch"
+              :aria-checked="paymentConfig.cash"
+              aria-label="Akseptor Uang Kertas"
+              class="touch-target relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 cursor-pointer"
               :class="paymentConfig.cash ? 'bg-primary' : 'bg-surface-muted border border-line'"
               @click="
                 emit('update:paymentConfig', {
@@ -661,7 +678,10 @@ function isVideoFile(url: string, type?: string): boolean {
             </div>
             <button
               type="button"
-              class="relative h-6 w-11 rounded-full transition-colors duration-200 cursor-pointer"
+              role="switch"
+              :aria-checked="paymentConfig.card"
+              aria-label="Kartu Elektronik"
+              class="touch-target relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 cursor-pointer"
               :class="paymentConfig.card ? 'bg-primary' : 'bg-surface-muted border border-line'"
               @click="
                 emit('update:paymentConfig', {
@@ -685,7 +705,7 @@ function isVideoFile(url: string, type?: string): boolean {
             <div class="relative w-full">
               <select
                 :value="paymentConfig.timeoutSeconds"
-                class="w-full appearance-none rounded-lg border border-line bg-[#f7f9fc] py-2 pr-9 pl-3 text-xs font-medium text-ink outline-none transition focus:border-primary"
+                class="w-full appearance-none rounded-lg border border-line bg-[#f7f9fc] py-2 pr-9 pl-3 text-xs max-md:min-h-11 font-medium text-ink outline-none transition focus:border-primary"
                 @change="
                   emit('update:paymentConfig', {
                     ...paymentConfig,
@@ -708,10 +728,10 @@ function isVideoFile(url: string, type?: string): boolean {
     </div>
 
     <!-- Sticky Bottom Action Bar (Figma: Bottom Action 1097:21672) -->
-    <div class="border-t border-line-soft bg-[#f7f9fc] p-6 shrink-0 flex items-center gap-3">
+    <div class="border-t border-line-soft bg-[#f7f9fc] p-6 shrink-0 flex items-center gap-3 max-md:px-4 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <button
         type="button"
-        class="flex items-center justify-center gap-2 rounded-2xl border border-line-strong bg-surface py-3 px-4 text-sm font-bold text-[#334155] shadow-sm transition hover:bg-surface-hover active:scale-[0.98] cursor-pointer"
+        class="flex items-center justify-center gap-2 rounded-2xl border border-line-strong bg-surface py-3 px-4 text-sm font-bold max-md:px-2 text-[#334155] shadow-sm transition hover:bg-surface-hover active:scale-[0.98] cursor-pointer"
         :class="fullscreen ? 'w-full' : 'flex-1'"
         @click="hasUnsavedChanges ? emit('discard') : emit('reset')"
       >
@@ -722,7 +742,7 @@ function isVideoFile(url: string, type?: string): boolean {
       <button
         v-if="!fullscreen"
         type="button"
-        class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-primary py-3 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-primary-hover active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-primary py-3 px-4 text-sm font-bold max-md:px-2 text-white shadow-sm transition hover:bg-primary-hover active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         :disabled="saving || !hasUnsavedChanges"
         :title="hasUnsavedChanges ? 'Simpan & terapkan perubahan draft' : 'Tidak ada perubahan draft untuk disimpan'"
         @click="emit('save')"

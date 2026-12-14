@@ -110,6 +110,23 @@
   }
 }
 
+/* Phones: small controls (switches, text links) that also catch taps around them, up to 44px. */
+@media (width < 48rem) {
+  .touch-target {
+    position: relative;
+  }
+
+  .touch-target::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+}
+
 /* Buttons at the end of a form in AppModal: on phones they stay in view at the bottom of the sheet, side by side. */
 @media (width < 48rem) {
   .sheet-footer {

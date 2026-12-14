@@ -179,14 +179,14 @@ defineExpose({
     />
 
     <!-- Bottom-Left 3D Dimension Badge (positioned cleanly above Live Preview pill) -->
-    <div class="pointer-events-none absolute bottom-20 left-8 z-10 flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3.5 py-1.5 shadow-xs backdrop-blur-xs">
+    <div class="pointer-events-none absolute bottom-20 left-8 z-10 flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3.5 py-1.5 shadow-xs backdrop-blur-xs max-md:top-[124px] max-md:bottom-auto max-md:left-1/2 max-md:-translate-x-1/2 max-md:whitespace-nowrap">
       <span class="size-2 rounded-full bg-emerald-500 animate-pulse" />
       <span class="text-xs font-semibold text-ink-heading">{{ activeModelMeta.shortName }}</span>
       <span class="text-[11px] text-ink-subtle">{{ activeModelMeta.dimensionsLabel }}</span>
     </div>
 
     <!-- Bottom-Left Floating Live Preview Label (Figma 1097:21128) -->
-    <div class="pointer-events-none absolute bottom-8 left-8 z-10 flex items-center gap-2.5 rounded-full border border-white/60 bg-white/85 px-4 py-2 shadow-xs backdrop-blur-sm">
+    <div class="pointer-events-none absolute bottom-8 left-8 z-10 flex items-center gap-2.5 rounded-full border border-white/60 bg-white/85 px-4 py-2 shadow-xs backdrop-blur-sm max-md:hidden">
       <span class="relative flex size-2.5">
         <span class="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75" />
         <span class="relative inline-flex size-2.5 rounded-full bg-primary" />
@@ -198,7 +198,7 @@ defineExpose({
     </div>
 
     <!-- Center-Bottom Floating 3D Navigation & Kiosk Screen Controls (Figma 1097:21135 & 1097:21140) -->
-    <div class="pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-2">
+    <div class="pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-2 max-md:bottom-[max(1rem,env(safe-area-inset-bottom))]">
       <!-- Kiosk Live Screen Controls -->
       <div
         v-if="screenFrameMetrics.supported"
@@ -208,7 +208,7 @@ defineExpose({
         <div class="flex items-center rounded-full bg-slate-100 p-0.5">
           <button
             type="button"
-            class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer"
+            class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer max-md:min-h-11 max-md:min-w-11"
             :class="screenView === 'home' ? 'bg-white text-ink-strong shadow-xs' : 'text-ink-subtle hover:text-ink-heading'"
             @click="screenView = 'home'"
           >
@@ -216,7 +216,7 @@ defineExpose({
           </button>
           <button
             type="button"
-            class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer"
+            class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer max-md:min-h-11 max-md:min-w-11"
             :class="screenView === 'idle' ? 'bg-white text-ink-strong shadow-xs' : 'text-ink-subtle hover:text-ink-heading'"
             @click="screenView = 'idle'"
           >
@@ -229,7 +229,7 @@ defineExpose({
         <!-- Focus & Enable Direct Touch Interaction on 3D Kiosk Screen -->
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer whitespace-nowrap"
+          class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer whitespace-nowrap max-md:min-h-11"
           :class="
             isScreenInteractive
               ? 'bg-primary text-white shadow-xs'
@@ -245,7 +245,7 @@ defineExpose({
         <!-- Reload Kiosk UI -->
         <button
           type="button"
-          class="inline-flex size-7 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
+          class="inline-flex size-7 max-md:size-11 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
           title="Muat Ulang Layar Kiosk"
           @click="reloadScreen"
         >
@@ -258,7 +258,7 @@ defineExpose({
         <!-- Step Rotate Left 45° -->
         <button
           type="button"
-          class="inline-flex size-9 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
+          class="inline-flex size-9 max-md:size-11 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
           title="Putar Kiri 45°"
           @click="rotateByStep(Math.PI / 4)"
         >
@@ -268,7 +268,7 @@ defineExpose({
         <!-- Auto Rotate / Turntable 360° Toggle -->
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition cursor-pointer max-md:min-h-11"
           :class="
             isAutoRotating
               ? 'bg-primary text-white shadow-xs'
@@ -284,7 +284,7 @@ defineExpose({
         <!-- Step Rotate Right 45° -->
         <button
           type="button"
-          class="inline-flex size-9 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
+          class="inline-flex size-9 max-md:size-11 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
           title="Putar Kanan 45°"
           @click="rotateByStep(-Math.PI / 4)"
         >
@@ -296,7 +296,7 @@ defineExpose({
         <!-- Reset Camera Angle -->
         <button
           type="button"
-          class="inline-flex size-9 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
+          class="inline-flex size-9 max-md:size-11 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
           title="Reset Sudut Pandang"
           @click="resetCamera"
         >
@@ -306,11 +306,11 @@ defineExpose({
     </div>
 
     <!-- Bottom-Right Floating Zoom Controls (Figma 1097:21123) -->
-    <div class="absolute bottom-8 right-8 z-10 flex flex-col gap-2">
+    <div class="absolute bottom-8 right-8 z-10 flex flex-col gap-2 max-md:right-4 max-md:bottom-36">
       <!-- Zoom In Button -->
       <button
         type="button"
-        class="flex size-10 items-center justify-center rounded-full border border-slate-100 bg-white shadow-md text-ink-heading hover:bg-slate-50 transition cursor-pointer"
+        class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-slate-100 bg-white shadow-md text-ink-heading hover:bg-slate-50 transition cursor-pointer"
         title="Perbesar"
         @click="zoom(-0.4)"
       >
@@ -320,7 +320,7 @@ defineExpose({
       <!-- Zoom Out Button -->
       <button
         type="button"
-        class="flex size-10 items-center justify-center rounded-full border border-slate-100 bg-white shadow-md text-ink-heading hover:bg-slate-50 transition cursor-pointer"
+        class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-slate-100 bg-white shadow-md text-ink-heading hover:bg-slate-50 transition cursor-pointer"
         title="Perkecil"
         @click="zoom(0.4)"
       >
@@ -330,7 +330,7 @@ defineExpose({
       <!-- Center Reset View Button -->
       <button
         type="button"
-        class="flex size-10 items-center justify-center rounded-full border border-slate-100 bg-white shadow-md text-ink-heading hover:bg-slate-50 transition cursor-pointer"
+        class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-slate-100 bg-white shadow-md text-ink-heading hover:bg-slate-50 transition cursor-pointer"
         title="Sudut Depan / Default"
         @click="resetCamera"
       >
