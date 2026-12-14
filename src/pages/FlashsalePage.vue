@@ -52,9 +52,19 @@ const isEmpty = computed(() => !loading.value && !error.value && !campaigns.valu
 const selectedIds = ref<number[]>([])
 const statusBusyIds = ref<number[]>([])
 
-// Phones: campaigns are picked after tapping "Pilih". Picks that are no longer in view are dropped.
+// Phones: campaigns are picked after tapping "Pilih". Picks that are no longer in view are dropped, and only
+// those still on screen can be deleted: a list that is being replaced stays tappable until the new one is in.
 const { isMobile } = useBreakpoint()
 const selecting = ref(false)
+const pickedIds = computed(() =>
+  error.value ? [] : campaigns.value.map((campaign) => campaign.id).filter((id) => selectedIds.value.includes(id)),
+)
+
+/** Starts empty: a pick made in the table on a wide screen isn't visible as such here. */
+function startSelecting() {
+  selectedIds.value = []
+  selecting.value = true
+}
 
 function stopSelecting() {
   selecting.value = false
@@ -237,7 +247,7 @@ useTourActions({
           <button
             type="button"
             class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
-            @click="selecting ? stopSelecting() : (selecting = true)"
+            @click="selecting ? stopSelecting() : startSelecting()"
           >
             {{ selecting ? 'Batal' : 'Pilih' }}
           </button>
@@ -290,11 +300,11 @@ useTourActions({
 
     <SelectionBar
       v-if="isMobile && selecting"
-      :count="selectedIds.length"
+      :count="pickedIds.length"
       noun="flashsale"
       action-label="Hapus"
       danger
-      @action="askDelete([...selectedIds])"
+      @action="askDelete(pickedIds)"
     />
     <FloatingAddButton v-else-if="isMobile" data-tour="flashsale-add" label="Tambah Flashsale" @click="openAdd" />
 

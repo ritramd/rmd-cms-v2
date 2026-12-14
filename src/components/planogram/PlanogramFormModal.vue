@@ -3,6 +3,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { storageUrl } from '@/config/env'
 import type { PlanogramItem, PlanogramPayload, PlanogramProductOption } from '@/types/planogram'
@@ -426,12 +427,13 @@ function requestClose() {
         </div>
       </div>
 
-      <p v-if="validationError || error" role="alert" class="text-sm font-medium text-danger-strong">
+      <p v-if="validationError || error" role="alert" class="max-md:hidden text-sm font-medium text-danger-strong">
         {{ validationError || error }}
       </p>
 
       <!-- Footer actions -->
       <div class="sheet-footer flex items-center justify-end gap-3 pt-2 max-md:mt-auto max-md:pt-3">
+        <SheetError :message="validationError || error" />
         <button
           type="button"
           class="rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-surface-muted disabled:opacity-50"

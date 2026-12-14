@@ -70,7 +70,7 @@ function runAction(key: string) {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div v-if="error" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
       {{ error }}
       <button type="button" class="min-h-11 px-3 font-bold text-primary-hover hover:underline" @click="$emit('retry')">
         Coba lagi

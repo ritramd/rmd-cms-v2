@@ -6,6 +6,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import trashIcon from '@/assets/icons/line-trash.svg'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import TintedIcon from '@/components/ui/TintedIcon.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
@@ -306,7 +307,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
         </button>
       </div>
 
-      <p v-if="saveError" class="rounded-lg bg-danger-soft px-4 py-2 text-sm text-danger-strong" role="alert">{{ saveError }}</p>
+      <p v-if="saveError" class="max-md:hidden rounded-lg bg-danger-soft px-4 py-2 text-sm text-danger-strong" role="alert">{{ saveError }}</p>
       <p v-else-if="notice" class="rounded-lg bg-success-soft px-4 py-2 text-sm text-success-strong" role="status">{{ notice }}</p>
 
       <!-- Items of the campaign (1097:36905) -->
@@ -411,6 +412,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
 
       <!-- Footer (1097:37092) -->
       <div class="sheet-footer sticky -bottom-(--modal-pb) z-10 -mx-4 md:-mx-6 -mb-(--modal-pb) flex items-center justify-end gap-3 border-t border-line/40 bg-surface px-4 md:px-6 py-4 max-md:mt-auto">
+        <SheetError :message="saveError" />
         <button
           type="button"
           class="cursor-pointer rounded-[12px] border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted disabled:opacity-50"

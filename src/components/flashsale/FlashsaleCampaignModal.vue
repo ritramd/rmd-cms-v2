@@ -7,6 +7,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { FlashsaleCampaign, FlashsaleCampaignInput } from '@/types/flashsale'
 
@@ -238,12 +239,13 @@ function submit() {
         </div>
       </div>
 
-      <p v-if="errorMessage || error" role="alert" class="text-sm text-danger-strong">
+      <p v-if="errorMessage || error" role="alert" class="max-md:hidden text-sm text-danger-strong">
         {{ errorMessage || error }}
       </p>
 
       <!-- Footer Buttons -->
       <div class="sheet-footer sticky -bottom-(--modal-pb) -mx-4 md:-mx-6 -mb-(--modal-pb) flex items-center justify-end gap-3 px-4 md:px-6 py-4 border-t border-line/40 bg-surface z-10 max-md:mt-auto">
+        <SheetError :message="errorMessage || error" />
         <AppButton type="button" :disabled="busy" @click="emit('close')">
           {{ isMobile ? 'Batal' : 'Cancel' }}
         </AppButton>
