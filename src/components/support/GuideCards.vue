@@ -94,7 +94,8 @@ function runAction(key: string) {
             :aria-label="`Unduh ${guide.title}`"
             class="mt-auto flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <TintedIcon :src="downloadIcon" color="bg-white" class="size-4" />
+            <!-- The export is upside-down, see AppIcon. -->
+            <TintedIcon :src="downloadIcon" color="bg-white" class="size-4 -scale-y-100" />
             Unduh
           </a>
           <p v-else class="mt-auto flex min-h-11 items-center justify-center text-xs text-ink-muted">Tidak ada file</p>
