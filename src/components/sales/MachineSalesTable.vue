@@ -1,10 +1,12 @@
 <script setup lang="ts">
-// Figma: transactions table on Vending Sales detail (1097:33488).
+// Figma: transactions table on Vending Sales detail (1097:33488); on phones expandable cards (1097:61085).
 import { computed } from 'vue'
+import MachineSalesCards from '@/components/sales/MachineSalesCards.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { SaleRecord, SaleSortKey } from '@/types/sales'
-import { formatRupiah } from '@/utils/format'
+import { formatSaleAmount, formatSaleTime } from '@/utils/sales'
 import SortHeader from '@/components/ui/SortHeader.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 
@@ -27,6 +29,7 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 const sortBy = defineModel<SaleSortKey>('sortBy', { required: true })
 const sortDir = defineModel<'asc' | 'desc'>('sortDir', { required: true })
 
+const { isMobile } = useBreakpoint()
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
 // First click on a column sorts it newest/Z first (the default for time), the next click flips it.
@@ -40,15 +43,6 @@ function toggleSort(key: SaleSortKey) {
 const ariaSort = (key: SaleSortKey) =>
   sortBy.value === key ? (sortDir.value === 'asc' ? 'ascending' : 'descending') : undefined
 
-const money = (value: number | string | null) =>
-  value === null || value === '' || Number.isNaN(Number(value)) ? '-' : formatRupiah(Number(value))
-
-// Backend sends "DD-MM-YYYY HH:mm:ss" in machine local time (WIB); the design shows "12-05-2025," / "12:50 WIB".
-function formatTime(value: string | null): [string, string] {
-  const match = value?.match(/^(\d{2}-\d{2}-\d{4}) (\d{2}:\d{2})/)
-  return match ? [`${match[1]},`, `${match[2]} WIB`] : [value ?? '-', '']
-}
-
 // Figma pads cells 24px at 1920; tighter below that so nine columns fit next to the sidebar.
 const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase 2xl:px-6'
 const tdClass = 'px-3 pt-4 pb-[17px] 2xl:px-6'
@@ -56,7 +50,20 @@ const columnCount = computed(() => (props.showOtp ? 10 : 9))
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <MachineSalesCards
+    v-if="isMobile"
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    :sales="sales"
+    :total="total"
+    :total-pages="totalPages"
+    :loading="loading"
+    :error="error"
+    :empty-text="emptyText"
+    :show-otp="showOtp"
+    @retry="$emit('retry')"
+  />
+  <section v-else class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
@@ -109,12 +116,12 @@ const columnCount = computed(() => (props.showOtp ? 10 : 9))
             <td :class="tdClass" class="min-w-40">{{ sale.product || '-' }}</td>
             <td :class="tdClass" class="whitespace-nowrap">{{ sale.sku || '-' }}</td>
             <td :class="tdClass" class="text-center">{{ sale.slot ?? '-' }}</td>
-            <td :class="tdClass" class="whitespace-nowrap">{{ money(sale.price) }}</td>
-            <td :class="tdClass" class="whitespace-nowrap">{{ money(sale.gross_amount) }}</td>
+            <td :class="tdClass" class="whitespace-nowrap">{{ formatSaleAmount(sale.price) }}</td>
+            <td :class="tdClass" class="whitespace-nowrap">{{ formatSaleAmount(sale.gross_amount) }}</td>
             <td :class="tdClass" class="whitespace-nowrap">{{ sale.payment_type || '-' }}</td>
             <td v-if="showOtp" :class="tdClass" class="whitespace-nowrap">{{ sale.otp_phone_number || '-' }}</td>
             <td :class="tdClass" class="whitespace-nowrap">
-              <span v-for="(part, j) in formatTime(sale.transaction_time)" :key="j" class="block">{{ part }}</span>
+              <span v-for="(part, j) in formatSaleTime(sale.transaction_time)" :key="j" class="block">{{ part }}</span>
             </td>
           </tr>
         </tbody>

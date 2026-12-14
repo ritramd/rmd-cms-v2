@@ -4,18 +4,25 @@
 // it didn't belong on one machine's page.
 import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
+import calendarIcon from '@/assets/sales/calendar.svg'
 import downloadIcon from '@/assets/sales/download.svg'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import DateField from '@/components/sales/DateField.vue'
+import DateRangeSheet from '@/components/sales/DateRangeSheet.vue'
 import MachineSalesTable from '@/components/sales/MachineSalesTable.vue'
 import SalesItemFilter from '@/components/sales/SalesItemFilter.vue'
+import SalesSortSheet from '@/components/sales/SalesSortSheet.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
+import TintedIcon from '@/components/ui/TintedIcon.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { downloadMachineSales, fetchSoldProducts, fetchMachineName, fetchMachineSales } from '@/services/sales'
 import type { SalesItemFilterBy, SoldProduct, SaleSortKey } from '@/types/sales'
+import { openDateRange } from '@/utils/format'
 
 const props = defineProps<{
   /** Machine code from the URL, e.g. "VMENIG010". */
@@ -122,6 +129,24 @@ function resetFilters() {
   endDate.value = ''
 }
 
+// Phones: the dates and the order are in sheets.
+const { isMobile } = useBreakpoint()
+const openSheet = ref<'dates' | 'sort' | null>(null)
+const periodText = computed(() => openDateRange(startDate.value, endDate.value))
+
+function applyDates(start: string, end: string) {
+  startDate.value = start
+  endDate.value = end
+}
+
+function applySort(by: SaleSortKey, dir: 'asc' | 'desc') {
+  sortBy.value = by
+  sortDir.value = dir
+}
+
+const barButtonClass =
+  'flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50'
+
 const downloading = ref(false)
 async function download() {
   if (rangeError.value) {
@@ -154,7 +179,54 @@ const emptyText = computed(() =>
 <template>
   <DashboardLayout :title="`${withOtp ? 'Sales with OTP Number' : 'Vending Sales'} ${machine}`">
     <template #header>
-      <PageHeader :title="title">
+      <PageHeader :title="title" :mobile-title="machine">
+        <template #actions>
+          <button type="button" aria-label="Urutkan" :class="barButtonClass" @click="openSheet = 'sort'">
+            <AppIcon name="line-sort" class="size-6" />
+          </button>
+          <button
+            type="button"
+            aria-label="Download"
+            data-tour="page-download"
+            :class="barButtonClass"
+            :disabled="downloading"
+            @click="download"
+          >
+            <TintedIcon :src="downloadIcon" color="bg-primary-hover" class="size-[18px]" />
+          </button>
+        </template>
+        <template v-if="machineName" #strip>
+          <p class="bg-primary-soft px-4 py-2.5 text-xs font-semibold break-words text-primary-hover">{{ machineName }}</p>
+        </template>
+        <template #mobile>
+          <div data-tour="page-filters" class="flex flex-col gap-3">
+            <SalesItemFilter
+              v-model:by="filterBy"
+              v-model:product-ids="productIds"
+              v-model:text="filterText"
+              :products="products"
+            />
+            <div class="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                class="flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary"
+                :class="periodText ? 'font-semibold text-ink-strong' : 'text-ink-muted'"
+                @click="openSheet = 'dates'"
+              >
+                <img :src="calendarIcon" alt="" />
+                <span class="block truncate first-letter:uppercase">{{ periodText ?? 'Pilih Tanggal' }}</span>
+              </button>
+              <button
+                v-if="hasFilters"
+                type="button"
+                class="min-h-11 shrink-0 px-1 text-sm font-bold text-danger-strong focus-visible:outline-2 focus-visible:outline-primary"
+                @click="resetFilters"
+              >
+                Hapus Semua
+              </button>
+            </div>
+          </div>
+        </template>
         <!-- One row on desktop (fields shrink to fit), wrapping on smaller screens. -->
         <div class="flex flex-wrap items-end gap-6 lg:flex-nowrap">
           <SalesItemFilter
@@ -198,6 +270,21 @@ const emptyText = computed(() =>
       :empty-text="emptyText"
       :show-otp="withOtp"
       @retry="load"
+    />
+
+    <DateRangeSheet
+      :open="isMobile && openSheet === 'dates'"
+      :start-date="startDate"
+      :end-date="endDate"
+      @close="openSheet = null"
+      @apply="applyDates"
+    />
+    <SalesSortSheet
+      :open="isMobile && openSheet === 'sort'"
+      :sort-by="sortBy"
+      :sort-dir="sortDir"
+      @close="openSheet = null"
+      @apply="applySort"
     />
 
     <AppToast v-model="toast" variant="error" />

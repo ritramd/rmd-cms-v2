@@ -37,12 +37,18 @@ export function formatDateRange(start: string, end: string): string {
   return `${full.format(a)} – ${full.format(b)}`
 }
 
+/** A date filter that may have one end only: "1–30 Apr 2026", "mulai 1 Apr 2026", "sampai 30 Apr 2026", or null. */
+export function openDateRange(start: string, end: string): string | null {
+  if (start && end) return formatDateRange(start, end)
+  if (start) return `mulai ${formatDateRange(start, start)}`
+  if (end) return `sampai ${formatDateRange(end, end)}`
+  return null
+}
+
 /** Text of the active date filter on phones, e.g. "Filter: 1–30 Apr 2026"; null without dates. */
 export function dateFilterLabel(start: string, end: string): string | null {
-  if (start && end) return `Filter: ${formatDateRange(start, end)}`
-  if (start) return `Filter: mulai ${formatDateRange(start, start)}`
-  if (end) return `Filter: sampai ${formatDateRange(end, end)}`
-  return null
+  const range = openDateRange(start, end)
+  return range && `Filter: ${range}`
 }
 
 /** Short form used in compact labels, e.g. 150_000_000 → "Rp 150jt". */

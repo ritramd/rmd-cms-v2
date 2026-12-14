@@ -63,7 +63,7 @@ function onKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="relative w-full min-w-56 sm:w-auto sm:flex-[0_1_480px]">
+  <div class="relative w-full min-w-0 sm:w-auto sm:flex-[0_1_480px] md:min-w-56">
     <!-- Clicking anywhere in the box (outside a chip's ×) focuses the text input. -->
     <div
       class="flex min-h-[46px] cursor-text items-center gap-1 rounded-lg border border-line bg-surface py-[7px] pr-[13px] pl-[37px] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
@@ -99,7 +99,7 @@ function onKeydown(event: KeyboardEvent) {
           :placeholder="selected.length ? '' : 'Cari produk apa'"
           autocomplete="off"
           class="h-7 bg-transparent text-sm text-ink-strong outline-none placeholder:text-ink-subtle"
-          :class="selected.length && !open ? 'w-0 min-w-0' : 'min-w-24 flex-1'"
+          :class="selected.length && !open ? 'w-0 min-w-0 max-md:absolute' : 'min-w-24 flex-1'"
           @focus="open = true"
           @input="((open = true), (highlighted = 0))"
           @keydown="onKeydown"

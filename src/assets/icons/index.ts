@@ -110,6 +110,8 @@ export type LineIconName =
   | 'line-trash-active'
   // Reset filters on Vending Sales detail (1097:33355)
   | 'line-rotate-ccw'
+  // Not in Figma: order of the sales list on phones
+  | 'line-sort'
 
 const files = import.meta.glob<string>('./*.svg', { eager: true, import: 'default' })
 
