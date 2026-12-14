@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 import type { IconName } from '@/assets/icons'
 import type { VendingMachine, VendingType } from '@/types/vending'
 import { formatRupiah } from '@/utils/format'
+import { machineActions } from '@/utils/machineActions'
 import AppIcon from './AppIcon.vue'
 import IconButton from './IconButton.vue'
 import StatusBadge from './StatusBadge.vue'
@@ -135,30 +136,14 @@ const typeStyles: Record<VendingType, { icon: IconName; tile: string }> = {
             :class="isUpward ? 'bottom-full mb-2' : 'top-full mt-2'"
           >
             <RouterLink
-              :to="`/vending-sales/${machine.id}`"
+              v-for="action in machineActions(machine.id)"
+              :key="action.key"
+              :to="action.to"
               class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink-strong transition-colors hover:bg-surface-muted hover:text-primary"
               @click="closeMenu"
             >
-              <AppIcon name="receipt" class="size-4 shrink-0 text-ink-muted" />
-              <span>Lihat Penjualan</span>
-            </RouterLink>
-
-            <RouterLink
-              :to="`/almost-expired/${machine.id}`"
-              class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink-strong transition-colors hover:bg-surface-muted hover:text-primary"
-              @click="closeMenu"
-            >
-              <AppIcon name="sell" class="size-4 shrink-0 text-ink-muted" />
-              <span>Diskon Kedaluarsa</span>
-            </RouterLink>
-
-            <RouterLink
-              :to="`/flashsale/${machine.id}`"
-              class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink-strong transition-colors hover:bg-surface-muted hover:text-primary"
-              @click="closeMenu"
-            >
-              <AppIcon name="sell" class="size-4 shrink-0 text-ink-muted" />
-              <span>Kelola Flashsale</span>
+              <AppIcon :name="action.icon" class="size-4 shrink-0 text-ink-muted" />
+              <span>{{ action.label }}</span>
             </RouterLink>
           </div>
         </Transition>

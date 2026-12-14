@@ -44,7 +44,10 @@ const userName = getSession()?.name ?? 'Admin'
     <div class="flex min-w-0 flex-1 flex-col">
       <!-- Pages whose design has a different header (e.g. Atur Produk) pass their own. -->
       <slot v-if="!hideHeader" name="header">
-        <AppHeader v-model:search="search" :title="title" :subtitle="subtitle" :user-name="userName" :searchable="searchable" />
+        <AppHeader v-model:search="search" :title="title" :subtitle="subtitle" :user-name="userName" :searchable="searchable">
+          <!-- Phones: a row right under the page bar. -->
+          <template v-if="$slots.strip" #strip><slot name="strip" /></template>
+        </AppHeader>
       </slot>
       <main :class="noPadding ? 'flex flex-1 flex-col min-h-0' : 'flex flex-col gap-4 px-4 pb-8 md:gap-8 md:px-8 md:pb-12'">
         <slot />

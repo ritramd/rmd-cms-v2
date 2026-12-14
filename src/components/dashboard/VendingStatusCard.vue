@@ -21,16 +21,16 @@ defineEmits<{
 
 <template>
   <section
-    class="flex h-[230px] flex-col justify-between rounded-[32px] border border-white bg-surface p-6 shadow-card"
+    class="flex flex-col justify-between gap-3 rounded-2xl border border-white bg-surface p-4 md:h-[230px] md:gap-0 md:rounded-[32px] md:p-6 shadow-card"
     :aria-busy="loading"
   >
     <div class="flex items-start justify-between">
       <div class="flex flex-col gap-1">
         <h2 class="text-sm font-medium text-ink-muted">Status Vending</h2>
         <div v-if="loading" class="h-8 w-28 animate-pulse rounded-lg bg-surface-muted" />
-        <p v-else-if="!error" class="text-2xl font-bold text-ink-strong">{{ total }} Mesin</p>
+        <p v-else-if="!error" class="text-xl font-bold text-ink-strong md:text-2xl">{{ total }} Mesin</p>
       </div>
-      <span class="rounded-xl bg-success-soft px-2 pt-2 pb-3.5"><AppIcon name="dns" /></span>
+      <span class="rounded-xl bg-success-soft px-2 pt-2 pb-3.5 max-md:hidden"><AppIcon name="dns" /></span>
     </div>
 
     <div v-if="loading" class="flex flex-col gap-3">

@@ -1,4 +1,5 @@
 import type {
+  MachineRecapRow,
   ProductRecapQuery,
   ProductRecapResult,
   SalesRecapGroupBy,
@@ -37,6 +38,12 @@ export function downloadSalesRecap(query: SalesRecapQuery): Promise<void> {
 /** Settled sales per product across the account's machines (GET /sales/recap/product). */
 export async function fetchProductRecap(query: ProductRecapQuery): Promise<ProductRecapResult | null> {
   return (await apiGet<ProductRecapResult | undefined>(`/sales/recap/product?${rangeParams(query)}`)) ?? null
+}
+
+/** Settled sales of each machine the account sees (GET /sales/recap/machine). */
+export async function fetchMachineRecap(query: ProductRecapQuery): Promise<MachineRecapRow[]> {
+  const body = await apiGet<{ data: MachineRecapRow[] } | undefined>(`/sales/recap/machine?${rangeParams(query)}`)
+  return body?.data ?? []
 }
 
 /** The product recap as .xlsx (GET /sales/recap/product/download). */

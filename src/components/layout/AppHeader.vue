@@ -15,7 +15,7 @@ defineProps<{
 }>()
 
 const search = defineModel<string>('search', { default: '' })
-const { isDesktop } = useBreakpoint()
+const { isDesktop, isMobile } = useBreakpoint()
 </script>
 
 <template>
@@ -35,6 +35,7 @@ const { isDesktop } = useBreakpoint()
   </header>
   <template v-else>
     <MobileTopBar :title="title" />
+    <slot v-if="isMobile" name="strip" />
     <div class="flex flex-col gap-3 px-4 py-4 md:px-8">
       <p v-if="subtitle" class="text-sm text-ink-muted">{{ subtitle }}</p>
       <SearchInput v-if="searchable" v-model="search" data-tour="page-search" placeholder="Cari..." class="w-full" />
