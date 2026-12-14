@@ -217,10 +217,20 @@ export const VENDING_3D_MODEL_GROUPS: Array<{ category: string; items: Vending3D
     ([category, items]) => ({ category, items }),
   )
 
+export interface DoorGlassRegion {
+  /** Transparent front door pane that a front sticker wrap can cover. */
+  mesh: THREE.Mesh
+  /** UV sub-rectangle of the full-front sticker texture visible through this pane. */
+  repeat: [number, number]
+  offset: [number, number]
+}
+
 export interface VendingModelInstance {
   root: THREE.Group
   stickerMeshes: Record<StickerSide, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>
   screenMesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
+  /** Present on models with a transparent front glass door (e.g. SV22, Cardshack). */
+  doorGlass?: DoorGlassRegion
   updateScreenTexture: (accentColor?: string) => void
   resetStickerMaterial: (side: StickerSide) => void
   dispose: () => void

@@ -6,6 +6,7 @@
 
 import * as THREE from 'three'
 import type {
+  DoorGlassRegion,
   StickerSide,
   Vending3DModelType,
   VendingModelInstance,
@@ -50,8 +51,6 @@ interface StandardChillerGlassSpec {
   screenPreset: ScreenPreset
   /** Optional screen in console tower (x from left edge of tower center, w, h, topMargin) */
   towerScreen?: { w: number; h: number; topMargin: number }
-  /** Optional lower payment box in tower */
-  towerPaymentBottomMargin?: { w: number; h: number; bottomMargin: number }
   /** Vertical slim payment strip (SV49_FROZEN / SV49_TCN) */
   slimTowerBar?: { w: number; h: number; topMargin: number; xOffsetFromRight?: number; color: number; handleBeside?: boolean }
   /** Stacked green buttons (TCN SV 10 BIG) */
@@ -95,7 +94,6 @@ const STANDARD_SPECS: Partial<Record<Vending3DModelType, StandardChillerGlassSpe
     },
     screenPreset: 'frozen',
     towerScreen: { w: 0.280, h: 0.515, topMargin: 0.270 },
-    towerPaymentBottomMargin: { w: 0.270, h: 0.350, bottomMargin: 0.665 },
     handle: { x: 1.380 / 2 - 0.400 + 0.025, y: 1.05, h: 0.09 },
   },
 
@@ -294,6 +292,8 @@ function buildStandardVendingModel(spec: StandardChillerGlassSpec): VendingModel
 
   const towerW = W - doorW
 
+  let doorGlassMesh: THREE.Mesh | null = null
+
   if (spec.frontDoorScreen) {
     // Solid cabinet body for full-door touchscreen models (SV49_TCN, SV49_FROZEN)
     const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), coreMat)
@@ -368,7 +368,7 @@ function buildStandardVendingModel(spec: StandardChillerGlassSpec): VendingModel
     })
 
     // 3. Glass window + closed 4-sided frame
-    buildRectWindowAndBezel(root, {
+    doorGlassMesh = buildRectWindowAndBezel(root, {
       cx: glassCenterX,
       cy: glassCenterY,
       z: frontZ + 0.015,
@@ -487,22 +487,6 @@ function buildStandardVendingModel(spec: StandardChillerGlassSpec): VendingModel
     }
   }
 
-  // Optional lower payment console (SV22_FROZEN)
-  if (spec.towerPaymentBottomMargin) {
-    const pm = spec.towerPaymentBottomMargin
-    const px = W / 2 - towerW / 2
-    const py = feetH + pm.bottomMargin + pm.h / 2
-    const pFrame = new THREE.Mesh(new THREE.BoxGeometry(pm.w + 0.02, pm.h + 0.02, 0.016), darkMetalMat)
-    pFrame.position.set(px, py, frontZ + 0.008)
-    root.add(pFrame)
-    const pFace = new THREE.Mesh(
-      new THREE.PlaneGeometry(pm.w, pm.h),
-      new THREE.MeshStandardMaterial({ color: 0x0F172A, roughness: 0.35, metalness: 0.2 }),
-    )
-    pFace.position.set(px, py, frontZ + 0.017)
-    root.add(pFace)
-  }
-
   // Optional TCN stacked green buttons & indicator
   if (spec.tcnButtons) {
     const greenBtnMat = new THREE.MeshStandardMaterial({ color: 0x4CAF50, roughness: 0.3, metalness: 0.2 })
@@ -543,6 +527,13 @@ function buildStandardVendingModel(spec: StandardChillerGlassSpec): VendingModel
     screenTex,
     screenPreset: spec.screenPreset,
     extraTextures,
+    doorGlass: doorGlassMesh
+      ? {
+          mesh: doorGlassMesh,
+          repeat: [spec.glassW / W, spec.glassH / H],
+          offset: [(glassLeftX + W / 2) / W, glassBottomFromBody / H],
+        }
+      : undefined,
   })
 }
 
@@ -913,6 +904,13 @@ function buildVMFujiPinkModel(): VendingModelInstance {
     screenMesh,
     screenTex,
     screenPreset: 'fuji',
+    // Chamfered ShapeGeometry UVs are raw shape coords, so map them into the
+    // normalized front-wrap space to cover the door window with the sticker.
+    doorGlass: {
+      mesh: glassMesh as unknown as THREE.Mesh,
+      repeat: [1 / W, 1 / H],
+      offset: [0.5, 0],
+    },
   })
 }
 
@@ -932,9 +930,10 @@ function attachFourSideStickers(
     screenTex: THREE.CanvasTexture
     screenPreset: ScreenPreset
     extraTextures?: THREE.Texture[]
+    doorGlass?: DoorGlassRegion
   },
 ): VendingModelInstance {
-  const { W, H, D, feetH, frontGeom, skinTheme, screenMesh, screenPreset } = opts
+  const { W, H, D, feetH, frontGeom, skinTheme, screenMesh, screenPreset, doorGlass } = opts
   const bodyCenterY = feetH + H / 2
   const frontZ = D / 2
 
@@ -1024,6 +1023,7 @@ function attachFourSideStickers(
     root,
     stickerMeshes,
     screenMesh,
+    doorGlass,
     updateScreenTexture,
     resetStickerMaterial,
     dispose,
