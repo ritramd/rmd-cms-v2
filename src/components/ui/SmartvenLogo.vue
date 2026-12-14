@@ -1,6 +1,14 @@
 <script setup lang="ts">
 // Figma: white "smartven" wordmark (1097:12974), 210.6 × 32.
 // Each letter is a vector clipped by two clip paths; positions are relative to the logo frame.
+withDefaults(
+  defineProps<{
+    /** 'primary' for light backgrounds (mobile login, Figma 1097:56676) */
+    tone?: 'white' | 'primary'
+  }>(),
+  { tone: 'white' },
+)
+
 const files = import.meta.glob<string>('../../assets/brand/logo/*.svg', { eager: true, import: 'default' })
 const asset = (n: number) => files[`../../assets/brand/logo/g${n}.svg`]
 
@@ -48,7 +56,9 @@ function partStyle(part: Part) {
 <template>
   <div class="relative h-8 w-[210.62px]" role="img" aria-label="Smartven">
     <div v-for="(part, i) in parts" :key="i" class="absolute" :style="partStyle(part)">
-      <img :src="asset(part.image)" alt="" class="absolute inset-0 block size-full max-w-none" />
+      <!-- The masks already cut the letter out, so a filled block takes its shape. -->
+      <div v-if="tone === 'primary'" class="absolute inset-0 bg-primary" />
+      <img v-else :src="asset(part.image)" alt="" class="absolute inset-0 block size-full max-w-none" />
     </div>
   </div>
 </template>

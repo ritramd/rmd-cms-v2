@@ -42,7 +42,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout title="Masukkan email Anda untuk menerima link reset password">
+  <AuthLayout title="Masukkan email Anda untuk menerima link reset password" back-to="/login">
     <form class="flex w-full max-w-[360px] flex-col items-center gap-4" novalidate @submit.prevent="submit">
       <AuthField
         v-model="email"
@@ -54,7 +54,11 @@ async function submit() {
         @update:model-value="invalid = false"
       />
       <AuthButton :loading="submitting">Reset Password</AuthButton>
-      <RouterLink to="/login" class="text-sm font-medium text-ink-strong underline hover:text-primary-hover">
+      <!-- Phones have ← at the top instead. -->
+      <RouterLink
+        to="/login"
+        class="text-sm font-medium text-ink-strong underline hover:text-primary-hover max-md:hidden"
+      >
         ← Kembali ke Halaman Login
       </RouterLink>
     </form>
