@@ -2,6 +2,7 @@
 // Figma: Row in User Management Table (1097:28300)
 // Mirrored from rmd-cms v1 (pages/users/index.vue).
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { userRoleStyle } from '@/components/users/roleStyles'
 import type { UserAndVending } from '@/types/user'
 import { formatIndonesianDateTime } from '@/utils/format'
 
@@ -42,13 +43,7 @@ defineEmits<{
     <td class="px-4 py-3.5 text-ink whitespace-nowrap">
       <span
         class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium"
-        :class="
-          user.roleName === 'Priority'
-            ? 'bg-purple-50 text-purple-700 ring-1 ring-inset ring-purple-600/20'
-            : user.roleName === 'Pro'
-              ? 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-600/20'
-              : 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-600/10'
-        "
+        :class="userRoleStyle(user.roleName)"
       >
         {{ user.roleName || '-' }}
       </span>

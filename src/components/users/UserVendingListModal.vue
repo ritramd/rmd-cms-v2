@@ -47,7 +47,7 @@ const machines = computed(() => {
           v-model="search"
           type="text"
           placeholder="Cari nama mesin..."
-          class="w-full rounded-lg border border-line bg-surface pl-9 pr-3.5 py-2 text-sm text-ink-strong shadow-xs placeholder:text-ink-placeholder focus:border-brand focus:outline-none"
+          class="w-full rounded-lg border border-line bg-surface pl-9 pr-3.5 py-2 max-md:h-11 text-sm text-ink-strong shadow-xs placeholder:text-ink-placeholder focus:border-brand focus:outline-none"
         />
       </div>
 
@@ -69,7 +69,7 @@ const machines = computed(() => {
       </div>
 
       <!-- Footer -->
-      <div class="flex justify-end pt-2 border-t border-line-soft">
+      <div class="sheet-footer flex justify-end pt-2 border-t border-line-soft">
         <AppButton @click="$emit('close')">
           Tutup
         </AppButton>
