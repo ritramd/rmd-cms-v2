@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Figma: Manage VM flashsale table (1097:32933), selected state with the "N Selected" bar (1097:38746).
 // One row per campaign. The status switch isn't in Figma: it keeps v1's on/off, for the whole campaign.
+// On phones the same rows as cards (1097:71544).
 import { computed } from 'vue'
 import EditButton from '@/components/products/EditButton.vue'
 import ProductPagination from '@/components/products/ProductPagination.vue'
@@ -8,7 +9,9 @@ import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppSwitch from '@/components/ui/AppSwitch.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { FlashsaleCampaign } from '@/types/flashsale'
+import FlashsaleCampaignCards from './FlashsaleCampaignCards.vue'
 
 const props = defineProps<{
   campaigns: FlashsaleCampaign[]
@@ -20,7 +23,14 @@ const props = defineProps<{
   filtered?: boolean
   /** Campaigns whose status change is in flight. */
   statusBusyIds?: number[]
+  /** Phones: cards are being picked. */
+  selecting?: boolean
 }>()
+
+const { isMobile } = useBreakpoint()
+const emptyText = computed(() =>
+  props.filtered ? 'Tidak ada flashsale yang cocok dengan pencarian.' : 'Belum ada flashsale di mesin ini.',
+)
 
 const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
@@ -81,7 +91,25 @@ function longDate(value: string): string {
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 font-inter">
+  <FlashsaleCampaignCards
+    v-if="isMobile"
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    v-model:selected-ids="selectedIds"
+    :campaigns="campaigns"
+    :total="total"
+    :total-pages="totalPages"
+    :loading="loading"
+    :error="error"
+    :empty-text="emptyText"
+    :status-busy-ids="statusBusyIds"
+    :selecting="selecting"
+    @retry="emit('retry')"
+    @add-item="emit('addItem', $event)"
+    @edit="emit('edit', $event)"
+    @toggle-status="(campaign, active) => emit('toggleStatus', campaign, active)"
+  />
+  <div v-else class="flex flex-col gap-3 font-inter">
     <!-- N Selected (1097:38868) -->
     <div
       v-if="selectedIds.length"
@@ -158,7 +186,7 @@ function longDate(value: string): string {
             </tr>
             <tr v-else-if="!campaigns.length">
               <td :colspan="COLUMNS.length" class="py-16 text-center text-sm text-ink-soft">
-                {{ filtered ? 'Tidak ada flashsale yang cocok dengan pencarian.' : 'Belum ada flashsale di mesin ini.' }}
+                {{ emptyText }}
               </td>
             </tr>
             <template v-else>

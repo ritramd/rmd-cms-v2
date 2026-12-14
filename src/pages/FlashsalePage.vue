@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Figma: Manage VM flashsale (1097:32933 list, 1097:35691 empty, 1097:38746 selected, 1097:39190 add,
-// 1097:36127 edit, 1097:36852 / 1097:37474 items). One row per campaign: a named schedule + discount and its
+// 1097:36127 edit, 1097:36852 / 1097:37474 items; mobile 1097:71544–1097:71798). One row per campaign: a named schedule + discount and its
 // products. v1 (pages/flashsale/kelola-[machine].vue) keeps working on the same rows: the backend groups them.
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -13,6 +13,9 @@ import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
+import SelectionBar from '@/components/ui/SelectionBar.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { usePagedList } from '@/composables/usePagedList'
 import { useTourActions } from '@/composables/useTour'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
@@ -49,9 +52,25 @@ const isEmpty = computed(() => !loading.value && !error.value && !campaigns.valu
 const selectedIds = ref<number[]>([])
 const statusBusyIds = ref<number[]>([])
 
+// Phones: campaigns are picked after tapping "Pilih". Picks that are no longer in view are dropped.
+const { isMobile } = useBreakpoint()
+const selecting = ref(false)
+
+function stopSelecting() {
+  selecting.value = false
+  selectedIds.value = []
+}
+
+watch(isMobile, (mobile) => {
+  if (!mobile && selecting.value) stopSelecting()
+})
+watch(search, () => {
+  if (selecting.value) selectedIds.value = []
+})
+
 // Another machine on the same page (/flashsale/A → /flashsale/B).
 watch(machineCode, () => {
-  selectedIds.value = []
+  stopSelecting()
   reloadFromFirstPage()
 })
 
@@ -165,6 +184,7 @@ async function confirmDelete() {
     const removed = new Set(pendingDelete.value)
     selectedIds.value = selectedIds.value.filter((id) => !removed.has(id))
     pendingDelete.value = []
+    if (selecting.value) stopSelecting()
     notify('Flashsale berhasil dihapus!')
     void load()
   } catch (err) {
@@ -207,11 +227,26 @@ useTourActions({
 <template>
   <DashboardLayout :title="`Manage VM - ${machineCode}`">
     <template #header>
-      <PageHeader v-model:search="search" :title="`Manage VM - ${machineCode}`" search-placeholder="Cari flashsale…" />
+      <PageHeader
+        v-model:search="search"
+        :title="`Manage VM - ${machineCode}`"
+        :mobile-title="machineCode"
+        search-placeholder="Cari flashsale…"
+      >
+        <template v-if="campaigns.length || selecting" #actions>
+          <button
+            type="button"
+            class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+            @click="selecting ? stopSelecting() : (selecting = true)"
+          >
+            {{ selecting ? 'Batal' : 'Pilih' }}
+          </button>
+        </template>
+      </PageHeader>
     </template>
 
     <div class="flex flex-col gap-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
+      <div v-if="!isMobile" class="flex flex-wrap items-center justify-between gap-4">
         <AppBreadcrumb :items="[{ label: 'Flashsale', to: '/flashsale' }, { label: machineCode }]" />
 
         <!-- Tambah Flashsale (1097:35796) -->
@@ -243,6 +278,7 @@ useTourActions({
           :error="error"
           :filtered="!!search.trim()"
           :status-busy-ids="statusBusyIds"
+          :selecting="selecting"
           @retry="load"
           @add-item="openItems"
           @edit="openEdit"
@@ -251,6 +287,16 @@ useTourActions({
         />
       </div>
     </div>
+
+    <SelectionBar
+      v-if="isMobile && selecting"
+      :count="selectedIds.length"
+      noun="flashsale"
+      action-label="Hapus"
+      danger
+      @action="askDelete([...selectedIds])"
+    />
+    <FloatingAddButton v-else-if="isMobile" data-tour="flashsale-add" label="Tambah Flashsale" @click="openAdd" />
 
     <!-- Name, schedule & discount (1097:39190 / 1097:36127); its tour step replaces the tooltip 1097:40400 -->
     <FlashsaleCampaignModal

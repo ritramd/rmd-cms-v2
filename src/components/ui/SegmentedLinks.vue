@@ -12,7 +12,7 @@ const route = useRoute()
 </script>
 
 <template>
-  <nav :aria-label="label" class="flex rounded-xl bg-line-soft p-1">
+  <nav :aria-label="label" class="flex rounded-xl bg-line p-1">
     <RouterLink
       v-for="item in items"
       :key="item.to"

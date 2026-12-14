@@ -1,20 +1,25 @@
 <script setup lang="ts">
-// Figma: 7.10-D-Vending Sales-almost expired (1097:27019)
+// Figma: 7.10-D-Vending Sales-almost expired (1097:27019); on phones one search and a switch to Flashsale (1097:71976)
 // Main Almost Expired vending machines list orchestrator
 // Mirrored from legacy rmd-cms (pages/diskon-kedaluarsa/index.vue)
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import SegmentedLinks from '@/components/ui/SegmentedLinks.vue'
 import AlmostExpiredMachineTable from '@/components/almost-expired/AlmostExpiredMachineTable.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
+import { PROMO_PAGES } from '@/config/promo'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { fetchAlmostExpiredMachines } from '@/services/almostExpired'
 import type { AlmostExpiredMachine } from '@/types/almostExpired'
 
 const route = useRoute()
+const { isMobile } = useBreakpoint()
 const searchQuery = ref(typeof route.query.search === 'string' ? route.query.search : '')
 
 const {
@@ -47,9 +52,14 @@ onMounted(() => {
       <PageHeader
         v-model:search="searchQuery"
         title="Almost Expired Item"
-        search-placeholder="Cari mesin..."
+        mobile-title="Almost Expired"
+        :search-placeholder="isMobile ? '' : 'Cari mesin...'"
         @submit="reloadFromFirstPage"
       >
+        <template #mobile>
+          <SegmentedLinks label="Atur Promo" :items="PROMO_PAGES" />
+          <HeaderSearchField v-model="searchQuery" data-tour="page-search" placeholder="Cari kode atau nama mesin" />
+        </template>
         <!-- Secondary Search bar matching Figma 1097:27135 -->
         <div class="flex items-center gap-6">
           <div class="relative w-[480px] max-w-full">

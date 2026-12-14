@@ -1,11 +1,15 @@
 <script setup lang="ts">
 // Flashsale entry (v1 pages/flashsale/index.vue): pick a machine, then manage its flashsale at /flashsale/:machine.
 // Reuses SalesMachineTable and MachineSearchField like the other machine pickers.
+// On phones a switch leads to Almost Expired (1097:71544).
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
+import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import MachineSearchField from '@/components/sales/MachineSearchField.vue'
 import SalesMachineTable from '@/components/sales/SalesMachineTable.vue'
+import SegmentedLinks from '@/components/ui/SegmentedLinks.vue'
+import { PROMO_PAGES } from '@/config/promo'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { fetchSalesMachines } from '@/services/sales'
@@ -28,6 +32,10 @@ const detailPath = (code: string) => `/flashsale/${encodeURIComponent(code)}`
   <DashboardLayout title="Flashsale">
     <template #header>
       <PageHeader title="Flashsale" subtitle="Pilih mesin vending untuk mengatur produk flashsale-nya">
+        <template #mobile>
+          <SegmentedLinks label="Atur Promo" :items="PROMO_PAGES" />
+          <HeaderSearchField v-model="search" data-tour="page-search" placeholder="Cari kode atau nama mesin" />
+        </template>
         <div class="flex flex-wrap items-end gap-6">
           <MachineSearchField v-model="search" :machines="machines" placeholder="Cari kode atau nama mesin" />
         </div>
