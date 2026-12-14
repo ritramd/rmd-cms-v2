@@ -37,6 +37,14 @@ export function formatDateRange(start: string, end: string): string {
   return `${full.format(a)} – ${full.format(b)}`
 }
 
+/** Text of the active date filter on phones, e.g. "Filter: 1–30 Apr 2026"; null without dates. */
+export function dateFilterLabel(start: string, end: string): string | null {
+  if (start && end) return `Filter: ${formatDateRange(start, end)}`
+  if (start) return `Filter: mulai ${formatDateRange(start, start)}`
+  if (end) return `Filter: sampai ${formatDateRange(end, end)}`
+  return null
+}
+
 /** Short form used in compact labels, e.g. 150_000_000 → "Rp 150jt". */
 export function formatRupiahCompact(value: number): string {
   const units: [number, string][] = [

@@ -1,0 +1,113 @@
+<script setup lang="ts">
+// Figma mobile: machine list on Penjualan (1097:60219). Phones only, rendered by SalesMachineTable.
+import { RouterLink } from 'vue-router'
+import devicesIcon from '@/assets/icons/devices.svg'
+import chevronIcon from '@/assets/icons/line-chevron-right.svg'
+import downloadIcon from '@/assets/sales/download.svg'
+import AppCheckbox from '@/components/ui/AppCheckbox.vue'
+import EntriesMore from '@/components/ui/EntriesMore.vue'
+import TintedIcon from '@/components/ui/TintedIcon.vue'
+import type { SalesMachine } from '@/types/sales'
+
+defineProps<{
+  machines: SalesMachine[]
+  total: number
+  totalPages: number
+  /** Where a row goes for a machine code. */
+  detailPath: (code: string) => string
+  /** Machine id whose single download is running. */
+  downloadingId?: number | null
+  loading?: boolean
+  error?: string | null
+  /** Download button on each row. */
+  downloadable?: boolean
+  /** Rows show checkboxes, and tapping one picks it instead of opening it. */
+  selecting?: boolean
+  selectedIds: Set<number>
+  emptyText?: string
+}>()
+
+defineEmits<{
+  retry: []
+  download: [machine: SalesMachine]
+  toggle: [machine: SalesMachine, on: boolean]
+}>()
+
+const page = defineModel<number>('page', { required: true })
+const pageSize = defineModel<number>('pageSize', { required: true })
+
+const rowClass =
+  'flex min-h-[72px] min-w-0 flex-1 items-center gap-3 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary'
+</script>
+
+<template>
+  <div class="flex flex-col gap-4">
+    <div v-if="error" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+      {{ error }}
+      <button type="button" class="ml-2 font-bold text-primary-hover hover:underline" @click="$emit('retry')">
+        Coba lagi
+      </button>
+    </div>
+    <div v-else-if="loading && !machines.length" class="divide-y divide-line-soft rounded-2xl bg-surface shadow-card" aria-busy="true">
+      <div v-for="i in 6" :key="i" class="flex h-[72px] items-center gap-3 px-4">
+        <div class="size-9 shrink-0 animate-pulse rounded-lg bg-surface-muted" />
+        <div class="h-8 flex-1 animate-pulse rounded-lg bg-surface-muted" />
+      </div>
+    </div>
+    <p v-else-if="!machines.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+      {{ emptyText ?? 'Tidak ada mesin yang cocok.' }}
+    </p>
+    <ul
+      v-else
+      aria-label="Daftar mesin"
+      class="divide-y divide-line-soft overflow-clip rounded-2xl bg-surface shadow-card transition-opacity"
+      :class="loading && 'opacity-60'"
+      :aria-busy="loading"
+    >
+      <li v-for="machine in machines" :key="machine.id" class="flex items-center pr-2 pl-4">
+        <component
+          :is="selecting ? 'label' : RouterLink"
+          :to="selecting ? undefined : detailPath(machine.code)"
+          :class="[rowClass, selecting && 'cursor-pointer']"
+        >
+          <span v-if="selecting" class="flex size-9 shrink-0 items-center justify-center">
+            <AppCheckbox
+              :model-value="selectedIds.has(machine.id)"
+              :label="`Pilih ${machine.code}`"
+              @update:model-value="$emit('toggle', machine, $event)"
+            />
+          </span>
+          <span v-else class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft">
+            <TintedIcon :src="devicesIcon" color="bg-primary-hover" class="h-[22px] w-[18px]" />
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm font-bold text-ink-strong">{{ machine.code }}</span>
+            <span class="block truncate text-xs text-ink-muted">{{ machine.name || '-' }}</span>
+          </span>
+        </component>
+        <template v-if="!selecting">
+          <button
+            v-if="downloadable"
+            type="button"
+            :aria-label="`Unduh penjualan ${machine.code}`"
+            :disabled="downloadingId === machine.id"
+            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50"
+            @click="$emit('download', machine)"
+          >
+            <TintedIcon :src="downloadIcon" color="bg-primary-hover" class="size-4" />
+          </button>
+          <TintedIcon :src="chevronIcon" color="bg-ink-subtle" class="mr-1 size-4 shrink-0" />
+        </template>
+      </li>
+    </ul>
+    <EntriesMore
+      v-if="!error && machines.length"
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      :count="machines.length"
+      :total="total"
+      :total-pages="totalPages"
+      :loading="loading"
+    />
+  </div>
+</template>
