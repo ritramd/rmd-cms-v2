@@ -26,6 +26,18 @@ export async function fetchStockMachines(query: StockQuery): Promise<{ data: Sto
   }
 }
 
+const ALL_PAGE_SIZE = 1000
+
+/** Every machine's stock level, however many pages that takes. */
+export async function fetchAllStockMachines(sortDir: 'asc' | 'desc'): Promise<StockMachine[]> {
+  const all: StockMachine[] = []
+  for (let page = 1; ; page++) {
+    const { data, pagination } = await fetchStockMachines({ page, itemPerPage: ALL_PAGE_SIZE, sortDir })
+    all.push(...data)
+    if (!data.length || all.length >= pagination.totalItem) return all
+  }
+}
+
 const today = () => new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD in local time
 
 /** Stock report .xlsx for one or more machines (GET /vending-stock/{summary|detail}/download?vmid=1,2). */

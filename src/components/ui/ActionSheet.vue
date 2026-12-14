@@ -18,8 +18,9 @@ const emit = defineEmits<{
 }>()
 
 function choose(action: SheetAction) {
-  emit('close')
+  // `select` first: the page usually forgets which item the sheet was about when it closes.
   if (!action.to) emit('select', action.key)
+  emit('close')
 }
 </script>
 

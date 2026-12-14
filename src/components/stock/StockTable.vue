@@ -6,6 +6,7 @@ import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import type { StockMachine } from '@/types/stock'
+import { stockPercent } from '@/utils/stock'
 import StockLevelBar from './StockLevelBar.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 
@@ -43,13 +44,6 @@ function toggleAll(on: boolean) {
   const pageIds = new Set(props.machines.map((m) => m.id))
   const others = selected.value.filter((m) => !pageIds.has(m.id))
   selected.value = on ? [...others, ...props.machines] : others
-}
-
-/** `isi` is a 0–1 ratio (MySQL decimal, may arrive as a string). */
-function level(machine: StockMachine): number | null {
-  if (machine.isi === null || machine.isi === '') return null
-  const ratio = Number(machine.isi)
-  return Number.isNaN(ratio) ? null : ratio * 100
 }
 
 const thClass = 'px-6 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase'
@@ -121,7 +115,7 @@ const linkClass =
             <td :class="tdClass" class="text-ink-muted">{{ firstIndex + i }}</td>
             <td :class="tdClass" class="truncate text-ink-deep">{{ machine.vmcode }}</td>
             <td :class="tdClass" class="text-ink-deep">{{ machine.name || '-' }}</td>
-            <td :class="tdClass"><StockLevelBar :value="level(machine)" /></td>
+            <td :class="tdClass"><StockLevelBar :value="stockPercent(machine.isi)" /></td>
             <td :class="tdClass" class="text-right">
               <button type="button" :class="linkClass" @click="$emit('download', machine)">Download</button>
             </td>
