@@ -3,8 +3,9 @@
 import type { VendingStatus } from '@/types/vending'
 
 defineProps<{
-  online: number
-  offline: number
+  /** null while unknown, shown as "-". */
+  online: number | null
+  offline: number | null
   /** Entries in "Perlu Perhatian"; the chip is left out when there are none. */
   attention: number
   activeStatus: VendingStatus | 'all'
@@ -35,7 +36,7 @@ const activeClass = 'border-primary bg-primary-soft text-primary-hover'
       @click="$emit('selectStatus', 'online')"
     >
       <span :class="[pillClass, activeStatus === 'online' ? activeClass : idleClass]">
-        <span class="size-2 rounded-full bg-success" />{{ online }} Online
+        <span class="size-2 rounded-full bg-success" />{{ online ?? '-' }} Online
       </span>
     </button>
     <button
@@ -45,7 +46,7 @@ const activeClass = 'border-primary bg-primary-soft text-primary-hover'
       @click="$emit('selectStatus', 'offline')"
     >
       <span :class="[pillClass, activeStatus === 'offline' ? activeClass : idleClass]">
-        <span class="size-2 rounded-full bg-danger" />{{ offline }} Offline
+        <span class="size-2 rounded-full bg-danger" />{{ offline ?? '-' }} Offline
       </span>
     </button>
     <button v-if="attention" type="button" :class="buttonClass" @click="$emit('showAttention')">

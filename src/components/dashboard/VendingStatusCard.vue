@@ -38,7 +38,7 @@ defineEmits<{
     </div>
     <div v-else-if="error" class="flex flex-col items-start gap-2">
       <p class="text-sm text-ink-muted">{{ error }}</p>
-      <button type="button" class="text-sm font-bold text-primary hover:underline" @click="$emit('retry')">
+      <button type="button" class="max-md:min-h-11 text-sm font-bold text-primary hover:underline" @click="$emit('retry')">
         Coba lagi
       </button>
     </div>

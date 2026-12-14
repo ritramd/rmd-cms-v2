@@ -91,7 +91,7 @@ onMounted(() => {
     @cancel="onDialogCancel"
   >
     <div
-      class="relative flex max-h-[calc(100vh-2.5rem)] flex-col max-md:max-h-[90dvh] max-md:transition-transform max-md:duration-200 max-md:ease-out motion-reduce:transition-none max-md:starting:translate-y-full"
+      class="relative flex max-h-[calc(100vh-2.5rem)] flex-col max-md:max-h-[90dvh] max-md:motion-safe:transition-transform max-md:motion-safe:duration-200 max-md:ease-out max-md:starting:translate-y-full"
     >
       <slot name="outside" />
       <div
@@ -114,7 +114,7 @@ onMounted(() => {
           </button>
         </div>
         <div
-          class="flex-1 overflow-y-auto overscroll-contain px-4 py-5 md:px-6 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+          class="flex-1 overflow-y-auto max-md:overscroll-contain px-4 py-5 md:px-6 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]"
         >
           <slot />
         </div>

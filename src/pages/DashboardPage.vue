@@ -120,6 +120,8 @@ async function onSaveTarget(amount: number) {
 const machines = computed(() => list.data.value ?? [])
 const attention = computed(() => buildAttentionItems(machines.value))
 
+/** False until either source of the counts below has answered. */
+const summaryKnown = computed(() => Boolean(status.data.value || list.data.value))
 const vendingSummary = computed(() => {
   const apiTotal = Number(status.data.value?.total ?? 0)
   const apiOnline = Number(status.data.value?.online ?? 0)
@@ -203,8 +205,8 @@ function exportMachines() {
   <DashboardLayout v-model:search="search" searchable title="Ringkasan Bisnis" :subtitle="greeting">
     <template #strip>
       <StatusChips
-        :online="vendingSummary.online"
-        :offline="vendingSummary.offline"
+        :online="summaryKnown ? vendingSummary.online : null"
+        :offline="summaryKnown ? vendingSummary.offline : null"
         :attention="attention.length"
         :active-status="filters.status"
         @select-status="onSelectStatus"

@@ -175,7 +175,7 @@ function ariaSort(key?: SortKey) {
     </div>
 
     <!-- Active filter chips -->
-    <div v-if="activeFilterCount > 0" class="mt-4 flex flex-wrap items-center gap-2">
+    <div v-if="activeFilterCount > 0" class="mt-4 flex flex-wrap items-center gap-2 max-md:gap-y-3">
       <span class="text-xs font-medium text-ink-muted">Filter aktif:</span>
       <span
         v-if="filters.status !== 'all'"
@@ -184,7 +184,7 @@ function ariaSort(key?: SortKey) {
         Status: {{ statusLabel(filters.status) }}
         <button
           type="button"
-          class="cursor-pointer text-primary hover:text-primary-hover"
+          class="cursor-pointer text-primary hover:text-primary-hover max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
           aria-label="Hapus filter status"
           @click="filters.status = 'all'"
         >
@@ -198,7 +198,7 @@ function ariaSort(key?: SortKey) {
         Stok: {{ stockLabel(filters.stockRange) }}
         <button
           type="button"
-          class="cursor-pointer text-primary hover:text-primary-hover"
+          class="cursor-pointer text-primary hover:text-primary-hover max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
           aria-label="Hapus filter stok"
           @click="filters.stockRange = 'all'"
         >
@@ -212,7 +212,7 @@ function ariaSort(key?: SortKey) {
         Tipe: {{ typeLabel(filters.type) }}
         <button
           type="button"
-          class="cursor-pointer text-primary hover:text-primary-hover"
+          class="cursor-pointer text-primary hover:text-primary-hover max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
           aria-label="Hapus filter tipe"
           @click="filters.type = 'all'"
         >
@@ -221,7 +221,7 @@ function ariaSort(key?: SortKey) {
       </span>
       <button
         type="button"
-        class="text-xs font-semibold text-danger hover:underline cursor-pointer"
+        class="text-xs font-semibold text-danger hover:underline cursor-pointer max-md:-my-1.5 max-md:min-h-11"
         @click="resetFilters"
       >
         Reset Semua
@@ -234,7 +234,7 @@ function ariaSort(key?: SortKey) {
       </template>
       <p v-else-if="error" class="rounded-2xl bg-surface px-4 py-10 text-center text-sm text-ink-muted shadow-card">
         {{ error }}
-        <button type="button" class="ml-2 font-bold text-primary hover:underline" @click="$emit('retry')">
+        <button type="button" class="min-h-11 px-3 font-bold text-primary hover:underline" @click="$emit('retry')">
           Coba lagi
         </button>
       </p>

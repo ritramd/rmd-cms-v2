@@ -32,7 +32,7 @@ const pageTours = computed({
     <!-- 1. Ganti Password -->
     <button
       type="button"
-      class="flex w-full items-center justify-between py-1 text-left text-sm font-bold text-ink-strong transition hover:text-primary cursor-pointer"
+      class="flex w-full items-center justify-between py-1 max-lg:min-h-11 text-left text-sm font-bold text-ink-strong transition hover:text-primary cursor-pointer"
       role="menuitem"
       @click="$emit('changePassword')"
     >
@@ -48,13 +48,13 @@ const pageTours = computed({
         <AppIcon name="help" class="size-4 shrink-0" />
         <span>Panduan</span>
       </div>
-      <label class="flex cursor-pointer items-center justify-between gap-3 text-sm text-ink">
+      <label class="flex cursor-pointer items-center justify-between gap-3 max-lg:min-h-11 text-sm text-ink">
         Tampilkan panduan di tiap halaman
         <AppSwitch v-model="pageTours" label="Tampilkan panduan di tiap halaman" />
       </label>
       <button
         type="button"
-        class="w-full py-1 text-left text-sm font-bold text-primary transition hover:text-primary-hover cursor-pointer"
+        class="w-full py-1 max-lg:min-h-11 text-left text-sm font-bold text-primary transition hover:text-primary-hover cursor-pointer"
         role="menuitem"
         @click="$emit('replayTours')"
       >
@@ -91,7 +91,7 @@ const pageTours = computed({
     <!-- 4. Keluar -->
     <button
       type="button"
-      class="flex w-full items-center gap-2 py-1 text-left text-sm font-bold text-ink-strong transition hover:text-danger-strong cursor-pointer"
+      class="flex w-full items-center gap-2 py-1 max-lg:min-h-11 text-left text-sm font-bold text-ink-strong transition hover:text-danger-strong cursor-pointer"
       role="menuitem"
       @click="$emit('logout')"
     >

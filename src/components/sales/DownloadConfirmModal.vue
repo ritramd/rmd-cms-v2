@@ -78,7 +78,7 @@ onMounted(() => {
         <button
           type="button"
           aria-label="Tutup"
-          class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg p-1 text-ink-subtle hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50 cursor-pointer transition-colors"
+          class="inline-flex size-8 max-md:-my-1.5 max-md:-mr-2 max-md:size-11 shrink-0 items-center justify-center rounded-lg p-1 text-ink-subtle hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50 cursor-pointer transition-colors"
           :disabled="busy"
           @click="requestClose"
         >

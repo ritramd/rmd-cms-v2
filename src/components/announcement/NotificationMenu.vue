@@ -194,7 +194,7 @@ const tabs: { id: Tab; label: string; icon: string }[] = [
       :aria-label="unreadCount > 0 ? `Notifikasi, ${unreadCount} belum dibaca` : 'Notifikasi'"
       :aria-expanded="open"
       :aria-controls="panelId"
-      class="relative flex size-10 items-center justify-center rounded-full bg-surface shadow-hairline transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      class="relative flex size-10 max-lg:size-11 items-center justify-center rounded-full bg-surface shadow-hairline transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       @click="toggleOpen"
     >
       <AppIcon name="bell-outline" />
@@ -238,7 +238,7 @@ const tabs: { id: Tab; label: string; icon: string }[] = [
           <p v-if="loading" class="py-10 text-center text-sm text-ink-muted">Memuat pengumuman…</p>
           <div v-else-if="error" class="flex flex-col items-center gap-2 py-10 text-sm text-ink-muted">
             {{ error }}
-            <button type="button" class="font-bold text-primary hover:underline" @click="loadAnnouncements">Coba lagi</button>
+            <button type="button" class="font-bold text-primary hover:underline max-md:min-h-11 max-md:px-3" @click="loadAnnouncements">Coba lagi</button>
           </div>
           <p v-else-if="!announcements.length" class="py-10 text-center text-sm text-ink-muted">Belum ada pengumuman.</p>
           <ul v-else class="flex flex-col divide-y divide-line-soft">
@@ -259,7 +259,7 @@ const tabs: { id: Tab; label: string; icon: string }[] = [
           </p>
           <div v-else-if="notifError && !notifications.length" class="flex flex-col items-center gap-2 py-10 text-sm text-ink-muted">
             {{ notifError }}
-            <button type="button" class="font-bold text-primary hover:underline" @click="loadNotifications()">Coba lagi</button>
+            <button type="button" class="font-bold text-primary hover:underline max-md:min-h-11 max-md:px-3" @click="loadNotifications()">Coba lagi</button>
           </div>
           <p v-else-if="!notifications.length" class="py-10 text-center text-sm text-ink-muted">Belum ada notifikasi.</p>
           <template v-else>

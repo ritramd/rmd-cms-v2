@@ -22,7 +22,7 @@ const BADGE_TONES = {
     :to="to"
     :type="to ? undefined : 'button'"
     :aria-current="active ? 'page' : undefined"
-    class="group flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    class="group flex w-full items-center gap-3 rounded-xl px-4 py-2.5 max-lg:min-h-11 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     :class="
       active
         ? 'bg-primary-tint font-bold text-primary'

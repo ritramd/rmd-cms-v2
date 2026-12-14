@@ -1,11 +1,14 @@
 // Product tour state, shared app-wide. The server (/tours) is the source of truth; localStorage keeps a
 // per-user copy so tours don't flash on load and still work while the API is unreachable.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { useNavDrawer } from '@/composables/useNavDrawer'
 import { pageTour, sidebarTour, SIDEBAR_TOUR_KEY } from '@/config/tours'
 import { router } from '@/router'
 import { getSession } from '@/services/auth'
 import { completeTour, fetchTourState, resetTours, savePageToursEnabled } from '@/services/tours'
 import type { TourDefinition, TourState, TourStep } from '@/types/tour'
+
+const { open: drawerOpen } = useNavDrawer()
 
 const CACHE_PREFIX = 'rmd_cms_tour:'
 /** How long a step waits for its element (pages render them after their data loads, modals open). */
@@ -234,7 +237,8 @@ type StartResult = 'started' | 'skipped' | 'superseded'
  * Starts `tour` with the steps that apply to this user. A mandatory tour the user already finished
  * (e.g. replayed from the help button) can be closed like any other. Started automatically, a tour
  * whose `needs` elements are all missing waits for a later visit instead of running (and counting as
- * seen) without them, e.g. the menu tour on a screen too narrow for the sidebar.
+ * seen) without them, e.g. the menu tour on a screen too narrow for the sidebar. The same goes while the
+ * navigation drawer covers the page.
  */
 async function start(tour: TourDefinition, auto = false): Promise<StartResult> {
   const mine = ++token
@@ -244,6 +248,7 @@ async function start(tour: TourDefinition, auto = false): Promise<StartResult> {
   const steps = await availableSteps(tour.steps)
   if (mine !== token || router.currentRoute.value.path !== tourPath) return 'superseded'
   if (!steps.length) return 'skipped'
+  if (auto && drawerOpen.value) return 'skipped'
   if (auto && tour.needs && !tour.needs.some((id) => findTourTarget(id))) return 'skipped'
   active.value = { ...tour, steps, mandatory: tour.mandatory && !completed.value.has(tour.key) }
   await goTo(0)

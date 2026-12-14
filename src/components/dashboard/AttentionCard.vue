@@ -42,7 +42,7 @@ const kinds: Record<AttentionItem['kind'], { icon: IconName; tile: string; highl
     </template>
     <div v-else-if="error" class="flex flex-col items-start gap-2 rounded-2xl bg-surface p-4 shadow-card">
       <p class="text-sm text-ink-muted">{{ error }}</p>
-      <button type="button" class="text-sm font-bold text-primary hover:underline" @click="$emit('retry')">
+      <button type="button" class="min-h-11 text-sm font-bold text-primary hover:underline" @click="$emit('retry')">
         Coba lagi
       </button>
     </div>

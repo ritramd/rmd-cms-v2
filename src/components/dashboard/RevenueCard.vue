@@ -59,7 +59,7 @@ const growthLabel = computed(() =>
           <p class="text-base font-medium">{{ error }}</p>
           <button
             type="button"
-            class="rounded-full bg-white/20 px-3 py-1 text-sm font-medium hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-white"
+            class="rounded-full bg-white/20 px-3 py-1 max-md:min-h-11 text-sm font-medium hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-white"
             @click="$emit('retry')"
           >
             Coba lagi
@@ -87,7 +87,7 @@ const growthLabel = computed(() =>
         <button
           v-if="target && targetEditable"
           type="button"
-          class="-mx-1 -my-0.5 inline-flex cursor-pointer items-center gap-1 rounded-md px-1 py-0.5 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+          class="-mx-1 -my-0.5 max-md:-my-3.5 inline-flex cursor-pointer items-center gap-1 rounded-md px-1 py-0.5 max-md:min-h-11 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
           title="Klik untuk mengubah target"
           :aria-label="`${targetLabel}. Ubah target pendapatan`"
           @click="$emit('editTarget')"

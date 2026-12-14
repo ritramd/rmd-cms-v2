@@ -105,6 +105,9 @@ watch(
   { immediate: true },
 )
 
+/** The menu tour explains the sidebar; in the drawer its marks would let it start on a phone. */
+const tourId = (label: string) => (props.embedded ? undefined : navTourId(label))
+
 function handleNavScroll() {
   const el = navRef.value
   // Avoid overwriting saved scroll when the sidebar is hidden (e.g. mobile lg:flex breakpoint).
@@ -176,13 +179,13 @@ onBeforeUnmount(() => {
       <span class="text-xl font-bold text-ink-strong">Smartven</span>
     </div>
 
-    <nav ref="navRef" class="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-6" :class="embedded && 'pt-3'" aria-label="Menu utama" @scroll="handleNavScroll">
+    <nav ref="navRef" class="flex flex-1 flex-col gap-1 overflow-y-auto px-4 pt-6 pb-6" :class="embedded && 'overscroll-contain'" aria-label="Menu utama" @scroll="handleNavScroll">
       <template v-for="(entry, i) in entries" :key="i">
         <hr v-if="entry === 'divider'" class="border-line-soft" />
         <SidebarNavGroup
           v-else-if="isNavGroup(entry)"
           v-model:open="openGroups[entry.label]"
-          :data-tour="navTourId(entry.label)"
+          :data-tour="tourId(entry.label)"
           :label="entry.label"
           :icon="entry.icon"
           :to="embedded ? undefined : entry.to"
@@ -218,7 +221,7 @@ onBeforeUnmount(() => {
           :icon="entry.icon"
           :to="entry.to"
           :active="isActive(entry.to)"
-          :data-tour="navTourId(entry.label)"
+          :data-tour="tourId(entry.label)"
         />
       </template>
     </nav>

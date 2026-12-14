@@ -12,7 +12,7 @@ import { getSession } from '@/services/auth'
 withDefaults(
   defineProps<{
     title: string
-    /** Shorter title for the bar below lg. */
+    /** Phones: shorter title for the page bar. */
     mobileTitle?: string
     searchPlaceholder?: string
   }>(),
@@ -68,7 +68,7 @@ const { isMobile, isDesktop } = useBreakpoint()
   </header>
   <!-- The bar is a sibling of the rest: inside a short header it couldn't stay on screen while the page scrolls. -->
   <template v-else>
-    <MobileTopBar :title="mobileTitle ?? title">
+    <MobileTopBar :title="isMobile && mobileTitle ? mobileTitle : title">
       <template v-if="isMobile && $slots.actions" #actions><slot name="actions" /></template>
     </MobileTopBar>
     <slot v-if="isMobile" name="strip" />

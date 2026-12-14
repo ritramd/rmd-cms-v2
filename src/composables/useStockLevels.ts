@@ -21,7 +21,8 @@ interface StockLevelsOptions {
  * counted here.
  */
 export function useStockLevels({ search, sortDir, enabled }: StockLevelsOptions) {
-  const machines = shallowRef<StockMachine[]>([])
+  /** null until the first answer. */
+  const machines = shallowRef<StockMachine[] | null>(null)
   const loading = ref(true)
   const error = ref<string | null>(null)
   const tab = ref<StockTab>('all')
@@ -57,7 +58,7 @@ export function useStockLevels({ search, sortDir, enabled }: StockLevelsOptions)
   /** Machines matching the search, with their level and tab; a machine without capacity has neither. */
   const found = computed(() => {
     const query = search.value.trim().toLowerCase()
-    return machines.value
+    return (machines.value ?? [])
       .filter((m) => !query || m.vmcode.toLowerCase().includes(query) || m.name?.toLowerCase().includes(query))
       .map((machine) => {
         const percent = stockPercent(machine.isi)
@@ -65,7 +66,8 @@ export function useStockLevels({ search, sortDir, enabled }: StockLevelsOptions)
       })
   })
 
-  const counts = computed<Record<StockTab, number>>(() => {
+  const counts = computed<Record<StockTab, number> | null>(() => {
+    if (!machines.value) return null
     const result = { all: found.value.length, low: 0, mid: 0, high: 0 }
     for (const { band } of found.value) if (band) result[band]++
     return result

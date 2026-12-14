@@ -3,7 +3,8 @@
 import { STOCK_TABS, type StockTab } from '@/utils/stock'
 
 defineProps<{
-  counts: Record<StockTab, number>
+  /** null until the machines are loaded. */
+  counts: Record<StockTab, number> | null
 }>()
 
 const tab = defineModel<StockTab>({ required: true })
@@ -29,7 +30,7 @@ const idleColors: Record<StockTab, string> = {
       :class="tab === item.id ? 'border-primary bg-primary text-white' : idleColors[item.id]"
       @click="tab = item.id"
     >
-      {{ item.label }} ({{ counts[item.id] }})
+      {{ item.label }}<template v-if="counts"> ({{ counts[item.id] }})</template>
     </button>
   </div>
 </template>
