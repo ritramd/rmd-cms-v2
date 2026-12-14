@@ -6,9 +6,11 @@ import announcementIcon from '@/assets/announcement/tab-announcement.svg'
 import notificationIcon from '@/assets/announcement/tab-notification.svg'
 import AnnouncementItem from '@/components/announcement/AnnouncementItem.vue'
 import NotificationItem from '@/components/announcement/NotificationItem.vue'
+import AppModal from '@/components/ui/AppModal.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import NotificationButton from '@/components/ui/NotificationButton.vue'
 import TintedIcon from '@/components/ui/TintedIcon.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { ApiError } from '@/services/api'
 import { fetchAnnouncements, fetchUnreadCount, markAnnouncementRead } from '@/services/announcements'
 import { fetchNotifications, fetchNotificationUnreadCount, markNotificationRead } from '@/services/notifications'
@@ -27,6 +29,7 @@ withDefaults(
   { trigger: 'card' },
 )
 
+const { isMobile } = useBreakpoint()
 const root = ref<HTMLElement | null>(null)
 const panelId = useId()
 const open = ref(false)
@@ -198,10 +201,16 @@ const tabs: { id: Tab; label: string; icon: string }[] = [
       <span v-if="unreadCount > 0" class="absolute top-1.5 right-1.5 size-2 rounded-full bg-danger ring-2 ring-white" />
     </button>
 
-    <div
+    <!-- Popover under the bell; a bottom sheet on phones. -->
+    <component
+      :is="isMobile ? AppModal : 'div'"
       v-if="open"
       :id="panelId"
-      class="absolute top-full right-0 z-20 mt-3 flex max-h-[min(640px,calc(100vh-8rem))] w-[568px] max-w-[calc(100vw-2rem)] flex-col rounded-[32px] bg-surface p-6 shadow-popover"
+      v-bind="isMobile ? { open: true, title: 'Notifikasi', onClose: () => (open = false) } : {}"
+      :class="
+        !isMobile &&
+        'absolute top-full right-0 z-20 mt-3 flex max-h-[min(640px,calc(100vh-8rem))] w-[568px] max-w-[calc(100vw-2rem)] flex-col rounded-[32px] bg-surface p-6 shadow-popover'
+      "
     >
       <div role="tablist" class="flex shrink-0 gap-2 rounded-xl bg-surface-muted p-2">
         <button
@@ -278,6 +287,6 @@ const tabs: { id: Tab; label: string; icon: string }[] = [
           </template>
         </template>
       </div>
-    </div>
+    </component>
   </div>
 </template>

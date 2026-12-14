@@ -240,7 +240,7 @@ function submit() {
       </p>
 
       <!-- Footer Buttons -->
-      <div class="sticky -bottom-5 -mx-6 -mb-5 flex items-center justify-end gap-3 px-6 py-4 border-t border-line/40 bg-surface z-10">
+      <div class="sticky -bottom-5 -mx-4 md:-mx-6 -mb-5 flex items-center justify-end gap-3 px-4 md:px-6 py-4 border-t border-line/40 bg-surface z-10">
         <AppButton type="button" :disabled="busy" @click="emit('close')">
           Cancel
         </AppButton>

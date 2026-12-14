@@ -48,17 +48,17 @@ const expiredLabel = computed(() => {
     v-if="open && item"
     ref="dialogRef"
     tabindex="-1"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 font-inter focus:outline-none"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 font-inter focus:outline-none max-md:items-end max-md:p-0"
     role="dialog"
     aria-modal="true"
     :aria-label="`Detail ${item.product}`"
     @click.self="$emit('close')"
     @keydown.esc="$emit('close')"
   >
-    <div class="relative grid w-full max-w-[1160px] grid-cols-1 gap-8 rounded-2xl bg-surface p-6 shadow-2xl md:grid-cols-12 md:p-8">
+    <div class="relative grid w-full max-w-[1160px] grid-cols-1 gap-8 rounded-2xl bg-surface p-6 shadow-2xl md:grid-cols-12 md:p-8 max-lg:max-h-[90dvh] max-lg:overflow-y-auto max-md:gap-4 max-md:rounded-b-none max-md:rounded-t-3xl max-md:p-4 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <!-- Left: Large square product preview (Figma 1097:26208) -->
       <div class="flex items-center justify-center rounded-xl border border-line-soft bg-surface-muted p-6 md:col-span-5">
-        <div class="flex aspect-square w-full max-w-[440px] items-center justify-center overflow-hidden rounded-xl">
+        <div class="flex aspect-square w-full max-w-[440px] max-md:max-w-[180px] items-center justify-center overflow-hidden rounded-xl">
           <img
             v-if="photoUrl"
             :src="photoUrl"

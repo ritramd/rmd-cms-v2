@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import closeIcon from '@/assets/form/close.svg'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
+import ProfileMenu from '@/components/profile/ProfileMenu.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useNavDrawer } from '@/composables/useNavDrawer'
@@ -64,14 +65,16 @@ function showGuide() {
       <AppSidebar embedded class="min-h-0 flex-1" />
 
       <div class="shrink-0 border-t border-line-soft px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          class="flex min-h-11 w-full items-center gap-4 rounded-xl px-4 text-left text-base font-medium text-ink-muted hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
-          @click="showGuide"
-        >
-          <AppIcon name="help" class="size-6 shrink-0" />
-          Panduan halaman ini
-        </button>
+        <ProfileMenu variant="drawer">
+          <button
+            type="button"
+            class="flex min-h-11 w-full items-center gap-4 rounded-xl px-4 text-left text-base font-medium text-ink-muted hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+            @click="showGuide"
+          >
+            <AppIcon name="help" class="size-6 shrink-0" />
+            Panduan halaman ini
+          </button>
+        </ProfileMenu>
       </div>
     </div>
   </dialog>

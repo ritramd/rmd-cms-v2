@@ -370,7 +370,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
       </div>
 
       <!-- Footer (1097:37092) -->
-      <div class="sticky -bottom-5 z-10 -mx-6 -mb-5 flex items-center justify-end gap-3 border-t border-line/40 bg-surface px-6 py-4">
+      <div class="sticky -bottom-5 z-10 -mx-4 md:-mx-6 -mb-5 flex items-center justify-end gap-3 border-t border-line/40 bg-surface px-4 md:px-6 py-4">
         <button
           type="button"
           class="cursor-pointer rounded-[12px] border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted disabled:opacity-50"

@@ -3,6 +3,8 @@
 // Legacy parity: filters by status (online/offline), stock levels (critical <40%, medium 40-70%, safe >70%), and machine type
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppModal from '@/components/ui/AppModal.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { MachineFilterOptions, StockFilterRange, VendingStatus, VendingType } from '@/types/vending'
 
 const props = defineProps<{
@@ -16,6 +18,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
+const { isMobile } = useBreakpoint()
 const rootRef = ref<HTMLElement | null>(null)
 
 function setStatus(status: VendingStatus | 'all') {
@@ -94,15 +97,18 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
       leave-active-class="transition duration-100 ease-in"
       leave-to-class="translate-y-1 opacity-0 scale-95"
     >
-      <div
+      <component
+        :is="isMobile ? AppModal : 'div'"
         v-if="open"
-        class="absolute right-0 top-full z-40 mt-2 w-84 rounded-2xl border border-line bg-surface p-5 shadow-card focus:outline-none"
-        role="dialog"
-        aria-label="Filter Mesin"
+        v-bind="isMobile ? { open: true, title: 'Filter Mesin', onClose: close } : { role: 'dialog', 'aria-label': 'Filter Mesin' }"
+        :class="
+          !isMobile &&
+          'absolute right-0 top-full z-40 mt-2 w-84 rounded-2xl border border-line bg-surface p-5 shadow-card focus:outline-none'
+        "
       >
         <!-- Header -->
         <div class="flex items-center justify-between border-b border-line-soft pb-3">
-          <h3 class="text-sm font-bold text-ink-strong">Filter Mesin</h3>
+          <h3 class="text-sm font-bold text-ink-strong">{{ isMobile ? 'Tampilkan mesin' : 'Filter Mesin' }}</h3>
           <button
             type="button"
             class="text-xs font-semibold text-primary transition-colors hover:text-primary-hover hover:underline cursor-pointer"
@@ -121,7 +127,7 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
                 v-for="opt in statusOptions"
                 :key="opt.value"
                 type="button"
-                class="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs transition-colors cursor-pointer"
+                class="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs transition-colors cursor-pointer max-md:min-h-11 max-md:text-sm"
                 :class="
                   modelValue.status === opt.value
                     ? 'bg-primary font-bold text-white shadow-xs'
@@ -143,7 +149,7 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
                 v-for="opt in stockOptions"
                 :key="opt.value"
                 type="button"
-                class="flex items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors cursor-pointer"
+                class="flex items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors cursor-pointer max-md:min-h-11 max-md:text-sm"
                 :class="
                   modelValue.stockRange === opt.value
                     ? 'bg-primary font-bold text-white shadow-xs'
@@ -171,7 +177,7 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
                 v-for="opt in typeOptions"
                 :key="opt.value"
                 type="button"
-                class="flex items-center justify-center rounded-xl px-2 py-2 text-xs transition-colors cursor-pointer text-center"
+                class="flex items-center justify-center rounded-xl px-2 py-2 text-xs transition-colors cursor-pointer max-md:min-h-11 max-md:text-sm text-center"
                 :class="
                   modelValue.type === opt.value
                     ? 'bg-primary font-bold text-white shadow-xs'
@@ -191,7 +197,7 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
             Terapkan Filter
           </AppButton>
         </div>
-      </div>
+      </component>
     </Transition>
   </div>
 </template>
