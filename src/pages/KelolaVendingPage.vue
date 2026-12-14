@@ -1,13 +1,16 @@
 <script setup lang="ts">
-// Figma: 5.1-D-Daftar Vending (1097:20872), 5.2-D-Popup Edit (1097:20943), 5.8-D-Daftar Vending inline edit (1097:16027)
+// Figma: 5.1-D-Daftar Vending (1097:20872), 5.2-D-Popup Edit (1097:20943), 5.8-D-Daftar Vending inline edit (1097:16027),
+// mobile 1097:63416
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import VendingCard from '@/components/kelola-vending/VendingCard.vue'
 import VendingDetailModal from '@/components/kelola-vending/VendingDetailModal.vue'
 import VendingFilterBar from '@/components/kelola-vending/VendingFilterBar.vue'
+import VendingTile from '@/components/kelola-vending/VendingTile.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import StatePanel from '@/components/ui/StatePanel.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import {
   fetchKelolaVendingMachines,
@@ -18,6 +21,7 @@ import type { KelolaVendingMachine } from '@/types/kelolaVending'
 
 const route = useRoute()
 const router = useRouter()
+const { isMobile } = useBreakpoint()
 
 const search = ref((route.query.search as string) || '')
 const selectedFilter = ref((route.query.machine as string) || 'Semua')
@@ -123,7 +127,7 @@ onMounted(async () => {
       />
     </template>
 
-    <div class="space-y-6">
+    <div class="space-y-4 md:space-y-6">
       <!-- Filter Bar -->
       <VendingFilterBar
         data-tour="vending-filter"
@@ -133,11 +137,11 @@ onMounted(async () => {
       />
 
       <!-- Loading State -->
-      <div v-if="loading" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div v-if="loading" class="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
         <div
           v-for="i in 8"
           :key="i"
-          class="h-72 animate-pulse rounded-2xl border border-line bg-surface-muted/60 p-5 shadow-card"
+          class="h-52 animate-pulse rounded-2xl border border-line bg-surface-muted/60 p-5 shadow-card md:h-72"
         />
       </div>
 
@@ -162,8 +166,9 @@ onMounted(async () => {
       />
 
       <!-- Machine Cards Grid -->
-      <div v-else class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <VendingCard
+      <div v-else class="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+        <component
+          :is="isMobile ? VendingTile : VendingCard"
           v-for="(machine, index) in filteredMachines"
           :key="machine.code"
           :data-tour="index === 0 ? 'vending-card' : undefined"

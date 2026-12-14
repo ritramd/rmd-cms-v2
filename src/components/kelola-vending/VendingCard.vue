@@ -3,6 +3,7 @@
 import { nextTick, ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
+import { machinePhoto } from '@/utils/vending'
 
 const props = defineProps<{
   machine: KelolaVendingMachine
@@ -51,13 +52,6 @@ function onCardClick() {
     emit('select', props.machine)
   }
 }
-
-// Machine image fallback selection based on model type
-function getMachineImage(): string {
-  if (props.machine.snapshot) return props.machine.snapshot
-  if (props.machine.type_machine?.includes('49')) return '/img/kelola-vending/sv49.png'
-  return '/img/kelola-vending/sv22.png'
-}
 </script>
 
 <template>
@@ -73,7 +67,7 @@ function getMachineImage(): string {
     <!-- Top: Machine Preview Graphic Box -->
     <div class="relative flex h-[192px] w-full items-center justify-center overflow-hidden rounded-[8px] bg-[#f7f9fc] p-6 shrink-0">
       <img
-        :src="getMachineImage()"
+        :src="machinePhoto(machine)"
         :alt="machine.name"
         class="aspect-square h-full max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
         loading="lazy"
@@ -156,7 +150,7 @@ function getMachineImage(): string {
           <div class="flex flex-col">
             <span class="text-[12px] text-[#475569] font-normal leading-[16px]">Terakhir Online</span>
             <span class="text-[12px] text-[#1f2937] font-medium leading-[16px]">
-              {{ machine.last_online || '2025-09-16 00:56:51' }}
+              {{ machine.last_online || '-' }}
             </span>
           </div>
         </div>
