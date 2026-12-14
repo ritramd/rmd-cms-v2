@@ -3,6 +3,7 @@
 // Confirmation dialog for promotion voucher payment.
 import { computed } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
 import type { VoucherData } from '@/types/billing'
 import { formatRupiah } from '@/utils/format'
 
@@ -11,6 +12,8 @@ const props = withDefaults(
     open: boolean
     voucher: VoucherData | null
     busy?: boolean
+    /** Why the payment couldn't be started. */
+    error?: string | null
   }>(),
   {
     busy: false,
@@ -93,6 +96,7 @@ const ppnAmount = computed(() => subtotalWithoutMdr.value - baseAmount.value)
 
     <!-- Actions -->
     <div class="sheet-footer mt-2 flex items-center justify-end gap-3 max-md:mt-5">
+      <SheetError :message="error" everywhere />
       <button
         type="button"
         :disabled="busy"
