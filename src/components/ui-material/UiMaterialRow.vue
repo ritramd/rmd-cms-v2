@@ -3,8 +3,9 @@
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import type { Advertisement } from '@/types/advertisement'
+import { adSchedule, isVideoAd } from '@/utils/advertisement'
 
-const props = defineProps<{
+defineProps<{
   ad: Advertisement
   index: number
   selected: boolean
@@ -17,26 +18,6 @@ const emit = defineEmits<{
   delete: [ad: Advertisement]
 }>()
 
-function isVideoFile(url: string, type?: string): boolean {
-  if (type?.includes('video')) return true
-  return url.endsWith('.mp4') || url.endsWith('.webm') || url.endsWith('.mov')
-}
-
-function formatSchedule(ad: Advertisement): string {
-  const hasTime = ad.start_hour && ad.end_hour
-  const hasDate = ad.start_date && ad.end_date
-
-  if (!hasTime && !hasDate) {
-    return '-'
-  }
-
-  if (hasTime && hasDate) {
-    return `${ad.start_hour} - ${ad.end_hour}`
-  }
-
-  if (hasTime) return `${ad.start_hour} - ${ad.end_hour}`
-  return `${ad.start_date} s/d ${ad.end_date}`
-}
 </script>
 
 <template>
@@ -85,7 +66,7 @@ function formatSchedule(ad: Advertisement): string {
           title="Klik untuk melihat media"
           @click="emit('previewMedia', ad)"
         >
-          <template v-if="isVideoFile(ad.file, ad.file_type)">
+          <template v-if="isVideoAd(ad)">
             <video :src="ad.file" class="size-full object-cover" muted preload="metadata" />
             <div class="absolute inset-0 flex items-center justify-center bg-black/40 text-white transition group-hover:bg-black/20">
               <span class="rounded bg-black/60 px-1 text-[10px] font-bold uppercase">MP4</span>
@@ -131,7 +112,7 @@ function formatSchedule(ad: Advertisement): string {
 
     <!-- Jadwal -->
     <td class="min-w-[120px] px-[24px] py-[16px] text-right font-inter text-[14px] text-[#0f172a]">
-      {{ formatSchedule(ad) }}
+      {{ adSchedule(ad) }}
     </td>
 
     <!-- Action -->

@@ -5,6 +5,8 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
+import AppSwitch from '@/components/ui/AppSwitch.vue'
 import { updateAdvertisement } from '@/services/advertisements'
 import type { Advertisement } from '@/types/advertisement'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
@@ -30,10 +32,11 @@ const endHour = ref('21:00')
 const busy = ref(false)
 const errorMessage = ref<string | null>(null)
 
+// Filled each time it opens: picks that were cancelled mustn't come back as if they were saved.
 watch(
-  () => props.ad,
-  (val) => {
-    if (val) {
+  () => [props.open, props.ad] as const,
+  ([open, val]) => {
+    if (open && val) {
       selectedMachineIds.value = [...(val.vmid || [])]
       useSchedule.value = Boolean(val.start_date || val.start_hour)
       startDate.value = val.start_date || ''
@@ -106,6 +109,7 @@ async function handleApply() {
     :open="open && !!ad"
     title="Terapkan Konten"
     width="w-[850px]"
+    tall
     :busy="busy"
     @close="$emit('close')"
   >
@@ -113,7 +117,8 @@ async function handleApply() {
       <!-- Error Banner -->
       <div
         v-if="errorMessage"
-        class="rounded-xl border border-danger bg-danger-soft p-4 text-sm font-semibold text-danger-strong"
+        role="alert"
+        class="max-md:hidden rounded-xl border border-danger bg-danger-soft p-4 text-sm font-semibold text-danger-strong"
       >
         {{ errorMessage }}
       </div>
@@ -142,7 +147,7 @@ async function handleApply() {
           </label>
           <button
             type="button"
-            class="text-xs font-semibold text-primary hover:underline"
+            class="text-xs font-semibold text-primary hover:underline max-md:min-h-11 max-md:text-sm max-md:text-primary-hover"
             @click="toggleSelectAll"
           >
             {{ isAllSelected ? 'Batalkan Semua' : 'Pilih Semua Mesin' }}
@@ -155,7 +160,7 @@ async function handleApply() {
             v-model="search"
             type="text"
             placeholder="Cari kode atau nama vending..."
-            class="w-full rounded-xl border border-line bg-surface py-2 pr-4 pl-9 text-xs text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+            class="w-full rounded-xl border border-line bg-surface py-2 pr-4 pl-9 text-xs text-ink max-md:h-11 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
           <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink-subtle">
             <AppIcon name="line-search" class="size-3.5" />
@@ -163,20 +168,20 @@ async function handleApply() {
         </div>
 
         <!-- Machine list container with checkboxes -->
-        <div class="max-h-56 overflow-y-auto rounded-xl border border-line bg-surface divide-y divide-line-soft">
+        <div class="max-h-56 max-md:max-h-72 overflow-y-auto rounded-xl border border-line bg-surface divide-y divide-line-soft">
           <div
             v-for="machine in filteredMachines"
             :key="machine.id"
-            class="flex items-center justify-between p-3 transition hover:bg-canvas cursor-pointer"
+            class="flex items-center justify-between gap-3 p-3 max-md:min-h-12 transition hover:bg-canvas cursor-pointer"
             @click="toggleMachine(machine.id)"
           >
-            <div class="flex items-center gap-3">
+            <div class="flex min-w-0 items-center gap-3">
               <AppCheckbox
                 :model-value="selectedMachineIds.includes(machine.id)"
                 :label="`Pilih mesin ${machine.code}`"
                 @update:model-value="toggleMachine(machine.id)"
               />
-              <div>
+              <div class="min-w-0 break-words">
                 <span class="text-xs font-bold text-ink-heading uppercase">{{ machine.code }}</span>
                 <span class="ml-2 text-xs text-ink-muted">{{ machine.name }}</span>
               </div>
@@ -201,16 +206,13 @@ async function handleApply() {
       </div>
 
       <!-- Jadwal Configuration -->
-      <div class="rounded-2xl border border-line bg-surface-muted/30 p-5">
+      <div class="rounded-2xl border border-line bg-surface-muted/30 p-5 max-md:p-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
             <span class="text-sm font-bold text-ink-heading">Atur Jadwal Tayang Pada Mesin</span>
           </div>
 
-          <label class="relative inline-flex cursor-pointer items-center">
-            <input v-model="useSchedule" type="checkbox" class="peer sr-only" />
-            <div class="peer h-6 w-11 rounded-full bg-line-strong transition-colors after:absolute after:top-0.5 after:left-[2px] after:size-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full peer-focus:outline-none" />
-          </label>
+          <AppSwitch v-model="useSchedule" label="Atur jadwal tayang pada mesin" />
         </div>
 
         <div v-if="useSchedule" class="mt-4 grid grid-cols-1 gap-4 pt-4 border-t border-line-soft sm:grid-cols-2">
@@ -221,12 +223,12 @@ async function handleApply() {
               <input
                 v-model="startDate"
                 type="date"
-                class="rounded-xl border border-line bg-surface p-2 text-xs font-medium text-ink outline-none focus:border-primary"
+                class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
               />
               <input
                 v-model="startHour"
                 type="time"
-                class="rounded-xl border border-line bg-surface p-2 text-xs font-medium text-ink outline-none focus:border-primary"
+                class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -238,12 +240,12 @@ async function handleApply() {
               <input
                 v-model="endDate"
                 type="date"
-                class="rounded-xl border border-line bg-surface p-2 text-xs font-medium text-ink outline-none focus:border-primary"
+                class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
               />
               <input
                 v-model="endHour"
                 type="time"
-                class="rounded-xl border border-line bg-surface p-2 text-xs font-medium text-ink outline-none focus:border-primary"
+                class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -251,7 +253,8 @@ async function handleApply() {
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex items-center justify-end gap-3 border-t border-line-soft pt-4">
+      <div class="sheet-footer flex items-center justify-end gap-3 border-t border-line-soft pt-4">
+        <SheetError :message="errorMessage" />
         <AppButton variant="secondary" :disabled="busy" @click="$emit('close')">
           Batal
         </AppButton>
