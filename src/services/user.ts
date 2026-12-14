@@ -62,8 +62,11 @@ export async function logoutUser(): Promise<void> {
  * Mirrored from legacy rmd-cms (GET /userAndVendings).
  */
 export async function fetchUsersAndVendings(): Promise<UserAndVending[]> {
-  const resp = await apiGet<{ data?: UserAndVending[] }>('/userAndVendings')
-  return resp?.data ?? []
+  const resp = await apiGet<{ data?: (Omit<UserAndVending, 'userName' | 'roleName'> & { userName: string | null; roleName: string | null })[] }>(
+    '/userAndVendings',
+  )
+  // A user without a name, or whose role no longer exists.
+  return (resp?.data ?? []).map((user) => ({ ...user, userName: user.userName ?? '', roleName: user.roleName ?? '' }))
 }
 
 /**

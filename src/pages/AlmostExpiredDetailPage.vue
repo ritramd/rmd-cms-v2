@@ -213,6 +213,7 @@ onMounted(() => {
         :count="pickedItems.length"
         noun="produk"
         action-label="Atur Diskon"
+        :disabled="loading"
         @action="openEditor(pickedItems)"
       />
     </template>

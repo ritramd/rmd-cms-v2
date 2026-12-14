@@ -295,7 +295,7 @@ watch(
 
       <!-- Action Buttons -->
       <div class="sheet-footer flex items-center justify-end gap-3 pt-4 border-t border-line-soft max-md:mt-auto">
-        <SheetError :message="validationError || error" />
+        <SheetError :message="validationError || error" :everywhere="!validationError" />
         <AppButton
           type="button"
           :disabled="busy"

@@ -8,6 +8,8 @@ withDefaults(
     noun?: string
     actionLabel: string
     busy?: boolean
+    /** The list is being reloaded: the picks may be out of date. */
+    disabled?: boolean
     /** Destructive action: red button. */
     danger?: boolean
   }>(),
@@ -27,7 +29,7 @@ defineEmits<{
     <p class="text-sm font-medium text-ink" aria-live="polite">{{ count }} {{ noun }} dipilih</p>
     <button
       type="button"
-      :disabled="!count || busy"
+      :disabled="!count || busy || disabled"
       class="min-h-11 rounded-xl px-5 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
       :class="danger ? 'bg-danger-strong' : 'bg-primary shadow-primary'"
       @click="$emit('action')"

@@ -209,7 +209,7 @@ function handleSubmit() {
 
       <!-- Action Buttons -->
       <div class="sheet-footer flex items-center justify-end gap-3 pt-4 border-t border-line-soft max-md:mt-auto">
-        <SheetError :message="error" />
+        <SheetError :message="error" everywhere />
         <AppButton
           type="button"
           :disabled="busy"

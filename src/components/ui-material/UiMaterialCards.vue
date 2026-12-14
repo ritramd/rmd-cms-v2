@@ -118,7 +118,9 @@ function runAction(key: string) {
             </p>
             <p class="mt-1 text-xs text-ink-muted">Dibuat {{ createdOn(ad) }}</p>
           </div>
+          <!-- Off while reloading: the form would fill from the old data, and saving it would undo the last save. -->
           <IconButton
+            :disabled="loading"
             :label="`Aksi untuk ${ad.description}`"
             aria-haspopup="dialog"
             class="size-11 shrink-0"

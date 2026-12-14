@@ -112,6 +112,8 @@ async function loadData() {
     users.value = userData
     yourVendings.value = vendingsData
     listParent.value = parentsData
+    // The page in the address may lie past the end.
+    if (page.value > totalPages.value) page.value = totalPages.value
   } catch (err) {
     if (id !== fetchId) return
     loadError.value = err instanceof ApiError ? err.message : 'Gagal memuat daftar user.'

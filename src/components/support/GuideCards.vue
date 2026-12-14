@@ -69,8 +69,10 @@ function runAction(key: string) {
           <span class="flex size-12 items-center justify-center self-center rounded-xl bg-primary-soft">
             <TintedIcon :src="receiptIcon" color="bg-primary" class="size-6" />
           </span>
+          <!-- Off while reloading: the form would fill from the old data, and saving it would undo the last save. -->
           <IconButton
             v-if="isAdmin"
+            :disabled="loading"
             :label="`Aksi untuk ${guide.title}`"
             aria-haspopup="dialog"
             class="absolute top-1 right-1 size-11"

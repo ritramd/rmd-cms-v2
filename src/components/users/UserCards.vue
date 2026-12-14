@@ -73,7 +73,9 @@ function runAction(key: string) {
             </p>
             <p class="mt-0.5 text-xs text-ink-muted">{{ user.totalCount }} mesin</p>
           </div>
+          <!-- Off while reloading: the form would fill from the old data, and saving it would undo the last save. -->
           <IconButton
+            :disabled="loading"
             :label="`Aksi untuk ${displayName(user)}`"
             aria-haspopup="dialog"
             class="size-11 shrink-0"

@@ -113,7 +113,7 @@ async function handleApply() {
     :busy="busy"
     @close="$emit('close')"
   >
-    <div v-if="ad" class="space-y-6">
+    <div v-if="ad" class="space-y-6 max-md:flex max-md:min-h-full max-md:flex-col">
       <!-- Error Banner -->
       <div
         v-if="errorMessage"
@@ -253,7 +253,7 @@ async function handleApply() {
       </div>
 
       <!-- Action Buttons -->
-      <div class="sheet-footer flex items-center justify-end gap-3 border-t border-line-soft pt-4">
+      <div class="sheet-footer flex items-center justify-end gap-3 border-t border-line-soft pt-4 max-md:mt-auto">
         <SheetError :message="errorMessage" />
         <AppButton variant="secondary" :disabled="busy" @click="$emit('close')">
           Batal

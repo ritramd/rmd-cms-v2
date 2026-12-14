@@ -108,11 +108,13 @@ const brokenPhotos = ref(new Set<string>())
                 />
                 {{ item.status ? 'Aktif' : 'Non Aktif' }}
               </span>
+              <!-- Off while reloading: the form would fill from the old data, and saving it would undo the last save. -->
               <button
                 type="button"
                 aria-haspopup="dialog"
+                :disabled="loading"
                 :aria-label="`Atur diskon ${item.name}`"
-                class="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+                class="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
                 @click="$emit('edit', item)"
               >
                 <AppIcon name="line-pencil" class="size-5" />
