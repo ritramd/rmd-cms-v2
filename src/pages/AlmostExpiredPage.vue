@@ -10,6 +10,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import SegmentedLinks from '@/components/ui/SegmentedLinks.vue'
+import SalesMachineCards from '@/components/sales/SalesMachineCards.vue'
 import AlmostExpiredMachineTable from '@/components/almost-expired/AlmostExpiredMachineTable.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { PROMO_PAGES } from '@/config/promo'
@@ -38,6 +39,11 @@ const {
   query: () => ({ search: searchQuery.value.trim() || undefined }),
   typed: [searchQuery],
 })
+
+// Phones: the same machine cards as the other machine pickers.
+const cardMachines = computed(() => machines.value.map(({ id, code, location }) => ({ id, code, name: location })))
+const detailPath = (code: string) => `/almost-expired/${encodeURIComponent(code)}`
+const noPicks = new Set<number>()
 
 const startIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
@@ -80,7 +86,22 @@ onMounted(() => {
       </PageHeader>
     </template>
 
-    <div class="rounded-2xl border border-line-faint bg-surface p-4 md:p-8 shadow-card font-inter">
+    <SalesMachineCards
+      v-if="isMobile"
+      data-tour="page-content"
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      :machines="cardMachines"
+      :total="pagination.totalItem"
+      :total-pages="pagination.totalPage"
+      :detail-path="detailPath"
+      :selected-ids="noPicks"
+      :loading="loading"
+      :error="error"
+      :empty-text="searchQuery.trim() ? 'Tidak ada vending machine yang cocok dengan pencarian.' : 'Belum ada vending machine di akun kamu.'"
+      @retry="loadData"
+    />
+    <div v-else class="rounded-2xl border border-line-faint bg-surface p-4 md:p-8 shadow-card font-inter">
       <!-- Table top bar: Show Entries -->
       <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <EntriesSelect v-model="pageSize" />

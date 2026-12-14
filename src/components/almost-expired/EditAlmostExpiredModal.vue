@@ -74,7 +74,7 @@ function handleClose() {
         <button
           type="button"
           aria-label="Tutup"
-          class="shrink-0 rounded-lg p-1.5 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50 cursor-pointer transition-colors"
+          class="flex shrink-0 items-center justify-center rounded-lg p-1.5 max-md:-mr-1.5 max-md:size-11 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50 cursor-pointer transition-colors"
           :disabled="busy"
           @click="handleClose"
         >
@@ -83,7 +83,7 @@ function handleClose() {
       </div>
 
       <!-- Modal Body (scrollable if multiple items) -->
-      <div class="my-6 max-h-[60vh] max-md:my-4 max-md:min-h-0 space-y-6 overflow-y-auto pr-2">
+      <div class="my-6 max-h-[60vh] max-md:my-4 max-md:max-h-none max-md:min-h-0 max-md:overscroll-contain space-y-6 overflow-y-auto pr-2">
         <p
           v-if="error"
           class="rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger-strong"
@@ -118,7 +118,7 @@ function handleClose() {
             <label v-for="(_, day) in state.rules" :key="day" class="flex flex-col gap-1.5">
               <span class="text-xs font-bold uppercase tracking-[1px] text-[#9ca3af]">H-{{ day + 1 }}</span>
               <span
-                class="flex h-10 items-stretch overflow-hidden rounded-lg border border-[#e2e8f0] bg-surface shadow-2xs transition focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
+                class="flex h-10 max-md:h-11 items-stretch overflow-hidden rounded-lg border border-[#e2e8f0] bg-surface shadow-2xs transition focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
               >
                 <input
                   :value="state.rules[day]"
@@ -138,7 +138,7 @@ function handleClose() {
       </div>
 
       <!-- Modal Footer -->
-      <div class="flex items-center justify-end gap-3 pt-4 border-t border-line-soft max-md:*:flex-1 max-md:*:justify-center">
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-line-soft max-md:*:min-h-11 max-md:*:flex-1 max-md:*:justify-center">
         <button
           type="button"
           class="rounded-xl border border-[#e2e8f0] bg-surface px-4 py-2.5 text-sm font-medium text-[#475569] hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary transition cursor-pointer"

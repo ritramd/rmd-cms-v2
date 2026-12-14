@@ -64,7 +64,7 @@ function stopSelecting() {
 watch(isMobile, (mobile) => {
   if (!mobile && selecting.value) stopSelecting()
 })
-watch(search, () => {
+watch([search, page], () => {
   if (selecting.value) selectedIds.value = []
 })
 

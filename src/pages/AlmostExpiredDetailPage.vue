@@ -1,17 +1,21 @@
 <script setup lang="ts">
-// Figma: 7.11-D-Vending Sales-almost expired-detail (1097:30280)
+// Figma: 7.11-D-Vending Sales-almost expired-detail (1097:30280); mobile 1097:72109–1097:72318
 // Detail view for almost expired items of a specific vending machine
 // Mirrored from legacy rmd-cms (pages/diskon-kedaluarsa/[machine].vue)
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import SelectionBar from '@/components/ui/SelectionBar.vue'
+import AlmostExpiredItemCards from '@/components/almost-expired/AlmostExpiredItemCards.vue'
 import AlmostExpiredItemTable from '@/components/almost-expired/AlmostExpiredItemTable.vue'
 import EditAlmostExpiredModal from '@/components/almost-expired/EditAlmostExpiredModal.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { fetchAlmostExpiredItems, saveAlmostExpiredRules, toggleAlmostExpiredStatus } from '@/services/almostExpired'
@@ -42,6 +46,29 @@ const {
 
 const selectedIds = ref<number[]>([])
 const statusBusyIds = ref<number[]>([])
+
+// Phones: items are picked after tapping "Pilih", and only what is picked and on screen gets the discount.
+const { isMobile } = useBreakpoint()
+const selecting = ref(false)
+const pickedItems = computed(() => items.value.filter((item) => selectedIds.value.includes(item.id)))
+
+function stopSelecting() {
+  selecting.value = false
+  selectedIds.value = []
+}
+
+watch(isMobile, (mobile) => {
+  if (!mobile && selecting.value) stopSelecting()
+})
+watch([searchQuery, page], () => {
+  if (selecting.value) selectedIds.value = []
+})
+
+const emptyText = computed(() =>
+  searchQuery.value.trim()
+    ? 'Tidak ada produk yang cocok dengan pencarian.'
+    : 'Tidak ada produk yang mendekati kedaluwarsa (15 hari atau kurang) pada vending machine ini.',
+)
 const isSubmitting = ref(false)
 const saveError = ref<string | null>(null)
 
@@ -88,6 +115,7 @@ async function handleSaveRules(updates: { productId: number; rules: number[] }[]
       saved++
     }
     showEditModal.value = false
+    if (selecting.value) stopSelecting()
     toastType.value = 'success'
     toastMessage.value = 'Diskon berhasil diubah!'
   } catch (err) {
@@ -125,9 +153,23 @@ onMounted(() => {
       <PageHeader
         v-model:search="searchQuery"
         title="Almost Expired Item"
-        search-placeholder="Cari mesin..."
+        :mobile-title="machineCode"
+        :search-placeholder="isMobile ? '' : 'Cari mesin...'"
         @submit="reloadFromFirstPage"
       >
+        <template v-if="items.length || selecting" #actions>
+          <button
+            type="button"
+            data-tour="page-action"
+            class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+            @click="selecting ? stopSelecting() : (selecting = true)"
+          >
+            {{ selecting ? 'Batal' : 'Pilih' }}
+          </button>
+        </template>
+        <template #mobile>
+          <HeaderSearchField v-model="searchQuery" data-tour="page-search" placeholder="Cari produk apa" />
+        </template>
         <!-- Secondary Search bar matching Figma 1097:30378 -->
         <div class="flex items-center gap-6">
           <div class="relative w-[480px] max-w-full">
@@ -148,7 +190,33 @@ onMounted(() => {
       </PageHeader>
     </template>
 
-    <div class="flex flex-col gap-4 font-inter">
+    <template v-if="isMobile">
+      <AlmostExpiredItemCards
+        data-tour="page-content"
+        v-model:page="page"
+        v-model:page-size="pageSize"
+        v-model:selected-ids="selectedIds"
+        :items="items"
+        :total="pagination.totalItem"
+        :total-pages="pagination.totalPage"
+        :loading="loading"
+        :error="error"
+        :empty-text="emptyText"
+        :status-busy-ids="statusBusyIds"
+        :selecting="selecting"
+        @retry="loadData"
+        @edit="onSingleEdit"
+        @toggle-status="handleToggleStatus"
+      />
+      <SelectionBar
+        v-if="selecting"
+        :count="pickedItems.length"
+        noun="produk"
+        action-label="Atur Diskon"
+        @action="openEditor(pickedItems)"
+      />
+    </template>
+    <div v-else class="flex flex-col gap-4 font-inter">
       <!-- Breadcrumb navigation to return to list (Requested by user) -->
       <div class="flex items-center justify-between">
         <AppBreadcrumb :items="breadcrumbItems" />
