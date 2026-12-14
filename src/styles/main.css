@@ -110,6 +110,28 @@
   }
 }
 
+/* Buttons at the end of a form in AppModal: on phones they stay in view at the bottom of the sheet, side by side. */
+@media (width < 48rem) {
+  .sheet-footer {
+    position: sticky;
+    bottom: calc(var(--modal-pb) * -1);
+    z-index: 10;
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    margin-bottom: calc(var(--modal-pb) * -1);
+    border-top: 1px solid var(--color-line-soft);
+    background: var(--color-surface);
+    padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .sheet-footer > * {
+    min-height: 2.75rem;
+    flex: 1;
+    justify-content: center;
+  }
+}
+
 /* The page behind an open sheet or drawer stays put. From lg up the scrollbar would jump, so it's left alone. */
 @media (width < 64rem) {
   html:has(dialog[open]) {

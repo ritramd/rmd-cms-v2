@@ -8,6 +8,8 @@ withDefaults(
     noun?: string
     actionLabel: string
     busy?: boolean
+    /** Destructive action: red button. */
+    danger?: boolean
   }>(),
   { noun: 'mesin' },
 )
@@ -26,7 +28,8 @@ defineEmits<{
     <button
       type="button"
       :disabled="!count || busy"
-      class="min-h-11 rounded-xl bg-primary px-5 text-sm font-bold text-white shadow-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+      class="min-h-11 rounded-xl px-5 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+      :class="danger ? 'bg-danger-strong' : 'bg-primary shadow-primary'"
       @click="$emit('action')"
     >
       {{ busy ? 'Memproses…' : `${actionLabel} (${count})` }}
