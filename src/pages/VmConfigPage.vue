@@ -11,6 +11,7 @@ import MachineSearchField from '@/components/sales/MachineSearchField.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
@@ -30,6 +31,7 @@ const route = useRoute()
 const router = useRouter()
 
 const session = getSession()
+const readOnly = useReadOnly()
 const pkg = session?.package ?? ''
 const isDev = (session?.subRole ?? '').includes('dev')
 /** Main clients only (the menu is hidden for others); the URL can still be opened directly. */
@@ -212,7 +214,7 @@ onMounted(() => {
       </div>
 
       <template v-else-if="vmForm && machineForm">
-        <div data-tour="page-content" class="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <fieldset data-tour="page-content" :disabled="readOnly" class="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <VmConfigForm
             v-model="vmForm"
             :code="selectedCode"
@@ -222,9 +224,10 @@ onMounted(() => {
             :can-use-cart="canUseCart"
           />
           <MachineConfigForm v-model="machineForm" :code="selectedCode" :errors="machineErrors" :is-dev="isDev" />
-        </div>
+        </fieldset>
 
         <div
+          v-if="!readOnly"
           class="sticky bottom-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-surface px-6 py-4 shadow-card"
         >
           <p class="text-sm text-ink-muted">Perubahan diterapkan ke mesin sekitar 15 menit setelah disimpan.</p>

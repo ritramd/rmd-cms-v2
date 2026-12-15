@@ -5,6 +5,7 @@ import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppSwitch from '@/components/ui/AppSwitch.vue'
 import EntriesMore from '@/components/ui/EntriesMore.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import type { FlashsaleCampaign } from '@/types/flashsale'
 import { formatDateRange } from '@/utils/format'
 
@@ -35,6 +36,7 @@ function toggle(id: number, on: boolean) {
   selectedIds.value = on ? [...selectedIds.value, id] : selectedIds.value.filter((x) => x !== id)
 }
 
+const readOnly = useReadOnly()
 const isActive = (campaign: FlashsaleCampaign) => campaign.status === 'scheduled'
 const dayText = (days: string[]) => (days.length === 7 ? 'Setiap hari' : days.join(', ') || '-')
 
@@ -78,7 +80,7 @@ const buttonClass =
                 </span>
                 <span class="text-ink-strong">Diskon {{ campaign.amount }}%</span>
                 <AppSwitch
-                  v-if="!selecting"
+                  v-if="!selecting && !readOnly"
                   class="ml-auto"
                   :model-value="isActive(campaign)"
                   :label="`Status flashsale ${campaign.name}`"
@@ -96,14 +98,15 @@ const buttonClass =
             <button
               type="button"
               aria-haspopup="dialog"
-              :aria-label="`Tambah Item ${campaign.name}`"
+              :aria-label="`${readOnly ? 'Lihat' : 'Tambah'} Item ${campaign.name}`"
               :class="buttonClass"
               @click="$emit('addItem', campaign)"
             >
               <AppIcon name="package" class="size-[18px] shrink-0" />
-              Tambah Item
+              {{ readOnly ? 'Lihat Item' : 'Tambah Item' }}
             </button>
             <button
+              v-if="!readOnly"
               type="button"
               aria-haspopup="dialog"
               :aria-label="`Edit ${campaign.name}`"

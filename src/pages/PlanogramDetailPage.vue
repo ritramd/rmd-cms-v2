@@ -20,6 +20,7 @@ import FilterTabs from '@/components/ui/FilterTabs.vue'
 import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
 import TintedIcon from '@/components/ui/TintedIcon.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
+import { useReadOnly } from '@/composables/useReadOnly'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
@@ -80,7 +81,9 @@ const deleteBusy = ref(false)
 const deleteError = ref<string | null>(null)
 
 // Mirrors legacy components/kelola-vending/planogram.vue VMSFUJ guard (only user id 3 can mutate VMSFUJ).
+const readOnly = useReadOnly()
 const canManagePlanogram = computed(() => {
+  if (readOnly.value) return false
   if (props.machine.includes('VMSFUJ')) {
     return getSession()?.id === 3
   }

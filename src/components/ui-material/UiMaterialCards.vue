@@ -5,6 +5,7 @@ import ActionSheet from '@/components/ui/ActionSheet.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import EntriesMore from '@/components/ui/EntriesMore.vue'
 import IconButton from '@/components/ui/IconButton.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import type { Advertisement } from '@/types/advertisement'
 import type { SheetAction } from '@/types/ui'
 import { adSchedule, isVideoAd } from '@/utils/advertisement'
@@ -56,6 +57,8 @@ const ACTIONS: SheetAction[] = [
   { key: 'apply', label: 'Terapkan / Jadwal', icon: 'line-pencil' },
   { key: 'delete', label: 'Hapus', icon: 'line-trash', danger: true },
 ]
+const readOnly = useReadOnly()
+const actions = computed(() => (readOnly.value ? ACTIONS.slice(0, 1) : ACTIONS))
 const actionAd = ref<Advertisement | null>(null)
 
 function runAction(key: string) {
@@ -87,7 +90,7 @@ function runAction(key: string) {
       </template>
       <template v-else>
         <p class="font-bold text-ink-strong">Belum ada materi</p>
-        <p class="mt-1">Ketuk Tambah untuk mengunggah gambar atau video iklan pertama.</p>
+        <p v-if="!readOnly" class="mt-1">Ketuk Tambah untuk mengunggah gambar atau video iklan pertama.</p>
       </template>
     </div>
     <template v-else>
@@ -142,7 +145,7 @@ function runAction(key: string) {
       :open="actionAd !== null"
       :title="actionAd?.advertiser || 'Materi'"
       :subtitle="actionAd?.description"
-      :actions="ACTIONS"
+      :actions="actions"
       @close="actionAd = null"
       @select="runAction"
     />

@@ -600,8 +600,8 @@ onUnmounted(() => {
   <DashboardLayout title="Live Preview" :no-padding="true" :hide-header="true" :bare="isFullscreen">
     <MobileTopBar v-if="!isFullscreen" title="Live Preview" />
     <div
-      class="flex h-screen w-full flex-col overflow-hidden"
-      :class="isFullscreen ? 'bg-[#eff6ff] select-none max-lg:h-dvh' : 'bg-canvas max-lg:h-[calc(100dvh-3.5rem)]'"
+      class="flex min-h-0 w-full flex-1 flex-col overflow-hidden"
+      :class="isFullscreen ? 'bg-[#eff6ff] select-none' : 'bg-canvas'"
     >
       <!-- TopNavBar (Figma: 1097:12210) -->
       <LivePreviewFullscreenHeader

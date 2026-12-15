@@ -1,6 +1,9 @@
 <script setup lang="ts">
 // Figma: 5.7-D-UI Material (1097:16416) Filter Bar
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
+
+const readOnly = useReadOnly()
 
 withDefaults(
   defineProps<{
@@ -112,6 +115,7 @@ function onInputClick(event: MouseEvent) {
 
       <!-- Tambah Button (Blue button matching Figma 1097:16495) -->
       <button
+        v-if="!readOnly"
         type="button"
         class="flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-[#e2e8f0] bg-[#5f93ec] px-6 font-inter text-[14px] font-medium text-white shadow-xs transition hover:bg-[#4b7ecc] cursor-pointer"
         @click="emit('addContent')"

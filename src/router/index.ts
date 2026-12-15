@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { getSession } from '@/services/auth'
+import { isReadOnly } from '@/utils/access'
 import { isSubscriptionExpired } from '@/utils/subscription'
 
 declare module 'vue-router' {
@@ -8,6 +9,8 @@ declare module 'vue-router' {
     public?: boolean
     /** Still open once the subscription has ended (the renewal pages). */
     allowExpired?: boolean
+    /** Pages that only exist to change data: closed to read-only accounts. */
+    blockReadOnly?: boolean
   }
 }
 
@@ -218,6 +221,7 @@ export const router = createRouter({
       path: '/client-onboarding',
       name: 'client-onboarding',
       component: () => import('@/pages/ClientOnboardingPage.vue'),
+      meta: { blockReadOnly: true },
     },
     {
       path: '/subscription-management',
@@ -242,7 +246,12 @@ export const router = createRouter({
       name: 'sales-voucher-usages',
       component: () => import('@/pages/VoucherUsagePage.vue'),
     },
-    { path: '/billing-custom', name: 'billing-custom', component: () => import('@/pages/CustomVoucherPage.vue') },
+    {
+      path: '/billing-custom',
+      name: 'billing-custom',
+      component: () => import('@/pages/CustomVoucherPage.vue'),
+      meta: { blockReadOnly: true },
+    },
     // Membership: same paths as v1 (pages/membership, membership-redeem, vending-sales-membership).
     { path: '/membership', name: 'membership', component: () => import('@/pages/MembershipPage.vue') },
     { path: '/membership-redeem', name: 'membership-redeem', component: () => import('@/pages/MemberRedeemPage.vue') },
@@ -266,7 +275,12 @@ export const router = createRouter({
       component: () => import('@/pages/RefillHistoryPage.vue'),
       props: true,
     },
-    { path: '/tambah-vending', name: 'tambah-vending', component: () => import('@/pages/AddVendingPage.vue') },
+    {
+      path: '/tambah-vending',
+      name: 'tambah-vending',
+      component: () => import('@/pages/AddVendingPage.vue'),
+      meta: { blockReadOnly: true },
+    },
     {
       path: '/technical-support',
       name: 'technical-support',
@@ -300,6 +314,7 @@ export const router = createRouter({
       path: '/users',
       name: 'users',
       component: () => import('@/pages/UserManagementPage.vue'),
+      meta: { blockReadOnly: true },
     },
     {
       path: '/user-management',
@@ -313,6 +328,7 @@ export const router = createRouter({
       component: () => import('@/pages/ForgotPasswordPage.vue'),
       meta: { public: true },
     },
+    { path: '/403', name: 'forbidden', component: () => import('@/pages/ForbiddenPage.vue') },
     // Dev-only UI kit preview.
     { path: '/components', name: 'components', component: () => import('@/pages/ComponentGallery.vue'), meta: { public: true } },
     { path: '/:pathMatch(.*)*', name: 'not-migrated', component: () => import('@/pages/NotMigratedPage.vue') },
@@ -328,4 +344,5 @@ router.beforeEach((to) => {
   if (session && !to.meta.public && !to.meta.allowExpired && isSubscriptionExpired(session)) {
     return { name: 'subscription-end' }
   }
+  if (to.meta.blockReadOnly && isReadOnly(session)) return { name: 'forbidden' }
 })

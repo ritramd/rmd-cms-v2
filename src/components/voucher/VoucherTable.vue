@@ -7,6 +7,7 @@ import AppSwitch from '@/components/ui/AppSwitch.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import type { SalesVoucher } from '@/types/salesVoucher'
 import { isVoucherActive, voucherDiscountText, voucherUntilText } from '@/utils/salesVoucher'
 
@@ -29,6 +30,7 @@ defineEmits<{
 const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
+const readOnly = useReadOnly()
 const usedUp = (v: SalesVoucher) => Number(v.used_count) >= Number(v.max_uses)
 
 const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase 2xl:px-6'
@@ -96,14 +98,14 @@ const columnCount = 7
                 >
                   <AppIcon name="eye" class="size-4" />
                 </button>
-                <span :title="isVoucherActive(row) ? 'Nonaktifkan voucher' : 'Aktifkan voucher'">
+                <span v-if="!readOnly" :title="isVoucherActive(row) ? 'Nonaktifkan voucher' : 'Aktifkan voucher'">
                   <AppSwitch
                     :model-value="isVoucherActive(row)"
                     :label="`${isVoucherActive(row) ? 'Nonaktifkan' : 'Aktifkan'} voucher ${row.code}`"
                     @update:model-value="$emit('toggle', row)"
                   />
                 </span>
-                <DeleteButton :label="`Hapus voucher ${row.code}`" @click="$emit('remove', row)" />
+                <DeleteButton v-if="!readOnly" :label="`Hapus voucher ${row.code}`" @click="$emit('remove', row)" />
               </span>
             </td>
           </tr>

@@ -3,6 +3,32 @@ import type { User } from '@/types/user'
 
 const hasSubRole = (user: User | null, role: string) => (user?.subRole ?? '').includes(role)
 
+export const READ_ONLY_ROLE = 'readonly'
+
+/** Sub accounts their owner made read-only: they see everything their role allows, and change nothing. */
+export function isReadOnly(user: User | null): boolean {
+  return hasSubRole(user, READ_ONLY_ROLE)
+}
+
+/** Writes the backend still takes from a read-only account (rmd-api-cms middlewares/readOnly.middleware.ts). */
+const READ_ONLY_WRITES: [method: string, path: RegExp][] = [
+  ['DELETE', /^\/logout$/],
+  ['PUT', /^\/change-pwd$/],
+  ['PUT', /^\/notifications\/([^/]+\/read|read-all)$/],
+  ['PUT', /^\/tours\/(settings|[^/]+\/complete)$/],
+  ['DELETE', /^\/tours$/],
+  // Reads that happen to be a POST.
+  ['POST', /^\/get\/permission$/],
+  ['POST', /^\/membership\/logs$/],
+  ['POST', /^\/analog\/report-sales\/[^/]+$/],
+]
+
+export function isWriteAllowedForReadOnly(method: string, path: string): boolean {
+  if (method === 'GET' || method === 'HEAD') return true
+  const pathname = path.split('?')[0]
+  return READ_ONLY_WRITES.some(([m, pattern]) => m === method && pattern.test(pathname))
+}
+
 /**
  * VM & Machine Config menu (v1 utils/menuItems.ts "Configs"): main clients only. v1 also listed
  * ts/ops/dev; v2 keeps it to main clients. Hidden for the offline role, as in v1.
@@ -26,7 +52,7 @@ export function canSeeBilling(user: User | null): boolean {
  * backend (clientRevenueTarget.controller setTarget) also refuses sub accounts.
  */
 export function canEditRevenueTarget(user: User | null): boolean {
-  return hasSubRole(user, 'main-client') && !hasSubRole(user, 'offline')
+  return hasSubRole(user, 'main-client') && !hasSubRole(user, 'offline') && !isReadOnly(user)
 }
 
 /** Any subscription package (v1 packageAllList / usePageRoles ALL_CAN). */

@@ -4,6 +4,7 @@
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppSwitch from '@/components/ui/AppSwitch.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import { formatRupiah } from '@/utils/format'
 import type { AlmostExpiredItem } from '@/types/almostExpired'
 
@@ -21,6 +22,8 @@ const emit = defineEmits<{
   toggleStatus: [item: AlmostExpiredItem, active: boolean]
 }>()
 
+const readOnly = useReadOnly()
+
 function onCheckboxChange(val: boolean) {
   emit('update:selected', val)
 }
@@ -29,7 +32,7 @@ function onCheckboxChange(val: boolean) {
 <template>
   <tr class="border-t border-[#f8fafc] transition-colors hover:bg-surface-muted/50 font-inter">
     <!-- Select checkbox -->
-    <td class="w-16 px-6 py-4">
+    <td v-if="!readOnly" class="w-16 px-6 py-4">
       <AppCheckbox
         :model-value="selected"
         :label="`Pilih item ${item.name}`"
@@ -79,7 +82,7 @@ function onCheckboxChange(val: boolean) {
         <AppSwitch
           :model-value="item.status"
           :label="`Status diskon ${item.name}`"
-          :disabled="statusBusy"
+          :disabled="readOnly || statusBusy"
           @update:model-value="emit('toggleStatus', item, $event)"
         />
         <span :class="item.status ? 'text-ink' : 'text-ink-placeholder'">{{ item.status ? 'Aktif' : 'Non Aktif' }}</span>
@@ -87,7 +90,7 @@ function onCheckboxChange(val: boolean) {
     </td>
 
     <!-- Action: Edit Pencil button -->
-    <td class="w-24 px-6 py-4 text-right">
+    <td v-if="!readOnly" class="w-24 px-6 py-4 text-right">
       <button
         type="button"
         title="Edit Item"

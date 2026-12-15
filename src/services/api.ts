@@ -1,7 +1,9 @@
+import { markReadOnly } from '@/composables/useReadOnly'
 import { API_BASE } from '@/config/env'
 import { router } from '@/router'
+import { isReadOnly, isWriteAllowedForReadOnly } from '@/utils/access'
 import { saveFile } from '@/utils/download'
-import { clearSession, getValidToken, UNREACHABLE } from './auth'
+import { clearSession, getSession, getValidToken, UNREACHABLE } from './auth'
 
 /** Failed API call; `message` is safe to show to the user. */
 export class ApiError extends Error {
@@ -23,6 +25,12 @@ const MESSAGES: Record<number, string> = {
   498: 'Langganan kamu sudah berakhir.',
 }
 
+const READ_ONLY_MESSAGE =
+  'Akses lihat saja: akun kamu read-only, jadi tidak bisa mengubah data. Hubungi pemilik akun utama bila perlu akses penuh.'
+
+const isReadOnlyRefusal = (body: unknown) =>
+  typeof body === 'object' && body !== null && (body as { code?: unknown }).code === 'READ_ONLY'
+
 function sendToLogin() {
   // As before for /subscription-end: no forced logout on the renewal pages.
   if (router.currentRoute.value.meta.allowExpired) return
@@ -36,6 +44,10 @@ async function send(
   path: string,
   init: { method: string; body?: FormData | object; download?: boolean },
 ): Promise<Response> {
+  // The controls are hidden for these accounts; this catches what is left, such as the contact forms.
+  if (isReadOnly(getSession()) && !isWriteAllowedForReadOnly(init.method, path)) {
+    throw new ApiError(403, READ_ONLY_MESSAGE)
+  }
   const token = await getValidToken()
   if (!token) {
     sendToLogin()
@@ -67,6 +79,10 @@ async function send(
     // Write and download endpoints explain why they refused in { message } (validation, sub-user 403, …): prefer that.
     const explains = init.method !== 'GET' || init.download
     const error = explains ? await readError(response) : undefined
+    if (response.status === 403 && isReadOnlyRefusal(error?.body)) {
+      markReadOnly()
+      throw new ApiError(403, READ_ONLY_MESSAGE, error?.body)
+    }
     const verb = init.download ? 'mengunduh' : init.method === 'GET' ? 'memuat' : 'menyimpan'
     throw new ApiError(
       response.status,

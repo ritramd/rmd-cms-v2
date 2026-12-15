@@ -4,9 +4,11 @@
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import NavDrawer from '@/components/layout/NavDrawer.vue'
+import ReadOnlyBanner from '@/components/layout/ReadOnlyBanner.vue'
 import TourHelpButton from '@/components/tour/TourHelpButton.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useNavDrawer } from '@/composables/useNavDrawer'
+import { useReadOnly } from '@/composables/useReadOnly'
 import { getSession } from '@/services/auth'
 
 withDefaults(
@@ -31,6 +33,7 @@ withDefaults(
 const search = defineModel<string>('search', { default: '' })
 const { isDesktop } = useBreakpoint()
 const { open: drawerOpen } = useNavDrawer()
+const readOnly = useReadOnly()
 const userName = getSession()?.name ?? 'Admin'
 </script>
 
@@ -41,7 +44,9 @@ const userName = getSession()?.name ?? 'Admin'
       <AppSidebar v-if="isDesktop" class="sticky top-0 h-screen shrink-0" />
       <NavDrawer v-else-if="drawerOpen" />
     </template>
-    <div class="flex min-w-0 flex-1 flex-col">
+    <!-- A page without padding (Live Preview) fills the screen that is left under the bars instead of scrolling. -->
+    <div class="flex min-w-0 flex-1 flex-col" :class="noPadding && 'h-screen max-lg:h-dvh'">
+      <ReadOnlyBanner v-if="readOnly && !bare" />
       <!-- Pages whose design has a different header (e.g. Atur Produk) pass their own. -->
       <slot v-if="!hideHeader" name="header">
         <AppHeader v-model:search="search" :title="title" :subtitle="subtitle" :user-name="userName" :searchable="searchable">

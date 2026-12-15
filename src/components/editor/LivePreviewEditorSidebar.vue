@@ -9,6 +9,7 @@ import { JOURNEY_OPTIONS, MODULE_OPTIONS, TEMPLATE_OPTIONS } from '@/components/
 import { fieldClass } from '@/components/products/formStyles'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import StickerUploadItem from './StickerUploadItem.vue'
 import type { Advertisement } from '@/types/advertisement'
 import type { PaymentConfig, PhysicalConfig, UiEditorConfig } from '@/types/editor'
@@ -91,6 +92,9 @@ function updateConfigField<K extends keyof UiEditorConfig>(key: K, value: UiEdit
     [key]: value,
   })
 }
+
+/** The machine's settings are then shown disabled; stickers stay usable, since they only dress the 3D preview. */
+const readOnly = useReadOnly()
 
 function isVideoFile(url: string, type?: string): boolean {
   if (type?.includes('video')) return true
@@ -240,7 +244,7 @@ function isVideoFile(url: string, type?: string): boolean {
           Mengatur tema dan warna lebih mudah di komputer, karena pratinjaunya tampil berdampingan.
         </p>
         <!-- SECTION 1: TAMPILAN & ALUR BELANJA (Aligned with Konfigurasi Mesin & Backend PUT /config) -->
-        <div class="space-y-4">
+        <fieldset :disabled="readOnly" class="space-y-4">
           <h3 class="text-xs font-bold uppercase tracking-wider text-ink-subtle">
             Tampilan &amp; Alur Belanja
           </h3>
@@ -339,7 +343,7 @@ function isVideoFile(url: string, type?: string): boolean {
               Beli Sekarang
             </span>
           </div>
-        </div>
+        </fieldset>
 
         <!-- SECTION 2: ASET GRAFIS (MATERIAL UI) -->
         <div class="space-y-3 border-t border-line-soft pt-5">
@@ -521,7 +525,7 @@ function isVideoFile(url: string, type?: string): boolean {
               />
             </button>
 
-            <div v-show="showHardwareSettings" class="mt-3 space-y-3.5 border-t border-line-soft pt-3">
+            <fieldset :disabled="readOnly" v-show="showHardwareSettings" class="mt-3 space-y-3.5 border-t border-line-soft pt-3">
               <!-- Target Suhu -->
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
@@ -598,14 +602,14 @@ function isVideoFile(url: string, type?: string): boolean {
                   />
                 </button>
               </div>
-            </div>
+            </fieldset>
           </div>
         </div>
       </template>
 
       <!-- ================= TAB 3: PEMBAYARAN ================= -->
       <template v-else-if="activeTab === 'pembayaran'">
-        <div class="space-y-4">
+        <fieldset :disabled="readOnly" class="space-y-4">
           <h3 class="text-xs font-bold uppercase tracking-wider text-ink-subtle">
             Metode & Aturan Pembayaran
           </h3>
@@ -723,12 +727,12 @@ function isVideoFile(url: string, type?: string): boolean {
               </span>
             </div>
           </div>
-        </div>
+        </fieldset>
       </template>
     </div>
 
     <!-- Sticky Bottom Action Bar (Figma: Bottom Action 1097:21672) -->
-    <div class="border-t border-line-soft bg-[#f7f9fc] p-6 shrink-0 flex items-center gap-3 max-md:px-4 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div v-if="!readOnly" class="border-t border-line-soft bg-[#f7f9fc] p-6 shrink-0 flex items-center gap-3 max-md:px-4 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <button
         type="button"
         class="flex items-center justify-center gap-2 rounded-2xl border border-line-strong bg-surface py-3 px-4 text-sm font-bold max-md:px-2 text-[#334155] shadow-sm transition hover:bg-surface-hover active:scale-[0.98] cursor-pointer"

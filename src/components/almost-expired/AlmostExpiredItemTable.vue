@@ -3,6 +3,7 @@
 // Table container for Almost Expired Items detail view
 import { computed } from 'vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import AlmostExpiredItemTableRow from './AlmostExpiredItemTableRow.vue'
 import type { AlmostExpiredItem } from '@/types/almostExpired'
 
@@ -31,6 +32,7 @@ const emit = defineEmits<{
   retry: []
 }>()
 
+const readOnly = useReadOnly()
 const allSelected = computed(() => {
   if (props.items.length === 0) return false
   return props.items.every((item) => props.selectedIds.includes(item.id))
@@ -73,7 +75,7 @@ function toggleItemSelection(id: number, selected: boolean) {
       <thead>
         <tr class="border-b border-[#f1f5f9]">
           <!-- Select all checkbox -->
-          <th scope="col" class="w-16 px-6 py-4">
+          <th v-if="!readOnly" scope="col" class="w-16 px-6 py-4">
             <AppCheckbox
               :model-value="allSelected"
               :indeterminate="isIndeterminate"
@@ -119,6 +121,7 @@ function toggleItemSelection(id: number, selected: boolean) {
             STATUS
           </th>
           <th
+            v-if="!readOnly"
             scope="col"
             class="w-24 px-6 py-4 text-right text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
           >
@@ -130,14 +133,14 @@ function toggleItemSelection(id: number, selected: boolean) {
         <!-- Loading skeletons -->
         <template v-if="loading">
           <tr v-for="n in 5" :key="'skeleton-' + n" class="border-t border-[#f8fafc] animate-pulse">
-            <td class="px-6 py-4"><div class="size-4 rounded bg-surface-muted" /></td>
+            <td v-if="!readOnly" class="px-6 py-4"><div class="size-4 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-4 w-6 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="size-11 rounded-lg bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-4 w-52 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-4 w-24 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-4 w-32 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-6 w-11 rounded-full bg-surface-muted" /></td>
-            <td class="px-6 py-4 text-right"><div class="ml-auto size-9 rounded-xl bg-surface-muted" /></td>
+            <td v-if="!readOnly" class="px-6 py-4 text-right"><div class="ml-auto size-9 rounded-xl bg-surface-muted" /></td>
           </tr>
         </template>
 

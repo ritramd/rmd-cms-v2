@@ -6,6 +6,7 @@ import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppSwitch from '@/components/ui/AppSwitch.vue'
 import EntriesMore from '@/components/ui/EntriesMore.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import type { AlmostExpiredItem } from '@/types/almostExpired'
 import { formatRupiah } from '@/utils/format'
 
@@ -32,6 +33,7 @@ const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 const selectedIds = defineModel<number[]>('selectedIds', { required: true })
 
+const readOnly = useReadOnly()
 const picked = computed(() => props.items.filter((item) => selectedIds.value.includes(item.id)).length)
 
 function toggle(id: number, on: boolean) {
@@ -101,6 +103,7 @@ const brokenPhotos = ref(new Set<string>())
             <template v-if="!selecting">
               <span class="flex shrink-0 flex-col items-center gap-1 text-[11px] text-ink-muted">
                 <AppSwitch
+                  v-if="!readOnly"
                   :model-value="item.status"
                   :label="`Status diskon ${item.name}`"
                   :disabled="statusBusyIds?.includes(item.id)"
@@ -110,6 +113,7 @@ const brokenPhotos = ref(new Set<string>())
               </span>
               <!-- Off while reloading: the form would fill from the old data, and saving it would undo the last save. -->
               <button
+                v-if="!readOnly"
                 type="button"
                 aria-haspopup="dialog"
                 :disabled="loading"

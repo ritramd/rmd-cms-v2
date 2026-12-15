@@ -15,6 +15,7 @@ import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { usePagedList } from '@/composables/usePagedList'
+import { useReadOnly } from '@/composables/useReadOnly'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
 import {
@@ -31,6 +32,7 @@ import type { Member, MemberFormValues } from '@/types/membership'
 import type { ClientOption } from '@/types/user'
 
 const route = useRoute()
+const readOnly = useReadOnly()
 const subRole = getSession()?.subRole ?? ''
 /** v1 hasRequiredRole: may pick the client (it checked "ops-sv"; the sub role is spelled ops_sv). */
 const canPickClient = ['dev', 'ops_sv'].some((role) => subRole.includes(role))
@@ -203,7 +205,7 @@ const emptyText = computed(() =>
       <PageHeader v-model:search="search" title="Data Membership" search-placeholder="Cari nomor NFC…">
         <div class="flex flex-wrap items-end gap-4">
           <LogFilterSelect v-if="clients.length" v-model="clientText" label="Client" :options="clientOptions" />
-          <div class="ml-auto flex flex-wrap items-center gap-3">
+          <div v-if="!readOnly" class="ml-auto flex flex-wrap items-center gap-3">
             <AppButton icon="download" @click="downloadTemplate">Template</AppButton>
             <AppButton @click="uploadOpen = true">Mass Insert</AppButton>
             <AppButton data-tour="page-action" variant="primary" icon="add" @click="openAdd">Tambah Member</AppButton>

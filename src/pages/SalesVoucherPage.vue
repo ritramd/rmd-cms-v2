@@ -16,6 +16,7 @@ import VoucherFormModal from '@/components/voucher/VoucherFormModal.vue'
 import VoucherTable from '@/components/voucher/VoucherTable.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { usePagedList } from '@/composables/usePagedList'
+import { useReadOnly } from '@/composables/useReadOnly'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
 import {
@@ -42,6 +43,7 @@ import { isVoucherActive } from '@/utils/salesVoucher'
 
 const route = useRoute()
 /** v1: only dev picks the voucher owner; everyone else creates for their main client. */
+const readOnly = useReadOnly()
 const isDev = (getSession()?.subRole ?? '').includes('dev')
 const defaultOwner = defaultVoucherOwner()
 
@@ -248,8 +250,8 @@ const emptyText = computed(() =>
           <LogFilterSelect v-if="clients.length" v-model="ownerText" label="Owner" :options="ownerOptions" />
           <div class="ml-auto flex flex-wrap items-center gap-3">
             <LogDownloadButton :busy="downloading" @click="download" />
-            <AppButton @click="openBulk">Upload Massal</AppButton>
-            <AppButton data-tour="page-action" variant="primary" icon="add" @click="createOpen = true">Buat Voucher</AppButton>
+            <AppButton v-if="!readOnly" @click="openBulk">Upload Massal</AppButton>
+            <AppButton v-if="!readOnly" data-tour="page-action" variant="primary" icon="add" @click="createOpen = true">Buat Voucher</AppButton>
           </div>
         </div>
       </PageHeader>

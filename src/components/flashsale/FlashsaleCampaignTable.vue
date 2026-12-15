@@ -10,6 +10,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import AppSwitch from '@/components/ui/AppSwitch.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
+import { useReadOnly } from '@/composables/useReadOnly'
 import type { FlashsaleCampaign } from '@/types/flashsale'
 import FlashsaleCampaignCards from './FlashsaleCampaignCards.vue'
 
@@ -28,6 +29,7 @@ const props = defineProps<{
 }>()
 
 const { isMobile } = useBreakpoint()
+const readOnly = useReadOnly()
 const emptyText = computed(() =>
   props.filtered ? 'Tidak ada flashsale yang cocok dengan pencarian.' : 'Belum ada flashsale di mesin ini.',
 )
@@ -112,7 +114,7 @@ function longDate(value: string): string {
   <div v-else class="flex flex-col gap-3 font-inter">
     <!-- N Selected (1097:38868) -->
     <div
-      v-if="selectedIds.length"
+      v-if="selectedIds.length && !readOnly"
       class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#4b5563] px-6 py-3.5 text-white shadow-card"
     >
       <p class="text-xl font-semibold">{{ selectedIds.length }} Selected</p>
@@ -164,8 +166,9 @@ function longDate(value: string): string {
                 class="px-4 py-5 text-[11px] font-semibold tracking-[0.6px] whitespace-nowrap text-ink-subtle uppercase"
                 :class="col.class"
               >
+                <template v-if="i === 0 && readOnly" />
                 <AppCheckbox
-                  v-if="i === 0"
+                  v-else-if="i === 0"
                   label="Pilih semua flashsale di halaman ini"
                   :model-value="allSelected"
                   :indeterminate="someSelected"
@@ -198,6 +201,7 @@ function longDate(value: string): string {
               >
                 <td class="py-5 pr-4 pl-8">
                   <AppCheckbox
+                    v-if="!readOnly"
                     :label="`Pilih flashsale ${campaign.name}`"
                     :model-value="selectedIds.includes(campaign.id)"
                     @update:model-value="toggleOne(campaign.id, $event)"
@@ -219,7 +223,7 @@ function longDate(value: string): string {
                     <AppSwitch
                       :model-value="campaign.status === 'scheduled'"
                       :label="`Status flashsale ${campaign.name}`"
-                      :disabled="statusBusyIds?.includes(campaign.id)"
+                      :disabled="readOnly || statusBusyIds?.includes(campaign.id)"
                       @update:model-value="emit('toggleStatus', campaign, $event)"
                     />
                     <span :class="campaign.status === 'scheduled' ? 'text-ink' : 'text-ink-placeholder'">
@@ -234,9 +238,9 @@ function longDate(value: string): string {
                       class="cursor-pointer text-sm font-medium whitespace-nowrap text-brand hover:underline"
                       @click="emit('addItem', campaign)"
                     >
-                      Add Item
+                      {{ readOnly ? 'Lihat Item' : 'Add Item' }}
                     </button>
-                    <EditButton :label="`Ubah ${campaign.name}`" @click="emit('edit', campaign)" />
+                    <EditButton v-if="!readOnly" :label="`Ubah ${campaign.name}`" @click="emit('edit', campaign)" />
                   </div>
                 </td>
               </tr>

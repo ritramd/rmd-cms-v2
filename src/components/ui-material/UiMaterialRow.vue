@@ -2,6 +2,7 @@
 // Figma: 5.7-D-UI Material (1097:16416, 1097:16536) Table Row
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import type { Advertisement } from '@/types/advertisement'
 import { adSchedule, isVideoAd } from '@/utils/advertisement'
 
@@ -18,6 +19,7 @@ const emit = defineEmits<{
   delete: [ad: Advertisement]
 }>()
 
+const readOnly = useReadOnly()
 </script>
 
 <template>
@@ -116,7 +118,7 @@ const emit = defineEmits<{
     </td>
 
     <!-- Action -->
-    <td class="w-[140px] px-[24px] py-[16px] text-right">
+    <td v-if="!readOnly" class="w-[140px] px-[24px] py-[16px] text-right">
       <div class="flex items-center justify-end gap-2">
         <!-- Edit / Terapkan button -->
         <button

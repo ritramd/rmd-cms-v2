@@ -16,6 +16,7 @@ import {
   canSeeVmConfig,
   isDevRole,
   isOpsOrDev,
+  isReadOnly,
 } from '@/utils/access'
 import { subscriptionBadge, type SubscriptionBadge } from '@/utils/subscription'
 
@@ -52,6 +53,9 @@ export interface NavSubGroup {
   label: string
   children: NavChild[]
 }
+
+/** Pages that only exist to change data; the router closes them too (meta.blockReadOnly). */
+const canWrite = (user: User | null) => !isReadOnly(user)
 
 export type NavEntry = NavLink | NavGroup | 'divider'
 
@@ -121,7 +125,7 @@ export const navigation: NavEntry[] = [
       { label: 'Live Preview', to: '/live-preview' },
       { label: 'Daftar vending', to: '/kelola-vending' },
       // v1 "Tambah Vending": ops and dev only (the backend allows the super admin only).
-      { label: 'Tambah Vending', to: '/tambah-vending', visible: isOpsOrDev },
+      { label: 'Tambah Vending', to: '/tambah-vending', visible: (user) => isOpsOrDev(user) && canWrite(user) },
       { label: 'Planogram', to: '/planogram' },
       { label: 'UI Material', to: '/ui-material' },
     ],
@@ -177,7 +181,11 @@ export const navigation: NavEntry[] = [
       { label: 'Perpanjang Subscription', to: '/subscription-end', badge: subscriptionBadge },
       { label: 'Riwayat Perpanjangan', to: '/billing-history' },
       // v1 "Buat Voucher Subscription" (/billing-custom): the bvs sub role.
-      { label: 'Buat Voucher Subscription', to: '/billing-custom', visible: canCreateSubscriptionVoucher },
+      {
+        label: 'Buat Voucher Subscription',
+        to: '/billing-custom',
+        visible: (user) => canCreateSubscriptionVoucher(user) && canWrite(user),
+      },
     ],
   },
   // v1 "Voucher" group (same paths). Not in Figma.
@@ -195,6 +203,7 @@ export const navigation: NavEntry[] = [
     label: 'User Management',
     icon: 'manage-accounts',
     to: '/users',
+    visible: canWrite,
     children: [
       { label: 'Manage User', to: '/users' },
     ],
@@ -209,7 +218,7 @@ export const navigation: NavEntry[] = [
       { label: 'User Package Management', to: '/user-package-management', visible: isDevRole },
       { label: 'Vending Subs + Ownership', to: '/subscription-management', visible: isDevRole },
       { label: 'Product Owner Management', to: '/product/owner-management' },
-      { label: 'On Boarding Client', to: '/client-onboarding' },
+      { label: 'On Boarding Client', to: '/client-onboarding', visible: canWrite },
       { label: 'Tag Transaction Refund', to: '/admin/tag-transaction-refund' },
     ],
   },
