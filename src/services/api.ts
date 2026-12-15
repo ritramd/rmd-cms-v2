@@ -76,8 +76,9 @@ async function send(
     if (!router.currentRoute.value.meta.allowExpired) void router.push('/subscription-end')
   }
   if (!response.ok) {
-    // Write and download endpoints explain why they refused in { message } (validation, sub-user 403, …): prefer that.
-    const explains = init.method !== 'GET' || init.download
+    // Write and download endpoints explain why they refused in { message } (validation, sub-user 403, …), and any
+    // 422 does (a template that doesn't fit the machine): prefer that.
+    const explains = init.method !== 'GET' || init.download || response.status === 422
     const error = explains ? await readError(response) : undefined
     if (response.status === 403 && isReadOnlyRefusal(error?.body)) {
       markReadOnly()

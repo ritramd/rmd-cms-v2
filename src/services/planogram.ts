@@ -7,7 +7,7 @@ import type {
 } from '@/types/planogram'
 import { apiDelete, apiDownload, apiGet, apiSendJson } from './api'
 
-interface RawPlanogramRow {
+export interface RawPlanogramRow {
   id?: number | string
   vending_machine_id?: number | string
   product_id?: number | string
@@ -86,7 +86,7 @@ function normalizeDescription(raw: unknown): PlanogramDescription | null {
   }
 }
 
-function normalizePlanogramList(rows?: RawPlanogramRow[] | null): PlanogramItem[] {
+export function normalizePlanogramList(rows?: RawPlanogramRow[] | null): PlanogramItem[] {
   if (!Array.isArray(rows)) return []
   return rows.map((row) => ({
     id: toNumber(row.id),

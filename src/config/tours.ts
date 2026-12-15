@@ -346,6 +346,28 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
       'Daftar slot mesin. Klik baris untuk melihat detail, mengubah, atau mengosongkan slot.',
       'Daftar slot mesin. Ketuk tombol titik tiga untuk melihat detail, mengubah, atau mengosongkan slot.',
     ),
+    step(
+      'planogram-template',
+      'Template planogram',
+      'Simpan susunan slot mesin ini sebagai template, atau ganti isinya dengan template yang sudah ada.',
+    ),
+  ],
+  'draft-planogram': [
+    step(
+      'page-action',
+      'Buat template',
+      'Mulai dari kosong atau upload Excel. Planogram mesin juga bisa disimpan sebagai template dari halaman Planogram.',
+    ),
+    content(
+      'Daftar template',
+      'Ubah, download, atau hapus template. Untuk memakainya, buka Planogram sebuah mesin lalu pilih Terapkan Template.',
+    ),
+  ],
+  'draft-planogram-editor': [
+    step('template-name', 'Nama template', 'Beri nama yang mudah dikenali saat memilih template untuk mesin.'),
+    step('template-excel', 'Isi lewat Excel', 'Download susunan slot ini, ubah di Excel, lalu upload lagi.'),
+    content('Susunan slot', 'Atur nomor slot, produk, kapasitas, dan harga promo. Stok tidak ikut disimpan.'),
+    step('page-action', 'Simpan', 'Template yang disimpan tidak mengubah mesin sampai diterapkan.', 'top'),
   ],
   'ui-material': [
     step(
