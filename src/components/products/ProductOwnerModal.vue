@@ -67,19 +67,19 @@ const input = (invalid = false) => [fieldClass, fieldStateClass(tried.value && i
           <option value="" disabled>Pilih owner</option>
           <option v-for="c in clients" :key="c.id" :value="String(c.id)">{{ c.name }} ({{ c.email }})</option>
         </AppSelect>
-        <span v-if="tried && !ownership" class="text-xs text-danger-strong">Pilih owner produk ini.</span>
+        <span v-if="tried && !ownership" class="text-xs text-critical-text">Pilih owner produk ini.</span>
       </label>
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Harga *</span>
         <input v-model.number="price" type="number" min="1" :class="input(!price || price < 0)" />
-        <span v-if="tried && (!price || price < 0)" class="text-xs text-danger-strong">Harga harus lebih dari 0.</span>
+        <span v-if="tried && (!price || price < 0)" class="text-xs text-critical-text">Harga harus lebih dari 0.</span>
       </label>
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">SKU *</span>
         <input v-model="sku" type="text" :class="input(!sku.trim())" />
       </label>
 
-      <p v-if="error" role="alert" class="text-sm text-danger-strong">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-sm text-offline-text">{{ error }}</p>
 
       <div class="flex justify-end gap-3">
         <AppButton :disabled="submitting" @click="emit('close')">Batalkan</AppButton>

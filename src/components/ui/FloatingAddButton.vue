@@ -20,11 +20,11 @@ defineEmits<{
   <button
     type="button"
     v-bind="$attrs"
-    class="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 flex min-h-14 items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden"
+    class="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 flex min-h-14 items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover md:hidden"
     @click="$emit('click')"
   >
-    <span class="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-white shadow-card">{{ label }}</span>
-    <span class="flex size-14 items-center justify-center rounded-full bg-primary shadow-primary">
+    <span class="rounded-full bg-action px-3 py-1.5 text-xs font-bold text-white shadow-card">{{ label }}</span>
+    <span class="flex size-14 items-center justify-center rounded-full bg-action shadow-primary">
       <TintedIcon :src="plusIcon" color="bg-white" class="size-6" />
     </span>
   </button>

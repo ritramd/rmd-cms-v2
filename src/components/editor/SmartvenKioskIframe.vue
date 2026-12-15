@@ -136,24 +136,24 @@ defineExpose({ reload, iframeSrc })
       v-if="loading"
       class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-surface/90 p-5 text-center backdrop-blur-xs"
     >
-      <div class="size-8 animate-spin rounded-full border-3 border-primary border-t-transparent" />
+      <div class="size-8 animate-spin rounded-full border-3 border-selected-accent border-t-transparent" />
       <div class="space-y-1">
-        <p class="text-xs font-bold text-ink-heading">
+        <p class="text-xs font-bold text-ink">
           Memuat Tampilan Smartven UI...
         </p>
-        <p class="text-[11px] text-ink-subtle">
+        <p class="text-[11px] text-ink">
           {{ KIOSK_UI_URL.replace(/^https?:\/\//, '') }}
         </p>
       </div>
 
       <div v-if="timedOut" class="mt-2 flex flex-col items-center gap-2">
-        <p class="text-[11px] text-warning-strong">
+        <p class="text-[11px] text-warning-text">
           Koneksi membutuhkan waktu lebih lama dari biasanya.
         </p>
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-[11px] font-bold text-white shadow-xs transition hover:bg-primary-hover cursor-pointer"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-action px-3 py-1.5 text-[11px] font-bold text-white shadow-xs transition hover:bg-action-hover active:bg-action-pressed cursor-pointer"
             @click="reload"
           >
             <AppIcon name="restart" class="size-3.5" />

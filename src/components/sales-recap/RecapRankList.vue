@@ -80,25 +80,25 @@ watch([() => props.rows, sort], () => (cardCount.value = CARDS_STEP))
 const share = (row: RecapRankRow) => recapPercent(row.gross, props.totals.gross)
 const isTop = (row: RecapRankRow) => row.rank <= 3 && row.gross > 0
 
-const thClass = 'px-4 py-3 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase'
+const thClass = 'px-4 py-3 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase'
 const tdClass = 'px-4 py-4 whitespace-nowrap'
 const openClass =
-  'rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-primary-hover hover:underline focus-visible:outline-2 focus-visible:outline-primary'
+  'rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-action-hover hover:underline focus-visible:outline-2 focus-visible:outline-action-hover'
 </script>
 
 <template>
   <div class="flex flex-col gap-3 font-inter">
     <label v-if="isMobile" class="flex flex-col gap-1.5">
-      <span class="text-xs font-medium text-ink-muted">Urutkan</span>
+      <span class="text-xs font-medium text-ink">Urutkan</span>
       <AppSelect
         v-model="sort"
-        class="h-[45px] w-full rounded-lg border border-cta-border bg-surface px-3 text-sm text-ink-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        class="h-[45px] w-full rounded-lg border border-control-border bg-surface px-3 text-sm text-ink outline-none focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
       >
         <option v-for="option in cardSorts" :key="option.value" :value="option.value">{{ option.label }}</option>
       </AppSelect>
     </label>
 
-    <p class="text-sm text-ink-muted">
+    <p class="text-sm text-ink">
       Menampilkan {{ formatCount(rows.length) }} dari {{ formatCount(totalRows) }} {{ noun }}
     </p>
 
@@ -109,31 +109,31 @@ const openClass =
     />
 
     <template v-else-if="isMobile">
-      <ul :aria-label="`Rekap per ${noun}`" class="divide-y divide-line-soft overflow-clip rounded-2xl bg-surface shadow-card">
+      <ul :aria-label="`Rekap per ${noun}`" class="divide-y divide-line overflow-clip rounded-2xl bg-surface shadow-card">
         <li v-for="row in sorted.slice(0, cardCount)" :key="row.id" class="flex flex-col gap-2 px-4 py-3">
           <div class="flex items-start gap-3">
             <span
               class="w-7 shrink-0 text-sm tabular-nums"
-              :class="isTop(row) ? 'font-bold text-ink-strong' : 'text-ink-muted'"
+              :class="isTop(row) ? 'font-bold text-ink-black' : 'text-ink'"
             >
               {{ row.rank }}
             </span>
             <span class="min-w-0 flex-1">
-              <span class="block text-sm font-semibold break-words text-ink-strong">{{ row.name }}</span>
-              <span v-if="row.detail" class="block text-xs text-ink-muted">{{ row.detail }}</span>
+              <span class="block text-sm font-semibold break-words text-ink-black">{{ row.name }}</span>
+              <span v-if="row.detail" class="block text-xs text-ink">{{ row.detail }}</span>
             </span>
             <span class="shrink-0 text-right">
-              <span class="block text-sm font-bold" :class="row.gross ? 'text-ink-strong' : 'text-ink-muted'">
+              <span class="block text-sm font-bold" :class="row.gross ? 'text-ink-black' : 'text-ink'">
                 {{ formatRupiah(row.gross) }}
               </span>
-              <span class="block text-xs text-ink-muted">
+              <span class="block text-xs text-ink">
                 {{ formatCount(row.transactions) }} trx · {{ formatCount(row.qty) }} qty
               </span>
             </span>
           </div>
           <div class="flex items-center gap-3 pl-10">
             <RecapShareBar v-if="row.gross" class="flex-1" :percent="share(row)" />
-            <span v-else class="flex-1 text-xs text-warning-strong">Tidak ada penjualan</span>
+            <span v-else class="flex-1 text-xs text-warning-text">Tidak ada penjualan</span>
             <button
               v-if="openLabel && row.canOpen"
               type="button"
@@ -150,18 +150,18 @@ const openClass =
       <button
         v-if="sorted.length > cardCount"
         type="button"
-        class="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+        class="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
         @click="cardCount += CARDS_STEP"
       >
         Tampilkan lebih banyak ({{ formatCount(sorted.length - cardCount) }} lagi)
       </button>
     </template>
 
-    <section v-else class="rounded-2xl border border-line-faint/50 bg-surface px-6 pt-4 pb-6 shadow-card">
+    <section v-else class="rounded-2xl border border-line/50 bg-surface px-6 pt-4 pb-6 shadow-card">
       <div class="max-h-[600px] overflow-auto">
         <table class="w-full min-w-[860px] text-left">
           <thead class="sticky top-0 z-10 bg-surface">
-            <tr class="border-b border-line-faint">
+            <tr class="border-b border-line">
               <th scope="col" :class="thClass">#</th>
               <th
                 v-for="column in columns"
@@ -184,22 +184,22 @@ const openClass =
             <tr
               v-for="row in sorted"
               :key="row.id"
-              class="border-t border-row-line text-ink transition-colors first:border-t-0 hover:bg-row-line"
+              class="border-t border-line text-ink transition-colors first:border-t-0 hover:bg-canvas"
             >
-              <td :class="[tdClass, isTop(row) ? 'font-bold text-ink-strong' : 'text-ink-muted']">{{ row.rank }}</td>
+              <td :class="[tdClass, isTop(row) ? 'font-bold text-ink-black' : 'text-ink']">{{ row.rank }}</td>
               <td class="min-w-52 px-4 py-3">
-                <span class="block font-medium text-ink-deep">{{ row.name }}</span>
-                <span v-if="row.detail" class="block text-xs text-ink-muted">{{ row.detail }}</span>
+                <span class="block font-medium text-ink-black">{{ row.name }}</span>
+                <span v-if="row.detail" class="block text-xs text-ink">{{ row.detail }}</span>
               </td>
               <td :class="tdClass" class="text-right">{{ formatCount(row.transactions) }}</td>
               <td :class="tdClass" class="text-right">{{ formatCount(row.qty) }}</td>
               <td v-if="showsProducts" :class="tdClass" class="text-right">{{ formatCount(row.products ?? 0) }}</td>
-              <td :class="[tdClass, row.gross ? 'font-semibold' : 'text-ink-muted']" class="text-right">
+              <td :class="[tdClass, row.gross ? 'font-semibold' : 'text-ink']" class="text-right">
                 {{ formatRupiah(row.gross) }}
               </td>
               <td :class="tdClass" class="min-w-40">
                 <RecapShareBar v-if="row.gross" :percent="share(row)" />
-                <span v-else class="text-xs text-warning-strong">Tidak ada penjualan</span>
+                <span v-else class="text-xs text-warning-text">Tidak ada penjualan</span>
               </td>
               <td v-if="openLabel" class="px-2 text-right">
                 <button
@@ -215,8 +215,8 @@ const openClass =
               </td>
             </tr>
           </tbody>
-          <tfoot class="sticky bottom-0 bg-surface text-sm font-bold text-ink-strong">
-            <tr class="border-t-2 border-line-faint">
+          <tfoot class="sticky bottom-0 bg-surface text-sm font-bold text-ink-black">
+            <tr class="border-t-2 border-line">
               <td />
               <th scope="row" :class="tdClass" class="text-left">{{ totalLabel }}</th>
               <td :class="tdClass" class="text-right">{{ formatCount(totals.transactions) }}</td>

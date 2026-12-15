@@ -44,7 +44,7 @@ function apply(startDate: string, endDate: string) {
     <form class="flex flex-col gap-4" @submit.prevent="!rangeError && apply(start, end)">
       <DateField v-model="start" label="Tanggal Mulai" class="sm:w-full sm:flex-none" />
       <DateField v-model="end" label="Tanggal Akhir" class="sm:w-full sm:flex-none" />
-      <p v-if="rangeError" role="alert" class="text-sm text-danger-strong">{{ rangeError }}</p>
+      <p v-if="rangeError" role="alert" class="text-sm text-critical-text">{{ rangeError }}</p>
       <div class="flex gap-3 pt-1">
         <AppButton class="min-h-11 flex-1 justify-center" @click="apply('', '')">Reset</AppButton>
         <AppButton type="submit" variant="primary" class="min-h-11 flex-[2] justify-center" :disabled="rangeError !== null">

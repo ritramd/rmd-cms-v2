@@ -99,34 +99,34 @@ function handleSubmit() {
     <form v-if="user" class="space-y-5 max-md:flex max-md:min-h-full max-md:flex-col" @submit.prevent="handleSubmit">
       <!-- Nama User (Disabled in Figma) -->
       <div class="space-y-1.5">
-        <label class="block font-inter text-xs font-bold uppercase tracking-wider text-ink-placeholder">
+        <label class="block font-inter text-xs font-bold uppercase tracking-wider text-ink">
           Nama User
         </label>
-        <div class="rounded-lg border border-line-soft bg-line-soft/60 px-3.5 py-2.5 text-sm text-ink-muted">
+        <div class="rounded-lg border border-line bg-canvas/60 px-3.5 py-2.5 text-sm text-ink">
           {{ user.userName }}
         </div>
       </div>
 
       <!-- Email (Disabled in Figma) -->
       <div class="space-y-1.5">
-        <label class="block font-inter text-xs font-bold uppercase tracking-wider text-ink-placeholder">
+        <label class="block font-inter text-xs font-bold uppercase tracking-wider text-ink">
           Email
         </label>
-        <div class="rounded-lg border border-line-soft bg-line-soft/60 px-3.5 py-2.5 text-sm text-ink-muted">
+        <div class="rounded-lg border border-line bg-canvas/60 px-3.5 py-2.5 text-sm text-ink">
           {{ user.email }}
         </div>
       </div>
 
       <!-- Role -->
       <div class="space-y-1.5">
-        <label for="edit-user-role" class="block font-inter text-xs font-bold uppercase tracking-wider text-ink-placeholder">
+        <label for="edit-user-role" class="block font-inter text-xs font-bold uppercase tracking-wider text-ink">
           Role
         </label>
         <div class="relative">
           <select
             id="edit-user-role"
             v-model="selectedRole"
-            class="w-full appearance-none cursor-pointer rounded-lg border border-line bg-surface pl-3.5 pr-10 py-2.5 max-md:min-h-11 text-sm text-ink-strong shadow-xs transition-colors focus:border-brand focus:outline-none"
+            class="w-full appearance-none cursor-pointer rounded-lg border border-control-border bg-surface pl-3.5 pr-10 py-2.5 max-md:min-h-11 text-sm text-ink-black shadow-xs transition-colors focus:border-action-hover focus:outline-none"
             :disabled="busy"
           >
             <option v-for="r in roles" :key="r.value" :value="r.value">
@@ -143,21 +143,21 @@ function handleSubmit() {
       <!-- Tambah / Atur Mesin -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <label class="block font-inter text-xs font-bold uppercase tracking-wider text-ink-placeholder">
+          <label class="block font-inter text-xs font-bold uppercase tracking-wider text-ink">
             Tambah Mesin
           </label>
           <div v-if="yourVendings.length > 0" class="flex gap-2 text-xs">
             <button
               type="button"
-              class="touch-target text-brand hover:underline cursor-pointer"
+              class="touch-target text-action-hover hover:underline cursor-pointer"
               @click="selectAllMachines"
             >
               Pilih Semua ({{ yourVendings.length }})
             </button>
-            <span class="text-ink-placeholder">•</span>
+            <span class="text-ink">•</span>
             <button
               type="button"
-              class="touch-target text-ink-muted hover:underline cursor-pointer"
+              class="touch-target text-ink hover:underline cursor-pointer"
               @click="clearAllMachines"
             >
               Hapus Pilihan
@@ -167,14 +167,14 @@ function handleSubmit() {
 
         <!-- Search Mesin -->
         <div class="relative">
-          <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink-placeholder">
+          <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink">
             <AppIcon name="search" class="size-4" />
           </span>
           <input
             v-model="machineSearch"
             type="text"
             placeholder="Cari mesin untuk dikelola user"
-            class="w-full rounded-lg border border-line bg-surface pl-9 pr-3.5 py-2 max-md:h-11 text-sm text-ink-strong shadow-xs transition-colors placeholder:text-ink-placeholder focus:border-brand focus:outline-none"
+            class="w-full rounded-lg border border-control-border bg-surface pl-9 pr-3.5 py-2 max-md:h-11 text-sm text-ink-black shadow-xs transition-colors placeholder:text-control-border focus:border-action-hover focus:outline-none"
             :disabled="busy"
           />
         </div>
@@ -182,7 +182,7 @@ function handleSubmit() {
         <!-- Mesin List -->
         <div
           v-if="yourVendings.length > 0"
-          class="grid max-h-48 max-md:max-h-none max-md:gap-0 grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto rounded-lg border border-line-soft bg-surface-muted/30 p-2.5"
+          class="grid max-h-48 max-md:max-h-none max-md:gap-0 grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto rounded-lg border border-line bg-surface-muted/30 p-2.5"
         >
           <label
             v-for="vending in filteredVendings"
@@ -194,21 +194,21 @@ function handleSubmit() {
               :model-value="isMachineChecked(vending.vendingId)"
               @update:model-value="(val) => toggleMachine(vending.vendingId, val)"
             />
-            <span class="text-xs font-medium text-ink-strong truncate max-md:text-sm" :title="vending.name">
+            <span class="text-xs font-medium text-ink-black truncate max-md:text-sm" :title="vending.name">
               {{ vending.name }}
             </span>
           </label>
-          <div v-if="filteredVendings.length === 0" class="col-span-full py-4 text-center text-xs text-ink-muted">
+          <div v-if="filteredVendings.length === 0" class="col-span-full py-4 text-center text-xs text-ink">
             Tidak ada mesin sesuai pencarian.
           </div>
         </div>
-        <p v-else class="text-xs text-ink-muted italic">
+        <p v-else class="text-xs text-ink italic">
           Belum ada mesin Smartven terdaftar di akun ini.
         </p>
       </div>
 
       <!-- Action Buttons -->
-      <div class="sheet-footer flex items-center justify-end gap-3 pt-4 border-t border-line-soft max-md:mt-auto">
+      <div class="sheet-footer flex items-center justify-end gap-3 pt-4 border-t border-line max-md:mt-auto">
         <SheetError :message="error" everywhere />
         <AppButton
           type="button"

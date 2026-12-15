@@ -13,7 +13,7 @@ defineProps<{
   <button
     type="button"
     :disabled="disabled"
-    class="flex w-full items-center justify-center gap-2 rounded-2xl border border-line-strong bg-surface py-2.5 font-inter text-sm font-bold text-ink-heading transition-colors enabled:hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+    class="flex w-full items-center justify-center gap-2 rounded-2xl border border-control-border bg-surface py-2.5 font-inter text-sm font-bold text-ink transition-colors enabled:hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-not-allowed disabled:opacity-50"
   >
     <AppIcon v-if="icon" :name="icon" class="my-[3px] shrink-0" />
     <slot />

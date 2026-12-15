@@ -251,10 +251,10 @@ onMounted(loadData)
           v-model="search"
           type="search"
           placeholder="Cari panduan apa"
-          class="w-full rounded-lg border border-line bg-surface py-3 pr-4 pl-10 text-sm text-ink-strong shadow-xs placeholder:text-ink-subtle focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          class="w-full rounded-lg border border-control-border bg-surface py-3 pr-4 pl-10 text-sm text-ink-black shadow-xs placeholder:text-control-border focus:border-action-hover focus:ring-1 focus:ring-action-hover focus:outline-none"
         />
         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-          <AppIcon name="search" class="size-4.5 text-ink-placeholder" />
+          <AppIcon name="search" class="size-4.5 text-ink" />
         </div>
       </div>
 
@@ -265,10 +265,10 @@ onMounted(loadData)
           type="button"
           role="tab"
           :aria-selected="typeFilter === cat.value"
-          class="rounded-xl px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          class="rounded-xl px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
           :class="
             typeFilter === cat.value
-              ? 'bg-primary font-bold text-white shadow-primary'
+              ? 'bg-action font-bold text-white shadow-primary'
               : 'bg-surface font-medium text-ink shadow-card hover:bg-surface-muted'
           "
           @click="typeFilter = cat.value"

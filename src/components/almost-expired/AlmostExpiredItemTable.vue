@@ -73,7 +73,7 @@ function toggleItemSelection(id: number, selected: boolean) {
   <div class="overflow-x-auto">
     <table class="w-full min-w-[960px] border-collapse text-left font-inter">
       <thead>
-        <tr class="border-b border-[#f1f5f9]">
+        <tr class="border-b border-line">
           <!-- Select all checkbox -->
           <th v-if="!readOnly" scope="col" class="w-16 px-6 py-4">
             <AppCheckbox
@@ -86,44 +86,44 @@ function toggleItemSelection(id: number, selected: boolean) {
           </th>
           <th
             scope="col"
-            class="w-14 px-4 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="w-14 px-4 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink"
           >
             No
           </th>
           <th
             scope="col"
-            class="w-20 px-4 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="w-20 px-4 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink"
           >
             Photo
           </th>
           <th
             scope="col"
-            class="min-w-[220px] px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="min-w-[220px] px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink"
           >
             Product Name
           </th>
           <th
             scope="col"
-            class="w-36 px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="w-36 px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink"
           >
             Price
           </th>
           <th
             scope="col"
-            class="w-44 px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="w-44 px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink"
           >
             EXPIRED
           </th>
           <th
             scope="col"
-            class="w-32 px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="w-32 px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink"
           >
             STATUS
           </th>
           <th
             v-if="!readOnly"
             scope="col"
-            class="w-24 px-6 py-4 text-right text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="w-24 px-6 py-4 text-right text-xs font-semibold uppercase tracking-[0.6px] text-ink"
           >
             Action
           </th>
@@ -132,7 +132,7 @@ function toggleItemSelection(id: number, selected: boolean) {
       <tbody>
         <!-- Loading skeletons -->
         <template v-if="loading">
-          <tr v-for="n in 5" :key="'skeleton-' + n" class="border-t border-[#f8fafc] animate-pulse">
+          <tr v-for="n in 5" :key="'skeleton-' + n" class="border-t border-line animate-pulse">
             <td v-if="!readOnly" class="px-6 py-4"><div class="size-4 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-4 w-6 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="size-11 rounded-lg bg-surface-muted" /></td>
@@ -145,9 +145,9 @@ function toggleItemSelection(id: number, selected: boolean) {
         </template>
 
         <tr v-else-if="error">
-          <td colspan="8" class="py-12 text-center text-sm text-danger-strong" role="alert">
+          <td colspan="8" class="py-12 text-center text-sm text-offline-text" role="alert">
             {{ error }}
-            <button class="ml-2 font-medium text-link hover:underline" @click="emit('retry')">Coba lagi</button>
+            <button class="ml-2 font-medium text-action-hover hover:underline" @click="emit('retry')">Coba lagi</button>
           </td>
         </tr>
 
@@ -168,7 +168,7 @@ function toggleItemSelection(id: number, selected: boolean) {
 
         <!-- Empty state -->
         <tr v-else>
-          <td colspan="8" class="py-12 text-center text-sm text-ink-muted">
+          <td colspan="8" class="py-12 text-center text-sm text-ink">
             {{
               filtered
                 ? 'Tidak ada produk yang cocok dengan pencarian.'

@@ -113,7 +113,7 @@ const stats = computed(() => {
         class="md:max-w-96 md:flex-1"
         @select="machineId = $event.id"
       />
-      <p v-if="!machineId" class="text-sm text-ink-muted">Gabungan semua mesin. Pilih satu mesin untuk menyaringnya.</p>
+      <p v-if="!machineId" class="text-sm text-ink">Gabungan semua mesin. Pilih satu mesin untuk menyaringnya.</p>
       <div v-else class="flex min-w-0 flex-1 items-center gap-3 text-sm text-ink">
         <p class="min-w-0">
           Produk terjual di mesin <strong>{{ machine?.code ?? `#${machineId}` }}</strong>
@@ -121,7 +121,7 @@ const stats = computed(() => {
         </p>
         <button
           type="button"
-          class="min-h-11 shrink-0 rounded-lg px-2 font-semibold text-primary-hover hover:underline focus-visible:outline-2 focus-visible:outline-primary lg:min-h-9"
+          class="min-h-11 shrink-0 rounded-lg px-2 font-semibold text-action-hover hover:underline focus-visible:outline-2 focus-visible:outline-action-hover lg:min-h-9"
           @click="machineId = null"
         >
           Hapus filter

@@ -40,10 +40,9 @@ onBeforeUnmount(() => clearTimeout(timer))
     <div
       v-if="message"
       :role="variant === 'error' ? 'alert' : 'status'"
-      class="fixed top-6 right-4 left-4 z-50 flex gap-3 overflow-clip rounded-2xl bg-toast p-6 font-inter shadow-toast sm:left-auto sm:w-[360px] lg:top-[104px] lg:right-10"
+      class="fixed top-6 right-4 left-4 z-50 flex gap-3 overflow-clip rounded-2xl bg-ink-black p-6 font-inter shadow-toast sm:left-auto sm:w-[360px] lg:top-[104px] lg:right-10"
     >
-      <!-- The design keeps the red tint behind the success icon as well. -->
-      <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-toast-error-tint">
+      <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-white/10">
         <img :src="variant === 'success' ? successIcon : errorIcon" alt="" />
       </span>
       <p class="min-w-0 flex-1 text-base font-bold text-white">{{ message }}</p>

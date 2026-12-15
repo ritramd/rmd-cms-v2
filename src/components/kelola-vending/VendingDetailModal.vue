@@ -62,9 +62,9 @@ function saveEdit() {
 }
 
 const fieldClass =
-  'rounded-xl border border-line-soft bg-surface p-3.5 shadow-hairline max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:px-0 max-md:last:border-b-0 max-md:shadow-none'
+  'rounded-xl border border-line bg-surface p-3.5 shadow-hairline max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:px-0 max-md:last:border-b-0 max-md:shadow-none'
 const labelClass =
-  'text-[11px] font-semibold uppercase text-ink-subtle max-md:shrink-0 max-md:text-sm max-md:font-normal max-md:normal-case max-md:text-ink-muted'
+  'text-[11px] font-semibold uppercase text-ink max-md:shrink-0 max-md:text-sm max-md:font-normal max-md:normal-case max-md:text-ink'
 const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0 max-md:text-right max-md:text-sm max-md:font-semibold'
 </script>
 
@@ -79,7 +79,7 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
     <div v-if="machine" class="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-6">
       <!-- Left side: Machine graphic & status -->
       <div
-        class="flex flex-col items-center justify-center rounded-2xl bg-canvas p-6 border border-line-soft max-md:p-4 md:col-span-5"
+        class="flex flex-col items-center justify-center rounded-2xl bg-canvas p-6 border border-line max-md:p-4 md:col-span-5"
       >
         <div class="relative flex h-64 w-full items-center justify-center max-md:h-36">
           <img
@@ -94,18 +94,18 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
             class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
             :class="
               machine.isOnline
-                ? 'bg-success-soft text-success-strong'
-                : 'bg-surface-muted text-ink-subtle border border-line'
+                ? 'bg-online-bg text-online-text'
+                : 'bg-offline-bg text-offline-text'
             "
           >
             <span
               class="size-2 rounded-full"
-              :class="machine.isOnline ? 'bg-success animate-pulse' : 'bg-ink-subtle'"
+              :class="machine.isOnline ? 'mark-online animate-pulse' : 'mark-offline'"
             />
             {{ machine.isOnline ? 'Mesin Online' : 'Mesin Offline' }}
           </span>
 
-          <span class="text-xs font-medium text-ink-subtle">
+          <span class="text-xs font-medium text-ink">
             Tipe: {{ machine.type_machine || '-' }}
           </span>
         </div>
@@ -117,11 +117,11 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
           <!-- Machine Name editing card -->
           <div class="rounded-xl border border-line bg-surface-muted/50 p-4">
             <div class="mb-1 flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase text-ink-subtle">Nama Mesin</span>
+              <span class="text-xs font-semibold uppercase text-ink">Nama Mesin</span>
               <button
                 v-if="!isEditingName && !readOnly"
                 type="button"
-                class="flex items-center gap-1 text-xs font-semibold text-primary hover:underline max-md:-my-3 max-md:-mr-2 max-md:min-h-11 max-md:px-2 max-md:text-sm"
+                class="flex items-center gap-1 text-xs font-semibold text-action-hover hover:underline max-md:-my-3 max-md:-mr-2 max-md:min-h-11 max-md:px-2 max-md:text-sm"
                 @click="startEdit"
               >
                 <AppIcon name="tabler-edit" class="size-3.5" />
@@ -134,27 +134,27 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
                 ref="nameInputRef"
                 v-model="editedName"
                 type="text"
-                class="w-full min-w-0 rounded-lg border border-primary bg-surface px-3 py-1.5 text-sm font-semibold text-ink outline-none ring-2 ring-primary/20 max-md:min-h-11"
+                class="w-full min-w-0 rounded-lg border border-selected-accent bg-surface px-3 py-1.5 text-sm font-semibold text-ink outline-none ring-2 ring-selected-accent/20 max-md:min-h-11"
                 @keydown.enter="saveEdit"
                 @keydown.esc="cancelEdit"
               />
               <button
                 type="button"
-                class="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-hover transition max-md:min-h-11"
+                class="rounded-lg bg-action px-3 py-1.5 text-xs font-semibold text-white hover:bg-action-hover active:bg-action-pressed transition max-md:min-h-11"
                 @click="saveEdit"
               >
                 Simpan
               </button>
               <button
                 type="button"
-                class="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted hover:bg-surface-muted transition max-md:min-h-11"
+                class="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-muted transition max-md:min-h-11"
                 @click="cancelEdit"
               >
                 Batal
               </button>
             </div>
 
-            <div v-else class="text-base font-bold text-ink-heading">
+            <div v-else class="text-base font-bold text-ink">
               {{ machine.name }}
             </div>
           </div>
@@ -164,8 +164,8 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
             <div :class="fieldClass">
               <span :class="labelClass">Suhu Internal</span>
               <div class="mt-1 flex items-center gap-2 max-md:mt-0">
-                <AppIcon name="thermometer" class="size-5 text-warning-strong" />
-                <span class="text-base font-bold max-md:text-sm text-ink-heading">
+                <AppIcon name="thermometer" class="size-5 text-ink" />
+                <span class="text-base font-bold max-md:text-sm text-ink">
                   {{ machine.temperature }}
                 </span>
               </div>
@@ -176,7 +176,7 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
               <div class="mt-1 flex items-center gap-1.5 max-md:mt-0">
                 <span
                   class="size-2 rounded-full"
-                  :class="machine.isDropSensor ? 'bg-success' : 'bg-ink-subtle'"
+                  :class="machine.isDropSensor ? 'mark-online' : 'mark-neutral'"
                 />
                 <span class="text-sm font-bold text-ink">
                   {{ machine.isDropSensor ? 'Aktif' : 'Tidak Aktif' }}
@@ -215,7 +215,7 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
         </div>
 
         <!-- Footer Actions -->
-        <div class="sheet-footer mt-6 flex items-center justify-end gap-3 border-t border-line-soft pt-4">
+        <div class="sheet-footer mt-6 flex items-center justify-end gap-3 border-t border-line pt-4">
           <AppButton variant="secondary" class="max-md:hidden" @click="$emit('close')">
             Tutup
           </AppButton>

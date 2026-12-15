@@ -88,7 +88,7 @@ const inputClass = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
 <template>
   <form class="flex flex-col gap-5" @submit.prevent="submit">
     <div class="flex flex-col gap-2">
-      <label :for="`${id}-vm`" :class="fieldLabelClass">Mesin <span class="text-danger-strong">*</span></label>
+      <label :for="`${id}-vm`" :class="fieldLabelClass">Mesin <span class="text-critical-text">*</span></label>
       <AppSelect :id="`${id}-vm`" v-model="machine" required :class="inputClass">
         <option value="" disabled>Pilih mesin</option>
         <option v-for="m in machines" :key="m.id" :value="m.code">{{ m.name ?? m.code }} ({{ m.code }})</option>
@@ -97,14 +97,14 @@ const inputClass = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
 
     <div class="grid gap-5 sm:grid-cols-2">
       <div class="flex flex-col gap-2">
-        <label :for="`${id}-cat`" :class="fieldLabelClass">Kategori Masalah <span class="text-danger-strong">*</span></label>
+        <label :for="`${id}-cat`" :class="fieldLabelClass">Kategori Masalah <span class="text-critical-text">*</span></label>
         <AppSelect :id="`${id}-cat`" v-model="category" required :class="inputClass">
           <option value="" disabled>Pilih kategori</option>
           <option v-for="c in categories" :key="c.name" :value="c.name">{{ c.name }}</option>
         </AppSelect>
       </div>
       <div class="flex flex-col gap-2">
-        <label :for="`${id}-sub`" :class="fieldLabelClass">Sub-kategori <span class="text-danger-strong">*</span></label>
+        <label :for="`${id}-sub`" :class="fieldLabelClass">Sub-kategori <span class="text-critical-text">*</span></label>
         <AppSelect :id="`${id}-sub`" v-model="subCategory" required :disabled="!category" :class="inputClass">
           <option value="" disabled>{{ category ? 'Pilih sub-kategori' : 'Pilih kategori dulu' }}</option>
           <option v-for="s in subCategories" :key="s" :value="s">{{ s }}</option>
@@ -114,7 +114,7 @@ const inputClass = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
 
     <div class="grid gap-5 sm:grid-cols-[1fr_8rem]">
       <div class="flex flex-col gap-2">
-        <label :for="`${id}-time`" :class="fieldLabelClass">Waktu <span class="text-danger-strong">*</span></label>
+        <label :for="`${id}-time`" :class="fieldLabelClass">Waktu <span class="text-critical-text">*</span></label>
         <input :id="`${id}-time`" v-model="time" type="datetime-local" required :class="inputClass" />
       </div>
       <div class="flex flex-col gap-2">
@@ -129,10 +129,10 @@ const inputClass = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
     <ContactTextarea v-model="troubleshoot" label="Penanganan Masalah" placeholder="Apa yang sudah dilakukan?" />
 
     <fieldset class="flex flex-col gap-2">
-      <legend :class="fieldLabelClass">Status <span class="text-danger-strong">*</span></legend>
+      <legend :class="fieldLabelClass">Status <span class="text-critical-text">*</span></legend>
       <div class="mt-2 flex gap-6">
         <label v-for="s in STATUSES" :key="s" class="flex cursor-pointer items-center gap-2 text-sm text-ink">
-          <input v-model="status" type="radio" :value="s" :name="`${id}-status`" required class="size-4 accent-primary" />
+          <input v-model="status" type="radio" :value="s" :name="`${id}-status`" required class="size-4 accent-action" />
           {{ s }}
         </label>
       </div>

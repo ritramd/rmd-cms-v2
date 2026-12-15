@@ -57,7 +57,7 @@ function partStyle(part: Part) {
   <div class="relative h-8 w-[210.62px]" role="img" aria-label="Smartven">
     <div v-for="(part, i) in parts" :key="i" class="absolute" :style="partStyle(part)">
       <!-- The masks already cut the letter out, so a filled block takes its shape. -->
-      <div v-if="tone === 'primary'" class="absolute inset-0 bg-primary" />
+      <div v-if="tone === 'primary'" class="absolute inset-0 bg-action" />
       <img v-else :src="asset(part.image)" alt="" class="absolute inset-0 block size-full max-w-none" />
     </div>
   </div>

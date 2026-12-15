@@ -32,25 +32,25 @@ const totalPages = computed(() => Math.max(1, Math.ceil(props.machines.length / 
 const visible = computed(() => props.machines.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
 
 const PILL: Record<MachineSubscriptionStatus, string> = {
-  active: 'bg-success-soft text-success-strong',
-  soon_to_expire: 'bg-warning-soft text-warning-strong',
-  expired: 'bg-danger-soft text-danger-strong',
+  active: 'bg-online-bg text-online-text',
+  soon_to_expire: 'bg-warning-bg text-warning-text',
+  expired: 'bg-critical-bg text-critical-text',
 }
 
-const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase 2xl:px-6'
+const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase 2xl:px-6'
 const tdClass = 'px-3 py-4 2xl:px-6'
 const pillClass = 'inline-flex rounded-lg px-2.5 py-1 text-xs font-bold whitespace-nowrap'
 const columnCount = 6
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
       <table class="w-full min-w-[900px] text-left">
         <thead>
-          <tr class="border-b border-line-faint">
+          <tr class="border-b border-line">
             <th scope="col" :class="thClass">Mesin</th>
             <th scope="col" :class="thClass">Owner</th>
             <th scope="col" :class="thClass">Berakhir</th>
@@ -62,37 +62,37 @@ const columnCount = 6
         <tbody :aria-busy="loading" class="text-sm">
           <TableSkeletonRows v-if="loading" :columns="columnCount" />
           <tr v-else-if="error">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
+            <td :colspan="columnCount" class="py-16 text-center text-ink">
               {{ error }}
-              <button type="button" class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+              <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="$emit('retry')">Coba lagi</button>
             </td>
           </tr>
           <tr v-else-if="!machines.length">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">{{ emptyText }}</td>
+            <td :colspan="columnCount" class="py-16 text-center text-ink">{{ emptyText }}</td>
           </tr>
           <tr
             v-for="m in visible"
             v-else
             :key="m.id"
-            class="border-t border-row-line text-ink transition-colors first:border-t-0 hover:bg-row-line"
+            class="border-t border-line text-ink transition-colors first:border-t-0 hover:bg-canvas"
           >
             <td :class="tdClass" class="min-w-56">
-              <span class="font-semibold text-ink-deep">{{ m.code }}</span>
-              <span class="block text-xs text-ink-muted">{{ m.name }}</span>
+              <span class="font-semibold text-ink-black">{{ m.code }}</span>
+              <span class="block text-xs text-ink">{{ m.name }}</span>
             </td>
             <td :class="tdClass">
               <span v-if="m.parent_id">{{ ownerNames.get(m.parent_id) ?? `User #${m.parent_id}` }}</span>
-              <span v-else class="font-semibold text-warning-strong">Tanpa owner</span>
+              <span v-else class="font-semibold text-warning-text">Tanpa owner</span>
             </td>
             <td :class="tdClass" class="whitespace-nowrap">{{ m.subscription_end_date?.slice(0, 10) ?? '-' }}</td>
-            <td :class="tdClass" class="whitespace-nowrap text-ink-muted">{{ machineSubscriptionRemaining(m.subscription_end_date) }}</td>
+            <td :class="tdClass" class="whitespace-nowrap text-ink">{{ machineSubscriptionRemaining(m.subscription_end_date) }}</td>
             <td :class="tdClass">
               <span :class="[pillClass, PILL[machineSubscriptionStatus(m.subscription_end_date)]]">
                 {{ MACHINE_SUBSCRIPTION_LABELS[machineSubscriptionStatus(m.subscription_end_date)] }}
               </span>
             </td>
             <td :class="tdClass" class="text-right">
-              <button type="button" class="text-sm font-medium text-link hover:underline" @click="$emit('edit', m)">Ubah</button>
+              <button type="button" class="text-sm font-medium text-action-hover hover:underline" @click="$emit('edit', m)">Ubah</button>
             </td>
           </tr>
         </tbody>

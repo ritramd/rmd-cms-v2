@@ -58,37 +58,37 @@ const ppnAmount = computed(() => subtotalWithoutMdr.value - baseAmount.value)
     :busy="busy"
     @close="emit('close')"
   >
-    <!-- Bordered summary box matching Figma (#5b47e0 / indigo accent) -->
-    <div class="flex flex-col gap-2 rounded-[10px] border border-[#5b47e0] bg-surface p-[17px]">
+    <!-- Bordered summary box matching Figma -->
+    <div class="flex flex-col gap-2 rounded-[10px] border border-selected-accent bg-surface p-[17px]">
       <!-- Perpanjang Layanan -->
-      <div class="flex items-center justify-between text-ink-heading">
+      <div class="flex items-center justify-between text-ink">
         <span class="font-inter text-base">Perpanjang Layanan</span>
         <span class="text-lg font-bold">{{ durationMonths }} Bulan</span>
       </div>
 
       <!-- Mesin Terlindung -->
-      <div class="flex items-center justify-between text-ink-heading">
+      <div class="flex items-center justify-between text-ink">
         <span class="font-inter text-base">Mesin Terlindung</span>
         <span class="text-lg font-bold">{{ machineCount }} unit</span>
       </div>
 
       <!-- Horizontal Divider -->
-      <hr class="my-1 border-t border-line-soft" />
+      <hr class="my-1 border-t border-line" />
 
       <!-- PPN 11% -->
-      <div class="flex items-center justify-between text-sm text-[#12a150]">
+      <div class="flex items-center justify-between text-sm text-ink">
         <span>+ PPN 11%</span>
         <span>{{ formatRupiah(ppnAmount) }}</span>
       </div>
 
       <!-- MDR -->
-      <div class="flex items-center justify-between text-sm text-[#12a150]">
+      <div class="flex items-center justify-between text-sm text-ink">
         <span>+ MDR</span>
         <span>{{ formatRupiah(mdrAmount) }}</span>
       </div>
 
       <!-- Total Investasi -->
-      <div class="flex items-center justify-between pt-1 text-ink-heading">
+      <div class="flex items-center justify-between pt-1 text-ink">
         <span class="font-inter text-base">Total Investasi</span>
         <span class="text-lg font-bold">{{ formatRupiah(totalInvestasi) }}</span>
       </div>
@@ -100,7 +100,7 @@ const ppnAmount = computed(() => subtotalWithoutMdr.value - baseAmount.value)
       <button
         type="button"
         :disabled="busy"
-        class="inline-flex items-center justify-center rounded-xl border border-line bg-surface px-[17px] py-[11px] text-sm font-medium text-ink shadow-hairline transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+        class="inline-flex items-center justify-center rounded-xl border border-line bg-surface px-[17px] py-[11px] text-sm font-medium text-ink shadow-hairline transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-not-allowed disabled:opacity-50"
         @click="emit('close')"
       >
         Batal
@@ -109,7 +109,7 @@ const ppnAmount = computed(() => subtotalWithoutMdr.value - baseAmount.value)
       <button
         type="button"
         :disabled="busy"
-        class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-[11px] text-sm font-bold text-white shadow-primary transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-action px-4 py-[11px] text-sm font-bold text-white shadow-primary transition-colors hover:bg-action-hover active:bg-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-not-allowed disabled:opacity-50"
         @click="emit('confirm')"
       >
         <svg

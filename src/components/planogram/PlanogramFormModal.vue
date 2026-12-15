@@ -258,18 +258,18 @@ function requestClose() {
     <form class="space-y-6 font-inter max-md:flex max-md:min-h-full max-md:flex-col" @submit.prevent="handleSave">
       <!-- Pilih Item (Figma 1097:25707) -->
       <div ref="pickerRef" class="relative flex flex-col gap-2">
-        <label class="text-xs font-bold tracking-[0.8px] text-ink-subtle uppercase">
+        <label class="text-xs font-bold tracking-[0.8px] text-ink uppercase">
           Pilih Item
         </label>
 
         <button
           type="button"
-          class="flex w-full items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3 py-2 text-left shadow-2xs transition focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+          class="flex w-full items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3 py-2 text-left shadow-2xs transition focus-visible:border-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action-hover/20"
           :disabled="busy"
           @click="togglePicker"
         >
           <span class="flex min-w-0 flex-1 items-center gap-3">
-            <span class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line-soft bg-surface-muted p-0.5">
+            <span class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-surface-muted p-0.5">
               <img
                 v-if="selectedPhotoUrl"
                 :src="selectedPhotoUrl"
@@ -277,20 +277,20 @@ function requestClose() {
                 class="size-full object-contain"
                 @error="selectedImgError = true"
               />
-              <AppIcon v-else name="package" class="size-5 text-ink-subtle" />
+              <AppIcon v-else name="package" class="size-5 text-ink" />
             </span>
             <span class="min-w-0 flex-1">
-              <span class="block truncate text-sm font-medium text-ink-strong">
+              <span class="block truncate text-sm font-medium text-ink-black">
                 {{ selectedProduct ? selectedProduct.display_name : loadingProducts ? 'Memuat produk…' : 'Pilih Produk' }}
               </span>
-              <span class="block truncate text-xs text-ink-subtle">
+              <span class="block truncate text-xs text-ink">
                 {{ selectedProduct ? `${selectedProduct.sku} · ${selectedProduct.name}` : 'Klik untuk memilih item' }}
               </span>
             </span>
           </span>
           <AppIcon
             name="line-chevron-down"
-            class="size-4 shrink-0 text-ink-muted transition-transform"
+            class="size-4 shrink-0 text-ink transition-transform"
             :class="pickerOpen && 'rotate-180'"
           />
         </button>
@@ -304,22 +304,22 @@ function requestClose() {
           <div class="relative mb-2">
             <AppIcon
               name="search-sm"
-              class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-placeholder"
+              class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink"
             />
             <input
               ref="searchInputRef"
               v-model="productSearch"
               type="search"
               placeholder="Cari nama produk atau No. SKU..."
-              class="w-full rounded-lg border border-line bg-surface-muted py-2 pr-3 pl-9 text-sm text-ink-strong outline-none placeholder:text-ink-subtle focus:border-primary focus:bg-surface"
+              class="w-full rounded-lg border border-control-border bg-surface-muted py-2 pr-3 pl-9 text-sm text-ink-black outline-none placeholder:text-control-border focus:border-action-hover focus:bg-surface"
             />
           </div>
 
-          <div class="max-h-48 overflow-y-auto divide-y divide-line-faint">
-            <p v-if="loadingProducts" class="py-6 text-center text-xs text-ink-muted">
+          <div class="max-h-48 overflow-y-auto divide-y divide-line">
+            <p v-if="loadingProducts" class="py-6 text-center text-xs text-ink">
               Memuat daftar produk…
             </p>
-            <p v-else-if="!filteredProducts.length" class="py-6 text-center text-xs text-ink-muted">
+            <p v-else-if="!filteredProducts.length" class="py-6 text-center text-xs text-ink">
               Tidak ada produk yang cocok.
             </p>
             <button
@@ -327,11 +327,11 @@ function requestClose() {
               v-else
               :key="option.id"
               type="button"
-              class="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-primary-soft/60"
-              :class="option.id === productId && 'bg-primary-soft'"
+              class="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-selected-bg/60"
+              :class="option.id === productId && 'bg-selected-bg'"
               @click="selectProduct(option)"
             >
-              <span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded border border-line-soft bg-surface p-0.5">
+              <span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded border border-line bg-surface p-0.5">
                 <img
                   v-if="!optionImgErrors[option.id] && storageUrl(option.photo)"
                   :src="storageUrl(option.photo) ?? ''"
@@ -339,11 +339,11 @@ function requestClose() {
                   class="size-full object-contain"
                   @error="optionImgErrors[option.id] = true"
                 />
-                <AppIcon v-else name="package" class="size-4 text-ink-subtle" />
+                <AppIcon v-else name="package" class="size-4 text-ink" />
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-sm font-medium text-ink-strong">{{ option.display_name }}</span>
-                <span class="block truncate text-xs text-ink-subtle">{{ option.sku }} · {{ option.name }}</span>
+                <span class="block truncate text-sm font-medium text-ink-black">{{ option.display_name }}</span>
+                <span class="block truncate text-xs text-ink">{{ option.sku }} · {{ option.name }}</span>
               </span>
             </button>
           </div>
@@ -354,7 +354,7 @@ function requestClose() {
       <div class="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
         <!-- Promo (Rp) -->
         <div class="flex flex-col gap-2">
-          <label for="planogram-promo" class="text-xs font-bold tracking-[0.8px] text-ink-subtle uppercase">
+          <label for="planogram-promo" class="text-xs font-bold tracking-[0.8px] text-ink uppercase">
             Promo (Rp)
           </label>
           <div class="flex items-center gap-3">
@@ -362,7 +362,7 @@ function requestClose() {
               type="button"
               aria-label="Kurangi promo"
               :disabled="busy || promoValue <= 0"
-              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-black hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
               @click="stepPromo(-1000)"
             >
               −
@@ -373,7 +373,7 @@ function requestClose() {
               type="text"
               inputmode="numeric"
               :disabled="busy"
-              class="h-10 w-full rounded-lg max-md:h-11 border border-line bg-surface px-3 text-center text-sm font-medium text-ink-strong outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 tabular-nums"
+              class="h-10 w-full rounded-lg max-md:h-11 border border-control-border bg-surface px-3 text-center text-sm font-medium text-ink-black outline-none transition focus:border-action-hover focus:ring-2 focus:ring-action-hover/20 tabular-nums"
               @input="onPromoInput"
               @blur="onPromoBlur"
             />
@@ -381,7 +381,7 @@ function requestClose() {
               type="button"
               aria-label="Tambah promo"
               :disabled="busy"
-              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-black hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
               @click="stepPromo(1000)"
             >
               +
@@ -391,7 +391,7 @@ function requestClose() {
 
         <!-- Slot, Kapasitas, Stok -->
         <div v-for="field in integerFields" :key="field.key" class="flex flex-col gap-2">
-          <label :for="field.id" class="text-xs font-bold tracking-[0.8px] text-ink-subtle uppercase">
+          <label :for="field.id" class="text-xs font-bold tracking-[0.8px] text-ink uppercase">
             {{ field.label }}
           </label>
           <div class="flex items-center gap-3">
@@ -399,7 +399,7 @@ function requestClose() {
               type="button"
               :aria-label="`Kurangi ${field.label.toLowerCase()}`"
               :disabled="busy || getFieldNumeric(field.key, field.min) <= field.min"
-              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-black hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
               @click="stepNumber(field.key, field.min, -1)"
             >
               −
@@ -410,7 +410,7 @@ function requestClose() {
               type="text"
               inputmode="numeric"
               :disabled="busy"
-              class="h-10 w-full rounded-lg max-md:h-11 border border-line bg-surface px-3 text-center text-sm font-medium text-ink-strong outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 tabular-nums"
+              class="h-10 w-full rounded-lg max-md:h-11 border border-control-border bg-surface px-3 text-center text-sm font-medium text-ink-black outline-none transition focus:border-action-hover focus:ring-2 focus:ring-action-hover/20 tabular-nums"
               @input="onIntInput(field.key, $event)"
               @blur="onIntBlur(field.key, field.min)"
             />
@@ -418,7 +418,7 @@ function requestClose() {
               type="button"
               :aria-label="`Tambah ${field.label.toLowerCase()}`"
               :disabled="busy"
-              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-black hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
               @click="stepNumber(field.key, field.min, 1)"
             >
               +
@@ -427,7 +427,7 @@ function requestClose() {
         </div>
       </div>
 
-      <p v-if="validationError || error" role="alert" class="max-md:hidden text-sm font-medium text-danger-strong">
+      <p v-if="validationError || error" role="alert" class="max-md:hidden text-sm font-medium text-offline-text">
         {{ validationError || error }}
       </p>
 
@@ -444,7 +444,7 @@ function requestClose() {
         </button>
         <button
           type="submit"
-          class="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+          class="rounded-xl bg-action px-6 py-2.5 text-sm font-bold text-white shadow-primary transition hover:bg-action-hover active:bg-action-pressed disabled:cursor-not-allowed disabled:opacity-60"
           :disabled="busy"
         >
           {{ busy ? 'Menyimpan…' : isMobile ? 'Simpan' : 'Save' }}

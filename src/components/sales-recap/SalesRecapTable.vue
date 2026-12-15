@@ -26,7 +26,7 @@ watch(
   () => (listCount.value = LIST_STEP),
 )
 
-const thClass = 'px-6 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase'
+const thClass = 'px-6 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase'
 const tdClass = 'px-6 py-4 whitespace-nowrap'
 </script>
 
@@ -34,21 +34,21 @@ const tdClass = 'px-6 py-4 whitespace-nowrap'
   <div v-if="isMobile" class="flex flex-col gap-3 font-inter">
     <ul
       aria-label="Rincian per periode"
-      class="divide-y divide-line-soft overflow-clip rounded-2xl bg-surface text-sm shadow-card"
+      class="divide-y divide-line overflow-clip rounded-2xl bg-surface text-sm shadow-card"
     >
       <li
         v-for="row in rows.slice(0, listCount)"
         :key="row.period"
         class="flex items-start justify-between gap-3 px-4 py-3"
       >
-        <span :class="row.transactions ? 'text-ink-strong' : 'text-ink-muted'">
+        <span :class="row.transactions ? 'text-ink-black' : 'text-ink'">
           {{ formatRecapPeriod(row.period, groupBy) }}
         </span>
         <span class="shrink-0 text-right">
-          <span class="block font-semibold" :class="row.transactions ? 'text-ink-strong' : 'text-ink-muted'">
+          <span class="block font-semibold" :class="row.transactions ? 'text-ink-black' : 'text-ink'">
             {{ formatRupiah(row.gross) }}
           </span>
-          <span class="block text-xs text-ink-muted">
+          <span class="block text-xs text-ink">
             {{ formatCount(row.transactions) }} trx · {{ formatCount(row.qty) }} qty
           </span>
         </span>
@@ -57,17 +57,17 @@ const tdClass = 'px-6 py-4 whitespace-nowrap'
     <button
       v-if="rows.length > listCount"
       type="button"
-      class="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+      class="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
       @click="listCount += LIST_STEP"
     >
       Tampilkan lebih banyak ({{ formatCount(rows.length - listCount) }} lagi)
     </button>
   </div>
-  <section v-else class="rounded-2xl border border-line-faint/50 bg-surface px-8 pt-4 pb-6 font-inter shadow-card">
+  <section v-else class="rounded-2xl border border-line/50 bg-surface px-8 pt-4 pb-6 font-inter shadow-card">
     <div class="max-h-[600px] overflow-auto">
       <table class="w-full min-w-[720px] text-left">
         <thead class="sticky top-0 bg-surface">
-          <tr class="border-b border-line-faint">
+          <tr class="border-b border-line">
             <th scope="col" :class="thClass">Periode ({{ groupLabel }})</th>
             <th scope="col" :class="thClass" class="text-right">Transaksi</th>
             <th scope="col" :class="thClass" class="text-right">Qty</th>
@@ -79,8 +79,8 @@ const tdClass = 'px-6 py-4 whitespace-nowrap'
           <tr
             v-for="row in rows"
             :key="row.period"
-            class="border-t border-row-line transition-colors first:border-t-0 hover:bg-row-line"
-            :class="row.transactions ? 'text-ink' : 'text-ink-muted'"
+            class="border-t border-line transition-colors first:border-t-0 hover:bg-canvas"
+            :class="row.transactions ? 'text-ink' : 'text-ink'"
           >
             <td :class="tdClass">{{ formatRecapPeriod(row.period, groupBy) }}</td>
             <td :class="tdClass" class="text-right">{{ formatCount(row.transactions) }}</td>
@@ -89,8 +89,8 @@ const tdClass = 'px-6 py-4 whitespace-nowrap'
             <td :class="tdClass" class="text-right">{{ formatCount(row.machines) }}</td>
           </tr>
         </tbody>
-        <tfoot v-if="summary" class="sticky bottom-0 bg-surface text-sm font-bold text-ink-strong">
-          <tr class="border-t-2 border-line-faint">
+        <tfoot v-if="summary" class="sticky bottom-0 bg-surface text-sm font-bold text-ink-black">
+          <tr class="border-t-2 border-line">
             <th scope="row" :class="tdClass" class="text-left">TOTAL</th>
             <td :class="tdClass" class="text-right">{{ formatCount(summary.transactions) }}</td>
             <td :class="tdClass" class="text-right">{{ formatCount(summary.qty) }}</td>

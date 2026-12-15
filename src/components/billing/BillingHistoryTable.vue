@@ -25,9 +25,9 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
 const STATUS: Record<BillingPaymentStatus, { label: string; pill: string }> = {
-  SUCCESS: { label: 'Berhasil', pill: 'bg-success-soft text-success-strong' },
-  'IN PROGRESS': { label: 'Diproses', pill: 'bg-warning-soft text-warning-strong' },
-  FAILED: { label: 'Gagal', pill: 'bg-danger-soft text-danger-strong' },
+  SUCCESS: { label: 'Berhasil', pill: 'bg-online-bg text-online-text' },
+  'IN PROGRESS': { label: 'Diproses', pill: 'bg-info-bg text-info-text' },
+  FAILED: { label: 'Gagal', pill: 'bg-offline-bg text-offline-text' },
 }
 
 /**
@@ -62,17 +62,17 @@ function activeUntil(row: BillingHistoryRecord): string {
   )
 }
 
-const thClass = 'px-5 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase'
+const thClass = 'px-5 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase'
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
       <table class="w-full min-w-[1040px] text-left">
         <thead>
-          <tr class="border-b border-line-faint">
+          <tr class="border-b border-line">
             <th scope="col" :class="thClass">No</th>
             <th scope="col" :class="thClass">Tanggal</th>
             <th scope="col" :class="thClass">Order ID</th>
@@ -87,25 +87,25 @@ const thClass = 'px-5 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
         <tbody :aria-busy="loading" class="text-sm">
           <TableSkeletonRows v-if="loading" :columns="9" />
           <tr v-else-if="error">
-            <td colspan="9" class="py-16 text-center text-ink-muted">
+            <td colspan="9" class="py-16 text-center text-ink">
               {{ error }}
-              <button type="button" class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+              <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="$emit('retry')">Coba lagi</button>
             </td>
           </tr>
           <tr v-else-if="!rows.length">
-            <td colspan="9" class="py-16 text-center text-ink-muted">{{ emptyText }}</td>
+            <td colspan="9" class="py-16 text-center text-ink">{{ emptyText }}</td>
           </tr>
           <tr
             v-for="(row, i) in rows"
             v-else
             :key="row.id"
-            class="border-t border-row-line text-ink transition-colors first:border-t-0 hover:bg-row-line"
+            class="border-t border-line text-ink transition-colors first:border-t-0 hover:bg-canvas"
           >
-            <td class="px-5 py-4 text-ink-muted">{{ firstIndex + i }}</td>
+            <td class="px-5 py-4 text-ink">{{ firstIndex + i }}</td>
             <td class="px-5 py-4 whitespace-nowrap">{{ formatWibDateTime(row.payment_date ?? row.created_at) }}</td>
             <td class="px-5 py-4 font-mono text-xs whitespace-nowrap">
               {{ row.order_id }}
-              <span v-if="row.voucherCode" class="mt-0.5 block font-inter text-ink-muted">Voucher {{ row.voucherCode }}</span>
+              <span v-if="row.voucherCode" class="mt-0.5 block font-inter text-ink">Voucher {{ row.voucherCode }}</span>
             </td>
             <td class="px-5 py-4 whitespace-nowrap">{{ packageLabel(row.subscription_package) }}</td>
             <td class="px-5 py-4 whitespace-nowrap">{{ periodLabel(row) }}</td>
@@ -115,7 +115,7 @@ const thClass = 'px-5 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
               </span>
               <span v-else>-</span>
             </td>
-            <td class="px-5 py-4 text-right font-semibold whitespace-nowrap text-ink-strong">{{ formatRupiah(row.gross_amount) }}</td>
+            <td class="px-5 py-4 text-right font-semibold whitespace-nowrap text-ink-black">{{ formatRupiah(row.gross_amount) }}</td>
             <td class="px-5 py-4 whitespace-nowrap">{{ activeUntil(row) }}</td>
             <td class="px-5 py-4">
               <span

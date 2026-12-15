@@ -34,42 +34,42 @@ const machines = computed(() => {
     @close="$emit('close')"
   >
     <div v-if="user" class="space-y-4">
-      <p class="text-xs text-ink-muted">
-        Daftar mesin vending yang ditugaskan kepada <span class="font-semibold text-ink-heading">{{ user.userName }}</span>:
+      <p class="text-xs text-ink">
+        Daftar mesin vending yang ditugaskan kepada <span class="font-semibold text-ink">{{ user.userName }}</span>:
       </p>
 
       <!-- Search Input -->
       <div class="relative">
-        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink-placeholder">
+        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink">
           <AppIcon name="search" class="size-4" />
         </span>
         <input
           v-model="search"
           type="text"
           placeholder="Cari nama mesin..."
-          class="w-full rounded-lg border border-line bg-surface pl-9 pr-3.5 py-2 max-md:h-11 text-sm text-ink-strong shadow-xs placeholder:text-ink-placeholder focus:border-brand focus:outline-none"
+          class="w-full rounded-lg border border-control-border bg-surface pl-9 pr-3.5 py-2 max-md:h-11 text-sm text-ink-black shadow-xs placeholder:text-control-border focus:border-action-hover focus:outline-none"
         />
       </div>
 
       <!-- List -->
-      <div class="max-h-64 overflow-y-auto rounded-lg border border-line-soft divide-y divide-line-soft">
+      <div class="max-h-64 overflow-y-auto rounded-lg border border-line divide-y divide-line">
         <div
           v-for="(machine, index) in machines"
           :key="index"
-          class="flex items-center gap-3 px-4 py-2.5 text-sm text-ink-strong hover:bg-surface-muted/30"
+          class="flex items-center gap-3 px-4 py-2.5 text-sm text-ink-black hover:bg-surface-muted/30"
         >
-          <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs font-semibold text-ink-muted">
+          <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs font-semibold text-ink">
             {{ index + 1 }}
           </span>
           <span class="truncate">{{ machine }}</span>
         </div>
-        <div v-if="machines.length === 0" class="py-6 text-center text-xs text-ink-muted">
+        <div v-if="machines.length === 0" class="py-6 text-center text-xs text-ink">
           Tidak ada mesin yang cocok.
         </div>
       </div>
 
       <!-- Footer -->
-      <div class="sheet-footer flex justify-end pt-2 border-t border-line-soft">
+      <div class="sheet-footer flex justify-end pt-2 border-t border-line">
         <AppButton @click="$emit('close')">
           Tutup
         </AppButton>

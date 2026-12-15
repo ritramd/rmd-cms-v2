@@ -342,7 +342,7 @@ const saveState = computed(() => {
       :description="loadError"
       @retry="load"
     >
-      <RouterLink :to="listLink" class="mt-3 text-sm font-semibold text-primary-hover hover:underline">
+      <RouterLink :to="listLink" class="mt-3 text-sm font-semibold text-action-hover hover:underline">
         Kembali ke daftar template
       </RouterLink>
     </StatePanel>
@@ -355,14 +355,14 @@ const saveState = computed(() => {
       >
         <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <label class="flex w-full flex-col gap-1.5 md:max-w-md" data-tour="template-name">
-            <span class="text-sm font-medium text-ink-heading">Nama Template</span>
+            <span class="text-sm font-medium text-ink">Nama Template</span>
             <input
               ref="nameInput"
               v-model="name"
               type="text"
               :maxlength="NAME_MAX"
               placeholder="mis. Planogram A"
-              class="h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/20"
+              class="h-11 w-full rounded-lg border border-control-border bg-surface px-3 text-sm text-ink-black outline-none placeholder:text-control-border focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
             />
           </label>
           <div class="flex gap-3 max-md:*:flex-1" data-tour="template-excel">
@@ -380,14 +380,14 @@ const saveState = computed(() => {
 
         <div class="mt-6 mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-4 text-sm">
           <p class="text-ink">
-            <strong class="font-semibold text-ink-strong">{{ rows.length }} slot</strong>
-            <span v-if="shownErrors.size" class="ml-3 font-semibold text-danger-strong">
+            <strong class="font-semibold text-ink-black">{{ rows.length }} slot</strong>
+            <span v-if="shownErrors.size" class="ml-3 font-semibold text-critical-text">
               {{ shownErrors.size }} perlu diperbaiki
             </span>
           </p>
           <button
             type="button"
-            class="min-h-11 rounded-lg px-2 font-semibold text-primary-hover hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+            class="min-h-11 rounded-lg px-2 font-semibold text-action-hover hover:underline focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="sortRows"
           >
             Urutkan slot
@@ -406,7 +406,7 @@ const saveState = computed(() => {
         />
         <button
           type="button"
-          class="mt-4 min-h-11 w-full rounded-xl border border-dashed border-line-strong text-sm font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+          class="mt-4 min-h-11 w-full rounded-xl border border-dashed border-control-border text-sm font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover"
           @click="addRow"
         >
           Tambah Slot
@@ -418,7 +418,7 @@ const saveState = computed(() => {
         class="sticky bottom-0 z-10 flex items-center justify-end gap-3 border-line bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] font-inter max-md:-mx-4 max-md:border-t md:bottom-4 md:mr-14 md:rounded-2xl md:border md:pb-3 md:shadow-card"
         data-tour="page-action"
       >
-        <p class="mr-auto text-sm text-ink-muted max-sm:hidden">{{ saveState }}</p>
+        <p class="mr-auto text-sm text-ink max-sm:hidden">{{ saveState }}</p>
         <AppButton class="justify-center max-lg:min-h-11 max-sm:flex-1" @click="router.push(listLink)">
           {{ dirty ? 'Batal' : 'Kembali' }}
         </AppButton>

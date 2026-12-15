@@ -144,8 +144,8 @@ function ariaSort(key?: SortKey) {
   <section class="max-md:scroll-mt-20 md:rounded-[40px] md:border md:border-white md:bg-surface md:p-8 md:shadow-card">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div class="flex flex-col gap-1">
-        <h2 class="text-xl font-bold text-ink-strong">Daftar Mesin</h2>
-        <p class="text-sm text-ink-muted"><slot name="subtitle" /></p>
+        <h2 class="text-xl font-bold text-ink-black">Daftar Mesin</h2>
+        <p class="text-sm text-ink"><slot name="subtitle" /></p>
       </div>
       <div class="flex items-center gap-3">
         <!-- Interactive Filter Popover matching Figma Component 7 -->
@@ -164,7 +164,7 @@ function ariaSort(key?: SortKey) {
               Filter
               <span
                 v-if="activeFilterCount > 0"
-                class="ml-0.5 flex size-4 items-center justify-center rounded-full bg-white text-[10px] font-bold text-primary"
+                class="ml-0.5 flex size-4 items-center justify-center rounded-full bg-white text-[10px] font-bold text-action-hover"
               >
                 {{ activeFilterCount }}
               </span>
@@ -177,15 +177,15 @@ function ariaSort(key?: SortKey) {
 
     <!-- Active filter chips -->
     <div v-if="activeFilterCount > 0" class="mt-4 flex flex-wrap items-center gap-2 max-md:gap-y-3">
-      <span class="text-xs font-medium text-ink-muted">Filter aktif:</span>
+      <span class="text-xs font-medium text-ink">Filter aktif:</span>
       <span
         v-if="filters.status !== 'all'"
-        class="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary"
+        class="inline-flex items-center gap-1.5 rounded-full bg-selected-bg px-3 py-1 text-xs font-semibold text-selected-text"
       >
         Status: {{ statusLabel(filters.status) }}
         <button
           type="button"
-          class="cursor-pointer text-primary hover:text-primary-hover max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
+          class="cursor-pointer text-action-hover hover:text-action-pressed max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
           aria-label="Hapus filter status"
           @click="filters.status = 'all'"
         >
@@ -194,12 +194,12 @@ function ariaSort(key?: SortKey) {
       </span>
       <span
         v-if="filters.stockRange !== 'all'"
-        class="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary"
+        class="inline-flex items-center gap-1.5 rounded-full bg-selected-bg px-3 py-1 text-xs font-semibold text-selected-text"
       >
         Stok: {{ stockLabel(filters.stockRange) }}
         <button
           type="button"
-          class="cursor-pointer text-primary hover:text-primary-hover max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
+          class="cursor-pointer text-action-hover hover:text-action-pressed max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
           aria-label="Hapus filter stok"
           @click="filters.stockRange = 'all'"
         >
@@ -208,12 +208,12 @@ function ariaSort(key?: SortKey) {
       </span>
       <span
         v-if="filters.type !== 'all'"
-        class="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary"
+        class="inline-flex items-center gap-1.5 rounded-full bg-selected-bg px-3 py-1 text-xs font-semibold text-selected-text"
       >
         Tipe: {{ typeLabel(filters.type) }}
         <button
           type="button"
-          class="cursor-pointer text-primary hover:text-primary-hover max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
+          class="cursor-pointer text-action-hover hover:text-action-pressed max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
           aria-label="Hapus filter tipe"
           @click="filters.type = 'all'"
         >
@@ -222,7 +222,7 @@ function ariaSort(key?: SortKey) {
       </span>
       <button
         type="button"
-        class="text-xs font-semibold text-danger hover:underline cursor-pointer max-md:-my-1.5 max-md:min-h-11"
+        class="text-xs font-semibold text-action-hover hover:underline cursor-pointer max-md:-my-1.5 max-md:min-h-11"
         @click="resetFilters"
       >
         Reset Semua
@@ -233,9 +233,9 @@ function ariaSort(key?: SortKey) {
       <template v-if="loading">
         <div v-for="i in 3" :key="i" class="h-44 animate-pulse rounded-2xl bg-surface" />
       </template>
-      <p v-else-if="error" class="rounded-2xl bg-surface px-4 py-10 text-center text-sm text-ink-muted shadow-card">
+      <p v-else-if="error" class="rounded-2xl bg-surface px-4 py-10 text-center text-sm text-ink shadow-card">
         {{ error }}
-        <button type="button" class="min-h-11 px-3 font-bold text-primary hover:underline" @click="$emit('retry')">
+        <button type="button" class="min-h-11 px-3 font-bold text-action-hover hover:underline" @click="$emit('retry')">
           Coba lagi
         </button>
       </p>
@@ -247,13 +247,13 @@ function ariaSort(key?: SortKey) {
           :transactions="transactions?.get(machine.id)"
           @actions="actionMachine = machine"
         />
-        <p v-if="!cards.length" class="rounded-2xl bg-surface px-4 py-10 text-center text-sm text-ink-muted shadow-card">
+        <p v-if="!cards.length" class="rounded-2xl bg-surface px-4 py-10 text-center text-sm text-ink shadow-card">
           {{ emptyText ?? 'Tidak ada mesin yang cocok.' }}
         </p>
         <button
           v-if="sorted.length > cards.length"
           type="button"
-          class="min-h-11 rounded-xl border border-line bg-surface text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+          class="min-h-11 rounded-xl border border-line bg-surface text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
           @click="showMoreCards"
         >
           {{ cardLimit < CARD_STEP ? 'Lihat Semua' : 'Muat lebih banyak' }}
@@ -274,19 +274,19 @@ function ariaSort(key?: SortKey) {
           <col v-for="col in columns" :key="col.label" :class="col.width" />
         </colgroup>
         <thead>
-          <tr class="border-b border-line-soft">
+          <tr class="border-b border-line">
             <th
               v-for="col in columns"
               :key="col.label"
               scope="col"
               :aria-sort="ariaSort(col.sort)"
-              class="pb-4 text-xs font-semibold tracking-[0.6px] text-ink-subtle uppercase"
+              class="pb-4 text-xs font-semibold tracking-[0.6px] text-ink uppercase"
               :class="col.class"
             >
               <button
                 v-if="col.sort"
                 type="button"
-                class="inline-flex items-center uppercase hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-primary"
+                class="inline-flex items-center uppercase hover:text-ink focus-visible:outline-2 focus-visible:outline-action-hover"
                 @click="toggleSort(col.sort)"
               >
                 {{ col.label }}
@@ -299,9 +299,9 @@ function ariaSort(key?: SortKey) {
         <tbody :aria-busy="loading">
           <TableSkeletonRows v-if="loading" :columns="columns.length" />
           <tr v-else-if="error">
-            <td :colspan="columns.length" class="py-12 text-center text-sm text-ink-muted">
+            <td :colspan="columns.length" class="py-12 text-center text-sm text-ink">
               {{ error }}
-              <button type="button" class="ml-2 font-bold text-primary hover:underline" @click="$emit('retry')">
+              <button type="button" class="ml-2 font-bold text-action-hover hover:underline" @click="$emit('retry')">
                 Coba lagi
               </button>
             </td>
@@ -315,15 +315,15 @@ function ariaSort(key?: SortKey) {
               @actions="$emit('actions', $event)"
             />
             <tr v-if="!pageRows.length">
-              <td :colspan="columns.length" class="py-12 text-center text-sm text-ink-muted">{{ emptyText ?? 'Tidak ada mesin yang cocok.' }}</td>
+              <td :colspan="columns.length" class="py-12 text-center text-sm text-ink">{{ emptyText ?? 'Tidak ada mesin yang cocok.' }}</td>
             </tr>
           </template>
         </tbody>
       </table>
     </div>
 
-    <div v-if="!isMobile" class="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-line-soft pt-6">
-      <span class="text-sm text-ink-muted">{{ loading || error ? '' : rangeLabel }}</span>
+    <div v-if="!isMobile" class="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+      <span class="text-sm text-ink">{{ loading || error ? '' : rangeLabel }}</span>
       <AppPagination v-if="!loading && !error && totalPages > 1" v-model:page="page" :total-pages="totalPages" />
     </div>
   </section>

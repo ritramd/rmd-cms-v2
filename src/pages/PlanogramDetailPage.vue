@@ -119,7 +119,7 @@ const stockTabs = computed<FilterTab[]>(() => {
   const known = !error.value && (!loading.value || items.value.length > 0)
   return [
     { id: 'all', label: 'Semua', count: known ? foundItems.value.length : undefined },
-    { id: 'low', label: 'Stok Rendah', tone: 'warning', count: known ? countLevel('low') : undefined },
+    { id: 'low', label: 'Stok Rendah', tone: 'danger', count: known ? countLevel('low') : undefined },
     { id: 'empty', label: 'Habis', tone: 'danger', count: known ? countLevel('empty') : undefined },
   ]
 })
@@ -359,11 +359,11 @@ async function handleConfirmDelete(item: PlanogramItem) {
             type="button"
             aria-label="Download"
             data-tour="page-download"
-            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50"
+            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover disabled:cursor-wait disabled:opacity-50"
             :disabled="downloading"
             @click="download"
           >
-            <TintedIcon :src="downloadIcon" color="bg-primary-hover" class="size-[18px]" />
+            <TintedIcon :src="downloadIcon" color="bg-action" class="size-[18px]" />
           </button>
           <IconButton
             v-if="canManagePlanogram"
@@ -390,13 +390,13 @@ async function handleConfirmDelete(item: PlanogramItem) {
             <span class="sr-only">Cari produk apa</span>
             <AppIcon
               name="search-sm"
-              class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-placeholder"
+              class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink"
             />
             <input
               v-model="search"
               type="search"
               placeholder="Cari produk apa"
-              class="w-full rounded-lg border border-line bg-surface py-2.5 pr-3.5 pl-9 text-sm text-ink-strong outline-none placeholder:text-ink-subtle transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              class="w-full rounded-lg border border-control-border bg-surface py-2.5 pr-3.5 pl-9 text-sm text-ink-black outline-none placeholder:text-control-border transition focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
             />
           </label>
 
@@ -407,7 +407,7 @@ async function handleConfirmDelete(item: PlanogramItem) {
             data-tour="page-action"
             v-if="canManagePlanogram"
             type="button"
-            class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-primary transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            class="inline-flex items-center gap-2 rounded-xl bg-action px-5 py-3 text-sm font-bold text-white shadow-primary transition hover:bg-action-hover active:bg-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
             @click="openAdd"
           >
             <svg class="size-4 shrink-0" viewBox="0 0 18 18" fill="none" aria-hidden="true">

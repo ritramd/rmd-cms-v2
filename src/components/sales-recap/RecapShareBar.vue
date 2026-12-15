@@ -10,10 +10,10 @@ defineProps<{
 
 <template>
   <div class="flex min-w-0 items-center gap-2">
-    <div class="h-1.5 min-w-12 flex-1 overflow-hidden rounded-full bg-line-faint" aria-hidden="true">
+    <div class="h-1.5 min-w-12 flex-1 overflow-hidden rounded-full bg-canvas" aria-hidden="true">
       <!-- Small shares stay visible. -->
       <div
-        class="h-full rounded-full bg-primary"
+        class="h-full rounded-full bg-action"
         :style="{ width: percent > 0 ? `${Math.min(Math.max(percent, 1.5), 100)}%` : '0' }"
       />
     </div>

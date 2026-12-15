@@ -20,7 +20,7 @@ const MIN_MONTHS = 1
 const MAX_MONTHS = 12
 
 const stepperClass =
-  'flex size-9 max-md:size-11 items-center justify-center rounded-lg border border-line bg-surface text-lg font-bold text-ink-strong transition-colors enabled:hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40'
+  'flex size-9 max-md:size-11 items-center justify-center rounded-lg border border-line bg-surface text-lg font-bold text-ink-black transition-colors enabled:hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40'
 </script>
 
 <template>
@@ -32,13 +32,13 @@ const stepperClass =
           v-for="p in PACKAGES"
           :key="p.value"
           class="flex cursor-pointer flex-col gap-1 max-md:min-h-13 max-md:flex-row max-md:items-center max-md:justify-between rounded-xl border px-4 py-3 transition-colors"
-          :class="pkg === p.value ? 'border-primary bg-primary-soft' : 'border-line hover:border-line-strong'"
+          :class="pkg === p.value ? 'border-selected-accent bg-selected-bg' : 'border-line hover:border-control-border'"
         >
           <span class="flex items-center gap-2">
-            <input v-model="pkg" type="radio" :name="groupId" :value="p.value" class="accent-primary" />
-            <span class="text-sm font-bold" :class="pkg === p.value ? 'text-primary' : 'text-ink-strong'">{{ p.label }}</span>
+            <input v-model="pkg" type="radio" :name="groupId" :value="p.value" class="accent-action" />
+            <span class="text-sm font-bold" :class="pkg === p.value ? 'text-action-hover' : 'text-ink-black'">{{ p.label }}</span>
           </span>
-          <span class="text-xs text-ink-muted max-md:text-right">{{ formatRupiah(PACKAGE_PRICES[p.value]) }} / mesin / bulan</span>
+          <span class="text-xs text-ink max-md:text-right">{{ formatRupiah(PACKAGE_PRICES[p.value]) }} / mesin / bulan</span>
         </label>
       </div>
     </fieldset>
@@ -55,7 +55,7 @@ const stepperClass =
         >
           −
         </button>
-        <span class="w-20 text-center text-sm font-bold text-ink-strong" aria-live="polite">{{ months }} bulan</span>
+        <span class="w-20 text-center text-sm font-bold text-ink-black" aria-live="polite">{{ months }} bulan</span>
         <button
           type="button"
           :class="stepperClass"

@@ -30,9 +30,12 @@ defineEmits<{
 const progress = computed(() =>
   props.target && props.revenue !== null ? Math.min(Math.max(props.revenue / props.target, 0), 1) * 100 : 0,
 )
-const targetLabel = computed(() =>
-  props.target ? `Target${props.targetIsDefault ? ' default' : ''}: ${formatRupiahCompact(props.target)}` : '',
-)
+const targetLabel = computed(() => {
+  if (!props.target) return ''
+  const target = `Target${props.targetIsDefault ? ' default' : ''}: ${formatRupiahCompact(props.target)}`
+  // Past the target the bar is full, the number isn't capped.
+  return props.revenue === null ? target : `${target} · ${Math.round((props.revenue / props.target) * 100)}%`
+})
 const growthLabel = computed(() =>
   props.growth === undefined
     ? null
@@ -42,15 +45,15 @@ const growthLabel = computed(() =>
 
 <template>
   <section
-    class="relative isolate flex min-h-40 flex-col justify-between gap-4 overflow-clip rounded-2xl bg-linear-[163.73deg] from-primary to-revenue-end p-4 md:h-[230px] md:gap-0 md:rounded-[32px] md:p-8 text-white shadow-primary"
+    class="relative isolate flex min-h-40 flex-col justify-between gap-4 overflow-clip rounded-2xl bg-linear-[163.73deg] from-action-hover to-action-pressed p-4 md:h-[230px] md:gap-0 md:rounded-[32px] md:p-8 text-white shadow-primary"
     :aria-busy="loading"
   >
     <div class="absolute -top-12 -right-12 -z-10 size-64 rounded-full bg-white opacity-5 blur-[32px]" aria-hidden="true" />
-    <div class="absolute -bottom-8 -left-8 -z-10 size-48 rounded-full bg-revenue-glow opacity-10 blur-[20px]" aria-hidden="true" />
+    <div class="absolute -bottom-8 -left-8 -z-10 size-48 rounded-full bg-info-accent opacity-10 blur-[20px]" aria-hidden="true" />
 
     <div class="flex items-start justify-between gap-4">
       <div class="flex min-w-0 flex-col gap-2 max-md:w-full">
-        <h2 class="flex items-center gap-2 text-base font-medium text-success-soft">
+        <h2 class="flex items-center gap-2 text-base font-medium text-white">
           <span class="rounded-md bg-white/20 px-1 py-1.5"><AppIcon name="wallet" /></span>
           Total Pendapatan
         </h2>
@@ -59,7 +62,7 @@ const growthLabel = computed(() =>
           <p class="text-base font-medium">{{ error }}</p>
           <button
             type="button"
-            class="rounded-full bg-white/20 px-3 py-1 max-md:min-h-11 text-sm font-medium hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-white"
+            class="rounded-full bg-ink-black/25 px-3 py-1 max-md:min-h-11 text-sm font-medium hover:bg-ink-black/40 focus-visible:outline-2 focus-visible:outline-white"
             @click="$emit('retry')"
           >
             Coba lagi
@@ -69,7 +72,7 @@ const growthLabel = computed(() =>
       </div>
       <span
         v-if="growthLabel"
-        class="flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-sm font-medium backdrop-blur-[2px] max-md:absolute max-md:top-4 max-md:right-4 max-md:px-2 max-md:text-xs"
+        class="flex shrink-0 items-center gap-1 rounded-full bg-ink-black/25 px-3 py-1 text-sm font-medium max-md:absolute max-md:top-4 max-md:right-4 max-md:px-2 max-md:text-xs"
         :title="growthCompare"
       >
         <!-- The design only has a rising arrow; mirrored for a decline. -->
@@ -82,7 +85,7 @@ const growthLabel = computed(() =>
     </div>
 
     <div v-if="periodLabel || target" class="mt-auto flex flex-col gap-2">
-      <div class="flex justify-between gap-4 text-xs font-medium text-success-soft">
+      <div class="flex justify-between gap-4 text-xs font-medium text-white">
         <span>{{ periodLabel }}</span>
         <button
           v-if="target && targetEditable"
@@ -99,14 +102,14 @@ const growthLabel = computed(() =>
       </div>
       <div
         v-if="target"
-        class="h-2 overflow-clip rounded-full bg-black/10"
+        class="h-2.5 overflow-clip rounded-full bg-ink-black p-px"
         role="progressbar"
         :aria-valuenow="Math.round(progress)"
         aria-valuemin="0"
         aria-valuemax="100"
         aria-label="Pencapaian target"
       >
-        <div class="h-full rounded-full bg-white" :style="{ width: `${progress}%` }" />
+        <div class="h-full rounded-full bg-online-accent" :style="{ width: `${progress}%` }" />
       </div>
     </div>
   </section>

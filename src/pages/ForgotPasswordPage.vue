@@ -57,7 +57,7 @@ async function submit() {
       <!-- Phones have ← at the top instead. -->
       <RouterLink
         to="/login"
-        class="text-sm font-medium text-ink-strong underline hover:text-primary-hover max-md:hidden"
+        class="text-sm font-medium text-ink-black underline hover:text-action-hover max-md:hidden"
       >
         ← Kembali ke Halaman Login
       </RouterLink>

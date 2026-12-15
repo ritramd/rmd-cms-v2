@@ -20,7 +20,7 @@ function update(productId: number, field: 'max_quantity' | 'period_days', value:
 
 // Own classes: fieldClass is w-full, which would stretch these and wrap the "pcs per" / "hari" labels.
 const numberClass =
-  'h-9 w-20 rounded-lg border border-line bg-surface px-[13px] font-inter text-sm font-medium text-ink-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
+  'h-9 w-20 rounded-lg border border-control-border bg-surface px-[13px] font-inter text-sm font-medium text-ink outline-none focus:border-action-hover focus:ring-2 focus:ring-action-hover/20'
 </script>
 
 <template>
@@ -28,13 +28,13 @@ const numberClass =
     <li
       v-for="rule in rules"
       :key="rule.product_id"
-      class="flex flex-wrap items-center gap-3 rounded-xl border border-line-soft bg-surface-muted/60 px-4 py-3"
+      class="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-muted/60 px-4 py-3"
     >
-      <span class="min-w-48 flex-1 text-sm font-semibold text-ink-strong">
+      <span class="min-w-48 flex-1 text-sm font-semibold text-ink-black">
         {{ names.get(rule.product_id) ?? `Produk #${rule.product_id}` }}
-        <span class="text-xs font-normal text-ink-muted">(ID {{ rule.product_id }})</span>
+        <span class="text-xs font-normal text-ink">(ID {{ rule.product_id }})</span>
       </span>
-      <span class="flex flex-wrap items-center gap-2 text-xs whitespace-nowrap text-ink-muted">
+      <span class="flex flex-wrap items-center gap-2 text-xs whitespace-nowrap text-ink">
         Maks
         <input
           :value="rule.max_quantity"
@@ -57,7 +57,7 @@ const numberClass =
       </span>
       <button
         type="button"
-        class="flex size-9 items-center justify-center rounded-lg text-danger-strong hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-primary"
+        class="flex size-9 items-center justify-center rounded-lg text-critical-text hover:bg-critical-bg focus-visible:outline-2 focus-visible:outline-action-hover"
         :aria-label="`Hapus aturan ${names.get(rule.product_id) ?? rule.product_id}`"
         @click="emit('remove', rule.product_id)"
       >

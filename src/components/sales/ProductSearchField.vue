@@ -66,7 +66,7 @@ function onKeydown(event: KeyboardEvent) {
   <div class="relative w-full min-w-0 sm:w-auto sm:flex-[0_1_480px] md:min-w-56">
     <!-- Clicking anywhere in the box (outside a chip's ×) focuses the text input. -->
     <div
-      class="flex min-h-[46px] cursor-text items-center gap-1 rounded-lg border border-line bg-surface py-[7px] pr-[13px] pl-[37px] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
+      class="flex min-h-[46px] cursor-text items-center gap-1 rounded-lg border border-control-border bg-surface py-[7px] pr-[13px] pl-[37px] focus-within:border-action-hover focus-within:ring-2 focus-within:ring-action-hover/20"
       @mousedown.self.prevent="input?.focus()"
     >
       <AppIcon name="search-sm" class="pointer-events-none absolute top-[23px] left-3 -translate-y-1/2" />
@@ -74,13 +74,13 @@ function onKeydown(event: KeyboardEvent) {
         <span
           v-for="product in selected"
           :key="product.name"
-          class="flex max-w-full items-center gap-1 rounded-2xl bg-success-soft px-4 py-1 font-inter text-sm text-ink-deep"
+          class="flex max-w-full items-center gap-1 rounded-2xl bg-selected-bg px-4 py-1 font-inter text-sm text-ink-black"
         >
           <span class="truncate">{{ product.name }}</span>
           <button
             type="button"
             :aria-label="`Hapus ${product.name}`"
-            class="shrink-0 rounded-full hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-primary"
+            class="shrink-0 rounded-full hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="remove(product)"
           >
             <img :src="chipCloseIcon" alt="" />
@@ -98,7 +98,7 @@ function onKeydown(event: KeyboardEvent) {
           :aria-activedescendant="open && matches.length ? `${listId}-${highlighted}` : undefined"
           :placeholder="selected.length ? '' : 'Cari produk apa'"
           autocomplete="off"
-          class="h-7 bg-transparent text-sm text-ink-strong outline-none placeholder:text-ink-subtle"
+          class="h-7 bg-transparent text-sm text-ink-black outline-none placeholder:text-control-border"
           :class="selected.length && !open ? 'w-0 min-w-0 max-md:absolute' : 'min-w-24 flex-1'"
           @focus="open = true"
           @input="((open = true), (highlighted = 0))"
@@ -127,13 +127,13 @@ function onKeydown(event: KeyboardEvent) {
         role="option"
         :aria-selected="isSelected(product)"
         class="flex cursor-pointer items-center gap-3 px-3 py-2"
-        :class="i === highlighted ? 'bg-surface-muted text-ink-strong' : 'text-ink'"
+        :class="i === highlighted ? 'bg-surface-muted text-ink-black' : 'text-ink'"
         @mousedown.prevent="toggle(product)"
         @mouseenter="highlighted = i"
       >
         <span
           class="flex size-4 shrink-0 items-center justify-center rounded border"
-          :class="isSelected(product) ? 'border-primary-hover bg-primary-hover' : 'border-line-strong bg-surface'"
+          :class="isSelected(product) ? 'border-selected-accent bg-action' : 'border-control-border bg-surface'"
           aria-hidden="true"
         >
           <svg v-if="isSelected(product)" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
@@ -141,7 +141,7 @@ function onKeydown(event: KeyboardEvent) {
           </svg>
         </span>
         <span class="min-w-0 flex-1 truncate">{{ product.name }}</span>
-        <span v-if="product.skus.length" class="shrink-0 text-xs text-ink-subtle">{{ product.skus.join(', ') }}</span>
+        <span v-if="product.skus.length" class="shrink-0 text-xs text-ink">{{ product.skus.join(', ') }}</span>
       </li>
     </ul>
   </div>

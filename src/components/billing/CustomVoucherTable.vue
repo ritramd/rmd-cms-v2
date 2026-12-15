@@ -21,23 +21,23 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 
 const used = (row: CustomVoucherRecord) => Boolean(Number(row.isUsed))
 
-const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase 2xl:px-6'
+const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase 2xl:px-6'
 const tdClass = 'px-3 py-4 2xl:px-6'
 const pillClass = 'inline-flex rounded-lg px-2.5 py-1 text-xs font-bold whitespace-nowrap'
 const columnCount = 7
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <h2 class="text-lg font-bold text-ink-strong">Riwayat Tagihan Custom</h2>
+      <h2 class="text-lg font-bold text-ink-black">Riwayat Tagihan Custom</h2>
       <EntriesSelect v-model="pageSize" />
     </div>
 
     <div class="mt-6 overflow-x-auto">
       <table class="w-full min-w-[820px] text-left">
         <thead>
-          <tr class="border-b border-line-faint">
+          <tr class="border-b border-line">
             <th scope="col" :class="thClass">Voucher</th>
             <th scope="col" :class="thClass">Status</th>
             <th scope="col" :class="thClass">Paket</th>
@@ -50,23 +50,23 @@ const columnCount = 7
         <tbody :aria-busy="loading" class="text-sm">
           <TableSkeletonRows v-if="loading" :columns="columnCount" />
           <tr v-else-if="error">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
+            <td :colspan="columnCount" class="py-16 text-center text-ink">
               {{ error }}
-              <button type="button" class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+              <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="$emit('retry')">Coba lagi</button>
             </td>
           </tr>
           <tr v-else-if="!rows.length">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">Belum ada tagihan custom.</td>
+            <td :colspan="columnCount" class="py-16 text-center text-ink">Belum ada tagihan custom.</td>
           </tr>
           <tr
             v-for="row in rows"
             v-else
             :key="row.id ?? row.voucher"
-            class="border-t border-row-line text-ink transition-colors first:border-t-0 hover:bg-row-line"
+            class="border-t border-line text-ink transition-colors first:border-t-0 hover:bg-canvas"
           >
-            <td :class="tdClass" class="font-mono font-bold whitespace-nowrap text-primary">{{ row.voucher }}</td>
+            <td :class="tdClass" class="font-mono font-bold whitespace-nowrap text-action-hover">{{ row.voucher }}</td>
             <td :class="tdClass">
-              <span :class="[pillClass, used(row) ? 'bg-surface-muted text-ink' : 'bg-success-soft text-success-strong']">
+              <span :class="[pillClass, used(row) ? 'bg-surface-muted text-ink' : 'bg-online-bg text-online-text']">
                 {{ used(row) ? 'Terpakai' : 'Belum dipakai' }}
               </span>
             </td>

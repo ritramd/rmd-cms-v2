@@ -25,8 +25,8 @@ const field = (invalid: boolean) => [fieldClass, fieldStateClass(invalid), 'h-10
 <template>
   <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
     <header class="flex flex-col gap-1">
-      <h2 class="text-lg font-bold text-ink-strong">Data Mesin</h2>
-      <p class="text-sm text-ink-muted">Kode dan nama disimpan dalam huruf kapital.</p>
+      <h2 class="text-lg font-bold text-ink-black">Data Mesin</h2>
+      <p class="text-sm text-ink">Kode dan nama disimpan dalam huruf kapital.</p>
     </header>
 
     <div class="grid gap-x-6 gap-y-5 md:grid-cols-2">
@@ -55,7 +55,7 @@ const field = (invalid: boolean) => [fieldClass, fieldStateClass(invalid), 'h-10
         <textarea
           v-model="form.vendingDescription"
           rows="3"
-          class="w-full rounded-lg border border-line bg-surface-muted px-[13px] py-2 font-inter text-sm text-ink-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          class="w-full rounded-lg border border-control-border bg-surface-muted px-[13px] py-2 font-inter text-sm text-ink outline-none focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
         />
       </ConfigField>
     </div>

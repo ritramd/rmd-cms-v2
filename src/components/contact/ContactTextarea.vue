@@ -20,7 +20,7 @@ const id = useId()
 
 <template>
   <div class="flex flex-col gap-2">
-    <label :for="id" :class="fieldLabelClass">{{ label }} <span class="text-danger-strong">*</span></label>
+    <label :for="id" :class="fieldLabelClass">{{ label }} <span class="text-critical-text">*</span></label>
     <textarea
       :id="id"
       v-model="value"
@@ -28,8 +28,8 @@ const id = useId()
       :maxlength="maxlength"
       :placeholder="placeholder"
       required
-      class="w-full resize-y rounded-lg border border-line bg-surface-muted px-[13px] py-2.5 font-inter text-sm text-ink-heading outline-none placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/20"
+      class="w-full resize-y rounded-lg border border-control-border bg-surface-muted px-[13px] py-2.5 font-inter text-sm text-ink outline-none placeholder:text-control-border focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
     />
-    <span class="self-end text-xs text-ink-muted">{{ value.length }}/{{ maxlength }}</span>
+    <span class="self-end text-xs text-ink">{{ value.length }}/{{ maxlength }}</span>
   </div>
 </template>

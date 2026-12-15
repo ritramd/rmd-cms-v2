@@ -21,7 +21,7 @@ defineEmits<{ pay: [] }>()
     <button
       type="button"
       :disabled="disabled || !!busyLabel"
-      class="flex min-h-12 w-full items-center justify-between gap-4 rounded-xl bg-primary px-5 text-sm font-bold text-white shadow-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+      class="flex min-h-12 w-full items-center justify-between gap-4 rounded-xl bg-action px-5 text-sm font-bold text-white shadow-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:opacity-50"
       @click="$emit('pay')"
     >
       <template v-if="busyLabel">{{ busyLabel }}</template>

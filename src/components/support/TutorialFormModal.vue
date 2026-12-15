@@ -104,19 +104,19 @@ function onSubmit() {
   >
     <form class="flex flex-col gap-4 font-inter" @submit.prevent="onSubmit">
       <!-- Error notification -->
-      <div v-if="error" role="alert" class="max-md:hidden rounded-lg bg-danger-soft p-3 text-xs font-medium text-danger-strong">
+      <div v-if="error" role="alert" class="max-md:hidden rounded-lg bg-offline-bg p-3 text-xs font-medium text-offline-text">
         {{ error }}
       </div>
 
       <!-- Type selector -->
       <div class="flex flex-col gap-1.5">
-        <label for="guide-type" class="text-xs font-semibold text-ink-strong">Kategori Dokumen</label>
+        <label for="guide-type" class="text-xs font-semibold text-ink-black">Kategori Dokumen</label>
         <AppSelect
           id="guide-type"
           v-model="type"
           :disabled="busy || !!guide"
           chevron-class="right-3"
-          class="h-10 max-md:h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none focus:border-primary"
+          class="h-10 max-md:h-11 w-full rounded-lg border border-control-border bg-surface px-3 text-sm text-ink-black outline-none focus:border-action-hover"
         >
           <option value="tutorial">Tutorial</option>
           <option value="troubleshoot">Troubleshoot</option>
@@ -125,7 +125,7 @@ function onSubmit() {
 
       <!-- Title input -->
       <div class="flex flex-col gap-1.5">
-        <label for="guide-title" class="text-xs font-semibold text-ink-strong">Judul Dokumen</label>
+        <label for="guide-title" class="text-xs font-semibold text-ink-black">Judul Dokumen</label>
         <textarea
           id="guide-title"
           v-model="title"
@@ -133,19 +133,19 @@ function onSubmit() {
           required
           :disabled="busy"
           placeholder="Masukkan judul tutorial atau troubleshoot..."
-          class="rounded-lg border border-line bg-surface p-3 text-sm text-ink-strong outline-none placeholder:text-ink-subtle focus:border-primary"
+          class="rounded-lg border border-control-border bg-surface p-3 text-sm text-ink-black outline-none placeholder:text-control-border focus:border-action-hover"
         ></textarea>
       </div>
 
       <!-- Status toggle -->
       <div class="flex flex-col gap-1.5">
-        <label for="guide-status" class="text-xs font-semibold text-ink-strong">Status Publikasi</label>
+        <label for="guide-status" class="text-xs font-semibold text-ink-black">Status Publikasi</label>
         <AppSelect
           id="guide-status"
           v-model="status"
           :disabled="busy"
           chevron-class="right-3"
-          class="h-10 max-md:h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none focus:border-primary"
+          class="h-10 max-md:h-11 w-full rounded-lg border border-control-border bg-surface px-3 text-sm text-ink-black outline-none focus:border-action-hover"
         >
           <option value="publish">Publish (Terlihat oleh pengguna)</option>
           <option value="draft">Draft (Hanya admin)</option>
@@ -154,7 +154,7 @@ function onSubmit() {
 
       <!-- File upload input -->
       <div class="flex flex-col gap-1.5">
-        <label for="guide-file" class="text-xs font-semibold text-ink-strong">
+        <label for="guide-file" class="text-xs font-semibold text-ink-black">
           File PDF {{ guide ? '(Kosongkan jika tidak diubah)' : '(Wajib)' }}
         </label>
         <input
@@ -162,16 +162,16 @@ function onSubmit() {
           type="file"
           accept="application/pdf"
           :disabled="busy"
-          class="block w-full text-xs text-ink-muted file:mr-4 file:rounded-lg file:border-0 file:bg-surface-muted file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-ink-strong hover:file:bg-line-faint"
+          class="block w-full text-xs text-ink file:mr-4 file:rounded-lg file:border-0 file:bg-surface-muted file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-ink-black hover:file:bg-canvas"
           @change="onFileChange"
           @cancel.stop.prevent
         />
-        <p class="text-[11px] text-ink-muted">Maksimal 5MB, format dokumen PDF.</p>
-        <p v-if="fileError" class="text-xs font-medium text-danger-strong">{{ fileError }}</p>
+        <p class="text-[11px] text-ink">Maksimal 5MB, format dokumen PDF.</p>
+        <p v-if="fileError" class="text-xs font-medium text-critical-text">{{ fileError }}</p>
       </div>
 
       <!-- Action buttons -->
-      <div class="sheet-footer mt-4 flex items-center justify-end gap-3 border-t border-line-soft pt-4">
+      <div class="sheet-footer mt-4 flex items-center justify-end gap-3 border-t border-line pt-4">
         <SheetError :message="error" />
         <AppButton type="button" :disabled="busy" @click="$emit('close')">
           Batal

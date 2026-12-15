@@ -27,13 +27,13 @@ const nameOf = (row: TemplateSlotRow, i: number) => (row.slot ? `slot ${row.slot
 /** Columns on wide screens; the header uses the same ones. */
 const columns = 'xl:grid-cols-[5.5rem_minmax(0,1fr)_6.5rem_8.5rem_7rem_5.5rem]'
 const iconButton =
-  'flex size-11 items-center justify-center rounded-lg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary xl:size-10'
+  'flex size-11 items-center justify-center rounded-lg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover xl:size-10'
 </script>
 
 <template>
   <div class="font-inter">
     <div
-      class="hidden gap-3 border-b border-line-faint px-4 pb-3 text-xs font-semibold text-ink-muted xl:grid"
+      class="hidden gap-3 border-b border-line px-4 pb-3 text-xs font-semibold text-ink xl:grid"
       :class="columns"
       aria-hidden="true"
     >
@@ -44,13 +44,13 @@ const iconButton =
       <span>Harga normal</span>
       <span />
     </div>
-    <ul aria-label="Slot template" class="divide-y divide-line-soft">
+    <ul aria-label="Slot template" class="divide-y divide-line">
       <li
         v-for="(row, i) in rows"
         :key="row.key"
         :data-invalid-slot="errors.has(row.key) || undefined"
         class="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-end gap-x-3 gap-y-2 py-4 xl:items-center xl:px-4 xl:py-2"
-        :class="[columns, errors.has(row.key) && 'bg-danger-soft/40 max-xl:-mx-4 max-xl:px-4']"
+        :class="[columns, errors.has(row.key) && 'bg-critical-bg/40 max-xl:-mx-4 max-xl:px-4']"
       >
         <IntegerField
           label="Nomor slot"
@@ -60,7 +60,7 @@ const iconButton =
         />
         <button
           type="button"
-          class="flex min-h-11 min-w-0 items-center gap-3 rounded-lg border border-line bg-surface px-3 py-1 text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary max-md:order-1 max-md:col-span-3 xl:min-h-10"
+          class="flex min-h-11 min-w-0 items-center gap-3 rounded-lg border border-control-border bg-surface px-3 py-1 text-left hover:border-selected-accent focus-visible:outline-2 focus-visible:outline-action-hover max-md:order-1 max-md:col-span-3 xl:min-h-10"
           :aria-label="`Produk ${nameOf(row, i)}: ${productOf(row)?.name ?? 'belum dipilih'}`"
           @click="$emit('pick', row.key)"
         >
@@ -72,10 +72,10 @@ const iconButton =
             class="size-8 shrink-0 object-contain"
           />
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm" :class="productOf(row) ? 'text-ink-strong' : 'text-ink-muted'">
+            <span class="block truncate text-sm" :class="productOf(row) ? 'text-ink-black' : 'text-ink'">
               {{ productOf(row)?.name ?? 'Pilih produk' }}
             </span>
-            <span v-if="productOf(row)" class="block truncate text-xs text-ink-muted">
+            <span v-if="productOf(row)" class="block truncate text-xs text-ink">
               {{ productOf(row)?.sku || 'Tanpa SKU' }}{{ productOf(row)?.outsideCatalogue ? ' · di luar katalog client' : '' }}
             </span>
           </span>
@@ -102,13 +102,13 @@ const iconButton =
             @update:model-value="$emit('update', row.key, { promo_price: $event })"
           />
           <p class="flex min-w-0 flex-col gap-1 text-sm text-ink">
-            <span class="text-xs text-ink-muted xl:hidden">Harga normal</span>
+            <span class="text-xs text-ink xl:hidden">Harga normal</span>
             <span class="truncate max-xl:flex max-xl:h-11 max-xl:items-center">
               {{ productOf(row) ? formatRupiah(productOf(row)?.price) : '-' }}
             </span>
           </p>
         </div>
-        <p v-if="errors.has(row.key)" class="order-last col-span-full text-sm text-danger-strong">
+        <p v-if="errors.has(row.key)" class="order-last col-span-full text-sm text-critical-text">
           {{ errors.get(row.key) }}
         </p>
       </li>

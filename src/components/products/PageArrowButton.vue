@@ -19,7 +19,7 @@ const icons: Record<'prev' | 'next', [IconName, IconName]> = {
     type="button"
     :disabled="disabled"
     :aria-label="direction === 'prev' ? 'Halaman sebelumnya' : 'Halaman berikutnya'"
-    class="group rounded-lg p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-40"
+    class="group rounded-lg p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-not-allowed disabled:opacity-40"
   >
     <AppIcon :name="icons[direction][0]" class="group-enabled:group-hover:hidden" />
     <AppIcon :name="icons[direction][1]" class="hidden group-enabled:group-hover:block" />

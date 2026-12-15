@@ -108,7 +108,7 @@ async function confirmDelete() {
   }
 }
 
-const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-ink-subtle uppercase'
+const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-ink uppercase'
 </script>
 
 <template>
@@ -118,16 +118,16 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
     </template>
 
     <div class="flex flex-col gap-10">
-      <p v-if="subUser && !readOnly" class="rounded-2xl border border-warning/20 bg-warning-soft px-5 py-4 text-sm text-warning-strong">
+      <p v-if="subUser && !readOnly" class="rounded-2xl border border-warning-accent/20 bg-warning-bg px-5 py-4 text-sm text-warning-text">
         Anda masuk sebagai <strong>sub-user</strong>. Anda dapat melihat kategori umum sistem dan kategori milik akun
         utama, namun penambahan dan pengubahan kategori hanya dapat dilakukan oleh akun utama.
       </p>
 
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap gap-2 font-inter text-xs font-medium">
-          <span class="rounded-full bg-surface px-3 py-1 text-ink-soft shadow-hairline">Total Kategori: {{ categories.length }}</span>
-          <span class="rounded-full bg-primary-soft px-3 py-1 text-primary">Umum (Sistem): {{ systemCount }}</span>
-          <span v-if="customCount" class="rounded-full bg-success-soft px-3 py-1 text-success-strong">
+          <span class="rounded-full bg-surface px-3 py-1 text-ink shadow-hairline">Total Kategori: {{ categories.length }}</span>
+          <span class="rounded-full bg-selected-bg px-3 py-1 text-selected-text">Umum (Sistem): {{ systemCount }}</span>
+          <span v-if="customCount" class="rounded-full bg-selected-bg px-3 py-1 text-selected-text">
             Kustom Anda: {{ customCount }}
           </span>
         </div>
@@ -150,7 +150,7 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
                 <th scope="col" :class="thClass" :aria-sort="sortDir === 'asc' ? 'ascending' : 'descending'">
                   <button
                     type="button"
-                    class="inline-flex items-center uppercase hover:text-ink-soft focus-visible:outline-2 focus-visible:outline-primary"
+                    class="inline-flex items-center uppercase hover:text-ink focus-visible:outline-2 focus-visible:outline-action-hover"
                     @click="sortDir = sortDir === 'asc' ? 'desc' : 'asc'"
                   >
                     Nama Kategori
@@ -165,13 +165,13 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
             <tbody :aria-busy="loading">
               <TableSkeletonRows v-if="loading" :columns="readOnly ? 4 : 5" />
               <tr v-else-if="error">
-                <td :colspan="readOnly ? 4 : 5" class="py-16 text-center text-ink-soft">
+                <td :colspan="readOnly ? 4 : 5" class="py-16 text-center text-ink">
                   {{ error }}
-                  <button type="button" class="ml-2 font-medium text-brand hover:underline" @click="load">Coba lagi</button>
+                  <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="load">Coba lagi</button>
                 </td>
               </tr>
               <tr v-else-if="!rows.length">
-                <td :colspan="readOnly ? 4 : 5" class="py-16 text-center text-ink-soft">
+                <td :colspan="readOnly ? 4 : 5" class="py-16 text-center text-ink">
                   {{ search ? 'Tidak ada kategori yang cocok.' : 'Belum ada kategori.' }}
                 </td>
               </tr>
@@ -181,23 +181,23 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
                 :key="category.id"
                 class="border-t border-surface-muted transition-colors first:border-t-0 hover:bg-surface-muted/30"
               >
-                <td class="py-5 pr-8 pl-[61px] text-ink-subtle">{{ i + 1 }}</td>
-                <td class="truncate px-8 py-5 font-medium text-ink-navy">{{ category.category }}</td>
+                <td class="py-5 pr-8 pl-[61px] text-ink">{{ i + 1 }}</td>
+                <td class="truncate px-8 py-5 font-medium text-ink-black">{{ category.category }}</td>
                 <td class="px-8 py-5">
                   <span
                     class="rounded-lg px-2.5 py-1 text-xs font-bold"
-                    :class="isSystemCategory(category) ? 'bg-surface-hover text-ink-muted' : 'bg-success-soft text-success-strong'"
+                    :class="isSystemCategory(category) ? 'bg-canvas text-ink' : 'bg-selected-bg text-selected-text'"
                   >
                     {{ isSystemCategory(category) ? 'Umum (Sistem)' : 'Kustom Anda' }}
                   </span>
                 </td>
-                <td class="px-8 py-5 text-xs text-ink-soft">{{ formatDate(category.created_at) }}</td>
+                <td class="px-8 py-5 text-xs text-ink">{{ formatDate(category.created_at) }}</td>
                 <td v-if="!readOnly" class="py-3 pr-[61px] pl-8">
                   <div v-if="canModifyCategory(category)" class="flex justify-center gap-2">
                     <EditButton :label="`Ubah ${category.category}`" @click="openEdit(category)" />
                     <DeleteButton :label="`Hapus ${category.category}`" @click="askDelete(category)" />
                   </div>
-                  <p v-else class="text-center text-xs text-ink-subtle italic" title="Kategori umum sistem tidak dapat diubah">
+                  <p v-else class="text-center text-xs text-ink italic" title="Kategori umum sistem tidak dapat diubah">
                     Terkunci
                   </p>
                 </td>
@@ -206,7 +206,7 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
           </table>
         </div>
         <div class="bg-surface-muted/20 px-4 md:px-8 py-6">
-          <p class="text-xs text-ink-soft">
+          <p class="text-xs text-ink">
             {{ loading || error ? '' : `Menampilkan ${rows.length} dari ${categories.length} kategori` }}
           </p>
         </div>

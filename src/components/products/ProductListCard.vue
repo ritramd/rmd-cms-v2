@@ -57,12 +57,12 @@ const emptyText = computed(() => {
 <template>
   <section class="overflow-clip rounded-3xl border border-line bg-surface font-inter shadow-[0_2px_4px_rgb(0_0_0/0.02),0_1px_2px_rgb(0_0_0/0.03)]">
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-surface-muted px-4 md:px-8 pt-6 pb-6">
-      <label class="flex items-center gap-4 text-sm text-ink-soft">
+      <label class="flex items-center gap-4 text-sm text-ink">
         Show
         <span class="relative">
           <select
             v-model.number="pageSize"
-            class="h-[30px] min-w-11 appearance-none rounded-lg border border-line bg-surface-muted pr-5 pl-[5px] text-sm text-ink-navy"
+            class="h-[30px] min-w-11 appearance-none rounded-lg border border-control-border bg-surface-muted pr-5 pl-[5px] text-sm text-ink-black"
           >
             <option v-for="size in pageSizes" :key="size" :value="size">{{ size }}</option>
           </select>
@@ -71,7 +71,7 @@ const emptyText = computed(() => {
         entries
       </label>
 
-      <label class="relative flex items-center gap-2 text-sm" :class="categoryName ? 'text-ink-navy' : 'text-ink-subtle'">
+      <label class="relative flex items-center gap-2 text-sm" :class="categoryName ? 'text-ink-black' : 'text-ink'">
         <AppIcon name="line-filter" />
         {{ categoryName ?? 'Filter by Category' }}
         <select v-model="categoryId" class="absolute inset-0 cursor-pointer opacity-0" aria-label="Filter by Category">
@@ -92,7 +92,7 @@ const emptyText = computed(() => {
               v-for="col in columns"
               :key="col.label"
               scope="col"
-              class="px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-ink-subtle uppercase"
+              class="px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-ink uppercase"
               :class="col.class"
             >
               {{ col.label }}
@@ -101,20 +101,20 @@ const emptyText = computed(() => {
         </thead>
         <tbody :aria-busy="loading">
           <template v-if="loading">
-            <tr v-for="n in 5" :key="n" class="animate-pulse border-t border-line-soft">
+            <tr v-for="n in 5" :key="n" class="animate-pulse border-t border-line">
               <td v-for="col in columns" :key="col.label" class="px-8 py-5">
                 <div class="h-4 w-3/4 rounded bg-surface-muted" />
               </td>
             </tr>
           </template>
           <tr v-else-if="error">
-            <td :colspan="columns.length" class="py-16 text-center text-sm text-ink-soft" role="alert">
+            <td :colspan="columns.length" class="py-16 text-center text-sm text-ink" role="alert">
               {{ error }}
-              <button type="button" class="ml-2 font-medium text-brand hover:underline" @click="$emit('retry')">Coba lagi</button>
+              <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="$emit('retry')">Coba lagi</button>
             </td>
           </tr>
           <tr v-else-if="!products.length">
-            <td :colspan="columns.length" class="py-16 text-center text-sm text-ink-soft">
+            <td :colspan="columns.length" class="py-16 text-center text-sm text-ink">
               {{ emptyText }}
             </td>
           </tr>
@@ -132,7 +132,7 @@ const emptyText = computed(() => {
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-4 bg-surface-muted/20 px-4 md:px-8 py-6">
-      <p class="text-xs text-ink-soft">{{ loading || error ? '' : summary }}</p>
+      <p class="text-xs text-ink">{{ loading || error ? '' : summary }}</p>
       <ProductPagination v-if="!loading && !error && totalPages > 1" v-model:page="page" :total-pages="totalPages" />
     </div>
   </section>

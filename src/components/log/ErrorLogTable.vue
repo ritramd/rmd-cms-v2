@@ -29,13 +29,13 @@ const showPager = computed(
   () => !props.pagination && !props.loading && !props.error && (page.value > 1 || hasNext.value),
 )
 
-const thClass = 'px-6 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase'
+const thClass = 'px-6 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase'
 const pagerClass =
   'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink shadow-hairline transition-colors enabled:hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50'
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
@@ -47,7 +47,7 @@ const pagerClass =
           <col class="w-56" />
         </colgroup>
         <thead>
-          <tr class="border-b border-line-faint">
+          <tr class="border-b border-line">
             <th scope="col" :class="thClass">No</th>
             <th scope="col" :class="thClass">Pesan Error</th>
             <th scope="col" :class="thClass">Status</th>
@@ -57,32 +57,32 @@ const pagerClass =
         <tbody :aria-busy="loading" class="text-sm">
           <TableSkeletonRows v-if="loading" :columns="4" />
           <tr v-else-if="error">
-            <td colspan="4" class="py-16 text-center text-ink-muted">
+            <td colspan="4" class="py-16 text-center text-ink">
               {{ error }}
-              <button type="button" class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+              <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="$emit('retry')">Coba lagi</button>
             </td>
           </tr>
           <tr v-else-if="!rows.length">
-            <td colspan="4" class="py-16 text-center text-ink-muted">{{ emptyText }}</td>
+            <td colspan="4" class="py-16 text-center text-ink">{{ emptyText }}</td>
           </tr>
           <tr
             v-for="(row, i) in rows"
             v-else
             :key="row.error_id ?? `${row.error_time}-${i}`"
-            class="border-t border-row-line text-ink transition-colors first:border-t-0 hover:bg-row-line"
+            class="border-t border-line text-ink transition-colors first:border-t-0 hover:bg-canvas"
           >
-            <td class="px-6 py-4 text-ink-muted">{{ firstIndex + i }}</td>
+            <td class="px-6 py-4 text-ink">{{ firstIndex + i }}</td>
             <td class="px-6 py-4 break-words">{{ row.error_message || '-' }}</td>
             <td class="px-6 py-4">
               <!-- Pill style of TransactionStatusBadge; older backends send no flag. -->
               <span
                 v-if="row.solved !== undefined"
                 class="inline-flex rounded-lg px-2.5 py-1 text-xs font-bold whitespace-nowrap"
-                :class="row.solved ? 'bg-success-soft text-success-strong' : 'bg-danger-soft text-danger-strong'"
+                :class="row.solved ? 'bg-online-bg text-online-text' : 'bg-offline-bg text-offline-text'"
               >
                 {{ row.solved ? 'Teratasi' : 'Error' }}
               </span>
-              <span v-else class="text-ink-muted">-</span>
+              <span v-else class="text-ink">-</span>
             </td>
             <td class="px-6 py-4 whitespace-nowrap">{{ row.error_time ? `${row.error_time} WIB` : '-' }}</td>
           </tr>
@@ -99,8 +99,8 @@ const pagerClass =
       :total-pages="pagination.totalPage"
       :hidden="loading || !!error"
     />
-    <div v-else-if="showPager" class="mt-6 flex items-center justify-end gap-3 border-t border-row-line pt-[25px]">
-      <span class="mr-auto text-sm text-ink-placeholder">Halaman {{ page }}</span>
+    <div v-else-if="showPager" class="mt-6 flex items-center justify-end gap-3 border-t border-line pt-[25px]">
+      <span class="mr-auto text-sm text-ink">Halaman {{ page }}</span>
       <button type="button" :class="pagerClass" :disabled="page <= 1" @click="page = page - 1">Sebelumnya</button>
       <button type="button" :class="pagerClass" :disabled="!hasNext" @click="page = page + 1">Berikutnya</button>
     </div>

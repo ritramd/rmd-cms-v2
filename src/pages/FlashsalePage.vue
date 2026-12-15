@@ -250,7 +250,7 @@ useTourActions({
         <template v-if="!readOnly && (campaigns.length || selecting)" #actions>
           <button
             type="button"
-            class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+            class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="selecting ? stopSelecting() : startSelecting()"
           >
             {{ selecting ? 'Batal' : 'Pilih' }}
@@ -268,7 +268,7 @@ useTourActions({
           v-if="!readOnly"
           type="button"
           data-tour="flashsale-add"
-          class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold text-white shadow-primary transition-all hover:bg-primary-hover active:scale-95"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-action px-4 py-2.5 text-sm font-bold text-white shadow-primary transition-all hover:bg-action-hover active:bg-action-pressed active:scale-95"
           @click="openAdd"
         >
           <AppIcon name="line-plus" class="size-[18px]" />
@@ -277,7 +277,7 @@ useTourActions({
       </div>
 
       <!-- No flashsale yet (1097:35691) -->
-      <div v-if="isEmpty" class="rounded-2xl border border-line-faint bg-surface p-4 md:p-8 shadow-card">
+      <div v-if="isEmpty" class="rounded-2xl border border-line bg-surface p-4 md:p-8 shadow-card">
         <FlashsaleEmptyState />
       </div>
 

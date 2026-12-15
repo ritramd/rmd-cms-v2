@@ -25,7 +25,7 @@ const initials = computed(
 
 <template>
   <span
-    class="block shrink-0 bg-linear-45 from-primary to-avatar-end p-0.5"
+    class="block shrink-0 bg-linear-45 from-selected-accent to-info-accent p-0.5"
     :class="shape === 'round' ? 'size-10 rounded-full shadow-hairline' : 'size-11 rounded-2xl shadow-card'"
     :title="name"
   >
@@ -38,7 +38,7 @@ const initials = computed(
     />
     <span
       v-else
-      class="flex size-full items-center justify-center border-2 border-white bg-primary-soft text-sm font-bold text-primary"
+      class="flex size-full items-center justify-center border-2 border-white bg-selected-bg text-sm font-bold text-selected-text"
       :class="shape === 'round' ? 'rounded-full' : 'rounded-2xl'"
       role="img"
       :aria-label="name"

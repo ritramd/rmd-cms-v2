@@ -50,17 +50,17 @@ function handleReload() {
       <!-- Machine Selection & Embed Controls Toolbar -->
       <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-canvas p-4">
         <div class="flex flex-wrap items-center gap-3">
-          <label class="text-xs font-bold uppercase text-ink-subtle">Pilih Mesin Vending:</label>
+          <label class="text-xs font-bold uppercase text-ink">Pilih Mesin Vending:</label>
           <div class="relative min-w-[240px]">
             <select
               v-model="selectedMachineCode"
-              class="w-full appearance-none rounded-xl border border-line bg-surface py-2 pr-9 pl-3 text-xs font-semibold text-ink outline-none transition focus:border-primary"
+              class="w-full appearance-none rounded-xl border border-control-border bg-surface py-2 pr-9 pl-3 text-xs font-semibold text-ink outline-none transition focus:border-action-hover"
             >
               <option v-for="m in machines" :key="m.code" :value="m.code">
                 {{ m.code }} - {{ m.name }}
               </option>
             </select>
-            <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-ink-subtle">
+            <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-ink">
               <AppIcon name="line-chevron-down" class="size-3.5" />
             </span>
           </div>
@@ -72,7 +72,7 @@ function handleReload() {
             <button
               type="button"
               class="rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
-              :class="screenView === 'home' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink'"
+              :class="screenView === 'home' ? 'bg-action text-white shadow-xs' : 'text-ink hover:text-ink-black'"
               @click="screenView = 'home'"
             >
               Layar Utama
@@ -80,7 +80,7 @@ function handleReload() {
             <button
               type="button"
               class="rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
-              :class="screenView === 'idle' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink'"
+              :class="screenView === 'idle' ? 'bg-action text-white shadow-xs' : 'text-ink hover:text-ink-black'"
               @click="screenView = 'idle'"
             >
               Idle Screen
@@ -92,8 +92,8 @@ function handleReload() {
             class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer"
             :class="
               fullSize
-                ? 'border-primary bg-primary-soft text-primary'
-                : 'border-line bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink'
+                ? 'border-selected-accent bg-selected-bg text-selected-text'
+                : 'border-line bg-surface text-ink hover:bg-surface-muted hover:text-ink-black'
             "
             title="Alihkan ukuran Fit Layar vs 1080 × 1920 px (1:1)"
             @click="fullSize = !fullSize"
@@ -103,7 +103,7 @@ function handleReload() {
 
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink transition cursor-pointer"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink hover:bg-surface-muted hover:text-ink-black transition cursor-pointer"
             title="Muat ulang tampilan"
             @click="handleReload"
           >
@@ -115,7 +115,7 @@ function handleReload() {
             :href="iframeRef?.iframeSrc ?? `${KIOSK_UI_URL}/?vmcode=${encodeURIComponent(selectedMachineCode || 'VMTEST')}`"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-primary hover:bg-primary-soft transition"
+            class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-action-hover hover:bg-selected-bg transition"
           >
             <span>Buka Tab Baru ↗</span>
           </a>
@@ -128,7 +128,7 @@ function handleReload() {
           class="flex max-w-full justify-center"
           :class="fullSize ? 'w-full overflow-x-auto pb-2' : ''"
         >
-          <div class="flex shrink-0 flex-col overflow-hidden rounded-[28px] border-[6px] border-ink-heading bg-black p-2 shadow-2xl">
+          <div class="flex shrink-0 flex-col overflow-hidden rounded-[28px] border-[6px] border-ink-black bg-black p-2 shadow-2xl">
             <SmartvenKioskIframe
               v-if="open"
               ref="iframeRef"
@@ -139,16 +139,16 @@ function handleReload() {
             />
           </div>
         </div>
-        <span class="text-[11px] text-ink-subtle">
-          Pratinjau langsung dari <span class="font-semibold text-ink-muted">{{ KIOSK_UI_URL.replace(/^https?:\/\//, '') }}</span> — Frame tetap <span class="font-semibold text-ink-muted">1080 × 1920 px</span>
+        <span class="text-[11px] text-ink">
+          Pratinjau langsung dari <span class="font-semibold text-ink">{{ KIOSK_UI_URL.replace(/^https?:\/\//, '') }}</span> — Frame tetap <span class="font-semibold text-ink">1080 × 1920 px</span>
         </span>
       </div>
 
       <!-- Footer Action -->
-      <div class="flex items-center justify-between border-t border-line-soft pt-4">
+      <div class="flex items-center justify-between border-t border-line pt-4">
         <RouterLink
           :to="`/live-preview?machine=${selectedMachineCode}&from=ui-material`"
-          class="inline-flex items-center gap-2 rounded-xl bg-primary-soft px-4 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-white transition"
+          class="inline-flex items-center gap-2 rounded-xl bg-selected-bg px-4 py-2 text-xs font-bold text-selected-text hover:bg-action-hover hover:text-white transition"
         >
           <AppIcon name="devices" class="size-4" />
           <span>Buka Full UI Editor & Live Preview</span>

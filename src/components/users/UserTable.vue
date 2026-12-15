@@ -41,7 +41,7 @@ defineEmits<{
         <col class="w-32" />
       </colgroup>
       <thead>
-        <tr class="border-b border-row-line font-inter text-xs font-semibold uppercase tracking-wider text-ink-placeholder">
+        <tr class="border-b border-line font-inter text-xs font-semibold uppercase tracking-wider text-ink">
           <th scope="col" class="px-4 py-4">
             No
           </th>
@@ -73,7 +73,7 @@ defineEmits<{
           </th>
           <th
             scope="col"
-            class="sticky right-0 z-20 bg-surface px-4 py-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.08)] border-l border-line-soft/60"
+            class="sticky right-0 z-20 bg-surface px-4 py-4 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.08)] border-l border-line/60"
           >
             Action
           </th>
@@ -82,7 +82,7 @@ defineEmits<{
       <tbody>
         <!-- Loading State -->
         <template v-if="loading">
-          <tr v-for="i in 5" :key="`skeleton-${i}`" class="border-b border-row-line animate-pulse">
+          <tr v-for="i in 5" :key="`skeleton-${i}`" class="border-b border-line animate-pulse">
             <td class="px-4 py-3.5"><div class="h-4 w-6 rounded bg-surface-muted" /></td>
             <td class="px-4 py-3.5"><div class="h-4 w-28 rounded bg-surface-muted" /></td>
             <td class="px-4 py-3.5"><div class="h-4 w-36 rounded bg-surface-muted" /></td>
@@ -91,7 +91,7 @@ defineEmits<{
             <td class="px-4 py-3.5"><div class="h-4 w-16 rounded bg-surface-muted" /></td>
             <td class="px-4 py-3.5"><div class="h-4 w-32 rounded bg-surface-muted" /></td>
             <td
-              class="sticky right-0 z-10 bg-surface px-4 py-3.5 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.08)] border-l border-line-soft/60"
+              class="sticky right-0 z-10 bg-surface px-4 py-3.5 text-right shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.08)] border-l border-line/60"
             >
               <div class="ml-auto h-9 w-20 rounded bg-surface-muted" />
             </td>
@@ -99,16 +99,16 @@ defineEmits<{
         </template>
 
         <tr v-else-if="error">
-          <td colspan="8" class="px-6 py-12 text-center font-inter text-sm text-danger-strong" role="alert">
+          <td colspan="8" class="px-6 py-12 text-center font-inter text-sm text-offline-text" role="alert">
             {{ error }}
-            <button class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+            <button class="ml-2 font-medium text-action-hover hover:underline" @click="$emit('retry')">Coba lagi</button>
           </td>
         </tr>
 
         <!-- Empty State -->
         <template v-else-if="users.length === 0">
           <tr>
-            <td colspan="8" class="px-6 py-12 text-center text-ink-muted font-inter text-sm">
+            <td colspan="8" class="px-6 py-12 text-center text-ink font-inter text-sm">
               {{ filtered ? 'Tidak ada user yang cocok dengan pencarian.' : 'Belum ada sub-user. Klik Tambah User untuk menambahkan.' }}
             </td>
           </tr>

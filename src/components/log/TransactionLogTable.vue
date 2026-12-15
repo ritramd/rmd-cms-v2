@@ -42,19 +42,19 @@ function formatTime(value: string | null): [string, string] {
   return match ? [`${match[1]},`, `${match[2]} WIB`] : [value ?? '-', '']
 }
 
-const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase 2xl:px-6'
+const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase 2xl:px-6'
 const tdClass = 'px-3 pt-4 pb-[17px] 2xl:px-6'
 const columnCount = 9
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
       <table class="w-full min-w-[960px] text-left">
         <thead>
-          <tr class="border-b border-line-faint">
+          <tr class="border-b border-line">
             <th scope="col" :class="thClass">No</th>
             <th scope="col" :class="thClass">ID Transaksi</th>
             <th scope="col" :class="thClass">Produk</th>
@@ -69,22 +69,22 @@ const columnCount = 9
         <tbody :aria-busy="loading" class="text-sm">
           <TableSkeletonRows v-if="loading" :columns="columnCount" />
           <tr v-else-if="error">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
+            <td :colspan="columnCount" class="py-16 text-center text-ink">
               {{ error }}
-              <button type="button" class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+              <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="$emit('retry')">Coba lagi</button>
             </td>
           </tr>
           <tr v-else-if="!rows.length">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">{{ emptyText }}</td>
+            <td :colspan="columnCount" class="py-16 text-center text-ink">{{ emptyText }}</td>
           </tr>
           <tr
             v-for="(row, i) in rows"
             v-else
             :key="row.order_id ?? row.id"
-            class="text-ink transition-colors hover:bg-row-line"
+            class="text-ink transition-colors hover:bg-canvas"
           >
-            <td :class="tdClass" class="text-ink-muted">{{ firstIndex + i }}</td>
-            <td :class="tdClass" class="min-w-40 font-semibold break-all text-ink-deep">{{ row.transaction_id || '-' }}</td>
+            <td :class="tdClass" class="text-ink">{{ firstIndex + i }}</td>
+            <td :class="tdClass" class="min-w-40 font-semibold break-all text-ink-black">{{ row.transaction_id || '-' }}</td>
             <td :class="tdClass" class="min-w-40">{{ row.product || '-' }}</td>
             <td :class="tdClass" class="text-center">{{ row.slot ?? '-' }}</td>
             <td :class="tdClass" class="text-center">{{ quantity(row) }}</td>

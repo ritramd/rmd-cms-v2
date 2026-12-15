@@ -32,9 +32,9 @@ const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
 const SPOT_STYLES: Record<string, string> = {
-  header: 'bg-primary-soft text-primary-hover',
-  footer: 'bg-warning-soft text-warning-strong',
-  'banner promo': 'bg-success-soft text-success-strong',
+  header: 'bg-selected-bg text-selected-text',
+  footer: 'bg-info-bg text-info-text',
+  'banner promo': 'bg-neutral-bg text-neutral-text',
 }
 
 /** "2026-08-08 10:00:00" → "08-08-2026" */
@@ -72,38 +72,38 @@ function runAction(key: string) {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ error }}
-      <button type="button" class="min-h-11 px-3 font-bold text-primary-hover hover:underline" @click="$emit('retry')">
+      <button type="button" class="min-h-11 px-3 font-bold text-action-hover hover:underline" @click="$emit('retry')">
         Coba lagi
       </button>
     </div>
-    <div v-else-if="loading && !items.length" class="divide-y divide-line-soft rounded-2xl bg-surface shadow-card" aria-busy="true">
+    <div v-else-if="loading && !items.length" class="divide-y divide-line rounded-2xl bg-surface shadow-card" aria-busy="true">
       <div v-for="i in 5" :key="i" class="p-4"><div class="h-18 animate-pulse rounded-lg bg-surface-muted" /></div>
     </div>
-    <div v-else-if="!items.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <div v-else-if="!items.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       <template v-if="filtered">
-        <p class="font-bold text-ink-strong">Tidak ada materi yang cocok</p>
-        <button type="button" class="min-h-11 px-3 font-bold text-primary-hover hover:underline" @click="$emit('clearFilter')">
+        <p class="font-bold text-ink-black">Tidak ada materi yang cocok</p>
+        <button type="button" class="min-h-11 px-3 font-bold text-action-hover hover:underline" @click="$emit('clearFilter')">
           Hapus filter
         </button>
       </template>
       <template v-else>
-        <p class="font-bold text-ink-strong">Belum ada materi</p>
+        <p class="font-bold text-ink-black">Belum ada materi</p>
         <p v-if="!readOnly" class="mt-1">Ketuk Tambah untuk mengunggah gambar atau video iklan pertama.</p>
       </template>
     </div>
     <template v-else>
       <ul
         aria-label="Materi"
-        class="divide-y divide-line-soft overflow-clip rounded-2xl bg-surface shadow-card"
+        class="divide-y divide-line overflow-clip rounded-2xl bg-surface shadow-card"
         :aria-busy="loading"
       >
         <li v-for="{ ad, isVideo, broken, schedule, spot, spotStyle } in cards" :key="ad.id" class="flex items-center gap-3 py-3 pr-1 pl-3">
           <button
             type="button"
             :aria-label="`Pratinjau ${ad.description}`"
-            class="relative flex h-18 w-14 shrink-0 items-center justify-center overflow-clip rounded-lg border border-line bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+            class="relative flex h-18 w-14 shrink-0 items-center justify-center overflow-clip rounded-lg border border-line bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="$emit('previewMedia', ad)"
           >
             <AppIcon v-if="broken" name="package" class="size-6" />
@@ -112,14 +112,14 @@ function runAction(key: string) {
             <span v-if="isVideo" class="absolute bottom-1 rounded bg-black/70 px-1 text-[10px] font-bold text-white">VIDEO</span>
           </button>
           <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-bold text-ink-strong">{{ ad.advertiser || '-' }}</p>
-            <p class="truncate text-xs text-ink-muted">{{ ad.description }}</p>
-            <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+            <p class="truncate text-sm font-bold text-ink-black">{{ ad.advertiser || '-' }}</p>
+            <p class="truncate text-xs text-ink">{{ ad.description }}</p>
+            <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink">
               <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold" :class="spotStyle">{{ spot }}</span>
               <span>{{ ad.vmcode.length }} mesin</span>
               <span v-if="schedule !== '-'">{{ schedule }}</span>
             </p>
-            <p class="mt-1 text-xs text-ink-muted">Dibuat {{ createdOn(ad) }}</p>
+            <p class="mt-1 text-xs text-ink">Dibuat {{ createdOn(ad) }}</p>
           </div>
           <!-- Off while reloading: the form would fill from the old data, and saving it would undo the last save. -->
           <IconButton

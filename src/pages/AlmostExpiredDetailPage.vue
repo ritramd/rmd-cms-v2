@@ -163,7 +163,7 @@ onMounted(() => {
           <button
             type="button"
             data-tour="page-action"
-            class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+            class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="selecting ? stopSelecting() : (selecting = true)"
           >
             {{ selecting ? 'Batal' : 'Pilih' }}
@@ -178,13 +178,13 @@ onMounted(() => {
             <span class="sr-only">Cari produk apa</span>
             <AppIcon
               name="search-sm"
-              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-placeholder"
+              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink"
             />
             <input
               v-model="searchQuery"
               type="search"
               placeholder="Cari produk apa"
-              class="w-full rounded-lg border border-line bg-surface py-2.5 pr-3.5 pl-9 text-sm text-ink-strong outline-none placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
+              class="w-full rounded-lg border border-control-border bg-surface py-2.5 pr-3.5 pl-9 text-sm text-ink-black outline-none placeholder:text-control-border focus:border-action-hover focus:ring-2 focus:ring-action-hover/20 transition"
               @keydown.enter="reloadFromFirstPage"
             />
           </div>
@@ -226,7 +226,7 @@ onMounted(() => {
       </div>
 
       <!-- Main card container -->
-      <div class="rounded-2xl border border-line-faint bg-surface p-4 md:p-8 shadow-card">
+      <div class="rounded-2xl border border-line bg-surface p-4 md:p-8 shadow-card">
         <!-- Table Top Controls: Entries select + "Ubah Harga" button (Figma 1097:30408) -->
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
           <EntriesSelect v-model="pageSize" />
@@ -236,7 +236,7 @@ onMounted(() => {
             v-if="!readOnly"
             data-tour="page-action"
             type="button"
-            class="inline-flex items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold text-white shadow-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            class="inline-flex items-center gap-2 rounded-xl bg-action px-4 py-2.5 text-sm font-bold text-white shadow-primary hover:bg-action-hover active:bg-action-pressed focus-visible:outline-2 focus-visible:outline-action-hover transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             :disabled="loading || !!error || items.length === 0"
             @click="onBatchEdit"
           >

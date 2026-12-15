@@ -2,7 +2,7 @@
 // Edit a user's package, sub roles, parent, subscription end and category (v1 pages/user-package-management
 // dialog). As v1: package and end date only for parents / main clients, category only for main clients.
 import { computed, ref, watch } from 'vue'
-import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppModal from '@/components/ui/AppModal.vue'
@@ -73,13 +73,13 @@ function submit() {
   emit('submit', payload)
 }
 
-const input = [fieldHintClass, fieldStateClass(false), 'h-10 text-sm']
+const input = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
 </script>
 
 <template>
   <AppModal :open="user !== null" :title="`Ubah ${user?.name ?? ''}`" :busy="submitting" width="w-[640px]" @close="emit('close')">
     <form class="flex flex-col gap-4" @submit.prevent="submit">
-      <p class="text-sm text-ink-muted">{{ user?.email }}</p>
+      <p class="text-sm text-ink">{{ user?.email }}</p>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="flex flex-col gap-1">
           <span :class="fieldLabelClass">Parent</span>
@@ -113,7 +113,7 @@ const input = [fieldHintClass, fieldStateClass(false), 'h-10 text-sm']
       <fieldset class="flex flex-col gap-2">
         <legend :class="fieldLabelClass">Sub Role</legend>
         <input v-model="roleSearch" type="search" placeholder="Cari sub role…" :class="[...input, 'mt-2']" />
-        <ul class="max-h-60 divide-y divide-line-soft overflow-y-auto rounded-xl border border-line-soft">
+        <ul class="max-h-60 divide-y divide-line overflow-y-auto rounded-xl border border-line">
           <li v-for="r in visibleRoles" :key="r.value">
             <label class="flex cursor-pointer items-start gap-3 px-4 py-2.5">
               <AppCheckbox
@@ -123,15 +123,15 @@ const input = [fieldHintClass, fieldStateClass(false), 'h-10 text-sm']
                 @update:model-value="setRole(r.value, $event)"
               />
               <span class="flex flex-col">
-                <span class="text-sm font-semibold text-ink-strong">{{ r.label }} <span class="font-mono text-xs text-ink-muted">{{ r.value }}</span></span>
-                <span class="text-xs text-ink-muted">{{ r.description }}</span>
+                <span class="text-sm font-semibold text-ink-black">{{ r.label }} <span class="font-mono text-xs text-ink">{{ r.value }}</span></span>
+                <span class="text-xs text-ink">{{ r.description }}</span>
               </span>
             </label>
           </li>
         </ul>
       </fieldset>
 
-      <p v-if="error" role="alert" class="text-sm text-danger-strong">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-sm text-offline-text">{{ error }}</p>
 
       <div class="flex justify-end gap-3">
         <AppButton :disabled="submitting" @click="emit('close')">Batalkan</AppButton>

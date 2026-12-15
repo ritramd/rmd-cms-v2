@@ -39,8 +39,8 @@ defineEmits<{
       </div>
 
       <div class="w-full rounded-xl border border-line bg-canvas p-4 text-xs text-ink">
-        <p class="font-bold text-ink-heading">{{ ad.description }}</p>
-        <p class="mt-1 text-ink-subtle">
+        <p class="font-bold text-ink">{{ ad.description }}</p>
+        <p class="mt-1 text-ink">
           Posisi: <span class="capitalize font-semibold text-ink">{{ ad.spot }}</span> • Dibuat: {{ ad.created_at }}
         </p>
       </div>

@@ -40,7 +40,7 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 const { isMobile } = useBreakpoint()
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
-const thClass = 'px-4 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase'
+const thClass = 'px-4 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase'
 </script>
 
 <template>
@@ -60,7 +60,7 @@ const thClass = 'px-4 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
     @edit="$emit('edit', $event)"
     @delete="$emit('delete', $event)"
   />
-  <section v-else class="rounded-2xl border border-line-faint/80 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-7 md:pb-6 font-inter shadow-card">
+  <section v-else class="rounded-2xl border border-line/80 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-7 md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
@@ -78,7 +78,7 @@ const thClass = 'px-4 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
           <col class="w-36" />
         </colgroup>
         <thead>
-          <tr class="border-b border-line-faint">
+          <tr class="border-b border-line">
             <th scope="col" :class="thClass">No</th>
             <th scope="col" :class="thClass" class="text-center">Foto</th>
             <th scope="col" :class="thClass">Nama Produk</th>
@@ -94,11 +94,11 @@ const thClass = 'px-4 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
         <tbody :aria-busy="loading">
           <TableSkeletonRows v-if="loading" :columns="10" />
           <tr v-else-if="error">
-            <td colspan="10" class="py-16 text-center text-sm text-ink-muted">
+            <td colspan="10" class="py-16 text-center text-sm text-ink">
               {{ error }}
               <button
                 type="button"
-                class="ml-2 font-medium text-link hover:underline"
+                class="ml-2 font-medium text-action-hover hover:underline"
                 @click="$emit('retry')"
               >
                 Coba lagi
@@ -106,7 +106,7 @@ const thClass = 'px-4 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
             </td>
           </tr>
           <tr v-else-if="!items.length">
-            <td colspan="10" class="py-16 text-center text-sm text-ink-muted">{{ emptyText }}</td>
+            <td colspan="10" class="py-16 text-center text-sm text-ink">{{ emptyText }}</td>
           </tr>
           <PlanogramTableRow
             v-for="(item, i) in items"

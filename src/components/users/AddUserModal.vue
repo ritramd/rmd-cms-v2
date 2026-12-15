@@ -144,14 +144,14 @@ watch(
       <div
         v-if="validationError"
         role="alert"
-        class="max-md:hidden rounded-xl border border-danger/30 bg-danger-soft p-3 text-xs font-medium text-danger-strong"
+        class="max-md:hidden rounded-xl border border-offline-accent/30 bg-offline-bg p-3 text-xs font-medium text-offline-text"
       >
         {{ validationError }}
       </div>
 
       <!-- Nama User -->
       <div class="space-y-1.5">
-        <label for="new-user-name" class="block font-inter text-xs font-bold uppercase tracking-wider text-ink-placeholder">
+        <label for="new-user-name" class="block font-inter text-xs font-bold uppercase tracking-wider text-ink">
           Nama User
         </label>
         <input
@@ -159,14 +159,14 @@ watch(
           v-model="form.newName"
           type="text"
           placeholder="Masukkan nama user..."
-          class="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 max-md:min-h-11 text-sm text-ink-strong shadow-xs transition-colors placeholder:text-ink-placeholder focus:border-brand focus:outline-none"
+          class="w-full rounded-lg border border-control-border bg-surface px-3.5 py-2.5 max-md:min-h-11 text-sm text-ink-black shadow-xs transition-colors placeholder:text-control-border focus:border-action-hover focus:outline-none"
           :disabled="busy"
         />
       </div>
 
       <!-- Email -->
       <div class="space-y-1.5">
-        <label for="new-user-email" class="block font-inter text-xs font-bold uppercase tracking-wider text-ink-placeholder">
+        <label for="new-user-email" class="block font-inter text-xs font-bold uppercase tracking-wider text-ink">
           Email
         </label>
         <input
@@ -174,21 +174,21 @@ watch(
           v-model="form.newEmail"
           type="email"
           placeholder="contoh: user@gmail.com"
-          class="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 max-md:min-h-11 text-sm text-ink-strong shadow-xs transition-colors placeholder:text-ink-placeholder focus:border-brand focus:outline-none"
+          class="w-full rounded-lg border border-control-border bg-surface px-3.5 py-2.5 max-md:min-h-11 text-sm text-ink-black shadow-xs transition-colors placeholder:text-control-border focus:border-action-hover focus:outline-none"
           :disabled="busy"
         />
       </div>
 
       <!-- Role -->
       <div class="space-y-1.5">
-        <label for="new-user-role" class="block font-inter text-xs font-bold uppercase tracking-wider text-ink-placeholder">
+        <label for="new-user-role" class="block font-inter text-xs font-bold uppercase tracking-wider text-ink">
           Role
         </label>
         <div class="relative">
           <select
             id="new-user-role"
             v-model="form.newPackage"
-            class="w-full appearance-none cursor-pointer rounded-lg border border-line bg-surface pl-3.5 pr-10 py-2.5 max-md:min-h-11 text-sm text-ink-strong shadow-xs transition-colors focus:border-brand focus:outline-none"
+            class="w-full appearance-none cursor-pointer rounded-lg border border-control-border bg-surface pl-3.5 pr-10 py-2.5 max-md:min-h-11 text-sm text-ink-black shadow-xs transition-colors focus:border-action-hover focus:outline-none"
             :disabled="busy"
           >
             <option v-for="r in roles" :key="r.value" :value="r.value">
@@ -204,10 +204,10 @@ watch(
 
       <!-- Akses (v1): not in Figma -->
       <div v-if="!isDev" class="space-y-1.5">
-        <p class="font-inter text-xs font-bold tracking-wider text-ink-placeholder uppercase">Read-only</p>
+        <p class="font-inter text-xs font-bold tracking-wider text-ink uppercase">Read-only</p>
         <div class="flex min-h-11 items-center gap-3">
           <AppSwitch v-model="form.readOnly" label="Read-only" :disabled="busy" />
-          <p class="text-sm text-ink-muted">
+          <p class="text-sm text-ink">
             {{ form.readOnly ? 'Hanya bisa melihat data, tidak bisa mengubah apa pun.' : 'Bisa mengubah data sesuai paket.' }}
           </p>
         </div>
@@ -215,14 +215,14 @@ watch(
 
       <!-- Dev/Ops: Parent User selector -->
       <div v-if="isInternalUser && listParent && listParent.length > 0" class="space-y-1.5">
-        <label for="new-user-parent" class="block font-inter text-xs font-bold uppercase tracking-wider text-ink-placeholder">
+        <label for="new-user-parent" class="block font-inter text-xs font-bold uppercase tracking-wider text-ink">
           Parent User (Dev / Ops)
         </label>
         <div class="relative">
           <select
             id="new-user-parent"
             v-model="form.crossUser"
-            class="w-full appearance-none cursor-pointer rounded-lg border border-line bg-surface pl-3.5 pr-10 py-2.5 max-md:min-h-11 text-sm text-ink-strong shadow-xs transition-colors focus:border-brand focus:outline-none"
+            class="w-full appearance-none cursor-pointer rounded-lg border border-control-border bg-surface pl-3.5 pr-10 py-2.5 max-md:min-h-11 text-sm text-ink-black shadow-xs transition-colors focus:border-action-hover focus:outline-none"
             :disabled="busy"
           >
             <option value="">Pilih Parent User (Default: Akun Saat Ini)</option>
@@ -240,21 +240,21 @@ watch(
       <!-- Tambah Mesin -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <label class="block font-inter text-xs font-bold uppercase tracking-wider text-ink-placeholder">
+          <label class="block font-inter text-xs font-bold uppercase tracking-wider text-ink">
             Tambah Mesin
           </label>
           <div v-if="yourVendings.length > 0" class="flex gap-2 text-xs">
             <button
               type="button"
-              class="touch-target text-brand hover:underline cursor-pointer"
+              class="touch-target text-action-hover hover:underline cursor-pointer"
               @click="selectAllMachines"
             >
               Pilih Semua ({{ yourVendings.length }})
             </button>
-            <span class="text-ink-placeholder">•</span>
+            <span class="text-ink">•</span>
             <button
               type="button"
-              class="touch-target text-ink-muted hover:underline cursor-pointer"
+              class="touch-target text-ink hover:underline cursor-pointer"
               @click="clearAllMachines"
             >
               Hapus Pilihan
@@ -264,14 +264,14 @@ watch(
 
         <!-- Search Mesin -->
         <div class="relative">
-          <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink-placeholder">
+          <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink">
             <AppIcon name="search" class="size-4" />
           </span>
           <input
             v-model="machineSearch"
             type="text"
             placeholder="Cari mesin untuk dikelola user"
-            class="w-full rounded-lg border border-line bg-surface pl-9 pr-3.5 py-2 max-md:h-11 text-sm text-ink-strong shadow-xs transition-colors placeholder:text-ink-placeholder focus:border-brand focus:outline-none"
+            class="w-full rounded-lg border border-control-border bg-surface pl-9 pr-3.5 py-2 max-md:h-11 text-sm text-ink-black shadow-xs transition-colors placeholder:text-control-border focus:border-action-hover focus:outline-none"
             :disabled="busy"
           />
         </div>
@@ -279,7 +279,7 @@ watch(
         <!-- Mesin List -->
         <div
           v-if="yourVendings.length > 0"
-          class="grid max-h-48 max-md:max-h-none max-md:gap-0 grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto rounded-lg border border-line-soft bg-surface-muted/30 p-2.5"
+          class="grid max-h-48 max-md:max-h-none max-md:gap-0 grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto rounded-lg border border-line bg-surface-muted/30 p-2.5"
         >
           <label
             v-for="vending in filteredVendings"
@@ -291,21 +291,21 @@ watch(
               :model-value="isMachineChecked(vending.vendingId)"
               @update:model-value="(val) => toggleMachine(vending.vendingId, val)"
             />
-            <span class="text-xs font-medium text-ink-strong truncate max-md:text-sm" :title="vending.name">
+            <span class="text-xs font-medium text-ink-black truncate max-md:text-sm" :title="vending.name">
               {{ vending.name }}
             </span>
           </label>
-          <div v-if="filteredVendings.length === 0" class="col-span-full py-4 text-center text-xs text-ink-muted">
+          <div v-if="filteredVendings.length === 0" class="col-span-full py-4 text-center text-xs text-ink">
             Tidak ada mesin sesuai pencarian.
           </div>
         </div>
-        <p v-else class="text-xs text-ink-muted italic">
+        <p v-else class="text-xs text-ink italic">
           Belum ada mesin Smartven terdaftar di akun ini.
         </p>
       </div>
 
       <!-- Action Buttons -->
-      <div class="sheet-footer flex items-center justify-end gap-3 pt-4 border-t border-line-soft max-md:mt-auto">
+      <div class="sheet-footer flex items-center justify-end gap-3 pt-4 border-t border-line max-md:mt-auto">
         <SheetError :message="validationError || error" :everywhere="!validationError" />
         <AppButton
           type="button"

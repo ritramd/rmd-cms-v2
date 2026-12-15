@@ -48,7 +48,7 @@ async function confirm() {
           v-model="orderId"
           type="text"
           placeholder="Contoh: SMARTVEN_123456789"
-          class="h-10 w-full rounded-lg border border-line bg-surface-muted px-[13px] font-inter text-sm text-ink-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          class="h-10 w-full rounded-lg border border-control-border bg-surface-muted px-[13px] font-inter text-sm text-ink outline-none focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
         />
       </label>
       <AppButton variant="primary" type="submit" :disabled="!orderId.trim()">Tag Refund</AppButton>

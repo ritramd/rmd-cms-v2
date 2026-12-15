@@ -46,14 +46,14 @@ function toggleAll(on: boolean) {
   selected.value = on ? [...others, ...props.machines] : others
 }
 
-const thClass = 'px-6 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase'
+const thClass = 'px-6 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase'
 const tdClass = 'px-6 pt-4 pb-[17px] align-middle'
 const linkClass =
-  'text-sm font-medium text-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link'
+  'text-sm font-medium text-action-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover'
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
@@ -68,7 +68,7 @@ const linkClass =
           <col class="w-[11%]" />
         </colgroup>
         <thead>
-          <tr class="border-b border-line-faint">
+          <tr class="border-b border-line">
             <th scope="col" :class="thClass">
               <AppCheckbox
                 :model-value="allOnPage"
@@ -95,15 +95,15 @@ const linkClass =
         <tbody :aria-busy="loading" class="text-sm">
           <TableSkeletonRows v-if="loading" :columns="6" />
           <tr v-else-if="error">
-            <td colspan="6" class="py-16 text-center text-ink-muted">
+            <td colspan="6" class="py-16 text-center text-ink">
               {{ error }}
-              <button type="button" class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+              <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="$emit('retry')">Coba lagi</button>
             </td>
           </tr>
           <tr v-else-if="!machines.length">
-            <td colspan="6" class="py-16 text-center text-ink-muted">{{ emptyText }}</td>
+            <td colspan="6" class="py-16 text-center text-ink">{{ emptyText }}</td>
           </tr>
-          <tr v-for="(machine, i) in machines" v-else :key="machine.id" class="transition-colors hover:bg-row-line">
+          <tr v-for="(machine, i) in machines" v-else :key="machine.id" class="transition-colors hover:bg-canvas" :class="selectedIds.has(machine.id) && 'row-selected'">
             <td :class="tdClass">
               <AppCheckbox
                 :model-value="selectedIds.has(machine.id)"
@@ -112,9 +112,9 @@ const linkClass =
                 @update:model-value="toggle(machine, $event)"
               />
             </td>
-            <td :class="tdClass" class="text-ink-muted">{{ firstIndex + i }}</td>
-            <td :class="tdClass" class="truncate text-ink-deep">{{ machine.vmcode }}</td>
-            <td :class="tdClass" class="text-ink-deep">{{ machine.name || '-' }}</td>
+            <td :class="tdClass" class="text-ink">{{ firstIndex + i }}</td>
+            <td :class="tdClass" class="truncate text-ink-black">{{ machine.vmcode }}</td>
+            <td :class="tdClass" class="text-ink-black">{{ machine.name || '-' }}</td>
             <td :class="tdClass"><StockLevelBar :value="stockPercent(machine.isi)" /></td>
             <td :class="tdClass" class="text-right">
               <button type="button" :class="linkClass" @click="$emit('download', machine)">Download</button>

@@ -21,7 +21,7 @@ const checked = defineModel<boolean>({ default: false })
       :aria-label="label"
       :indeterminate="indeterminate"
       :disabled="disabled"
-      class="peer size-4 cursor-pointer appearance-none rounded border border-line-strong bg-surface transition-colors indeterminate:border-primary-hover indeterminate:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+      class="peer size-4 cursor-pointer appearance-none rounded border border-control-border bg-surface transition-colors indeterminate:border-selected-accent indeterminate:bg-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-not-allowed disabled:opacity-60"
     />
     <img
       :src="checkedIcon"

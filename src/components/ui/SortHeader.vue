@@ -16,7 +16,7 @@ defineEmits<{ toggle: [] }>()
 <template>
   <button
     type="button"
-    class="group inline-flex items-center uppercase hover:text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+    class="group inline-flex items-center uppercase hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
     @click="$emit('toggle')"
   >
     {{ label }}
@@ -25,12 +25,12 @@ defineEmits<{ toggle: [] }>()
       <template v-else>
         <TintedIcon
           :src="sortIcon"
-          :color="direction === 'asc' ? 'bg-link' : 'bg-line-strong'"
+          :color="direction === 'asc' ? 'bg-action' : 'bg-neutral-accent'"
           class="absolute inset-0 [clip-path:inset(0_0_50%_0)]"
         />
         <TintedIcon
           :src="sortIcon"
-          :color="direction === 'desc' ? 'bg-link' : 'bg-line-strong'"
+          :color="direction === 'desc' ? 'bg-action' : 'bg-neutral-accent'"
           class="absolute inset-0 [clip-path:inset(50%_0_0_0)]"
         />
       </template>

@@ -167,7 +167,7 @@ const labelClass = fieldLabelClass
           />
           <span
             class="font-inter text-[10px]/[15px] font-medium"
-            :class="displayNameTooLong ? 'text-danger-strong' : 'text-ink-subtle'"
+            :class="displayNameTooLong ? 'text-critical-text' : 'text-ink'"
           >
             Maksimal {{ DISPLAY_NAME_MAX }} Karakter · {{ form.displayName.length }}/{{ DISPLAY_NAME_MAX }}
           </span>
@@ -181,7 +181,7 @@ const labelClass = fieldLabelClass
           <label class="flex flex-col gap-1">
             <span :class="labelClass">Harga</span>
             <span class="relative">
-              <span class="pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center font-inter text-xs font-medium text-ink-heading">
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center font-inter text-xs font-medium text-ink">
                 Rp
               </span>
               <input
@@ -201,10 +201,10 @@ const labelClass = fieldLabelClass
           <span :class="labelClass">Upload Foto</span>
           <button
             type="button"
-            class="flex h-[210px] flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-dashed p-1 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+            class="flex h-[210px] flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-dashed p-1 transition-colors focus-visible:outline-2 focus-visible:outline-action-hover"
             :class="[
-              dragging ? 'border-brand bg-brand-tint' : 'bg-dropzone',
-              invalid('file') ? 'border-input-error' : dragging ? '' : 'border-dropzone-border',
+              dragging ? 'border-selected-accent bg-selected-bg' : 'bg-surface-muted',
+              invalid('file') ? 'border-critical-accent' : dragging ? '' : 'border-control-border',
             ]"
             @click="fileInput?.click()"
             @dragover.prevent="dragging = true"
@@ -213,12 +213,12 @@ const labelClass = fieldLabelClass
           >
             <template v-if="currentPhoto">
               <img :src="currentPhoto" alt="Foto produk" class="max-h-[140px] max-w-[60%] rounded-lg object-contain" />
-              <span class="text-sm font-medium text-ink-heading">{{ form.file?.name ?? 'Foto saat ini' }}</span>
-              <span class="text-xs text-ink-muted">Klik atau tarik file lain untuk mengganti</span>
+              <span class="text-sm font-medium text-ink">{{ form.file?.name ?? 'Foto saat ini' }}</span>
+              <span class="text-xs text-ink">Klik atau tarik file lain untuk mengganti</span>
             </template>
             <template v-else>
               <img :src="uploadIcon" alt="" />
-              <span class="text-center text-xl font-bold text-ink-heading">
+              <span class="text-center text-xl font-bold text-ink">
                 Tarik dan letakkan file disini, atau klik untuk menambahkan file
               </span>
             </template>
@@ -236,7 +236,7 @@ const labelClass = fieldLabelClass
         </div>
       </div>
 
-      <p v-if="submitError" role="alert" class="max-md:hidden text-sm text-danger-strong">{{ submitError }}</p>
+      <p v-if="submitError" role="alert" class="max-md:hidden text-sm text-offline-text">{{ submitError }}</p>
 
       <div class="sheet-footer sticky -bottom-(--modal-pb) -mx-4 md:-mx-6 -mb-(--modal-pb) flex justify-end gap-3 px-4 md:px-6 py-4 border-t border-line/40 bg-surface z-10">
         <SheetError :message="submitError" />

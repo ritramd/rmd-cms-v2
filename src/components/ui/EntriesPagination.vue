@@ -32,7 +32,7 @@ function goTo(target: number) {
 }
 
 const buttonClass =
-  'flex size-8 max-md:size-11 shrink-0 items-center justify-center rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link'
+  'flex size-8 max-md:size-11 shrink-0 items-center justify-center rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover'
 </script>
 
 <template>
@@ -42,19 +42,19 @@ const buttonClass =
       aria-label="Halaman sebelumnya"
       :disabled="page <= 1"
       :class="buttonClass"
-      class="group enabled:hover:bg-line-faint disabled:cursor-not-allowed"
+      class="group enabled:hover:bg-canvas disabled:cursor-not-allowed"
       @click="goTo(page - 1)"
     >
-      <TintedIcon :src="prevIcon" color="bg-ink-placeholder group-enabled:bg-ink-muted" class="h-[7px] w-[4.317px]" />
+      <TintedIcon :src="prevIcon" color="bg-neutral-accent group-enabled:bg-ink" class="h-[7px] w-[4.317px]" />
     </button>
     <template v-for="(item, i) in items" :key="i">
-      <span v-if="item === 'gap'" class="px-1 text-sm text-ink-placeholder" aria-hidden="true">...</span>
+      <span v-if="item === 'gap'" class="px-1 text-sm text-ink" aria-hidden="true">...</span>
       <button
         v-else
         type="button"
         :aria-current="item === page ? 'page' : undefined"
         :aria-label="`Halaman ${item}`"
-        :class="[buttonClass, item === page ? 'bg-link text-white shadow-hairline' : 'text-ink-muted hover:bg-line-faint']"
+        :class="[buttonClass, item === page ? 'bg-action text-white shadow-hairline' : 'text-ink hover:bg-canvas']"
         @click="goTo(item)"
       >
         {{ item }}
@@ -65,10 +65,10 @@ const buttonClass =
       aria-label="Halaman berikutnya"
       :disabled="page >= totalPages"
       :class="buttonClass"
-      class="group enabled:hover:bg-line-faint disabled:cursor-not-allowed"
+      class="group enabled:hover:bg-canvas disabled:cursor-not-allowed"
       @click="goTo(page + 1)"
     >
-      <TintedIcon :src="nextIcon" color="bg-ink-placeholder group-enabled:bg-ink-muted" class="h-[7px] w-[4.317px]" />
+      <TintedIcon :src="nextIcon" color="bg-neutral-accent group-enabled:bg-ink" class="h-[7px] w-[4.317px]" />
     </button>
   </nav>
 </template>

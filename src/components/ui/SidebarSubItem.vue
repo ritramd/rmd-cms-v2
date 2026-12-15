@@ -11,8 +11,8 @@ defineProps<{
 }>()
 
 const BADGE_TONES = {
-  danger: 'bg-danger-soft text-danger-strong',
-  warning: 'bg-warning-soft text-warning-strong',
+  danger: 'bg-critical-bg text-critical-text',
+  warning: 'bg-warning-bg text-warning-text',
 } as const
 </script>
 
@@ -22,14 +22,14 @@ const BADGE_TONES = {
     :to="to"
     :type="to ? undefined : 'button'"
     :aria-current="active ? 'page' : undefined"
-    class="group flex w-full items-center gap-3 rounded-xl px-4 py-2.5 max-lg:min-h-11 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    class="group flex w-full items-center gap-3 rounded-xl px-4 py-2.5 max-lg:min-h-11 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
     :class="
       active
-        ? 'bg-primary-tint font-bold text-primary'
-        : 'font-medium text-ink-muted hover:bg-surface-muted hover:text-primary'
+        ? 'bg-selected-bg font-bold text-selected-text'
+        : 'font-medium text-ink hover:bg-surface-muted hover:text-action-hover'
     "
   >
-    <span class="size-1.5 shrink-0 rounded-full" :class="active ? 'bg-primary' : 'bg-bullet'" />
+    <span class="size-1.5 shrink-0 rounded-full" :class="active ? 'bg-action' : 'bg-neutral-accent'" />
     <!-- Wraps rather than truncates: "Perpanjang Subscription" plus its badge is wider than the sidebar. -->
     <span class="min-w-0 leading-snug break-words">{{ label }}</span>
     <span

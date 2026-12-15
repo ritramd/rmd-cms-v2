@@ -15,7 +15,7 @@ withDefaults(
     type="button"
     :aria-label="label"
     :title="label"
-    class="group rounded-xl bg-surface-muted p-2.5 shadow-hairline transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+    class="group rounded-xl bg-surface-muted p-2.5 shadow-hairline transition-colors hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
   >
     <AppIcon name="line-pencil" class="group-hover:hidden" />
     <AppIcon name="line-pencil-active" class="hidden group-hover:block" />

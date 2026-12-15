@@ -26,15 +26,15 @@ function choose(action: SheetAction) {
 
 <template>
   <AppModal :open="open" :title="title" width="w-[420px]" @close="$emit('close')">
-    <p v-if="subtitle" class="pb-2 text-sm text-ink-muted">{{ subtitle }}</p>
-    <ul class="divide-y divide-line-soft">
+    <p v-if="subtitle" class="pb-2 text-sm text-ink">{{ subtitle }}</p>
+    <ul class="divide-y divide-line">
       <li v-for="action in actions" :key="action.key">
         <component
           :is="action.to ? RouterLink : 'button'"
           :to="action.to"
           :type="action.to ? undefined : 'button'"
-          class="flex min-h-12 w-full items-center gap-3 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary"
-          :class="action.danger ? 'text-danger-strong' : 'text-ink-strong hover:text-primary'"
+          class="flex min-h-12 w-full items-center gap-3 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-action-hover"
+          :class="action.danger ? 'text-critical-text' : 'text-ink-black hover:text-action-hover'"
           @click="choose(action)"
         >
           <AppIcon :name="action.icon" class="size-5 shrink-0" />

@@ -45,15 +45,15 @@ function apply() {
 <template>
   <AppModal :open="open" title="Urutkan" width="w-[420px]" @close="$emit('close')">
     <form class="flex flex-col gap-4" @submit.prevent="apply">
-      <fieldset class="divide-y divide-line-soft">
+      <fieldset class="divide-y divide-line">
         <legend class="sr-only">Urutkan transaksi menurut</legend>
         <label
           v-for="(option, i) in OPTIONS"
           :key="option.label"
-          class="flex min-h-12 cursor-pointer items-center justify-between gap-3 text-sm font-medium text-ink-strong"
+          class="flex min-h-12 cursor-pointer items-center justify-between gap-3 text-sm font-medium text-ink-black"
         >
           {{ option.label }}
-          <input v-model="chosen" type="radio" name="sales-sort" :value="i" class="size-5 accent-primary-hover" />
+          <input v-model="chosen" type="radio" name="sales-sort" :value="i" class="size-5 accent-action" />
         </label>
       </fieldset>
       <AppButton type="submit" variant="primary" class="min-h-11 justify-center">Terapkan</AppButton>

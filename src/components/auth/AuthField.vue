@@ -24,7 +24,7 @@ const inputType = computed(() => (canReveal.value && revealed.value ? 'text' : (
 
 <template>
   <div class="flex w-full flex-col gap-1">
-    <label :for="id" class="font-inter text-sm font-bold text-ink-subtle uppercase">{{ label }}</label>
+    <label :for="id" class="font-inter text-sm font-bold text-ink uppercase">{{ label }}</label>
     <div class="relative">
       <input
         :id="id"
@@ -33,9 +33,9 @@ const inputType = computed(() => (canReveal.value && revealed.value ? 'text' : (
         :placeholder="placeholder"
         :autocomplete="autocomplete"
         :aria-invalid="invalid || undefined"
-        class="w-full rounded-lg border bg-surface-muted px-[13px] py-2 font-inter text-sm font-semibold text-ink-strong outline-none placeholder:text-ink-subtle focus:ring-2 max-md:h-12"
+        class="w-full rounded-lg border bg-surface-muted px-[13px] py-2 font-inter text-sm font-semibold text-ink-black outline-none placeholder:text-control-border focus:ring-2 max-md:h-12"
         :class="[
-          invalid ? 'border-input-error focus:ring-input-error/20' : 'border-line focus:border-primary focus:ring-primary/20',
+          invalid ? 'border-critical-accent focus:ring-critical-accent/20' : 'border-control-border focus:border-action-hover focus:ring-action-hover/20',
           canReveal && 'pr-12',
         ]"
       />
@@ -43,7 +43,7 @@ const inputType = computed(() => (canReveal.value && revealed.value ? 'text' : (
         v-if="canReveal"
         type="button"
         :aria-label="revealed ? 'Sembunyikan password' : 'Tampilkan password'"
-        class="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
+        class="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-action-hover"
         @click="revealed = !revealed"
       >
         <AppIcon :name="revealed ? 'eye-off' : 'eye'" class="size-5" />

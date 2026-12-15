@@ -34,17 +34,17 @@ watch(
 const photoUrl = computed(() => (imageError.value ? null : storageUrl(props.item.photo)))
 
 const STOCK_PILL = {
-  empty: 'bg-danger text-white',
-  low: 'bg-danger text-white',
-  mid: 'bg-[#eab308] text-ink-black',
-  high: 'bg-[#16a34a] text-white',
+  empty: 'bg-critical-accent text-white',
+  low: 'bg-critical-bg text-critical-text',
+  mid: 'bg-warning-bg text-warning-text',
+  high: 'bg-online-bg text-online-text',
 }
 const stockPillClass = computed(() => STOCK_PILL[planogramStockLevel(props.item)])
 </script>
 
 <template>
-  <tr class="border-t border-row-line font-inter text-sm transition-colors first:border-t-0 hover:bg-row-line">
-    <td class="px-4 py-4 align-middle text-ink-muted tabular-nums">{{ index }}</td>
+  <tr class="border-t border-line font-inter text-sm transition-colors first:border-t-0 hover:bg-canvas">
+    <td class="px-4 py-4 align-middle text-ink tabular-nums">{{ index }}</td>
 
     <td class="px-4 py-4 align-middle">
       <button
@@ -61,17 +61,17 @@ const stockPillClass = computed(() => STOCK_PILL[planogramStockLevel(props.item)
           loading="lazy"
           @error="imageError = true"
         />
-        <AppIcon v-else name="package" class="size-6 text-ink-subtle" />
+        <AppIcon v-else name="package" class="size-6 text-ink" />
       </button>
     </td>
 
     <td class="max-w-0 px-4 py-4 align-middle">
-      <span class="block line-clamp-2 font-medium text-ink-navy" :title="item.product">
+      <span class="block line-clamp-2 font-medium text-ink-black" :title="item.product">
         {{ item.product }}
       </span>
     </td>
 
-    <td class="max-w-0 px-4 py-4 align-middle font-mono text-ink-soft">
+    <td class="max-w-0 px-4 py-4 align-middle font-mono text-ink">
       <span class="block truncate" :title="item.sku">{{ item.sku }}</span>
     </td>
 
@@ -84,10 +84,10 @@ const stockPillClass = computed(() => STOCK_PILL[planogramStockLevel(props.item)
       </span>
     </td>
 
-    <td class="px-4 py-4 align-middle text-center text-ink-strong tabular-nums">{{ item.slot }}</td>
-    <td class="px-4 py-4 align-middle text-center text-ink-strong tabular-nums">{{ item.capacity }}</td>
-    <td class="px-4 py-4 align-middle whitespace-nowrap text-ink-navy tabular-nums">{{ formatRupiah(item.price) }}</td>
-    <td class="px-4 py-4 align-middle whitespace-nowrap text-ink-navy tabular-nums">{{ formatRupiah(item.promo_price) }}</td>
+    <td class="px-4 py-4 align-middle text-center text-ink-black tabular-nums">{{ item.slot }}</td>
+    <td class="px-4 py-4 align-middle text-center text-ink-black tabular-nums">{{ item.capacity }}</td>
+    <td class="px-4 py-4 align-middle whitespace-nowrap text-ink-black tabular-nums">{{ formatRupiah(item.price) }}</td>
+    <td class="px-4 py-4 align-middle whitespace-nowrap text-ink-black tabular-nums">{{ formatRupiah(item.promo_price) }}</td>
 
     <td class="px-4 py-4 align-middle">
       <div class="flex items-center justify-end gap-2">
@@ -95,7 +95,7 @@ const stockPillClass = computed(() => STOCK_PILL[planogramStockLevel(props.item)
           type="button"
           :aria-label="`Detail ${item.product}`"
           :title="`Detail ${item.product}`"
-          class="flex size-9 items-center justify-center rounded-xl bg-surface-muted text-ink-soft shadow-hairline transition-colors hover:bg-primary/15 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          class="flex size-9 items-center justify-center rounded-xl bg-surface-muted text-ink shadow-hairline transition-colors hover:bg-action-hover/15 hover:text-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
           @click="$emit('detail', item)"
         >
           <AppIcon name="eye" class="size-4" />
@@ -108,7 +108,7 @@ const stockPillClass = computed(() => STOCK_PILL[planogramStockLevel(props.item)
           type="button"
           :aria-label="`Hapus ${item.product}`"
           :title="`Hapus ${item.product}`"
-          class="flex size-9 items-center justify-center rounded-xl bg-danger text-white shadow-hairline transition-colors hover:bg-danger-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+          class="flex size-9 items-center justify-center rounded-xl bg-critical-accent text-white shadow-hairline transition-colors hover:bg-critical-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-critical-accent"
           @click="$emit('delete', item)"
         >
           <AppIcon name="line-trash-active" class="size-4" />

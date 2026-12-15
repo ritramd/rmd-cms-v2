@@ -18,8 +18,8 @@ const route = useRoute()
       :key="item.to"
       :to="item.to"
       :aria-current="route.path === item.to ? 'page' : undefined"
-      class="flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary"
-      :class="route.path === item.to ? 'bg-surface text-ink-strong shadow-card' : 'text-ink-muted'"
+      class="flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold focus-visible:outline-2 focus-visible:outline-action-hover"
+      :class="route.path === item.to ? 'bg-surface text-ink-black shadow-card' : 'text-ink'"
     >
       {{ item.label }}
     </RouterLink>

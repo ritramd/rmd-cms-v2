@@ -123,7 +123,7 @@ const emptyText = computed(() => (search.value.trim() ? 'Tidak ada mesin yang co
           <button
             type="button"
             data-tour="stock-download"
-            class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+            class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="selecting ? stopSelecting() : (selecting = true)"
           >
             {{ selecting ? 'Batal' : 'Pilih' }}
@@ -131,7 +131,7 @@ const emptyText = computed(() => (search.value.trim() ? 'Tidak ada mesin yang co
           <button
             type="button"
             :aria-label="sortDir === 'asc' ? 'Urutkan: terendah dulu' : 'Urutkan: tertinggi dulu'"
-            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="sortDir = sortDir === 'asc' ? 'desc' : 'asc'"
           >
             <AppIcon name="line-sort" class="size-6 transition-transform" :class="sortDir === 'desc' && '-scale-y-100'" />
@@ -142,7 +142,7 @@ const emptyText = computed(() => (search.value.trim() ? 'Tidak ada mesin yang co
           <button
             type="button"
             data-tour="stock-download"
-            class="inline-flex items-center justify-center gap-2 rounded-lg border border-cta-border bg-cta px-[25px] py-[11px] font-inter text-sm font-medium whitespace-nowrap text-white shadow-hairline transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            class="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-action px-[25px] py-[11px] font-inter text-sm font-medium whitespace-nowrap text-white shadow-hairline transition-colors hover:bg-action-hover active:bg-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
             @click="askDownload(selected)"
           >
             <img :src="downloadIcon" alt="" />

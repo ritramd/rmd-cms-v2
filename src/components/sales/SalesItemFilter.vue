@@ -46,7 +46,7 @@ function onTextInput(event: Event) {
       <select
         :id="selectId"
         :value="by"
-        class="h-[46px] w-28 md:w-32 cursor-pointer appearance-none rounded-lg border border-line bg-surface pr-9 pl-3 font-inter text-sm font-medium text-ink-strong outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        class="h-[46px] w-28 md:w-32 cursor-pointer appearance-none rounded-lg border border-control-border bg-surface pr-9 pl-3 font-inter text-sm font-medium text-ink-black outline-none focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
         @change="onByChange"
       >
         <option v-for="o in OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
@@ -57,7 +57,7 @@ function onTextInput(event: Event) {
     <ProductSearchField v-if="by === 'product'" v-model="productIds" :products="products" class="min-w-0 flex-1" />
     <div
       v-else
-      class="relative flex min-h-[46px] min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-surface py-[7px] pr-[13px] pl-[37px] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
+      class="relative flex min-h-[46px] min-w-0 flex-1 items-center gap-2 rounded-lg border border-control-border bg-surface py-[7px] pr-[13px] pl-[37px] focus-within:border-action-hover focus-within:ring-2 focus-within:ring-action-hover/20"
     >
       <AppIcon name="search-sm" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
       <input
@@ -67,14 +67,14 @@ function onTextInput(event: Event) {
         :aria-label="placeholder"
         :placeholder="placeholder"
         autocomplete="off"
-        class="h-7 min-w-0 flex-1 bg-transparent text-sm text-ink-strong outline-none placeholder:text-ink-subtle [&::-webkit-search-cancel-button]:appearance-none"
+        class="h-7 min-w-0 flex-1 bg-transparent text-sm text-ink-black outline-none placeholder:text-control-border [&::-webkit-search-cancel-button]:appearance-none"
         @input="onTextInput"
       />
       <button
         v-if="text"
         type="button"
         aria-label="Hapus pencarian"
-        class="flex size-5 items-center justify-center rounded-full text-xs text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink"
+        class="flex size-5 items-center justify-center rounded-full text-xs text-ink transition-colors hover:bg-surface-muted hover:text-ink-black"
         @click="text = ''"
       >
         ✕

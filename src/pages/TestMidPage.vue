@@ -119,14 +119,14 @@ const pretty = (value: unknown) => (typeof value === 'string' ? value : JSON.str
           @copy="copy"
         />
 
-        <section v-if="failure" class="rounded-2xl border border-danger-soft bg-surface p-6 shadow-card">
-          <h2 class="text-base font-bold text-danger-strong">{{ failure.title }}</h2>
+        <section v-if="failure" class="rounded-2xl border border-offline-accent/30 bg-surface p-6 shadow-card">
+          <h2 class="text-base font-bold text-offline-text">{{ failure.title }}</h2>
           <p class="mt-1 text-sm text-ink">{{ failure.message }}</p>
-          <p class="mt-1 text-xs text-ink-muted">{{ failure.at }}</p>
+          <p class="mt-1 text-xs text-ink">{{ failure.at }}</p>
         </section>
 
         <details v-if="raw !== null" class="rounded-2xl bg-surface p-6 shadow-card" open>
-          <summary class="cursor-pointer text-sm font-bold text-ink-strong">Debug response payment gateway</summary>
+          <summary class="cursor-pointer text-sm font-bold text-ink-black">Debug response payment gateway</summary>
           <pre class="mt-3 max-h-96 overflow-auto rounded-xl bg-surface-muted p-4 font-mono text-xs text-ink">{{ pretty(raw) }}</pre>
         </details>
       </div>

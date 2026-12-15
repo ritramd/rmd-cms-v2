@@ -31,10 +31,10 @@ const failure = ref<string | null>(null)
           type="button"
           role="tab"
           :aria-selected="category === c.id"
-          class="flex-1 rounded-xl px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          class="flex-1 rounded-xl px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
           :class="
             category === c.id
-              ? 'bg-primary py-[11px] font-bold text-white shadow-primary'
+              ? 'bg-action py-[11px] font-bold text-white shadow-primary'
               : 'py-2.5 font-medium text-ink hover:bg-surface-muted'
           "
           @click="category = c.id"

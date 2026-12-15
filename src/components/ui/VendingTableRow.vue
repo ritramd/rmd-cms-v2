@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
 
 // Machines without a known type use the snack (robot) styling as the generic machine icon.
 const typeStyles: Record<VendingType, { icon: IconName; tile: string }> = {
-  snack: { icon: 'machine-snack', tile: 'bg-primary-soft' },
+  snack: { icon: 'machine-snack', tile: 'bg-selected-bg' },
   drink: { icon: 'machine-drink', tile: 'bg-surface-muted' },
   coffee: { icon: 'machine-coffee', tile: 'bg-surface-muted' },
 }
@@ -84,10 +84,10 @@ const typeStyles: Record<VendingType, { icon: IconName; tile: string }> = {
             class="group/link block min-w-0"
             :title="`Lihat detail ${machine.name}`"
           >
-            <p class="truncate text-sm font-bold text-ink-strong transition-colors group-hover/link:text-primary">
+            <p class="truncate text-sm font-bold text-ink-black transition-colors group-hover/link:text-action-hover">
               {{ machine.name }}
             </p>
-            <p class="truncate text-xs text-ink-muted">ID: #{{ machine.id }}</p>
+            <p class="truncate text-xs text-ink">ID: #{{ machine.id }}</p>
           </RouterLink>
         </div>
       </div>
@@ -96,12 +96,12 @@ const typeStyles: Record<VendingType, { icon: IconName; tile: string }> = {
       <RouterLink
         v-if="machine.location"
         :to="`/vending-sales/${machine.id}`"
-        class="transition-colors hover:text-primary"
+        class="transition-colors hover:text-action-hover"
         :title="`Lihat lokasi ${machine.location}`"
       >
         {{ machine.location }}
       </RouterLink>
-      <span v-else class="text-ink-subtle" title="Data lokasi belum tersedia">—</span>
+      <span v-else class="text-ink" title="Data lokasi belum tersedia">—</span>
     </td>
     <td class="py-[16.5px]">
       <StatusBadge :status="machine.status" />
@@ -109,9 +109,9 @@ const typeStyles: Record<VendingType, { icon: IconName; tile: string }> = {
     <td class="py-[16.5px]">
       <StockProgress :value="machine.stock" />
     </td>
-    <td class="py-[16.5px] text-sm font-bold whitespace-nowrap text-ink-strong">
+    <td class="py-[16.5px] text-sm font-bold whitespace-nowrap text-ink-black">
       <template v-if="machine.revenue !== undefined">{{ formatRupiah(machine.revenue) }}</template>
-      <span v-else class="font-medium text-ink-subtle" title="Data penjualan per mesin belum tersedia">—</span>
+      <span v-else class="font-medium text-ink" title="Data penjualan per mesin belum tersedia">—</span>
     </td>
     <td class="relative py-[16.5px] pr-4">
       <div ref="menuRef" class="relative flex justify-end">
@@ -139,10 +139,10 @@ const typeStyles: Record<VendingType, { icon: IconName; tile: string }> = {
               v-for="action in machineActions(machine.id)"
               :key="action.key"
               :to="action.to"
-              class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink-strong transition-colors hover:bg-surface-muted hover:text-primary"
+              class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink-black transition-colors hover:bg-surface-muted hover:text-action-hover"
               @click="closeMenu"
             >
-              <AppIcon :name="action.icon" class="size-4 shrink-0 text-ink-muted" />
+              <AppIcon :name="action.icon" class="size-4 shrink-0 text-ink" />
               <span>{{ action.label }}</span>
             </RouterLink>
           </div>

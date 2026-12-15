@@ -24,7 +24,7 @@ const emit = defineEmits<{
         <select
           :value="selectedMachine"
           aria-label="Filter mesin"
-          class="w-full appearance-none rounded-xl border border-line bg-surface py-2.5 pr-10 pl-4 max-md:min-h-11 text-sm font-semibold text-ink shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+          class="w-full appearance-none rounded-xl border border-control-border bg-surface py-2.5 pr-10 pl-4 max-md:min-h-11 text-sm font-semibold text-ink shadow-sm outline-none transition focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
           @change="emit('update:selectedMachine', ($event.target as HTMLSelectElement).value)"
         >
           <option value="Semua">Semua Mesin Vending</option>
@@ -32,7 +32,7 @@ const emit = defineEmits<{
             {{ m.code }} - {{ m.name }}
           </option>
         </select>
-        <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-ink-subtle">
+        <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-ink">
           <AppIcon name="line-chevron-down" class="size-4" />
         </span>
       </div>
@@ -46,10 +46,10 @@ const emit = defineEmits<{
           type="text"
           aria-label="Cari vending machine"
           placeholder="Cari vending machine..."
-          class="w-full rounded-xl border border-line bg-surface py-2.5 pr-4 pl-10 max-md:min-h-11 text-sm text-ink placeholder:text-ink-subtle shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+          class="w-full rounded-xl border border-control-border bg-surface py-2.5 pr-4 pl-10 max-md:min-h-11 text-sm text-ink placeholder:text-control-border shadow-sm outline-none transition focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
           @input="emit('update:search', ($event.target as HTMLInputElement).value)"
         />
-        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-ink-subtle">
+        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-ink">
           <AppIcon name="line-search" class="size-4" />
         </span>
       </div>

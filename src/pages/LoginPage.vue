@@ -83,7 +83,7 @@ async function submit() {
         :invalid="invalid.password"
         @update:model-value="invalid.password = false"
       />
-      <RouterLink to="/lupa-password" class="text-sm font-medium text-ink-strong underline hover:text-primary-hover">
+      <RouterLink to="/lupa-password" class="text-sm font-medium text-ink-black underline hover:text-action-hover">
         Lupa Password?
       </RouterLink>
       <AuthButton :loading="submitting">Masuk</AuthButton>

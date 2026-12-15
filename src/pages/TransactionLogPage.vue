@@ -151,7 +151,7 @@ const emptyText = computed(() =>
       message="Aktifkan paket Starter, Pro, atau Priority untuk melihat log transaksi."
     />
     <template v-else>
-      <p class="-mt-4 text-sm text-ink-muted">
+      <p class="-mt-4 text-sm text-ink">
         Transaksi yang tidak selesai dibayar: menunggu, kedaluwarsa, gagal, dibatalkan, atau di-refund.
       </p>
       <TransactionLogTable

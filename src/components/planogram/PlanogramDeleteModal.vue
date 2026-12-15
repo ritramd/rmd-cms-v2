@@ -27,25 +27,25 @@ defineEmits<{
     @close="$emit('close')"
   >
     <div v-if="item" class="space-y-5 font-inter">
-      <p class="text-sm text-ink-heading">
-        Apakah kamu yakin menghapus <span class="font-semibold text-ink-strong">{{ item.product }}</span>
+      <p class="text-sm text-ink">
+        Apakah kamu yakin menghapus <span class="font-semibold text-ink-black">{{ item.product }}</span>
         (Slot {{ item.slot }}) dari planogram?
       </p>
 
       <!-- Warning Alert Box (Figma 1097:25339) -->
-      <div class="space-y-1.5 rounded-xl border border-orange-200 bg-warning-soft p-4">
+      <div class="space-y-1.5 rounded-xl border border-warning-accent/40 bg-warning-bg p-4">
         <div class="flex items-center gap-2">
-          <AppIcon name="release-alert" class="size-4 shrink-0 text-orange-500" />
-          <h4 class="text-xs font-bold tracking-wide text-warning-strong uppercase">PERHATIAN!</h4>
+          <AppIcon name="release-alert" class="size-4 shrink-0 text-warning-text" />
+          <h4 class="text-xs font-bold tracking-wide text-warning-text uppercase">PERHATIAN!</h4>
         </div>
-        <p class="text-xs leading-relaxed text-orange-950">
+        <p class="text-xs leading-relaxed text-warning-text">
           Data yang dihapus tidak dapat dikembalikan lagi.
         </p>
       </div>
 
-      <p v-if="error" role="alert" class="text-sm font-medium text-danger-strong">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-sm font-medium text-offline-text">{{ error }}</p>
 
-      <div class="sheet-footer flex items-center justify-end gap-3 border-t border-line-soft pt-4">
+      <div class="sheet-footer flex items-center justify-end gap-3 border-t border-line pt-4">
         <AppButton type="button" :disabled="busy" @click="$emit('close')">
           Batalkan
         </AppButton>

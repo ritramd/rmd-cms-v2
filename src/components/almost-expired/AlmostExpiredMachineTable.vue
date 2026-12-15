@@ -26,28 +26,28 @@ defineEmits<{ retry: [] }>()
   <div class="overflow-x-auto">
     <table class="w-full border-collapse text-left font-inter">
       <thead>
-        <tr class="border-b border-[#f1f5f9]">
+        <tr class="border-b border-line">
           <th
             scope="col"
-            class="w-[83px] px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="w-[83px] px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink"
           >
             No
           </th>
           <th
             scope="col"
-            class="w-[182px] px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="w-[182px] px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink"
           >
             Vending Code
           </th>
           <th
             scope="col"
-            class="px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="px-6 py-4 text-xs font-semibold uppercase tracking-[0.6px] text-ink"
           >
             Location
           </th>
           <th
             scope="col"
-            class="w-[142px] px-6 py-4 text-right text-xs font-semibold uppercase tracking-[0.6px] text-ink-placeholder"
+            class="w-[142px] px-6 py-4 text-right text-xs font-semibold uppercase tracking-[0.6px] text-ink"
           >
             Action
           </th>
@@ -56,7 +56,7 @@ defineEmits<{ retry: [] }>()
       <tbody>
         <!-- Loading skeletons -->
         <template v-if="loading">
-          <tr v-for="n in 5" :key="'skeleton-' + n" class="border-t border-[#f8fafc] animate-pulse">
+          <tr v-for="n in 5" :key="'skeleton-' + n" class="border-t border-line animate-pulse">
             <td class="px-6 py-4"><div class="h-4 w-6 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-4 w-28 rounded bg-surface-muted" /></td>
             <td class="px-6 py-4"><div class="h-4 w-64 rounded bg-surface-muted" /></td>
@@ -65,9 +65,9 @@ defineEmits<{ retry: [] }>()
         </template>
 
         <tr v-else-if="error">
-          <td colspan="4" class="py-12 text-center text-sm text-danger-strong" role="alert">
+          <td colspan="4" class="py-12 text-center text-sm text-offline-text" role="alert">
             {{ error }}
-            <button class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+            <button class="ml-2 font-medium text-action-hover hover:underline" @click="$emit('retry')">Coba lagi</button>
           </td>
         </tr>
 
@@ -83,7 +83,7 @@ defineEmits<{ retry: [] }>()
 
         <!-- Empty state -->
         <tr v-else>
-          <td colspan="4" class="py-12 text-center text-sm text-ink-muted">
+          <td colspan="4" class="py-12 text-center text-sm text-ink">
             {{ filtered ? 'Tidak ada vending machine yang cocok dengan pencarian.' : 'Belum ada vending machine di akun kamu.' }}
           </td>
         </tr>

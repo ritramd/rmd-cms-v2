@@ -30,25 +30,25 @@ defineEmits<{
     @close="$emit('close')"
   >
     <div v-if="user" class="space-y-5">
-      <p class="font-inter text-sm text-ink-heading">
+      <p class="font-inter text-sm text-ink">
         Apakah kamu yakin menghapus user ini?
       </p>
 
       <!-- Warning Card from Figma 1097:29748 -->
-      <div class="rounded-xl bg-[#ffedd5] p-4 text-[#334155] space-y-2 border border-orange-200">
+      <div class="rounded-xl bg-warning-bg p-4 text-ink space-y-2 border border-warning-accent/40">
         <div class="flex items-center gap-2">
-          <AppIcon name="release-alert" class="size-4 shrink-0 text-orange-500" />
-          <h4 class="font-inter text-sm font-bold text-orange-800">
+          <AppIcon name="release-alert" class="size-4 shrink-0 text-warning-text" />
+          <h4 class="font-inter text-sm font-bold text-warning-text">
             PERHATIAN!
           </h4>
         </div>
-        <p class="font-inter text-xs/relaxed text-orange-950">
+        <p class="font-inter text-xs/relaxed text-warning-text">
           Akun <span class="font-bold">{{ user.userName }} &lt;{{ user.email }}&gt;</span> yang akan dihapus tidak dapat dikembalikan. Semua data tidak dapat diakses kembali dan izin user untuk mengelola dan login ke dashboard ini dihilangkan selamanya juga.
         </p>
       </div>
 
       <!-- Action Buttons -->
-      <div class="sheet-footer flex items-center justify-end gap-3 pt-4 border-t border-line-soft">
+      <div class="sheet-footer flex items-center justify-end gap-3 pt-4 border-t border-line">
         <SheetError :message="error" everywhere />
         <AppButton
           type="button"

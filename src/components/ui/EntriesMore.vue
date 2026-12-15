@@ -36,7 +36,7 @@ function goTo(target: number) {
     v-if="canGrow"
     type="button"
     :disabled="loading"
-    class="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+    class="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover disabled:cursor-wait disabled:opacity-60"
     @click="grow"
   >
     {{ loading ? 'Memuat…' : 'Muat lebih banyak' }}

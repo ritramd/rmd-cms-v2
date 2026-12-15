@@ -24,7 +24,7 @@ function openPicker(event: MouseEvent) {
 <template>
   <div class="flex w-full flex-col gap-1.5 font-inter sm:w-auto sm:min-w-40 sm:flex-[0_1_268px]">
     <!-- 268px in Figma; may shrink a little when it shares a row with other filters. -->
-    <label :for="id" class="text-xs font-medium tracking-[0.3px] text-ink-muted uppercase">{{ label }}</label>
+    <label :for="id" class="text-xs font-medium tracking-[0.3px] text-ink uppercase">{{ label }}</label>
     <div class="relative">
       <img :src="calendarIcon" alt="" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
       <input
@@ -33,14 +33,14 @@ function openPicker(event: MouseEvent) {
         type="date"
         :min="min"
         :max="max"
-        class="peer h-[45px] w-full cursor-pointer rounded-lg border border-cta-border bg-surface pr-4 pl-10 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.05)] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 [&::-webkit-calendar-picker-indicator]:hidden"
-        :class="value ? 'text-ink-heading' : 'text-transparent focus:text-ink-placeholder'"
+        class="peer h-[45px] w-full cursor-pointer rounded-lg border border-control-border bg-surface pr-4 pl-10 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.05)] outline-none focus:border-action-hover focus:ring-2 focus:ring-action-hover/20 [&::-webkit-calendar-picker-indicator]:hidden"
+        :class="value ? 'text-ink' : 'text-transparent focus:text-ink'"
         @click="openPicker"
       />
       <!-- Date inputs have no placeholder; this stands in for the browser's dd/mm/yyyy until the field is used. -->
       <span
         v-if="!value"
-        class="pointer-events-none absolute top-1/2 left-10 -translate-y-1/2 text-sm text-ink-placeholder peer-focus:hidden"
+        class="pointer-events-none absolute top-1/2 left-10 -translate-y-1/2 text-sm text-ink peer-focus:hidden"
       >
         {{ isMobile ? 'Pilih tanggal' : 'Select date' }}
       </span>

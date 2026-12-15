@@ -31,12 +31,12 @@ const isWhiteIcon = computed(() => props.variant === 'primary' || props.variant 
   <button
     :type="type"
     :disabled="disabled"
-    class="inline-flex items-center gap-2 rounded-xl px-4 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+    class="inline-flex items-center gap-2 rounded-xl px-4 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-not-allowed disabled:opacity-50"
     :class="
       variant === 'primary'
-        ? 'bg-primary py-[11px] font-bold text-white shadow-primary enabled:hover:bg-primary-hover'
+        ? 'bg-action py-[11px] font-bold text-white shadow-primary enabled:hover:bg-action-hover enabled:active:bg-action-pressed'
         : variant === 'danger'
-          ? 'bg-danger py-[11px] font-bold text-white enabled:hover:bg-danger-strong'
+          ? 'bg-critical-accent py-[11px] font-bold text-white enabled:hover:bg-critical-text'
           : 'border border-line bg-surface py-2.5 font-medium text-ink shadow-hairline enabled:hover:bg-surface-muted'
     "
   >

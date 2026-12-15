@@ -61,13 +61,13 @@ function onCardClick() {
     class="group relative flex flex-col justify-between rounded-[12px] bg-white p-[17px] transition-all duration-200 cursor-pointer"
     :class="
       isEditing
-        ? 'shadow-[0px_0px_0px_2px_rgba(100,149,237,0.1),0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)]'
+        ? 'shadow-[0px_0px_0px_2px_rgb(39_117_255/0.2),0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)]'
         : 'shadow-[0px_4px_20px_-2px_rgba(0,0,0,0.05)] hover:-translate-y-0.5 hover:shadow-lg'
     "
     @click="onCardClick"
   >
     <!-- Top: Machine Preview Graphic Box -->
-    <div class="relative flex h-[192px] w-full items-center justify-center overflow-hidden rounded-[8px] bg-[#f7f9fc] p-6 shrink-0">
+    <div class="relative flex h-[192px] w-full items-center justify-center overflow-hidden rounded-[8px] bg-surface-muted p-6 shrink-0">
       <img
         :src="machinePhoto(machine)"
         :alt="machine.name"
@@ -79,27 +79,27 @@ function onCardClick() {
     <!-- INLINE EDITING STATE (Figma node 1097:16087 / 1097:16027) -->
     <div v-if="isEditing" class="mt-4 flex flex-col gap-1 w-full" @click.stop>
       <div class="flex flex-col gap-1 w-full">
-        <h3 class="text-[18px] font-bold text-[#1f2937] leading-[28px]">
+        <h3 class="text-[18px] font-bold text-ink-black leading-[28px]">
           {{ machine.code }}
         </h3>
-        <div class="w-full bg-[#eff6ff]/30 border-2 border-[#bfdbfe] rounded-[6px] px-[10px] py-[9px] transition focus-within:border-primary">
+        <div class="w-full bg-selected-bg/30 border-2 border-selected-accent rounded-[6px] px-[10px] py-[9px] transition focus-within:border-action-hover">
           <input
             ref="inputRef"
             v-model="editedName"
             type="text"
             placeholder="Edit Nama Vending Machine..."
-            class="w-full bg-transparent text-[14px] font-normal text-[#1f2937] outline-none placeholder:text-[#9ca3af]"
+            class="w-full bg-transparent text-[14px] font-normal text-ink-black outline-none placeholder:text-control-border"
             @keydown.enter="saveEdit"
             @keydown.esc="cancelEdit"
           />
         </div>
       </div>
 
-      <!-- Action buttons: Save (green check) & Cancel (slate X) -->
+      <!-- Action buttons: Save (check) & Cancel (slate X) -->
       <div class="mt-4 flex items-center justify-center gap-3 w-full">
         <button
           type="button"
-          class="size-10 rounded-full bg-[#22c55e] text-white shadow-[0px_10px_15px_-3px_rgba(34,197,94,0.3)] hover:bg-green-600 active:scale-95 transition flex items-center justify-center shrink-0 cursor-pointer"
+          class="size-10 rounded-full bg-action text-white shadow-primary hover:bg-action-hover active:bg-action-pressed active:scale-95 transition flex items-center justify-center shrink-0 cursor-pointer"
           title="Simpan"
           @click.stop="saveEdit"
         >
@@ -107,7 +107,7 @@ function onCardClick() {
         </button>
         <button
           type="button"
-          class="size-10 rounded-full bg-[#e2e8f0] text-slate-600 hover:bg-slate-300 active:scale-95 transition flex items-center justify-center shrink-0 cursor-pointer"
+          class="size-10 rounded-full bg-canvas text-ink hover:bg-line active:scale-95 transition flex items-center justify-center shrink-0 cursor-pointer"
           title="Batal"
           @click.stop="cancelEdit"
         >
@@ -121,38 +121,38 @@ function onCardClick() {
       <!-- Title & Machine Name -->
       <div class="flex flex-col gap-1 w-full">
         <div class="flex items-center gap-1 w-full">
-          <h3 class="text-[18px] font-bold text-[#1f2937] leading-[28px] truncate">
+          <h3 class="text-[18px] font-bold text-ink-black leading-[28px] truncate">
             {{ machine.code }}
           </h3>
           <button
             v-if="!readOnly"
             type="button"
-            class="flex size-6 shrink-0 items-center justify-center rounded text-[#64748b] hover:text-primary transition cursor-pointer"
+            class="flex size-6 shrink-0 items-center justify-center rounded text-ink hover:text-action-hover transition cursor-pointer"
             title="Edit Nama Vending Machine"
             @click.stop="startEdit"
           >
             <AppIcon name="tabler-edit" class="size-5" />
           </button>
         </div>
-        <p class="text-[14px] text-[#64748b] leading-[20px] font-normal truncate" :title="machine.name">
+        <p class="text-[14px] text-ink leading-[20px] font-normal truncate" :title="machine.name">
           {{ machine.name }}
         </p>
       </div>
 
       <!-- Divider & Status Meta -->
-      <div class="border-t border-[#f3f4f8] pt-[17px] flex flex-col gap-2 w-full">
+      <div class="border-t border-line pt-[17px] flex flex-col gap-2 w-full">
         <!-- Suhu Row -->
-        <div class="flex items-center text-[12px] text-[#475569] leading-[16px]">
-          <AppIcon name="thermometer" class="size-4 shrink-0 mr-2 text-[#9ca3af]" />
+        <div class="flex items-center text-[12px] text-ink leading-[16px]">
+          <AppIcon name="thermometer" class="size-4 shrink-0 mr-2 text-ink" />
           <span>Suhu: {{ machine.temperature }}</span>
         </div>
 
         <!-- Terakhir Online Row -->
         <div class="flex items-start text-[12px] leading-[16px]">
-          <AppIcon name="calendar-outline" class="size-4 shrink-0 mr-2 mt-0.5 text-[#9ca3af]" />
+          <AppIcon name="calendar-outline" class="size-4 shrink-0 mr-2 mt-0.5 text-ink" />
           <div class="flex flex-col">
-            <span class="text-[12px] text-[#475569] font-normal leading-[16px]">Terakhir Online</span>
-            <span class="text-[12px] text-[#1f2937] font-medium leading-[16px]">
+            <span class="text-[12px] text-ink font-normal leading-[16px]">Terakhir Online</span>
+            <span class="text-[12px] text-ink-black font-medium leading-[16px]">
               {{ machine.last_online || '-' }}
             </span>
           </div>

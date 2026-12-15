@@ -9,5 +9,5 @@ defineProps<{
 </script>
 
 <template>
-  <p v-if="message" role="alert" class="text-sm font-medium break-words text-danger-strong md:mr-auto" :class="!everywhere && 'md:hidden'">{{ message }}</p>
+  <p v-if="message" role="alert" class="text-sm font-medium break-words text-offline-text md:mr-auto" :class="!everywhere && 'md:hidden'">{{ message }}</p>
 </template>

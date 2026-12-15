@@ -22,27 +22,27 @@ const emit = defineEmits<{ close: [] }>()
     width="w-[520px]"
     @close="emit('close')"
   >
-    <p v-if="loading" class="py-6 text-center text-sm text-ink-muted">Memuat detail…</p>
-    <p v-else-if="error" class="py-6 text-center text-sm text-danger-strong">{{ error }}</p>
+    <p v-if="loading" class="py-6 text-center text-sm text-ink">Memuat detail…</p>
+    <p v-else-if="error" class="py-6 text-center text-sm text-offline-text">{{ error }}</p>
     <dl v-else-if="voucher" class="grid grid-cols-[9rem_1fr] gap-x-4 gap-y-3 text-sm">
-      <dt class="font-semibold text-ink-muted">Owner</dt>
-      <dd class="text-ink-strong">{{ voucher.owner_name ?? '-' }}</dd>
-      <dt class="font-semibold text-ink-muted">Diskon</dt>
-      <dd class="text-ink-strong">{{ voucherDiscountText(voucher) }}</dd>
-      <dt class="font-semibold text-ink-muted">Pemakaian</dt>
-      <dd class="text-ink-strong">{{ voucher.used_count }} / {{ voucher.max_uses }} kali</dd>
-      <dt class="font-semibold text-ink-muted">Berlaku</dt>
-      <dd class="text-ink-strong">
+      <dt class="font-semibold text-ink">Owner</dt>
+      <dd class="text-ink-black">{{ voucher.owner_name ?? '-' }}</dd>
+      <dt class="font-semibold text-ink">Diskon</dt>
+      <dd class="text-ink-black">{{ voucherDiscountText(voucher) }}</dd>
+      <dt class="font-semibold text-ink">Pemakaian</dt>
+      <dd class="text-ink-black">{{ voucher.used_count }} / {{ voucher.max_uses }} kali</dd>
+      <dt class="font-semibold text-ink">Berlaku</dt>
+      <dd class="text-ink-black">
         <template v-if="!voucher.valid_from && !voucher.valid_until">Tanpa batas waktu</template>
         <template v-else>
           {{ voucher.valid_from ? formatWibDateTime(voucher.valid_from) : 'Sejak dibuat' }} s/d
           {{ voucherUntilText(voucher.valid_until) }}
         </template>
       </dd>
-      <dt class="font-semibold text-ink-muted">Status</dt>
-      <dd class="text-ink-strong">{{ isVoucherActive(voucher) ? 'Aktif' : 'Nonaktif' }}</dd>
-      <dt class="font-semibold text-ink-muted">Catatan</dt>
-      <dd class="text-ink-strong">{{ voucher.notes || '-' }}</dd>
+      <dt class="font-semibold text-ink">Status</dt>
+      <dd class="text-ink-black">{{ isVoucherActive(voucher) ? 'Aktif' : 'Nonaktif' }}</dd>
+      <dt class="font-semibold text-ink">Catatan</dt>
+      <dd class="text-ink-black">{{ voucher.notes || '-' }}</dd>
     </dl>
     <div class="mt-6 flex justify-end">
       <AppButton @click="emit('close')">Tutup</AppButton>

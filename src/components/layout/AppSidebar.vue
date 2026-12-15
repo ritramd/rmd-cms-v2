@@ -157,7 +157,7 @@ onBeforeUnmount(() => {
     <!-- Live Preview TopNavBar (Figma 1097:21688 / 1097:21476) -->
     <div
       v-if="isLivePreviewHeader && !embedded"
-      class="flex h-[57px] shrink-0 items-center gap-4 border-b border-line-soft px-6 bg-surface"
+      class="flex h-[57px] shrink-0 items-center gap-4 border-b border-line px-6 bg-surface"
     >
       <button
         type="button"
@@ -165,29 +165,29 @@ onBeforeUnmount(() => {
         title="Kembali ke Daftar Vending"
         @click="handleBack"
       >
-        <AppIcon name="arrow-back" class="size-5 text-ink-muted hover:text-ink-strong" />
+        <AppIcon name="arrow-back" class="size-5 text-ink hover:text-ink-black" />
       </button>
       <div class="h-6 w-px bg-line shrink-0" />
-      <h2 class="text-base font-bold text-ink-strong truncate">Live Preview</h2>
+      <h2 class="text-base font-bold text-ink-black truncate">Live Preview</h2>
     </div>
 
     <!-- Standard Brand Header -->
     <div
       v-else-if="!embedded"
-      class="flex h-20 shrink-0 items-center gap-3 border-b border-line-soft px-8"
+      class="flex h-20 shrink-0 items-center gap-3 border-b border-line px-8"
     >
       <span
-        class="flex size-8 items-center justify-center rounded-lg bg-primary text-lg font-bold text-white drop-shadow-[0_0_10px_rgb(100_149_237/0.3)]"
+        class="flex size-8 items-center justify-center rounded-lg bg-action text-lg font-bold text-white drop-shadow-[0_0_10px_rgb(39_117_255/0.3)]"
         aria-hidden="true"
       >
         S
       </span>
-      <span class="text-xl font-bold text-ink-strong">Smartven</span>
+      <span class="text-xl font-bold text-ink-black">Smartven</span>
     </div>
 
     <nav ref="navRef" class="flex flex-1 flex-col gap-1 overflow-y-auto px-4 pt-6 pb-6" :class="embedded && 'overscroll-contain'" aria-label="Menu utama" @scroll="handleNavScroll">
       <template v-for="(entry, i) in entries" :key="i">
-        <hr v-if="entry === 'divider'" class="border-line-soft" />
+        <hr v-if="entry === 'divider'" class="border-line" />
         <SidebarNavGroup
           v-else-if="isNavGroup(entry)"
           v-model:open="openGroups[entry.label]"

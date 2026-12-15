@@ -22,18 +22,18 @@ const totalPages = computed(() => Math.max(1, Math.ceil(props.rows.length / page
 const firstIndex = computed(() => (page.value - 1) * pageSize.value)
 const visible = computed(() => props.rows.slice(firstIndex.value, firstIndex.value + pageSize.value))
 
-const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase 2xl:px-6'
+const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase 2xl:px-6'
 const tdClass = 'px-3 py-4 2xl:px-6'
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
       <table class="w-full min-w-[640px] text-left">
         <thead>
-          <tr class="border-b border-line-faint">
+          <tr class="border-b border-line">
             <th scope="col" :class="thClass">No</th>
             <th scope="col" :class="thClass">Produk</th>
             <th scope="col" :class="thClass">Mesin</th>
@@ -42,25 +42,25 @@ const tdClass = 'px-3 py-4 2xl:px-6'
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
           <tr v-if="loading">
-            <td colspan="4" class="py-16 text-center text-ink-muted">Mencari transaksi…</td>
+            <td colspan="4" class="py-16 text-center text-ink">Mencari transaksi…</td>
           </tr>
           <tr v-else-if="error">
-            <td colspan="4" class="py-16 text-center text-ink-muted">{{ error }}</td>
+            <td colspan="4" class="py-16 text-center text-ink">{{ error }}</td>
           </tr>
           <tr v-else-if="!rows.length">
-            <td colspan="4" class="py-16 text-center text-ink-muted">{{ emptyText }}</td>
+            <td colspan="4" class="py-16 text-center text-ink">{{ emptyText }}</td>
           </tr>
           <tr
             v-for="(row, i) in visible"
             v-else
             :key="firstIndex + i"
-            class="border-t border-row-line text-ink transition-colors first:border-t-0 hover:bg-row-line"
+            class="border-t border-line text-ink transition-colors first:border-t-0 hover:bg-canvas"
           >
-            <td :class="tdClass" class="text-ink-muted">{{ firstIndex + i + 1 }}</td>
-            <td :class="tdClass" class="font-semibold text-ink-deep">{{ row.product ?? '-' }}</td>
+            <td :class="tdClass" class="text-ink">{{ firstIndex + i + 1 }}</td>
+            <td :class="tdClass" class="font-semibold text-ink-black">{{ row.product ?? '-' }}</td>
             <td :class="tdClass">
               {{ row.vending ?? '-' }}
-              <span v-if="row.vmcode" class="block text-xs text-ink-muted">{{ row.vmcode }}</span>
+              <span v-if="row.vmcode" class="block text-xs text-ink">{{ row.vmcode }}</span>
             </td>
             <td :class="tdClass" class="whitespace-nowrap">{{ formatWibDateTime(row.transaction_time) }}</td>
           </tr>

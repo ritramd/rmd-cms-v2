@@ -72,13 +72,13 @@ onMounted(() => {
     >
       <!-- Header: Title & Close Button -->
       <div class="flex items-center justify-between gap-4">
-        <h2 :id="titleId" class="text-lg font-bold font-sans text-ink-strong md:text-2xl">
+        <h2 :id="titleId" class="text-lg font-bold font-sans text-ink-black md:text-2xl">
           {{ title }}
         </h2>
         <button
           type="button"
           aria-label="Tutup"
-          class="inline-flex size-8 max-md:-my-1.5 max-md:-mr-2 max-md:size-11 shrink-0 items-center justify-center rounded-lg p-1 text-ink-subtle hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50 cursor-pointer transition-colors"
+          class="inline-flex size-8 max-md:-my-1.5 max-md:-mr-2 max-md:size-11 shrink-0 items-center justify-center rounded-lg p-1 text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover disabled:opacity-50 cursor-pointer transition-colors"
           :disabled="busy"
           @click="requestClose"
         >
@@ -87,12 +87,12 @@ onMounted(() => {
       </div>
 
       <!-- Warning Banner (Figma 1097:20863) -->
-      <div class="flex flex-col gap-1 rounded-xl bg-warning-soft p-4">
+      <div class="flex flex-col gap-1 rounded-xl bg-warning-bg p-4">
         <div class="flex items-center gap-1.5">
           <img :src="releaseAlertIcon" alt="" class="size-4 shrink-0" />
-          <span class="font-inter text-sm font-bold text-ink-heading">PERHATIAN!</span>
+          <span class="font-inter text-sm font-bold text-ink">PERHATIAN!</span>
         </div>
-        <p class="font-inter text-sm text-ink-heading leading-5">
+        <p class="font-inter text-sm text-ink leading-5">
           Data pada <strong class="font-bold">{{ targetName }}</strong> hanya tersedia data 30 hari terakhir
         </p>
       </div>
@@ -101,7 +101,7 @@ onMounted(() => {
       <div class="flex items-center justify-end gap-3 pt-2 max-md:*:flex-1 max-md:*:justify-center">
         <button
           type="button"
-          class="rounded-xl border border-cta-border bg-surface px-[17px] py-[11px] font-sans text-sm font-medium text-ink shadow-sm hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50 cursor-pointer transition-colors"
+          class="rounded-xl border border-line bg-surface px-[17px] py-[11px] font-sans text-sm font-medium text-ink shadow-sm hover:bg-canvas focus-visible:outline-2 focus-visible:outline-action-hover disabled:opacity-50 cursor-pointer transition-colors"
           :disabled="busy"
           @click="requestClose"
         >
@@ -110,7 +110,7 @@ onMounted(() => {
         <button
           type="button"
           data-autofocus
-          class="rounded-xl bg-primary px-4 py-[11px] font-sans text-sm font-bold text-white shadow-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-70 cursor-pointer transition-colors"
+          class="rounded-xl bg-action px-4 py-[11px] font-sans text-sm font-bold text-white shadow-primary hover:bg-action-hover active:bg-action-pressed focus-visible:outline-2 focus-visible:outline-action-hover disabled:cursor-wait disabled:opacity-70 cursor-pointer transition-colors"
           :disabled="busy"
           @click="$emit('confirm')"
         >

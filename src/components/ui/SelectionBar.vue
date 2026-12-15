@@ -30,8 +30,8 @@ defineEmits<{
     <button
       type="button"
       :disabled="!count || busy || disabled"
-      class="min-h-11 rounded-xl px-5 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
-      :class="danger ? 'bg-danger-strong' : 'bg-primary shadow-primary'"
+      class="min-h-11 rounded-xl px-5 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:opacity-50"
+      :class="danger ? 'bg-critical-accent' : 'bg-action shadow-primary'"
       @click="$emit('action')"
     >
       {{ busy ? 'Memproses…' : `${actionLabel} (${count})` }}

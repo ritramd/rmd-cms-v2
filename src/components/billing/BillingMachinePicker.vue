@@ -55,7 +55,7 @@ function toggleAll(on: boolean) {
   <section class="flex flex-col gap-2">
     <div class="flex items-center justify-between gap-3">
       <span :class="fieldLabelClass">Pilih Mesin</span>
-      <label v-if="optionalIds.length > 1 || (search.trim() && optionalIds.length)" class="flex items-center gap-2 text-xs text-ink-muted max-md:min-h-11 max-md:text-sm">
+      <label v-if="optionalIds.length > 1 || (search.trim() && optionalIds.length)" class="flex items-center gap-2 text-xs text-ink max-md:min-h-11 max-md:text-sm">
         <AppCheckbox
           :model-value="allOptionalSelected"
           :indeterminate="someOptionalSelected && !allOptionalSelected"
@@ -67,10 +67,10 @@ function toggleAll(on: boolean) {
     </div>
 
     <HeaderSearchField v-if="isMobile" v-model="search" placeholder="Cari mesin" />
-    <p v-if="!shownMachines.length" class="rounded-xl border border-line px-4 py-8 text-center text-sm text-ink-muted">
+    <p v-if="!shownMachines.length" class="rounded-xl border border-line px-4 py-8 text-center text-sm text-ink">
       Tidak ada mesin yang cocok.
     </p>
-    <ul v-else class="max-h-72 divide-y divide-line-soft overflow-y-auto rounded-xl border border-line">
+    <ul v-else class="max-h-72 divide-y divide-line overflow-y-auto rounded-xl border border-line">
       <li v-for="vm in shownMachines" :key="vm.id">
         <label class="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 hover:bg-surface-muted">
           <span class="flex min-w-0 items-center gap-3">
@@ -87,22 +87,22 @@ function toggleAll(on: boolean) {
               @update:model-value="toggle(vm.id, $event)"
             />
             <span class="flex min-w-0 flex-col">
-              <span class="text-sm font-semibold text-ink-strong">{{ vm.code }}</span>
-              <span v-if="vm.name" class="truncate text-xs text-ink-muted">{{ vm.name }}</span>
+              <span class="text-sm font-semibold text-ink-black">{{ vm.code }}</span>
+              <span v-if="vm.name" class="truncate text-xs text-ink">{{ vm.name }}</span>
             </span>
           </span>
           <span
             v-if="(outstanding.get(vm.id)?.outstanding_months ?? 0) > 0"
-            class="shrink-0 rounded-lg bg-danger-soft px-2 py-0.5 text-xs font-bold text-danger-strong"
+            class="shrink-0 rounded-lg bg-critical-bg px-2 py-0.5 text-xs font-bold text-critical-text"
           >
             {{ outstanding.get(vm.id)?.outstanding_months }} bln tertunggak
           </span>
-          <span v-else class="shrink-0 rounded-lg bg-success-soft px-2 py-0.5 text-xs font-bold text-success-strong">Aktif</span>
+          <span v-else class="shrink-0 rounded-lg bg-online-bg px-2 py-0.5 text-xs font-bold text-online-text">Aktif</span>
         </label>
       </li>
     </ul>
 
-    <p class="text-xs text-ink-muted">
+    <p class="text-xs text-ink">
       {{ selectedCount }} dari {{ machines.length }} mesin dipilih.
       <template v-if="requiredIds.size">Mesin dengan tagihan tertunggak wajib ikut dibayar.</template>
     </p>

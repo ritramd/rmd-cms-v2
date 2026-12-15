@@ -41,8 +41,8 @@ const STEPS = [
   <div class="grid w-full items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <section class="flex flex-col gap-6 rounded-2xl bg-surface p-4 md:p-6 shadow-card">
       <header class="flex flex-col gap-1">
-        <h2 class="text-lg font-bold text-ink-strong">Redeem Voucher</h2>
-        <p class="text-sm text-ink-muted">
+        <h2 class="text-lg font-bold text-ink-black">Redeem Voucher</h2>
+        <p class="text-sm text-ink">
           Punya kode voucher dari tim Smartven? Gunakan untuk memperpanjang subscription dengan paket dan harga yang sudah
           disepakati.
         </p>
@@ -50,7 +50,7 @@ const STEPS = [
 
       <form class="flex flex-col gap-4" novalidate @submit.prevent="handleSubmit">
         <div class="flex flex-col gap-1.5">
-          <label for="redeem-code" class="text-xs font-bold tracking-[1.2px] text-ink-subtle uppercase">Kode Voucher</label>
+          <label for="redeem-code" class="text-xs font-bold tracking-[1.2px] text-ink uppercase">Kode Voucher</label>
           <div class="flex flex-col gap-3 sm:flex-row">
             <input
               id="redeem-code"
@@ -64,31 +64,31 @@ const STEPS = [
               :aria-invalid="!!error"
               :aria-describedby="error ? 'redeem-error' : undefined"
               :disabled="loading"
-              class="min-w-0 flex-1 rounded-lg border bg-surface px-3.5 py-2.5 max-sm:flex-none max-md:min-h-11 font-mono text-sm tracking-wider text-ink-strong outline-none transition placeholder:font-inter placeholder:tracking-normal placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
-              :class="error ? 'border-danger' : 'border-line'"
+              class="min-w-0 flex-1 rounded-lg border bg-surface px-3.5 py-2.5 max-sm:flex-none max-md:min-h-11 font-mono text-sm tracking-wider text-ink-black outline-none transition placeholder:font-inter placeholder:tracking-normal placeholder:text-control-border focus:border-action-hover focus:ring-2 focus:ring-action-hover/20 disabled:cursor-not-allowed disabled:opacity-60"
+              :class="error ? 'border-critical-accent' : 'border-control-border'"
             />
             <AppButton variant="primary" type="submit" class="max-md:min-h-11 max-md:justify-center" :disabled="!voucherCode.trim() || loading">
               {{ loading ? 'Memeriksa…' : 'Cek Voucher' }}
             </AppButton>
           </div>
-          <p v-if="error" id="redeem-error" role="alert" class="text-xs font-medium text-danger-strong">{{ error }}</p>
+          <p v-if="error" id="redeem-error" role="alert" class="text-xs font-medium text-critical-text">{{ error }}</p>
         </div>
       </form>
     </section>
 
     <section class="flex flex-col gap-5 rounded-2xl bg-surface p-4 md:p-6 shadow-card xl:sticky xl:top-6">
-      <h2 class="text-lg font-bold text-ink-strong">Cara Pakai Voucher</h2>
+      <h2 class="text-lg font-bold text-ink-black">Cara Pakai Voucher</h2>
       <ol class="flex flex-col gap-4">
         <li v-for="(step, i) in STEPS" :key="step.title" class="flex gap-3">
           <span
-            class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-tint text-sm font-bold text-primary"
+            class="flex size-7 shrink-0 items-center justify-center rounded-full bg-selected-bg text-sm font-bold text-selected-text"
             aria-hidden="true"
           >
             {{ i + 1 }}
           </span>
           <div class="flex flex-col gap-0.5">
-            <p class="text-sm font-bold text-ink-strong">{{ step.title }}</p>
-            <p class="text-sm text-ink-muted">{{ step.body }}</p>
+            <p class="text-sm font-bold text-ink-black">{{ step.title }}</p>
+            <p class="text-sm text-ink">{{ step.body }}</p>
           </div>
         </li>
       </ol>

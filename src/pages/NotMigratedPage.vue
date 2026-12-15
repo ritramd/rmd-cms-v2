@@ -9,10 +9,10 @@ const route = useRoute()
 <template>
   <DashboardLayout title="Segera Hadir">
     <section class="rounded-2xl md:rounded-[32px] border border-white bg-surface p-4 md:p-8 shadow-card">
-      <p class="text-sm text-ink-muted">
-        Halaman <code class="font-mono text-ink-strong">{{ route.path }}</code> belum dipindahkan ke CMS v2.
+      <p class="text-sm text-ink">
+        Halaman <code class="font-mono text-ink-black">{{ route.path }}</code> belum dipindahkan ke CMS v2.
       </p>
-      <RouterLink to="/" class="mt-4 inline-block text-sm font-bold text-primary hover:underline">← Kembali ke Dashboard</RouterLink>
+      <RouterLink to="/" class="mt-4 inline-block text-sm font-bold text-action-hover hover:underline">← Kembali ke Dashboard</RouterLink>
     </section>
   </DashboardLayout>
 </template>

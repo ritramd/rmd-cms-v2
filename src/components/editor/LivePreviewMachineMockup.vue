@@ -24,7 +24,7 @@ withDefaults(
   >
     <!-- Machine Outer Frame (Figma: Machine Body 1097:21531) -->
     <div
-      class="relative flex w-[340px] flex-col overflow-hidden rounded-[32px] border-[8px] border-[#f3f4f8] bg-white shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.18)]"
+      class="relative flex w-[340px] flex-col overflow-hidden rounded-[32px] border-[8px] border-line bg-white shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.18)]"
     >
       <!-- Embedded Live Smartven Kiosk UI (1080x1920 scaled cleanly to 324x576) -->
       <SmartvenKioskIframe

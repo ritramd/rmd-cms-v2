@@ -19,12 +19,12 @@ const tab = defineModel<RecapTab>({ required: true })
       type="button"
       role="tab"
       :aria-selected="tab === item.id"
-      class="min-h-11 rounded-lg px-2 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-primary-hover md:px-4"
-      :class="tab === item.id ? 'bg-primary-soft text-primary-hover' : 'text-ink hover:bg-surface-muted'"
+      class="min-h-11 rounded-lg px-2 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-action-hover md:px-4"
+      :class="tab === item.id ? 'bg-selected-bg text-selected-text' : 'text-ink hover:bg-surface-muted'"
       @click="tab = item.id"
     >
       <span class="block text-sm font-semibold whitespace-nowrap">{{ item.label }}</span>
-      <span class="hidden text-xs text-ink-muted md:block">{{ item.description }}</span>
+      <span class="hidden text-xs text-ink md:block">{{ item.description }}</span>
     </button>
   </div>
 </template>

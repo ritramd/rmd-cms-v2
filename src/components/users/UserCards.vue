@@ -53,30 +53,30 @@ function runAction(key: string) {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ error }}
-      <button type="button" class="min-h-11 px-3 font-bold text-primary-hover hover:underline" @click="$emit('retry')">
+      <button type="button" class="min-h-11 px-3 font-bold text-action-hover hover:underline" @click="$emit('retry')">
         Coba lagi
       </button>
     </div>
-    <div v-else-if="loading && !users.length" class="divide-y divide-line-soft rounded-2xl bg-surface shadow-card" aria-busy="true">
+    <div v-else-if="loading && !users.length" class="divide-y divide-line rounded-2xl bg-surface shadow-card" aria-busy="true">
       <div v-for="i in 5" :key="i" class="p-4"><div class="h-11 animate-pulse rounded-lg bg-surface-muted" /></div>
     </div>
-    <p v-else-if="!users.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <p v-else-if="!users.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ emptyText }}
     </p>
     <template v-else>
-      <ul aria-label="User" class="divide-y divide-line-soft overflow-clip rounded-2xl bg-surface shadow-card" :aria-busy="loading">
+      <ul aria-label="User" class="divide-y divide-line overflow-clip rounded-2xl bg-surface shadow-card" :aria-busy="loading">
         <li v-for="user in users" :key="user.userId" class="flex items-center gap-3 py-3 pr-1 pl-4">
           <UserAvatar :name="displayName(user)" shape="round" aria-hidden="true" />
           <div class="min-w-0 flex-1">
             <p class="flex items-center gap-2">
-              <span class="truncate text-sm font-bold text-ink-strong">{{ displayName(user) }}</span>
+              <span class="truncate text-sm font-bold text-ink-black">{{ displayName(user) }}</span>
               <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold" :class="userRoleStyle(user.roleName)">
                 {{ user.roleName || '-' }}
               </span>
             </p>
-            <p class="mt-0.5 text-xs text-ink-muted">{{ user.totalCount }} mesin{{ user.readOnly ? ' · Read-only' : '' }}</p>
+            <p class="mt-0.5 text-xs text-ink">{{ user.totalCount }} mesin{{ user.readOnly ? ' · Read-only' : '' }}</p>
           </div>
           <!-- Off while reloading: the form would fill from the old data, and saving it would undo the last save. -->
           <IconButton

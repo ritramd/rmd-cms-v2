@@ -2,7 +2,7 @@
 // Add / edit one member (v1 pages/membership "Tambah Member" and "Edit Member" dialogs). dev / ops_sv may
 // set the owner client; everyone else's members belong to their own account.
 import { computed, ref, watch } from 'vue'
-import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
@@ -53,7 +53,7 @@ function submit() {
   emit('submit', { ...form.value, nomor_nfc: form.value.nomor_nfc.trim() })
 }
 
-const input = (invalid = false) => [fieldHintClass, fieldStateClass(invalid), 'h-10 text-sm']
+const input = (invalid = false) => [fieldClass, fieldStateClass(invalid), 'h-10 text-sm']
 </script>
 
 <template>
@@ -75,7 +75,7 @@ const input = (invalid = false) => [fieldHintClass, fieldStateClass(invalid), 'h
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Nomor NFC *</span>
         <input v-model="form.nomor_nfc" type="text" data-autofocus :class="input(tried && nfcMissing)" />
-        <span v-if="tried && nfcMissing" class="text-xs text-danger-strong">Nomor NFC wajib diisi.</span>
+        <span v-if="tried && nfcMissing" class="text-xs text-critical-text">Nomor NFC wajib diisi.</span>
       </label>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="flex flex-col gap-1">
@@ -114,11 +114,11 @@ const input = (invalid = false) => [fieldHintClass, fieldStateClass(invalid), 'h
         <textarea
           v-model="form.keterangan"
           rows="2"
-          class="w-full rounded-lg border border-line bg-surface-muted px-[13px] py-2 font-inter text-sm text-ink-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          class="w-full rounded-lg border border-control-border bg-surface-muted px-[13px] py-2 font-inter text-sm text-ink outline-none focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
         />
       </label>
 
-      <p v-if="error" role="alert" class="text-sm text-danger-strong">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-sm text-offline-text">{{ error }}</p>
 
       <div class="flex justify-end gap-3">
         <AppButton :disabled="submitting" @click="emit('close')">Batalkan</AppButton>

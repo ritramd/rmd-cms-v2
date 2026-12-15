@@ -56,7 +56,7 @@ function onDrop(event: DragEvent) {
 </script>
 
 <template>
-  <div class="border-b border-line-soft pb-3.5 pt-2 space-y-2">
+  <div class="border-b border-line pb-3.5 pt-2 space-y-2">
     <!-- Native accessible file input using sr-only (avoid display:none so label triggers picker in all browsers) -->
     <input
       :id="inputId"
@@ -68,12 +68,12 @@ function onDrop(event: DragEvent) {
 
     <!-- Header with title & native label trigger -->
     <div class="flex items-center justify-between">
-      <span class="text-xs font-bold uppercase tracking-wider text-ink-heading">
+      <span class="text-xs font-bold uppercase tracking-wider text-ink">
         {{ title }}
       </span>
       <label
         :for="inputId"
-        class="touch-target text-xs font-bold text-primary hover:underline transition cursor-pointer select-none"
+        class="touch-target text-xs font-bold text-action-hover hover:underline transition cursor-pointer select-none"
       >
         {{ sticker ? 'Ubah' : 'Pilih File' }}
       </label>
@@ -83,7 +83,7 @@ function onDrop(event: DragEvent) {
     <div
       v-if="sticker"
       class="flex items-center gap-3.5 rounded-2xl border border-dashed p-3 transition"
-      :class="isDragging ? 'border-primary bg-blue-50/60' : 'border-slate-300 bg-[#f7f9fc] hover:border-slate-400'"
+      :class="isDragging ? 'border-selected-accent bg-selected-bg' : 'border-control-border bg-surface-muted hover:border-selected-accent'"
       @dragover.prevent="isDragging = true"
       @dragleave="isDragging = false"
       @drop="onDrop"
@@ -94,7 +94,7 @@ function onDrop(event: DragEvent) {
         title="Klik untuk ganti gambar sticker"
       >
         <!-- Thumbnail -->
-        <div class="size-10 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
+        <div class="size-10 shrink-0 overflow-hidden rounded-lg border border-line bg-white shadow-xs">
           <img
             :src="sticker.url"
             :alt="sticker.name"
@@ -104,10 +104,10 @@ function onDrop(event: DragEvent) {
 
         <!-- File info -->
         <div class="min-w-0 flex-1">
-          <p class="truncate text-xs font-semibold text-ink-heading" :title="sticker.name">
+          <p class="truncate text-xs font-semibold text-ink" :title="sticker.name">
             {{ sticker.name }}
           </p>
-          <p class="text-[10px] text-ink-subtle">
+          <p class="text-[10px] text-ink">
             {{ sticker.sizeFormatted }}
           </p>
         </div>
@@ -116,7 +116,7 @@ function onDrop(event: DragEvent) {
       <!-- Remove button -->
       <button
         type="button"
-        class="inline-flex size-8 max-md:size-11 shrink-0 items-center justify-center rounded-lg text-ink-subtle hover:bg-danger-soft hover:text-danger-strong transition cursor-pointer"
+        class="inline-flex size-8 max-md:size-11 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-critical-bg hover:text-critical-text transition cursor-pointer"
         title="Hapus sticker"
         @click.stop="emit('remove', side)"
       >
@@ -131,28 +131,28 @@ function onDrop(event: DragEvent) {
       class="group flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed p-3 transition"
       :class="
         isDragging
-          ? 'border-primary bg-blue-50/70'
-          : 'border-slate-300 bg-[#f7f9fc] hover:border-primary hover:bg-blue-50/40'
+          ? 'border-selected-accent bg-selected-bg'
+          : 'border-control-border bg-surface-muted hover:border-selected-accent hover:bg-selected-bg'
       "
       @dragover.prevent="isDragging = true"
       @dragleave="isDragging = false"
       @drop="onDrop"
     >
-      <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-ink-subtle shadow-xs group-hover:border-primary group-hover:text-primary transition">
+      <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-ink shadow-xs group-hover:border-selected-accent group-hover:text-action-hover transition">
         <AppIcon name="add" class="size-5" />
       </div>
       <div class="min-w-0 flex-1">
-        <p class="text-xs font-medium text-ink-heading group-hover:text-primary transition">
+        <p class="text-xs font-medium text-ink group-hover:text-action-hover transition">
           Klik untuk unggah sticker
         </p>
-        <p class="text-[10px] text-ink-subtle">
+        <p class="text-[10px] text-ink">
           PNG, JPG, WEBP atau SVG (Maks. 15 MB)
         </p>
       </div>
     </label>
 
     <!-- Validation feedback if non-image or oversized file selected -->
-    <p v-if="localError" class="text-[11px] font-medium text-danger-strong">
+    <p v-if="localError" class="text-[11px] font-medium text-critical-text">
       {{ localError }}
     </p>
   </div>

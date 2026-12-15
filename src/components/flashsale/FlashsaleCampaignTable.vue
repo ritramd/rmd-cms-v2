@@ -115,20 +115,20 @@ function longDate(value: string): string {
     <!-- N Selected (1097:38868) -->
     <div
       v-if="selectedIds.length && !readOnly"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#4b5563] px-6 py-3.5 text-white shadow-card"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ink-black px-6 py-3.5 text-white shadow-card"
     >
       <p class="text-xl font-semibold">{{ selectedIds.length }} Selected</p>
       <div class="flex items-center gap-3">
         <button
           type="button"
-          class="cursor-pointer rounded-xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-navy transition-colors hover:bg-surface-muted"
+          class="cursor-pointer rounded-xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-black transition-colors hover:bg-surface-muted"
           @click="selectedIds = []"
         >
           Cancel
         </button>
         <button
           type="button"
-          class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#ef4444] px-5 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-red-600"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-critical-accent px-5 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-critical-text"
           @click="emit('delete', [...selectedIds])"
         >
           <AppIcon name="line-trash" class="size-4" />
@@ -140,12 +140,12 @@ function longDate(value: string): string {
     <section class="overflow-clip rounded-3xl border border-line bg-surface shadow-[0_2px_4px_rgb(0_0_0/0.02),0_1px_2px_rgb(0_0_0/0.03)]">
       <!-- Table utility row (1097:22384) -->
       <div class="flex flex-wrap items-center gap-4 border-b border-surface-muted px-4 md:px-8 py-6">
-        <label class="flex items-center gap-4 text-sm text-ink-soft">
+        <label class="flex items-center gap-4 text-sm text-ink">
           Show
           <span class="relative">
             <select
               v-model.number="pageSize"
-              class="h-[30px] min-w-11 cursor-pointer appearance-none rounded-lg border border-line bg-surface-muted pr-5 pl-[5px] text-sm text-ink-navy"
+              class="h-[30px] min-w-11 cursor-pointer appearance-none rounded-lg border border-control-border bg-surface-muted pr-5 pl-[5px] text-sm text-ink-black"
             >
               <option v-for="size in pageSizes" :key="size" :value="size">{{ size }}</option>
             </select>
@@ -163,7 +163,7 @@ function longDate(value: string): string {
                 v-for="(col, i) in COLUMNS"
                 :key="i"
                 scope="col"
-                class="px-4 py-5 text-[11px] font-semibold tracking-[0.6px] whitespace-nowrap text-ink-subtle uppercase"
+                class="px-4 py-5 text-[11px] font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase"
                 :class="col.class"
               >
                 <template v-if="i === 0 && readOnly" />
@@ -182,13 +182,13 @@ function longDate(value: string): string {
           <tbody :aria-busy="loading" class="text-sm">
             <TableSkeletonRows v-if="loading" :columns="COLUMNS.length" />
             <tr v-else-if="error">
-              <td :colspan="COLUMNS.length" class="py-16 text-center text-sm text-danger-strong" role="alert">
+              <td :colspan="COLUMNS.length" class="py-16 text-center text-sm text-offline-text" role="alert">
                 {{ error }}
-                <button type="button" class="ml-2 font-medium text-link hover:underline" @click="emit('retry')">Coba lagi</button>
+                <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="emit('retry')">Coba lagi</button>
               </td>
             </tr>
             <tr v-else-if="!campaigns.length">
-              <td :colspan="COLUMNS.length" class="py-16 text-center text-sm text-ink-soft">
+              <td :colspan="COLUMNS.length" class="py-16 text-center text-sm text-ink">
                 {{ emptyText }}
               </td>
             </tr>
@@ -197,7 +197,7 @@ function longDate(value: string): string {
                 v-for="(campaign, idx) in campaigns"
                 :key="campaign.id"
                 class="border-t border-surface-muted align-top transition-colors first:border-t-0 hover:bg-surface-muted/30"
-                :class="selectedIds.includes(campaign.id) ? 'bg-primary-soft/30' : ''"
+                :class="selectedIds.includes(campaign.id) && 'row-selected'"
               >
                 <td class="py-5 pr-4 pl-8">
                   <AppCheckbox
@@ -207,17 +207,17 @@ function longDate(value: string): string {
                     @update:model-value="toggleOne(campaign.id, $event)"
                   />
                 </td>
-                <td class="px-4 py-5 text-ink-subtle">{{ firstIndex + idx }}</td>
+                <td class="px-4 py-5 text-ink">{{ firstIndex + idx }}</td>
                 <td class="px-4 py-5">
-                  <p class="font-semibold text-ink-heading uppercase">{{ campaign.name }}</p>
-                  <p class="mt-0.5 text-xs text-ink-subtle">{{ campaign.item_count }} item</p>
+                  <p class="font-semibold text-ink uppercase">{{ campaign.name }}</p>
+                  <p class="mt-0.5 text-xs text-ink">{{ campaign.item_count }} item</p>
                 </td>
-                <td class="px-4 py-5 text-ink-gray">{{ campaign.days.join(', ') || '-' }}</td>
-                <td class="px-4 py-5 text-ink-gray">{{ longDate(campaign.start_date) }}</td>
-                <td class="px-4 py-5 text-ink-gray">{{ longDate(campaign.end_date) }}</td>
-                <td class="px-4 py-5 whitespace-nowrap text-ink-gray">{{ campaign.start_hour }} WIB</td>
-                <td class="px-4 py-5 whitespace-nowrap text-ink-gray">{{ campaign.end_hour }} WIB</td>
-                <td class="px-4 py-5 text-ink-gray">{{ campaign.amount }}%</td>
+                <td class="px-4 py-5 text-ink">{{ campaign.days.join(', ') || '-' }}</td>
+                <td class="px-4 py-5 text-ink">{{ longDate(campaign.start_date) }}</td>
+                <td class="px-4 py-5 text-ink">{{ longDate(campaign.end_date) }}</td>
+                <td class="px-4 py-5 whitespace-nowrap text-ink">{{ campaign.start_hour }} WIB</td>
+                <td class="px-4 py-5 whitespace-nowrap text-ink">{{ campaign.end_hour }} WIB</td>
+                <td class="px-4 py-5 text-ink">{{ campaign.amount }}%</td>
                 <td class="px-4 py-5">
                   <span class="inline-flex items-center gap-2">
                     <AppSwitch
@@ -226,7 +226,7 @@ function longDate(value: string): string {
                       :disabled="readOnly || statusBusyIds?.includes(campaign.id)"
                       @update:model-value="emit('toggleStatus', campaign, $event)"
                     />
-                    <span :class="campaign.status === 'scheduled' ? 'text-ink' : 'text-ink-placeholder'">
+                    <span :class="campaign.status === 'scheduled' ? 'text-ink' : 'text-ink'">
                       {{ campaign.status === 'scheduled' ? 'Aktif' : 'Non Aktif' }}
                     </span>
                   </span>
@@ -235,7 +235,7 @@ function longDate(value: string): string {
                   <div class="flex items-center justify-end gap-3.5">
                     <button
                       type="button"
-                      class="cursor-pointer text-sm font-medium whitespace-nowrap text-brand hover:underline"
+                      class="cursor-pointer text-sm font-medium whitespace-nowrap text-action-hover hover:underline"
                       @click="emit('addItem', campaign)"
                     >
                       {{ readOnly ? 'Lihat Item' : 'Add Item' }}
@@ -251,7 +251,7 @@ function longDate(value: string): string {
 
       <!-- Footer pagination (1097:22416) -->
       <div class="flex flex-wrap items-center justify-between gap-4 bg-surface-muted/20 px-4 md:px-8 py-6">
-        <p class="text-xs text-ink-soft">{{ loading || error ? '' : summary }}</p>
+        <p class="text-xs text-ink">{{ loading || error ? '' : summary }}</p>
         <ProductPagination v-if="!loading && !error && totalPages > 1" v-model:page="page" :total-pages="totalPages" />
       </div>
     </section>

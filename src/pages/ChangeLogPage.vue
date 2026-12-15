@@ -165,7 +165,7 @@ const emptyText = computed(() =>
       message="Aktifkan paket Starter, Pro, atau Priority untuk melihat log perubahan."
     />
     <template v-else>
-      <p class="-mt-4 text-sm text-ink-muted">
+      <p class="-mt-4 text-sm text-ink">
         Riwayat perubahan harga, produk, dan planogram beserta pengguna yang melakukannya.
       </p>
       <ChangeLogTable

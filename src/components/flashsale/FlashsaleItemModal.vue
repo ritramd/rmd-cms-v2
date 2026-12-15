@@ -216,7 +216,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
 <template>
   <AppModal :open="open" :title="title" width="w-[1100px]" tall :busy="saving" @close="emit('close')">
     <div class="flex flex-col gap-5 font-inter max-md:min-h-full">
-      <p v-if="campaign" class="text-sm text-ink-soft">
+      <p v-if="campaign" class="text-sm text-ink">
         Diskon {{ campaign.amount }}% untuk semua item · harga flashsale dihitung otomatis.
       </p>
 
@@ -228,14 +228,14 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
             type="search"
             placeholder="Cari produk apa"
             aria-label="Cari produk di flashsale ini"
-            class="h-11 w-full rounded-lg border border-line bg-surface pr-4 pl-10 text-sm text-ink-heading shadow-xs placeholder:text-ink-placeholder focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            class="h-11 w-full rounded-lg border border-control-border bg-surface pr-4 pl-10 text-sm text-ink shadow-xs placeholder:text-control-border focus:border-action-hover focus:ring-1 focus:ring-action-hover focus:outline-none"
           />
-          <AppIcon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-placeholder" />
+          <AppIcon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink" />
         </div>
         <button
           v-if="!readOnly"
           type="button"
-          class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold max-md:min-h-11 max-md:w-full max-md:justify-center text-white shadow-primary transition-all hover:bg-primary-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-action px-4 py-2.5 text-sm font-bold max-md:min-h-11 max-md:w-full max-md:justify-center text-white shadow-primary transition-all hover:bg-action-hover active:bg-action-pressed active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="!canAddRow || saving"
           @click="addRow"
         >
@@ -244,11 +244,11 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
         </button>
       </div>
 
-      <p v-if="productsError" class="text-sm text-danger-strong" role="alert">
+      <p v-if="productsError" class="text-sm text-offline-text" role="alert">
         {{ productsError }}
-        <button type="button" class="touch-target ml-2 font-medium text-link hover:underline" @click="loadProducts">Coba lagi</button>
+        <button type="button" class="touch-target ml-2 font-medium text-action-hover hover:underline" @click="loadProducts">Coba lagi</button>
       </p>
-      <p v-else-if="!readOnly && !productsLoading && !products.length" class="text-sm text-ink-soft">
+      <p v-else-if="!readOnly && !productsLoading && !products.length" class="text-sm text-ink">
         Mesin ini belum punya produk. Tambahkan produk ke mesin lewat Planogram dulu.
       </p>
 
@@ -256,7 +256,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
       <div v-if="newItems.length" class="flex flex-col gap-3 border-b border-line pb-5">
         <div v-for="(row, idx) in newItems" :key="row.key" class="grid grid-cols-[1fr_1fr_auto] items-end gap-4 max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-3">
           <label class="flex flex-col gap-1.5 max-md:col-span-2">
-            <span class="text-[11px] font-semibold tracking-[0.6px] text-ink-subtle uppercase">New Item #{{ idx + 1 }}</span>
+            <span class="text-[11px] font-semibold tracking-[0.6px] text-ink uppercase">New Item #{{ idx + 1 }}</span>
             <span class="relative flex items-center">
               <span class="pointer-events-none absolute left-2 z-10 flex size-8 items-center justify-center overflow-hidden rounded-md bg-surface-muted">
                 <img
@@ -265,11 +265,11 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
                   alt=""
                   class="size-full object-contain"
                 />
-                <AppIcon v-else name="package" class="size-4 text-ink-placeholder" />
+                <AppIcon v-else name="package" class="size-4 text-ink" />
               </span>
               <AppSelect
                 :model-value="row.productId"
-                class="h-12 w-full rounded-lg border border-line bg-surface pl-12 text-sm text-ink-heading focus:border-primary focus:outline-none"
+                class="h-12 w-full rounded-lg border border-control-border bg-surface pl-12 text-sm text-ink focus:border-action-hover focus:outline-none"
                 :aria-label="`Produk item baru ${idx + 1}`"
                 @update:model-value="setProduct(row.key, $event === null ? null : Number($event))"
               >
@@ -281,20 +281,20 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
             </span>
           </label>
           <div class="flex flex-col gap-1.5">
-            <span class="text-[11px] font-semibold tracking-[0.6px] text-ink-subtle uppercase">Price</span>
+            <span class="text-[11px] font-semibold tracking-[0.6px] text-ink uppercase">Price</span>
             <span class="flex h-12 items-center overflow-hidden rounded-lg border border-line bg-surface-muted/40 text-sm">
-              <span class="flex h-full items-center border-r border-line bg-surface-muted px-3 font-semibold text-ink-muted">Rp</span>
-              <span class="px-3 font-semibold text-ink-heading">
+              <span class="flex h-full items-center border-r border-line bg-surface-muted px-3 font-semibold text-ink">Rp</span>
+              <span class="px-3 font-semibold text-ink">
                 {{ row.productId ? formatRupiah(flashsalePrice(productById.get(row.productId))).replace(/^Rp\s?/, '') : '0' }}
               </span>
-              <span v-if="row.productId" class="text-xs text-ink-subtle line-through">
+              <span v-if="row.productId" class="text-xs text-ink line-through">
                 {{ formatRupiah(Number(productById.get(row.productId)?.price) || 0) }}
               </span>
             </span>
           </div>
           <button
             type="button"
-            class="mb-1.5 inline-flex size-9 max-md:mb-0.5 max-md:size-11 cursor-pointer items-center justify-center rounded-lg bg-ink-subtle/70 text-white transition-colors hover:bg-ink-subtle"
+            class="mb-1.5 inline-flex size-9 max-md:mb-0.5 max-md:size-11 cursor-pointer items-center justify-center rounded-lg bg-canvas text-ink transition-colors hover:bg-line"
             :aria-label="`Hapus item baru ${idx + 1}`"
             @click="removeRow(row.key)"
           >
@@ -303,7 +303,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
         </div>
         <button
           type="button"
-          class="inline-flex cursor-pointer items-center gap-2 self-end rounded-xl bg-[#22c55e] px-4 py-2.5 text-sm max-md:min-h-11 font-bold text-white shadow-sm transition-colors hover:bg-green-600 disabled:opacity-50"
+          class="inline-flex cursor-pointer items-center gap-2 self-end rounded-xl bg-action px-4 py-2.5 text-sm max-md:min-h-11 font-bold text-white shadow-sm transition-colors hover:bg-action-hover active:bg-action-pressed disabled:opacity-50"
           :disabled="saving"
           @click="confirmNewItems"
         >
@@ -312,41 +312,41 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
         </button>
       </div>
 
-      <p v-if="saveError" class="max-md:hidden rounded-lg bg-danger-soft px-4 py-2 text-sm text-danger-strong" role="alert">{{ saveError }}</p>
-      <p v-else-if="notice" class="rounded-lg bg-success-soft px-4 py-2 text-sm text-success-strong" role="status">{{ notice }}</p>
+      <p v-if="saveError" class="max-md:hidden rounded-lg bg-offline-bg px-4 py-2 text-sm text-offline-text" role="alert">{{ saveError }}</p>
+      <p v-else-if="notice" class="rounded-lg bg-online-bg px-4 py-2 text-sm text-online-text" role="status">{{ notice }}</p>
 
       <!-- Items of the campaign (1097:36905) -->
       <template v-if="isMobile">
-        <p v-if="itemsError" class="py-8 text-center text-sm text-danger-strong" role="alert">
+        <p v-if="itemsError" class="py-8 text-center text-sm text-offline-text" role="alert">
           {{ itemsError }}
-          <button type="button" class="min-h-11 px-3 font-bold text-primary-hover hover:underline" @click="loadItems">Coba lagi</button>
+          <button type="button" class="min-h-11 px-3 font-bold text-action-hover hover:underline" @click="loadItems">Coba lagi</button>
         </p>
         <div v-else-if="itemsLoading && !items.length" class="flex flex-col gap-3" aria-busy="true">
           <div v-for="n in 3" :key="n" class="h-14 animate-pulse rounded-lg bg-surface-muted" />
         </div>
-        <p v-else-if="!items.length" class="py-8 text-center text-sm text-ink-soft">{{ emptyText }}</p>
-        <ul v-else aria-label="Item flashsale" class="divide-y divide-line-soft" :aria-busy="itemsLoading">
+        <p v-else-if="!items.length" class="py-8 text-center text-sm text-ink">{{ emptyText }}</p>
+        <ul v-else aria-label="Item flashsale" class="divide-y divide-line" :aria-busy="itemsLoading">
           <li v-for="item in items" :key="item.flashsale_id" class="flex items-center gap-3 py-3 first:pt-0">
             <span class="flex size-12 shrink-0 items-center justify-center overflow-clip rounded-lg border border-line bg-surface-muted p-1">
               <img v-if="item.photo" :src="storageUrl(item.photo) ?? undefined" alt="" class="size-full object-contain" loading="lazy" />
-              <AppIcon v-else name="package" class="size-5 text-ink-placeholder" />
+              <AppIcon v-else name="package" class="size-5 text-ink" />
             </span>
             <div class="min-w-0 flex-1">
-              <p class="line-clamp-2 text-sm font-semibold break-words text-ink-strong">{{ item.name }}</p>
-              <p class="mt-0.5 flex flex-wrap gap-x-2 text-sm text-ink-heading">
+              <p class="line-clamp-2 text-sm font-semibold break-words text-ink-black">{{ item.name }}</p>
+              <p class="mt-0.5 flex flex-wrap gap-x-2 text-sm text-ink">
                 <span class="font-semibold">{{ formatRupiah(item.flashsale_price) }}</span>
-                <span class="text-xs leading-5 text-ink-subtle line-through">{{ formatRupiah(item.price) }}</span>
+                <span class="text-xs leading-5 text-ink line-through">{{ formatRupiah(item.price) }}</span>
               </p>
             </div>
             <button
               v-if="!readOnly"
               type="button"
-              class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-danger-soft focus-visible:outline-2 focus-visible:outline-danger disabled:opacity-50"
+              class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-critical-bg focus-visible:outline-2 focus-visible:outline-critical-accent disabled:opacity-50"
               :aria-label="`Hapus ${item.name} dari flashsale`"
               :disabled="removingIds.includes(item.flashsale_id)"
               @click="removeItem(item)"
             >
-              <TintedIcon :src="trashIcon" color="bg-danger-strong" class="size-[18px]" />
+              <TintedIcon :src="trashIcon" color="bg-critical-accent" class="size-[18px]" />
             </button>
           </li>
         </ul>
@@ -354,7 +354,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
       <div v-else class="overflow-x-auto">
         <table class="w-full min-w-[720px] text-left">
           <thead>
-            <tr class="border-b border-line text-[11px] font-semibold tracking-[0.6px] text-ink-subtle uppercase">
+            <tr class="border-b border-line text-[11px] font-semibold tracking-[0.6px] text-ink uppercase">
               <th scope="col" class="w-14 px-4 py-3">No</th>
               <th scope="col" class="w-24 px-4 py-3">Photo</th>
               <th scope="col" class="px-4 py-3">Product Name</th>
@@ -373,34 +373,34 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
               </tr>
             </template>
             <tr v-else-if="itemsError">
-              <td colspan="5" class="py-10 text-center text-danger-strong" role="alert">
+              <td colspan="5" class="py-10 text-center text-offline-text" role="alert">
                 {{ itemsError }}
-                <button type="button" class="ml-2 font-medium text-link hover:underline" @click="loadItems">Coba lagi</button>
+                <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="loadItems">Coba lagi</button>
               </td>
             </tr>
             <tr v-else-if="!items.length">
-              <td colspan="5" class="py-10 text-center text-ink-soft">
+              <td colspan="5" class="py-10 text-center text-ink">
                 {{ emptyText }}
               </td>
             </tr>
             <template v-else>
               <tr v-for="(item, i) in items" :key="item.flashsale_id" class="border-b border-surface-muted last:border-b-0">
-                <td class="px-4 py-4 text-ink-subtle">{{ i + 1 }}</td>
+                <td class="px-4 py-4 text-ink">{{ i + 1 }}</td>
                 <td class="px-4 py-4">
                   <div class="flex size-10 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface-muted p-0.5">
                     <img v-if="item.photo" :src="storageUrl(item.photo) ?? undefined" :alt="item.name" class="size-full object-contain" loading="lazy" />
-                    <AppIcon v-else name="package" class="size-4 text-ink-placeholder" />
+                    <AppIcon v-else name="package" class="size-4 text-ink" />
                   </div>
                 </td>
-                <td class="px-4 py-4 text-ink-navy">{{ item.name }}</td>
+                <td class="px-4 py-4 text-ink-black">{{ item.name }}</td>
                 <td class="px-4 py-4">
-                  <p class="font-semibold text-ink-heading">{{ formatRupiah(item.flashsale_price) }}</p>
-                  <p class="text-xs text-ink-subtle line-through">{{ formatRupiah(item.price) }}</p>
+                  <p class="font-semibold text-ink">{{ formatRupiah(item.flashsale_price) }}</p>
+                  <p class="text-xs text-ink line-through">{{ formatRupiah(item.price) }}</p>
                 </td>
                 <td v-if="!readOnly" class="px-4 py-4 text-right">
                   <button
                     type="button"
-                    class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg bg-[#ef4444] text-white transition-colors hover:bg-red-600 disabled:opacity-50"
+                    class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg bg-critical-accent text-white transition-colors hover:bg-critical-text disabled:opacity-50"
                     :aria-label="`Hapus ${item.name} dari flashsale`"
                     :disabled="removingIds.includes(item.flashsale_id)"
                     @click="removeItem(item)"
@@ -421,7 +421,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
         <SheetError :message="saveError" />
         <button
           type="button"
-          class="cursor-pointer rounded-[12px] border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted disabled:opacity-50"
+          class="cursor-pointer rounded-[12px] border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-50"
           :disabled="saving"
           @click="emit('close')"
         >
@@ -430,7 +430,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
         <button
           v-if="!readOnly"
           type="button"
-          class="cursor-pointer rounded-[12px] bg-[#6495ed] px-5 py-2.5 text-sm font-bold text-white shadow-primary transition-all hover:bg-primary-hover active:scale-95 disabled:opacity-50"
+          class="cursor-pointer rounded-[12px] bg-action px-5 py-2.5 text-sm font-bold text-white shadow-primary transition-all hover:bg-action-hover active:bg-action-pressed active:scale-95 disabled:opacity-50"
           :disabled="saving"
           @click="save"
         >

@@ -244,7 +244,7 @@ onMounted(() => {
           <button
             type="button"
             aria-label="UI Editor"
-            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="showEditorModal = true"
           >
             <AppIcon name="devices" class="size-6" />
@@ -252,11 +252,11 @@ onMounted(() => {
           <button
             type="button"
             :aria-label="advertiser || spot ? 'Filter (aktif)' : 'Filter'"
-            class="relative flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+            class="relative flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="filterSheetOpen = true"
           >
             <AppIcon name="tune" class="size-6" />
-            <span v-if="advertiser || spot" class="absolute top-2 right-2 size-2.5 rounded-full bg-primary" />
+            <span v-if="advertiser || spot" class="absolute top-2 right-2 size-2.5 rounded-full bg-action" />
           </button>
         </template>
         <template #mobile>
@@ -311,13 +311,13 @@ onMounted(() => {
       />
 
       <!-- Main White Card Container matching Figma 1097:16499 -->
-      <div class="rounded-[16px] border border-[#f1f5f9] bg-white p-6 sm:p-8 shadow-[0px_4px_20px_-2px_rgba(0,0,0,0.05)] space-y-6">
+      <div class="rounded-[16px] border border-line bg-white p-6 sm:p-8 shadow-[0px_4px_20px_-2px_rgba(0,0,0,0.05)] space-y-6">
         <!-- Top Toolbar: Show entries & Selected items notification -->
         <div class="flex flex-wrap items-center justify-between gap-4">
           <EntriesSelect v-model="pageSize" />
 
           <div v-if="selectedIds.length > 0" class="flex items-center gap-3">
-            <span class="text-xs font-semibold text-[#5f93ec]">
+            <span class="text-xs font-semibold text-action-hover">
               {{ selectedIds.length }} item konten dipilih
             </span>
             <AppButton variant="secondary" size="sm" @click="selectedIds = []">

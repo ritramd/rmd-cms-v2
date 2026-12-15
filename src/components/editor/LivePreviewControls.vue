@@ -29,7 +29,7 @@ const emit = defineEmits<{
     <button
       v-if="canFullscreen"
       type="button"
-      class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line-soft bg-surface text-ink-muted shadow-card transition-all hover:bg-surface-hover hover:text-ink active:scale-95 cursor-pointer"
+      class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-card transition-all hover:bg-canvas hover:text-ink-black active:scale-95 cursor-pointer"
       :title="isFullscreen ? 'Keluar Mode Layar Penuh' : 'Mode Layar Penuh'"
       @click="emit('toggleFullscreen')"
     >
@@ -38,7 +38,7 @@ const emit = defineEmits<{
     <!-- Zoom In Button -->
     <button
       type="button"
-      class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line-soft bg-surface text-ink-muted shadow-card transition-all hover:bg-surface-hover hover:text-ink active:scale-95 cursor-pointer"
+      class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-card transition-all hover:bg-canvas hover:text-ink-black active:scale-95 cursor-pointer"
       title="Perbesar Tampilan"
       @click="emit('zoomIn')"
     >
@@ -48,7 +48,7 @@ const emit = defineEmits<{
     <!-- Zoom Out Button -->
     <button
       type="button"
-      class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line-soft bg-surface text-ink-muted shadow-card transition-all hover:bg-surface-hover hover:text-ink active:scale-95 cursor-pointer"
+      class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-card transition-all hover:bg-canvas hover:text-ink-black active:scale-95 cursor-pointer"
       title="Perkecil Tampilan"
       @click="emit('zoomOut')"
     >
@@ -58,7 +58,7 @@ const emit = defineEmits<{
     <!-- Reset Zoom Button -->
     <button
       type="button"
-      class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line-soft bg-surface text-ink-muted shadow-card transition-all hover:bg-surface-hover hover:text-ink active:scale-95 cursor-pointer"
+      class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-card transition-all hover:bg-canvas hover:text-ink-black active:scale-95 cursor-pointer"
       title="Kembalikan Skala (100%)"
       @click="emit('reset')"
     >

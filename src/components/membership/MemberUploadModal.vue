@@ -56,9 +56,9 @@ function submit() {
 <template>
   <AppModal :open="open" title="Mass Insert Member" :busy="submitting" width="w-[520px]" @close="emit('close')">
     <form class="flex flex-col gap-4" @submit.prevent="submit">
-      <p class="text-sm text-ink-muted">
-        Unggah file Excel dengan kolom <strong class="text-ink-strong">Nomor Kartu</strong>.
-        <button type="button" class="font-medium text-link hover:underline" @click="emit('template')">
+      <p class="text-sm text-ink">
+        Unggah file Excel dengan kolom <strong class="text-ink-black">Nomor Kartu</strong>.
+        <button type="button" class="font-medium text-action-hover hover:underline" @click="emit('template')">
           Unduh template
         </button>
       </p>
@@ -74,13 +74,13 @@ function submit() {
         <input
           type="file"
           accept=".xls,.xlsx"
-          class="text-sm text-ink file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary-soft file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary"
+          class="text-sm text-ink file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-selected-bg file:px-4 file:py-2 file:text-sm file:font-medium file:text-action-hover"
           @change="pick"
         />
-        <span v-if="fileError" class="text-xs text-danger-strong">{{ fileError }}</span>
+        <span v-if="fileError" class="text-xs text-critical-text">{{ fileError }}</span>
       </label>
 
-      <p v-if="error" role="alert" class="text-sm text-danger-strong">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-sm text-offline-text">{{ error }}</p>
 
       <div class="flex justify-end gap-3">
         <AppButton :disabled="submitting" @click="emit('close')">Batalkan</AppButton>

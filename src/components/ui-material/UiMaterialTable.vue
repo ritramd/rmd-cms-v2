@@ -36,8 +36,8 @@ const allSelected = computed(() => {
 <template>
   <div class="overflow-x-auto">
     <table class="w-full text-left font-inter border-collapse min-w-[1000px]">
-      <thead class="border-b border-[#f1f5f9]">
-        <tr class="text-[12px] font-semibold uppercase tracking-[0.6px] text-[#94a3b8]">
+      <thead class="border-b border-line">
+        <tr class="text-[12px] font-semibold uppercase tracking-[0.6px] text-ink">
           <th scope="col" class="w-[64px] px-[24px] py-[16px] text-center">
             <AppCheckbox
               :model-value="allSelected"
@@ -59,28 +59,28 @@ const allSelected = computed(() => {
       </thead>
 
       <!-- Loading: skeleton rows shaped like the columns -->
-      <tbody v-if="loading" class="divide-y divide-[#f1f5f9]" aria-busy="true">
+      <tbody v-if="loading" class="divide-y divide-line" aria-busy="true">
         <tr v-for="i in 5" :key="i" class="animate-pulse">
-          <td class="px-[24px] py-[16px]"><div class="mx-auto size-4 rounded bg-[#f1f5f9]" /></td>
-          <td class="px-[24px] py-[16px]"><div class="h-4 w-5 rounded bg-[#f1f5f9]" /></td>
-          <td class="px-[24px] py-[16px]"><div class="h-4 w-28 rounded bg-[#f1f5f9]" /></td>
-          <td class="px-[24px] py-[16px]"><div class="h-4 w-24 rounded bg-[#f1f5f9]" /></td>
-          <td class="px-[24px] py-[16px]"><div class="h-4 w-16 rounded bg-[#f1f5f9]" /></td>
-          <td class="py-[16px]"><div class="mx-auto h-[60px] w-[100px] rounded-lg bg-[#f1f5f9]" /></td>
-          <td class="px-[24px] py-[16px]"><div class="ml-auto h-4 w-24 rounded bg-[#f1f5f9]" /></td>
-          <td class="px-[24px] py-[16px]"><div class="mx-auto h-6 w-20 rounded-full bg-[#f1f5f9]" /></td>
-          <td class="px-[24px] py-[16px]"><div class="ml-auto h-4 w-16 rounded bg-[#f1f5f9]" /></td>
-          <td v-if="!readOnly" class="px-[24px] py-[16px]"><div class="ml-auto h-8 w-20 rounded-lg bg-[#f1f5f9]" /></td>
+          <td class="px-[24px] py-[16px]"><div class="mx-auto size-4 rounded bg-canvas" /></td>
+          <td class="px-[24px] py-[16px]"><div class="h-4 w-5 rounded bg-canvas" /></td>
+          <td class="px-[24px] py-[16px]"><div class="h-4 w-28 rounded bg-canvas" /></td>
+          <td class="px-[24px] py-[16px]"><div class="h-4 w-24 rounded bg-canvas" /></td>
+          <td class="px-[24px] py-[16px]"><div class="h-4 w-16 rounded bg-canvas" /></td>
+          <td class="py-[16px]"><div class="mx-auto h-[60px] w-[100px] rounded-lg bg-canvas" /></td>
+          <td class="px-[24px] py-[16px]"><div class="ml-auto h-4 w-24 rounded bg-canvas" /></td>
+          <td class="px-[24px] py-[16px]"><div class="mx-auto h-6 w-20 rounded-full bg-canvas" /></td>
+          <td class="px-[24px] py-[16px]"><div class="ml-auto h-4 w-16 rounded bg-canvas" /></td>
+          <td v-if="!readOnly" class="px-[24px] py-[16px]"><div class="ml-auto h-8 w-20 rounded-lg bg-canvas" /></td>
         </tr>
       </tbody>
 
       <tbody v-else-if="error">
         <tr>
           <td colspan="10" class="py-16 px-4 text-center" role="alert">
-            <p class="text-base font-semibold text-danger-strong">Data UI Material gagal dimuat</p>
-            <p class="mt-1 text-sm text-[#64748b]">
+            <p class="text-base font-semibold text-offline-text">Data UI Material gagal dimuat</p>
+            <p class="mt-1 text-sm text-ink">
               {{ error }}
-              <button class="ml-2 font-medium text-link hover:underline" @click="emit('retry')">Coba lagi</button>
+              <button class="ml-2 font-medium text-action-hover hover:underline" @click="emit('retry')">Coba lagi</button>
             </p>
           </td>
         </tr>
@@ -90,18 +90,18 @@ const allSelected = computed(() => {
         <tr>
           <td colspan="10" class="py-16 px-4 text-center">
             <template v-if="filtered">
-              <p class="text-base font-semibold text-[#0f172a]">Tidak ada konten di rentang tanggal ini</p>
-              <p class="mt-1 text-sm text-[#64748b]">Coba ubah atau reset filter tanggal.</p>
+              <p class="text-base font-semibold text-ink-black">Tidak ada konten di rentang tanggal ini</p>
+              <p class="mt-1 text-sm text-ink">Coba ubah atau reset filter tanggal.</p>
             </template>
             <template v-else>
-              <p class="text-base font-semibold text-[#0f172a]">Belum ada konten UI Material</p>
-              <p v-if="!readOnly" class="mt-1 text-sm text-[#64748b]">Klik Tambah Konten untuk mengunggah gambar atau video iklan pertama.</p>
+              <p class="text-base font-semibold text-ink-black">Belum ada konten UI Material</p>
+              <p v-if="!readOnly" class="mt-1 text-sm text-ink">Klik Tambah Konten untuk mengunggah gambar atau video iklan pertama.</p>
             </template>
           </td>
         </tr>
       </tbody>
 
-      <tbody v-else class="divide-y divide-[#f1f5f9]">
+      <tbody v-else class="divide-y divide-line">
         <UiMaterialRow
           v-for="(item, idx) in items"
           :key="item.id"

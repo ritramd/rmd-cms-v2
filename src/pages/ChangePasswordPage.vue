@@ -29,7 +29,7 @@ function handleClose() {
   <DashboardLayout title="Ganti Password" subtitle="Perbarui kata sandi akun Anda secara berkala demi keamanan">
     <div class="flex min-h-[500px] items-center justify-center">
       <div class="flex flex-col items-center gap-4 text-center">
-        <p class="text-sm text-ink-muted">Dialog ganti password sedang aktif.</p>
+        <p class="text-sm text-ink">Dialog ganti password sedang aktif.</p>
         <AppButton data-tour="page-action" variant="primary" @click="showModal = true">
           Buka Dialog Ganti Password
         </AppButton>

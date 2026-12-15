@@ -45,22 +45,22 @@ const matches = computed(() => {
         type="search"
         aria-label="Cari nama produk / SKU"
         placeholder="Cari nama produk / SKU"
-        class="h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/20"
+        class="h-11 w-full rounded-lg border border-control-border bg-surface px-3 text-sm text-ink-black outline-none placeholder:text-control-border focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
       />
       <div v-if="error" role="alert" class="py-8 text-center text-sm text-ink">
         {{ error }}
-        <button type="button" class="min-h-11 px-2 font-semibold text-primary-hover hover:underline" @click="$emit('retry')">
+        <button type="button" class="min-h-11 px-2 font-semibold text-action-hover hover:underline" @click="$emit('retry')">
           Coba lagi
         </button>
       </div>
-      <p v-else-if="loading" class="py-8 text-center text-sm text-ink-muted">Memuat daftar produk…</p>
-      <p v-else-if="!matches.length" class="py-8 text-center text-sm text-ink-muted">Tidak ada produk yang cocok.</p>
-      <ul v-else class="divide-y divide-line-soft md:max-h-96 md:overflow-y-auto">
+      <p v-else-if="loading" class="py-8 text-center text-sm text-ink">Memuat daftar produk…</p>
+      <p v-else-if="!matches.length" class="py-8 text-center text-sm text-ink">Tidak ada produk yang cocok.</p>
+      <ul v-else class="divide-y divide-line md:max-h-96 md:overflow-y-auto">
         <li v-for="product in matches.slice(0, MAX_SHOWN)" :key="product.id">
           <button
             type="button"
-            class="flex min-h-14 w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-            :class="product.id === selectedId && 'bg-primary-soft'"
+            class="flex min-h-14 w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover"
+            :class="product.id === selectedId && 'bg-selected-bg'"
             @click="$emit('select', product.id)"
           >
             <span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-muted">
@@ -73,8 +73,8 @@ const matches = computed(() => {
               />
             </span>
             <span class="min-w-0 flex-1">
-              <span class="block text-sm font-medium break-words text-ink-strong">{{ product.name }}</span>
-              <span class="block truncate text-xs text-ink-muted">
+              <span class="block text-sm font-medium break-words text-ink-black">{{ product.name }}</span>
+              <span class="block truncate text-xs text-ink">
                 {{ product.sku || 'Tanpa SKU' }}{{ product.outsideCatalogue ? ' · di luar katalog client' : '' }}
               </span>
             </span>
@@ -82,7 +82,7 @@ const matches = computed(() => {
           </button>
         </li>
       </ul>
-      <p v-if="!error && !loading && matches.length > MAX_SHOWN" class="text-xs text-ink-muted">
+      <p v-if="!error && !loading && matches.length > MAX_SHOWN" class="text-xs text-ink">
         {{ matches.length - MAX_SHOWN }} produk lain tidak ditampilkan. Ketik nama atau SKU untuk mencarinya.
       </p>
     </div>

@@ -15,13 +15,13 @@ const checked = defineModel<boolean>({ required: true })
 <template>
   <div class="flex items-center justify-between gap-4 py-3">
     <span class="flex min-w-0 flex-col gap-0.5">
-      <span class="flex items-center gap-2 text-sm font-medium text-ink-strong">
+      <span class="flex items-center gap-2 text-sm font-medium text-ink-black">
         {{ label }}
-        <span v-if="locked" class="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-bold text-ink-subtle">
+        <span v-if="locked" class="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-bold text-ink">
           Khusus dev
         </span>
       </span>
-      <span v-if="hint" class="text-xs text-ink-muted">{{ hint }}</span>
+      <span v-if="hint" class="text-xs text-ink">{{ hint }}</span>
     </span>
     <AppSwitch v-model="checked" :label="label" :disabled="locked" />
   </div>

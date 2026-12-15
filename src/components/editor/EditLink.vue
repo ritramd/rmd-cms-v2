@@ -5,7 +5,7 @@
 <template>
   <button
     type="button"
-    class="font-inter text-xs font-bold text-ink-subtle hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    class="font-inter text-xs font-bold text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
   >
     <slot>Ubah</slot>
   </button>
