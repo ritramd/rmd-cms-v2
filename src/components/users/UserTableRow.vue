@@ -2,6 +2,7 @@
 // Figma: Row in User Management Table (1097:28300)
 // Mirrored from rmd-cms v1 (pages/users/index.vue).
 import AppIcon from '@/components/ui/AppIcon.vue'
+import AppSwitch from '@/components/ui/AppSwitch.vue'
 import { userRoleStyle } from '@/components/users/roleStyles'
 import type { UserAndVending } from '@/types/user'
 import { formatIndonesianDateTime } from '@/utils/format'
@@ -15,6 +16,7 @@ defineEmits<{
   edit: [user: UserAndVending]
   delete: [user: UserAndVending]
   showVendings: [user: UserAndVending]
+  setReadOnly: [readOnly: boolean]
 }>()
 </script>
 
@@ -46,6 +48,20 @@ defineEmits<{
         :class="userRoleStyle(user.roleName)"
       >
         {{ user.roleName || '-' }}
+      </span>
+    </td>
+
+    <!-- Akses (v1): the switch only asks; it moves once the change is saved -->
+    <td class="px-4 py-3.5 whitespace-nowrap">
+      <span class="inline-flex items-center gap-2">
+        <AppSwitch
+          :model-value="!!user.readOnly"
+          :label="`Read-only ${user.userName || user.email}`"
+          @update:model-value="$emit('setReadOnly', $event)"
+        />
+        <span class="text-xs" :class="user.readOnly ? 'font-semibold text-ink-strong' : 'text-ink-muted'">
+          {{ user.readOnly ? 'Read-only' : 'Penuh' }}
+        </span>
       </span>
     </td>
 

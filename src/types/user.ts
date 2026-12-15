@@ -33,6 +33,8 @@ export interface UserAndVending {
   vendingMachineNames: string[]
   totalCount: number
   parentId?: number
+  /** The account can look but not change anything. */
+  readOnly?: boolean
 }
 
 /** Vending machine owned by the client from GET /your/vendings */

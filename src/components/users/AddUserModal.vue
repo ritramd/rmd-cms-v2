@@ -6,9 +6,11 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppSwitch from '@/components/ui/AppSwitch.vue'
 import SheetError from '@/components/ui/SheetError.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { AddUserPayload, ListParent, YourVending } from '@/types/user'
+import { READ_ONLY_ROLE } from '@/utils/access'
 
 const props = defineProps<{
   open: boolean
@@ -18,6 +20,8 @@ const props = defineProps<{
   yourVendings: YourVending[]
   listParent?: ListParent[]
   isInternalUser?: boolean
+  /** Dev accounts create main clients; everyone else creates sub users, with full or read-only access (v1). */
+  isDev?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -25,13 +29,14 @@ const emit = defineEmits<{
   submit: [payload: AddUserPayload, selectedMachineIds: number[]]
 }>()
 
-const form = ref({
+const emptyForm = () => ({
   newName: '',
   newEmail: '',
   newPackage: 'Pro',
   crossUser: '' as string | number,
-  newSubRole: 'main-client',
+  readOnly: false,
 })
+const form = ref(emptyForm())
 
 const selectedMachineIds = ref<number[]>([])
 const machineSearch = ref('')
@@ -104,7 +109,8 @@ function handleSubmit() {
     newPackage: form.value.newPackage,
     newCategory: 'perorangan',
     crossUser: form.value.crossUser || undefined,
-    newSubRole: form.value.newSubRole || undefined,
+    // The backend refuses any other sub role from a client.
+    newSubRole: props.isDev ? 'main-client' : form.value.readOnly ? READ_ONLY_ROLE : '',
   }
 
   emit('submit', payload, [...selectedMachineIds.value])
@@ -115,13 +121,7 @@ watch(
   () => props.open,
   (isOpen) => {
     if (isOpen) {
-      form.value = {
-        newName: '',
-        newEmail: '',
-        newPackage: 'Pro',
-        crossUser: '',
-        newSubRole: 'main-client',
-      }
+      form.value = emptyForm()
       selectedMachineIds.value = []
       machineSearch.value = ''
       validationError.value = null
@@ -199,6 +199,17 @@ watch(
             name="line-select-chevron"
             class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
           />
+        </div>
+      </div>
+
+      <!-- Akses (v1): not in Figma -->
+      <div v-if="!isDev" class="space-y-1.5">
+        <p class="font-inter text-xs font-bold tracking-wider text-ink-placeholder uppercase">Read-only</p>
+        <div class="flex min-h-11 items-center gap-3">
+          <AppSwitch v-model="form.readOnly" label="Read-only" :disabled="busy" />
+          <p class="text-sm text-ink-muted">
+            {{ form.readOnly ? 'Hanya bisa melihat data, tidak bisa mengubah apa pun.' : 'Bisa mengubah data sesuai paket.' }}
+          </p>
         </div>
       </div>
 
