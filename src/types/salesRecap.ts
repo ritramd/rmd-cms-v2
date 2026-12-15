@@ -60,5 +60,17 @@ export interface ProductRecapResult {
   summary: ProductRecapSummary
 }
 
+/** One machine of GET /sales/recap/machine; machines without sales come back as zeros. */
+export interface MachineRecapRow {
+  machine_id: number
+  code: string
+  name: string
+  transactions: number
+  qty: number
+  /** Distinct products sold. */
+  products: number
+  gross: number
+}
+
 /** Columns the product recap table sorts by. */
 export type ProductRecapSortKey = 'product' | 'transactions' | 'qty' | 'gross'

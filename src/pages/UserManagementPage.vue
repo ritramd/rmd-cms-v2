@@ -3,16 +3,21 @@
 // Mirrored from legacy rmd-cms (pages/users/index.vue).
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import FilterTabs from '@/components/ui/FilterTabs.vue'
+import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
 import AddUserModal from '@/components/users/AddUserModal.vue'
 import DeleteUserModal from '@/components/users/DeleteUserModal.vue'
 import EditUserModal from '@/components/users/EditUserModal.vue'
+import UserCards from '@/components/users/UserCards.vue'
 import UserTable from '@/components/users/UserTable.vue'
 import UserVendingListModal from '@/components/users/UserVendingListModal.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
@@ -25,6 +30,7 @@ import {
   fetchYourVendings,
   updateUserPackage,
 } from '@/services/user'
+import type { FilterTab } from '@/types/ui'
 import type {
   AddUserPayload,
   ListParent,
@@ -65,6 +71,8 @@ const userForVendings = ref<UserAndVending | null>(null)
 // Toasts
 const successMessage = ref<string | null>(null)
 const errorMessage = ref<string | null>(null)
+/** Phones: a failed save shows in the open sheet, which covers the toast. */
+const sheetError = ref<string | null>(null)
 
 const session = getSession()
 const isInternalUser = computed(() => {
@@ -104,6 +112,8 @@ async function loadData() {
     users.value = userData
     yourVendings.value = vendingsData
     listParent.value = parentsData
+    // The page in the address may lie past the end.
+    if (page.value > totalPages.value) page.value = totalPages.value
   } catch (err) {
     if (id !== fetchId) return
     loadError.value = err instanceof ApiError ? err.message : 'Gagal memuat daftar user.'
@@ -156,16 +166,19 @@ function onOpenAddUser() {
     errorMessage.value = quota.message ?? 'Tidak dapat menambah sub-user.'
     return
   }
+  sheetError.value = null
   showAddUserModal.value = true
 }
 
 function onOpenEditUser(user: UserAndVending) {
   selectedUser.value = user
+  sheetError.value = null
   showEditUserModal.value = true
 }
 
 function onOpenDeleteUser(user: UserAndVending) {
   userToDelete.value = user
+  sheetError.value = null
   showDeleteUserModal.value = true
 }
 
@@ -221,27 +234,62 @@ const filteredUsers = computed(() => {
   return list
 })
 
+// Phones: packages as chips over the list (Figma mobile 1097:74037). Wider screens have no chips, so nothing is hidden there.
+const { isMobile } = useBreakpoint()
+const PACKAGES = ['Starter', 'Pro', 'Priority']
+const packageTab = ref('all')
+const packageTabs = computed<FilterTab[]>(() => {
+  const countOf = (name: string) => filteredUsers.value.filter((u) => u.roleName === name).length
+  return [
+    { id: 'all', label: 'Semua', count: filteredUsers.value.length },
+    ...PACKAGES.filter((name) => users.value.some((u) => u.roleName === name)).map((name) => ({
+      id: name,
+      label: name,
+      count: countOf(name),
+    })),
+  ]
+})
+// The last user of the chosen package was changed or deleted: its chip is gone.
+watch(packageTabs, (tabs) => {
+  if (!tabs.some((tab) => tab.id === packageTab.value)) packageTab.value = 'all'
+})
+const shownUsers = computed(() =>
+  isMobile.value && packageTab.value !== 'all'
+    ? filteredUsers.value.filter((u) => u.roleName === packageTab.value)
+    : filteredUsers.value,
+)
+
 // Pagination
-const totalEntries = computed(() => filteredUsers.value.length)
+const totalEntries = computed(() => shownUsers.value.length)
 const totalPages = computed(() => Math.max(1, Math.ceil(totalEntries.value / pageSize.value)))
 
 const paginatedUsers = computed(() => {
   const start = (page.value - 1) * pageSize.value
-  return filteredUsers.value.slice(start, start + pageSize.value)
+  return shownUsers.value.slice(start, start + pageSize.value)
 })
 
 // Reset to page 1 on search change
-watch(searchQuery, () => {
+watch([searchQuery, packageTab], () => {
   page.value = 1
+})
+watch(totalPages, (last) => {
+  if (!loading.value && page.value > last) page.value = last
 })
 
 function failMessage(err: unknown, fallback: string): string {
   return err instanceof ApiError ? err.message : fallback
 }
 
+function reportFailure(err: unknown, fallback: string) {
+  const message = failMessage(err, fallback)
+  if (isMobile.value) sheetError.value = message
+  else errorMessage.value = message
+}
+
 // Handle Create User (v1: POST /add/user with the machines to assign)
 async function handleCreateUserSubmit(payload: AddUserPayload, selectedMachineIds: number[]) {
   isSubmitting.value = true
+  sheetError.value = null
   errorMessage.value = null
   try {
     await createUser({ ...payload, assignVendingIds: selectedMachineIds })
@@ -249,7 +297,7 @@ async function handleCreateUserSubmit(payload: AddUserPayload, selectedMachineId
     successMessage.value = `User ${payload.newName} dibuat. Password sementara dikirim ke ${payload.newEmail}.`
     void loadData()
   } catch (err) {
-    errorMessage.value = failMessage(err, 'Gagal menambahkan user.')
+    reportFailure(err, 'Gagal menambahkan user.')
   } finally {
     isSubmitting.value = false
   }
@@ -262,6 +310,7 @@ async function handleEditUserSubmit(
   selectedMachineIds: number[],
 ) {
   isSubmitting.value = true
+  sheetError.value = null
   errorMessage.value = null
   try {
     await assignVendingsToUser({
@@ -282,7 +331,7 @@ async function handleEditUserSubmit(
     selectedUser.value = null
     successMessage.value = `Data user ${targetUser.userName} berhasil diperbarui.`
   } catch (err) {
-    errorMessage.value = failMessage(err, 'Gagal memperbarui data user.')
+    reportFailure(err, 'Gagal memperbarui data user.')
   } finally {
     isSubmitting.value = false
     // Machines may be saved even when the package change failed: show what the server has.
@@ -293,6 +342,7 @@ async function handleEditUserSubmit(
 // Handle Delete User
 async function handleDeleteUserConfirm(targetUser: UserAndVending) {
   isSubmitting.value = true
+  sheetError.value = null
   errorMessage.value = null
   try {
     await deleteUserById(targetUser.userId)
@@ -301,7 +351,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
     successMessage.value = `User ${targetUser.userName} berhasil dihapus.`
     void loadData()
   } catch (err) {
-    errorMessage.value = failMessage(err, 'Gagal menghapus user.')
+    reportFailure(err, 'Gagal menghapus user.')
   } finally {
     isSubmitting.value = false
   }
@@ -312,7 +362,11 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
   <DashboardLayout title="Daftar User" subtitle="Manage User">
     <template #header>
       <!-- Page Header matching Figma 1097:28207 -->
-      <PageHeader title="Daftar User">
+      <PageHeader title="Daftar User" mobile-title="Manage User">
+        <template #mobile>
+          <HeaderSearchField v-model="searchQuery" data-tour="page-search" placeholder="Cari nama atau email..." />
+          <FilterTabs v-if="packageTabs.length > 1" v-model="packageTab" label="Filter paket" :items="packageTabs" />
+        </template>
         <!-- Filter & Action Row from Figma 1097:28217 -->
         <div class="flex flex-wrap items-center justify-between gap-4 w-full">
           <!-- Search input box (480px width) -->
@@ -343,8 +397,30 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
       </PageHeader>
     </template>
 
+    <template v-if="isMobile">
+      <UserCards
+        data-tour="page-content"
+        v-model:page="page"
+        v-model:page-size="pageSize"
+        :users="paginatedUsers"
+        :total="totalEntries"
+        :total-pages="totalPages"
+        :loading="loading"
+        :error="loadError"
+        :empty-text="
+          searchQuery.trim() || packageTab !== 'all'
+            ? 'Tidak ada user yang cocok dengan pencarian.'
+            : 'Belum ada sub-user. Ketuk Tambah User untuk menambahkan.'
+        "
+        @retry="loadData"
+        @edit="onOpenEditUser"
+        @delete="onOpenDeleteUser"
+        @show-vendings="onShowVendings"
+      />
+      <FloatingAddButton data-tour="page-action" label="Tambah User" @click="onOpenAddUser" />
+    </template>
     <!-- Main Content Card (Figma 1097:28258) -->
-    <div class="rounded-2xl border border-line-soft bg-surface p-5 sm:p-6 lg:p-8 shadow-card">
+    <div v-else class="rounded-2xl border border-line-soft bg-surface p-5 sm:p-6 lg:p-8 shadow-card">
       <!-- Table Controls: Show Entries -->
       <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <EntriesSelect v-model="pageSize" />
@@ -382,6 +458,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
     <!-- Modals -->
     <AddUserModal
       :open="showAddUserModal"
+      :error="sheetError"
       :busy="isSubmitting"
       :your-vendings="yourVendings"
       :list-parent="listParent"
@@ -392,6 +469,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
 
     <EditUserModal
       :open="showEditUserModal"
+      :error="sheetError"
       :busy="isSubmitting"
       :user="selectedUser"
       :your-vendings="yourVendings"
@@ -401,6 +479,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
 
     <DeleteUserModal
       :open="showDeleteUserModal"
+      :error="sheetError"
       :busy="isSubmitting"
       :user="userToDelete"
       @close="showDeleteUserModal = false"

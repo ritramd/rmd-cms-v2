@@ -73,7 +73,7 @@ function onDrop(event: DragEvent) {
       </span>
       <label
         :for="inputId"
-        class="text-xs font-bold text-primary hover:underline transition cursor-pointer select-none"
+        class="touch-target text-xs font-bold text-primary hover:underline transition cursor-pointer select-none"
       >
         {{ sticker ? 'Ubah' : 'Pilih File' }}
       </label>
@@ -116,7 +116,7 @@ function onDrop(event: DragEvent) {
       <!-- Remove button -->
       <button
         type="button"
-        class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-subtle hover:bg-danger-soft hover:text-danger-strong transition cursor-pointer"
+        class="inline-flex size-8 max-md:size-11 shrink-0 items-center justify-center rounded-lg text-ink-subtle hover:bg-danger-soft hover:text-danger-strong transition cursor-pointer"
         title="Hapus sticker"
         @click.stop="emit('remove', side)"
       >

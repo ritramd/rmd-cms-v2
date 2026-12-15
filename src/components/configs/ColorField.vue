@@ -22,7 +22,7 @@ function onHexInput(event: Event) {
       v-model="color"
       type="color"
       :aria-label="`${label} (pemilih warna)`"
-      class="size-8 shrink-0 cursor-pointer rounded-lg border border-line bg-surface-muted p-0.5"
+      class="size-8 max-md:size-11 shrink-0 cursor-pointer rounded-lg border border-line bg-surface-muted p-0.5"
     />
     <input
       :value="color"

@@ -24,7 +24,7 @@ const tdClass = 'px-6 py-4 whitespace-nowrap'
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-8 pt-4 pb-6 font-inter shadow-card">
+  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-4 md:pb-6 font-inter shadow-card">
     <div class="max-h-[600px] overflow-auto">
       <table class="w-full min-w-[720px] text-left">
         <thead class="sticky top-0 bg-surface">

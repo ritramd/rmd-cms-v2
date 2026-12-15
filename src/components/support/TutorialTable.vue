@@ -45,7 +45,7 @@ const actionClass =
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-6 pt-[29px] pb-6 font-inter shadow-card md:px-8">
+  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-6 md:pt-[29px] md:pb-6 font-inter shadow-card md:px-8">
     <!-- Top toolbar: Entries select (Figma 1097:27512) + Admin action -->
     <div class="flex flex-wrap items-center justify-between gap-4">
       <EntriesSelect v-model="perPage" />

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Floating help button: replays the tour of the open page (or the menu tour). Not in Figma.
+// Phones have it in the navigation drawer instead, where it can't cover the page.
 import { useRoute } from 'vue-router'
 import { useTour } from '@/composables/useTour'
 
@@ -12,7 +13,7 @@ const tour = useTour()
   <button
     type="button"
     data-tour="tour-help"
-    class="fixed right-6 bottom-6 z-40 flex size-11 items-center justify-center rounded-full bg-primary text-lg font-bold text-white shadow-primary transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
+    class="max-md:hidden fixed right-6 bottom-6 z-40 flex size-11 items-center justify-center rounded-full bg-primary text-lg font-bold text-white shadow-primary transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
     title="Panduan halaman ini"
     aria-label="Panduan halaman ini"
     @click="tour.replay(String(route.name ?? ''))"

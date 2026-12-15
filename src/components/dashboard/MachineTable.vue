@@ -1,13 +1,17 @@
 <script setup lang="ts">
-// Figma: Daftar Mesin card (1097:42364)
+// Figma: Daftar Mesin card (1097:42364); on phones a list of cards (1097:56509)
 import { computed, ref, watch } from 'vue'
 import sortIcon from '@/assets/table/sort.svg'
+import MachineCard from '@/components/dashboard/MachineCard.vue'
 import MachineFilterPopover from '@/components/dashboard/MachineFilterPopover.vue'
+import ActionSheet from '@/components/ui/ActionSheet.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import VendingTableRow from '@/components/ui/VendingTableRow.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { MachineFilterOptions, StockFilterRange, VendingMachine, VendingStatus, VendingType } from '@/types/vending'
+import { machineActions } from '@/utils/machineActions'
 
 const props = withDefaults(
   defineProps<{
@@ -17,6 +21,8 @@ const props = withDefaults(
     error?: string | null
     /** Shown when there are no rows. */
     emptyText?: string
+    /** Phones: today's transactions by machine code; null leaves that tile out. */
+    transactions?: Map<string, number> | null
   }>(),
   { pageSize: 4 },
 )
@@ -97,8 +103,26 @@ const rangeLabel = computed(() => {
   return `Menampilkan ${start}-${start + pageRows.value.length - 1} dari ${total} hasil`
 })
 
+// Phones: a few cards first, so the page stays short, then everything in steps.
+const { isMobile } = useBreakpoint()
+const CARD_STEP = 20
+const cardLimit = ref(props.pageSize)
+const cards = computed(() => sorted.value.slice(0, cardLimit.value))
+const actionMachine = ref<VendingMachine | null>(null)
+watch(isMobile, (mobile) => !mobile && (actionMachine.value = null))
+
+function showMoreCards() {
+  cardLimit.value = cardLimit.value < CARD_STEP ? CARD_STEP : cardLimit.value + CARD_STEP
+}
+
 // Back to the first page whenever the list changes (e.g. a new search or filter).
-watch(() => props.machines, () => (page.value = 1))
+watch(
+  () => props.machines,
+  () => {
+    page.value = 1
+    cardLimit.value = Math.min(cardLimit.value, CARD_STEP)
+  },
+)
 
 const columns: { label: string; sort?: SortKey; width: string; class?: string }[] = [
   { label: 'Nama Mesin', width: 'w-[27%]', class: 'pl-4' },
@@ -117,7 +141,7 @@ function ariaSort(key?: SortKey) {
 </script>
 
 <template>
-  <section class="rounded-[40px] border border-white bg-surface p-8 shadow-card">
+  <section class="max-md:scroll-mt-20 md:rounded-[40px] md:border md:border-white md:bg-surface md:p-8 md:shadow-card">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div class="flex flex-col gap-1">
         <h2 class="text-xl font-bold text-ink-strong">Daftar Mesin</h2>
@@ -152,7 +176,7 @@ function ariaSort(key?: SortKey) {
     </div>
 
     <!-- Active filter chips -->
-    <div v-if="activeFilterCount > 0" class="mt-4 flex flex-wrap items-center gap-2">
+    <div v-if="activeFilterCount > 0" class="mt-4 flex flex-wrap items-center gap-2 max-md:gap-y-3">
       <span class="text-xs font-medium text-ink-muted">Filter aktif:</span>
       <span
         v-if="filters.status !== 'all'"
@@ -161,7 +185,7 @@ function ariaSort(key?: SortKey) {
         Status: {{ statusLabel(filters.status) }}
         <button
           type="button"
-          class="cursor-pointer text-primary hover:text-primary-hover"
+          class="cursor-pointer text-primary hover:text-primary-hover max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
           aria-label="Hapus filter status"
           @click="filters.status = 'all'"
         >
@@ -175,7 +199,7 @@ function ariaSort(key?: SortKey) {
         Stok: {{ stockLabel(filters.stockRange) }}
         <button
           type="button"
-          class="cursor-pointer text-primary hover:text-primary-hover"
+          class="cursor-pointer text-primary hover:text-primary-hover max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
           aria-label="Hapus filter stok"
           @click="filters.stockRange = 'all'"
         >
@@ -189,7 +213,7 @@ function ariaSort(key?: SortKey) {
         Tipe: {{ typeLabel(filters.type) }}
         <button
           type="button"
-          class="cursor-pointer text-primary hover:text-primary-hover"
+          class="cursor-pointer text-primary hover:text-primary-hover max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
           aria-label="Hapus filter tipe"
           @click="filters.type = 'all'"
         >
@@ -198,14 +222,53 @@ function ariaSort(key?: SortKey) {
       </span>
       <button
         type="button"
-        class="text-xs font-semibold text-danger hover:underline cursor-pointer"
+        class="text-xs font-semibold text-danger hover:underline cursor-pointer max-md:-my-1.5 max-md:min-h-11"
         @click="resetFilters"
       >
         Reset Semua
       </button>
     </div>
 
-    <div class="mt-8 overflow-x-auto pb-16">
+    <div v-if="isMobile" class="mt-4 flex flex-col gap-3" :aria-busy="loading">
+      <template v-if="loading">
+        <div v-for="i in 3" :key="i" class="h-44 animate-pulse rounded-2xl bg-surface" />
+      </template>
+      <p v-else-if="error" class="rounded-2xl bg-surface px-4 py-10 text-center text-sm text-ink-muted shadow-card">
+        {{ error }}
+        <button type="button" class="min-h-11 px-3 font-bold text-primary hover:underline" @click="$emit('retry')">
+          Coba lagi
+        </button>
+      </p>
+      <template v-else>
+        <MachineCard
+          v-for="machine in cards"
+          :key="machine.id"
+          :machine="machine"
+          :transactions="transactions?.get(machine.id)"
+          @actions="actionMachine = machine"
+        />
+        <p v-if="!cards.length" class="rounded-2xl bg-surface px-4 py-10 text-center text-sm text-ink-muted shadow-card">
+          {{ emptyText ?? 'Tidak ada mesin yang cocok.' }}
+        </p>
+        <button
+          v-if="sorted.length > cards.length"
+          type="button"
+          class="min-h-11 rounded-xl border border-line bg-surface text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+          @click="showMoreCards"
+        >
+          {{ cardLimit < CARD_STEP ? 'Lihat Semua' : 'Muat lebih banyak' }}
+        </button>
+      </template>
+      <ActionSheet
+        :open="actionMachine !== null"
+        title="Pilih Aksi"
+        :subtitle="actionMachine?.name"
+        :actions="actionMachine ? machineActions(actionMachine.id) : []"
+        @close="actionMachine = null"
+      />
+    </div>
+
+    <div v-if="!isMobile" class="mt-8 overflow-x-auto pb-16">
       <table class="w-full min-w-[960px] table-fixed text-left">
         <colgroup>
           <col v-for="col in columns" :key="col.label" :class="col.width" />
@@ -259,7 +322,7 @@ function ariaSort(key?: SortKey) {
       </table>
     </div>
 
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-line-soft pt-6">
+    <div v-if="!isMobile" class="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-line-soft pt-6">
       <span class="text-sm text-ink-muted">{{ loading || error ? '' : rangeLabel }}</span>
       <AppPagination v-if="!loading && !error && totalPages > 1" v-model:page="page" :total-pages="totalPages" />
     </div>

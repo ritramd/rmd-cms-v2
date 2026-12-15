@@ -4,6 +4,11 @@ import type { SalesRecapGroupBy } from '@/types/salesRecap'
 const toYmd = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
+/** Date in Jakarta as YYYY-MM-DD, whatever the device's time zone; wibDate(-6) is six days ago. */
+export function wibDate(offsetDays = 0): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(Date.now() + offsetDays * 86_400_000)
+}
+
 /** v1 defaults: this month by day, this year by month, the last five years by year. */
 export function defaultRecapRange(groupBy: SalesRecapGroupBy): [string, string] {
   const today = new Date()

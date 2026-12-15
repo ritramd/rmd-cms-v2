@@ -100,3 +100,65 @@
     cursor: pointer;
   }
 }
+
+/* iOS zooms into inputs smaller than 16px. Outside the layers so it beats the fields' own `text-sm`. */
+@media (width < 48rem) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+/* Phones: small controls (switches, text links) that also catch taps around them, up to 44px. */
+@media (width < 48rem) {
+  .touch-target {
+    position: relative;
+  }
+
+  .touch-target::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Buttons at the end of a form in AppModal: on phones they stay in view at the bottom of the sheet, side by side. */
+@media (width < 48rem) {
+  .sheet-footer {
+    position: sticky;
+    bottom: calc(var(--modal-pb) * -1);
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    margin-bottom: calc(var(--modal-pb) * -1);
+    border-top: 1px solid var(--color-line-soft);
+    background: var(--color-surface);
+    padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .sheet-footer > * {
+    min-height: 2.75rem;
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* SheetError: its own row above the buttons. */
+  .sheet-footer > [role='alert'] {
+    min-height: 0;
+    flex: 1 0 100%;
+  }
+}
+
+/* The page behind an open sheet or drawer stays put. From lg up the scrollbar would jump, so it's left alone. */
+@media (width < 64rem) {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}

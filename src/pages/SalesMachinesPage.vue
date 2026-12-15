@@ -4,18 +4,25 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import downloadIcon from '@/assets/sales/download.svg'
+import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import DateField from '@/components/sales/DateField.vue'
+import DateRangeSheet from '@/components/sales/DateRangeSheet.vue'
 import DownloadConfirmModal from '@/components/sales/DownloadConfirmModal.vue'
 import MachineSearchField from '@/components/sales/MachineSearchField.vue'
 import SalesMachineTable from '@/components/sales/SalesMachineTable.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
+import FilterStrip from '@/components/ui/FilterStrip.vue'
+import SelectionBar from '@/components/ui/SelectionBar.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { downloadSales, fetchSalesMachines } from '@/services/sales'
 import type { SalesChannel, SalesMachine } from '@/types/sales'
+import { dateFilterLabel } from '@/utils/format'
 
 const props = defineProps<{
   channel: SalesChannel
@@ -69,6 +76,29 @@ watch([startDate, endDate], () => {
     return
   }
   syncQuery()
+})
+
+// Phones: the dates are in a sheet, and machines are picked after tapping "Pilih".
+const { isMobile } = useBreakpoint()
+const dateSheetOpen = ref(false)
+const selecting = ref(false)
+const periodLabel = computed(() => dateFilterLabel(startDate.value, endDate.value))
+
+function applyDates(start: string, end: string) {
+  startDate.value = start
+  endDate.value = end
+}
+
+function stopSelecting() {
+  selecting.value = false
+  selected.value = []
+}
+
+// On wider screens nothing would show that machines were picked on the narrow one.
+watch(isMobile, (mobile) => {
+  if (mobile) return
+  if (selecting.value) stopSelecting()
+  dateSheetOpen.value = false
 })
 
 const isConfirmOpen = ref(false)
@@ -136,13 +166,25 @@ async function handleConfirmDownload() {
   }
 }
 
-const CHANNELS: Record<SalesChannel, { title: string; heading: string; base: string }> = {
-  vending: { title: 'Vending Sales', heading: 'Daftar Mesin Vending', base: '/vending-sales' },
-  digital: { title: 'Vending Sales Digital', heading: 'Vending Sales Digital', base: '/sales-digital' },
-  'instax-otp': { title: 'Sales with OTP Number', heading: 'Sales with OTP Number', base: '/instax-sales-otp' },
+/** `short` fits the page bar on phones. */
+const CHANNELS: Record<SalesChannel, { title: string; heading: string; short: string; base: string }> = {
+  vending: { title: 'Vending Sales', heading: 'Daftar Mesin Vending', short: 'Vending Sales', base: '/vending-sales' },
+  digital: {
+    title: 'Vending Sales Digital',
+    heading: 'Vending Sales Digital',
+    short: 'Sales Digital',
+    base: '/sales-digital',
+  },
+  'instax-otp': {
+    title: 'Sales with OTP Number',
+    heading: 'Sales with OTP Number',
+    short: 'Sales OTP',
+    base: '/instax-sales-otp',
+  },
   membership: {
     title: 'Vending Sales Membership',
     heading: 'Vending Sales Membership',
+    short: 'Sales Member',
     base: '/vending-sales-membership',
   },
 }
@@ -157,7 +199,31 @@ const buttonClass =
 <template>
   <DashboardLayout :title="channelInfo.title">
     <template #header>
-      <PageHeader :title="channelInfo.heading">
+      <PageHeader :title="channelInfo.heading" :mobile-title="channelInfo.short">
+        <template #actions>
+          <button
+            type="button"
+            data-tour="sales-download"
+            class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+            @click="selecting ? stopSelecting() : (selecting = true)"
+          >
+            {{ selecting ? 'Batal' : 'Pilih' }}
+          </button>
+          <button
+            type="button"
+            aria-label="Filter tanggal"
+            data-tour="sales-period"
+            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+            @click="dateSheetOpen = true"
+          >
+            <AppIcon name="tune" class="size-6" />
+          </button>
+        </template>
+        <template v-if="periodLabel" #strip><FilterStrip :text="periodLabel" @clear="applyDates('', '')" /></template>
+        <template #mobile>
+          <!-- No list of suggestions here: the machines below already follow the search. -->
+          <HeaderSearchField v-model="search" data-tour="sales-machine-search" placeholder="Cari kode atau lokasi mesin..." />
+        </template>
         <!-- One row on desktop (fields shrink to fit), wrapping on smaller screens. -->
         <div class="flex flex-wrap items-end gap-6 lg:flex-nowrap">
           <MachineSearchField v-model="search" data-tour="sales-machine-search" :machines="machines" placeholder="Cari mesin apa" />
@@ -188,6 +254,7 @@ const buttonClass =
       v-model:page="page"
       v-model:page-size="pageSize"
       v-model:selected="selected"
+      :selecting="selecting"
       :machines="machines"
       :total="pagination.totalItem"
       :total-pages="pagination.totalPage"
@@ -198,6 +265,21 @@ const buttonClass =
       :empty-text="search.trim() ? 'Tidak ada mesin yang cocok dengan pencarian.' : 'Belum ada mesin di akun kamu.'"
       @retry="load"
       @download="requestDownloadOne"
+    />
+
+    <SelectionBar
+      v-if="isMobile && selecting"
+      :count="selected.length"
+      action-label="Unduh"
+      :busy="bulkDownloading"
+      @action="requestDownloadSelected"
+    />
+    <DateRangeSheet
+      :open="isMobile && dateSheetOpen"
+      :start-date="startDate"
+      :end-date="endDate"
+      @close="dateSheetOpen = false"
+      @apply="applyDates"
     />
 
     <DownloadConfirmModal

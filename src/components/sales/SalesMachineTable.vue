@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // Figma: machine table on Penjualan (1097:20291) — "Show N entries", selectable rows, entries summary and pagination.
-// The log pages reuse it without the selection and download columns.
+// The log pages reuse it without the selection and download columns. On phones it's a list of cards.
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import SalesMachineCards from '@/components/sales/SalesMachineCards.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { SalesMachine } from '@/types/sales'
 
 const props = withDefaults(
@@ -22,6 +24,8 @@ const props = withDefaults(
     error?: string | null
     /** Checkbox column for picking machines to download together. */
     selectable?: boolean
+    /** Phones: rows show checkboxes; there the page turns picking on and off. */
+    selecting?: boolean
     /** Per-machine "Download" column. */
     downloadable?: boolean
     /** Shown when there are no rows. */
@@ -40,6 +44,7 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 /** Selected machines; kept across pages so a download can span several. */
 const selected = defineModel<SalesMachine[]>('selected', { default: () => [] })
 
+const { isMobile } = useBreakpoint()
 const columnCount = computed(() => 4 + Number(props.selectable) + Number(props.downloadable))
 
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
@@ -63,7 +68,26 @@ const linkClass =
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-8 pt-[29px] pb-6 font-inter shadow-card">
+  <SalesMachineCards
+    v-if="isMobile"
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    :machines="machines"
+    :total="total"
+    :total-pages="totalPages"
+    :detail-path="detailPath"
+    :downloading-id="downloadingId"
+    :loading="loading"
+    :error="error"
+    :downloadable="downloadable"
+    :selecting="selecting"
+    :selected-ids="selectedIds"
+    :empty-text="emptyText"
+    @retry="$emit('retry')"
+    @download="$emit('download', $event)"
+    @toggle="toggle"
+  />
+  <section v-else class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">

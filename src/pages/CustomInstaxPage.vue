@@ -97,7 +97,7 @@ async function save() {
   }
 }
 
-const cardClass = 'rounded-2xl bg-surface p-8 shadow-card'
+const cardClass = 'rounded-2xl bg-surface p-4 md:p-8 shadow-card'
 </script>
 
 <template>

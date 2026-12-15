@@ -46,7 +46,7 @@ function onTextInput(event: Event) {
       <select
         :id="selectId"
         :value="by"
-        class="h-[46px] w-32 cursor-pointer appearance-none rounded-lg border border-line bg-surface pr-9 pl-3 font-inter text-sm font-medium text-ink-strong outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        class="h-[46px] w-28 md:w-32 cursor-pointer appearance-none rounded-lg border border-line bg-surface pr-9 pl-3 font-inter text-sm font-medium text-ink-strong outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
         @change="onByChange"
       >
         <option v-for="o in OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>

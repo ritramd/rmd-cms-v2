@@ -165,11 +165,11 @@ onMounted(() => {
       <PageHeader title="Konfigurasi Mesin" />
     </template>
 
-    <section v-if="!isMainClient" class="rounded-2xl bg-surface p-8 text-center shadow-card">
+    <section v-if="!isMainClient" class="rounded-2xl bg-surface p-4 md:p-8 text-center shadow-card">
       <p class="text-sm font-bold text-ink-strong">Halaman ini hanya untuk akun utama.</p>
       <p class="mt-1 text-sm text-ink-muted">Hubungi pemilik akun untuk mengubah konfigurasi mesin.</p>
     </section>
-    <section v-else-if="!hasPackage" class="rounded-2xl bg-surface p-8 text-center shadow-card">
+    <section v-else-if="!hasPackage" class="rounded-2xl bg-surface p-4 md:p-8 text-center shadow-card">
       <p class="text-sm font-bold text-ink-strong">Halaman ini tersedia untuk paket Pro dan Priority.</p>
       <p class="mt-1 text-sm text-ink-muted">Upgrade paket untuk mengatur konfigurasi mesin.</p>
     </section>

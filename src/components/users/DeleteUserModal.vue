@@ -4,11 +4,14 @@
 import AppButton from '@/components/ui/AppButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
 import type { UserAndVending } from '@/types/user'
 
 defineProps<{
   open: boolean
   busy?: boolean
+  /** Phones: why deleting failed (wider screens show a toast). */
+  error?: string | null
   user: UserAndVending | null
 }>()
 
@@ -45,7 +48,8 @@ defineEmits<{
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex items-center justify-end gap-3 pt-4 border-t border-line-soft">
+      <div class="sheet-footer flex items-center justify-end gap-3 pt-4 border-t border-line-soft">
+        <SheetError :message="error" everywhere />
         <AppButton
           type="button"
           :disabled="busy"

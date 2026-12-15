@@ -93,7 +93,7 @@ watch(
         </button>
       </div>
 
-      <section data-tour="page-content" class="rounded-2xl bg-surface p-8 shadow-card">
+      <section data-tour="page-content" class="rounded-2xl bg-surface p-4 md:p-8 shadow-card">
 <div v-if="loading" class="flex flex-col gap-4" aria-busy="true">
           <div v-for="n in 5" :key="n" class="h-14 animate-pulse rounded-xl bg-surface-muted" />
         </div>

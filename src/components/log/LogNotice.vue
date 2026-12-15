@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <section class="rounded-2xl bg-surface p-8 text-center shadow-card">
+  <section class="rounded-2xl bg-surface p-4 md:p-8 text-center shadow-card">
     <p class="text-sm font-bold text-ink-strong">{{ title }}</p>
     <p class="mt-1 text-sm text-ink-muted">{{ message }}</p>
   </section>

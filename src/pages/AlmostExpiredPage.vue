@@ -1,20 +1,26 @@
 <script setup lang="ts">
-// Figma: 7.10-D-Vending Sales-almost expired (1097:27019)
+// Figma: 7.10-D-Vending Sales-almost expired (1097:27019); on phones one search and a switch to Flashsale (1097:71976)
 // Main Almost Expired vending machines list orchestrator
 // Mirrored from legacy rmd-cms (pages/diskon-kedaluarsa/index.vue)
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import SegmentedLinks from '@/components/ui/SegmentedLinks.vue'
+import SalesMachineCards from '@/components/sales/SalesMachineCards.vue'
 import AlmostExpiredMachineTable from '@/components/almost-expired/AlmostExpiredMachineTable.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
+import { PROMO_PAGES } from '@/config/promo'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { fetchAlmostExpiredMachines } from '@/services/almostExpired'
 import type { AlmostExpiredMachine } from '@/types/almostExpired'
 
 const route = useRoute()
+const { isMobile } = useBreakpoint()
 const searchQuery = ref(typeof route.query.search === 'string' ? route.query.search : '')
 
 const {
@@ -34,6 +40,11 @@ const {
   typed: [searchQuery],
 })
 
+// Phones: the same machine cards as the other machine pickers.
+const cardMachines = computed(() => machines.value.map(({ id, code, location }) => ({ id, code, name: location })))
+const detailPath = (code: string) => `/almost-expired/${encodeURIComponent(code)}`
+const noPicks = new Set<number>()
+
 const startIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
 onMounted(() => {
@@ -47,9 +58,14 @@ onMounted(() => {
       <PageHeader
         v-model:search="searchQuery"
         title="Almost Expired Item"
-        search-placeholder="Cari mesin..."
+        mobile-title="Almost Expired"
+        :search-placeholder="isMobile ? '' : 'Cari mesin...'"
         @submit="reloadFromFirstPage"
       >
+        <template #mobile>
+          <SegmentedLinks label="Atur Promo" :items="PROMO_PAGES" />
+          <HeaderSearchField v-model="searchQuery" data-tour="page-search" placeholder="Cari kode atau nama mesin" />
+        </template>
         <!-- Secondary Search bar matching Figma 1097:27135 -->
         <div class="flex items-center gap-6">
           <div class="relative w-[480px] max-w-full">
@@ -70,7 +86,22 @@ onMounted(() => {
       </PageHeader>
     </template>
 
-    <div class="rounded-2xl border border-line-faint bg-surface p-8 shadow-card font-inter">
+    <SalesMachineCards
+      v-if="isMobile"
+      data-tour="page-content"
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      :machines="cardMachines"
+      :total="pagination.totalItem"
+      :total-pages="pagination.totalPage"
+      :detail-path="detailPath"
+      :selected-ids="noPicks"
+      :loading="loading"
+      :error="error"
+      :empty-text="searchQuery.trim() ? 'Tidak ada vending machine yang cocok dengan pencarian.' : 'Belum ada vending machine di akun kamu.'"
+      @retry="loadData"
+    />
+    <div v-else class="rounded-2xl border border-line-faint bg-surface p-4 md:p-8 shadow-card font-inter">
       <!-- Table top bar: Show Entries -->
       <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <EntriesSelect v-model="pageSize" />

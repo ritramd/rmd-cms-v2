@@ -8,6 +8,8 @@ export interface TourStep {
   target?: string
   title: string
   description: string
+  /** Phones, where lists are cards and some controls are elsewhere; `description` when left out. */
+  phoneDescription?: string
   /** Preferred side; another side is used when this one doesn't fit on screen. */
   placement?: TourPlacement
   /** Page the step is on; the tour navigates there first (walkthroughs spanning pages). */

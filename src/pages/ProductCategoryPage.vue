@@ -203,7 +203,7 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
             </tbody>
           </table>
         </div>
-        <div class="bg-surface-muted/20 px-8 py-6">
+        <div class="bg-surface-muted/20 px-4 md:px-8 py-6">
           <p class="text-xs text-ink-soft">
             {{ loading || error ? '' : `Menampilkan ${rows.length} dari ${categories.length} kategori` }}
           </p>

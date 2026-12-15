@@ -42,14 +42,14 @@ const growthLabel = computed(() =>
 
 <template>
   <section
-    class="relative isolate flex h-[230px] flex-col justify-between overflow-clip rounded-[32px] bg-linear-[163.73deg] from-primary to-revenue-end p-8 text-white shadow-primary"
+    class="relative isolate flex min-h-40 flex-col justify-between gap-4 overflow-clip rounded-2xl bg-linear-[163.73deg] from-primary to-revenue-end p-4 md:h-[230px] md:gap-0 md:rounded-[32px] md:p-8 text-white shadow-primary"
     :aria-busy="loading"
   >
     <div class="absolute -top-12 -right-12 -z-10 size-64 rounded-full bg-white opacity-5 blur-[32px]" aria-hidden="true" />
     <div class="absolute -bottom-8 -left-8 -z-10 size-48 rounded-full bg-revenue-glow opacity-10 blur-[20px]" aria-hidden="true" />
 
     <div class="flex items-start justify-between gap-4">
-      <div class="flex min-w-0 flex-col gap-2">
+      <div class="flex min-w-0 flex-col gap-2 max-md:w-full">
         <h2 class="flex items-center gap-2 text-base font-medium text-success-soft">
           <span class="rounded-md bg-white/20 px-1 py-1.5"><AppIcon name="wallet" /></span>
           Total Pendapatan
@@ -59,17 +59,17 @@ const growthLabel = computed(() =>
           <p class="text-base font-medium">{{ error }}</p>
           <button
             type="button"
-            class="rounded-full bg-white/20 px-3 py-1 text-sm font-medium hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-white"
+            class="rounded-full bg-white/20 px-3 py-1 max-md:min-h-11 text-sm font-medium hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-white"
             @click="$emit('retry')"
           >
             Coba lagi
           </button>
         </div>
-        <p v-else class="truncate text-3xl font-bold tracking-[-1px] sm:text-4xl 2xl:text-5xl leading-tight">{{ formatRupiah(revenue ?? 0) }}</p>
+        <p v-else class="truncate text-[clamp(1.5rem,7.5vw,1.875rem)] font-bold tracking-[-1px] sm:text-4xl 2xl:text-5xl leading-tight">{{ formatRupiah(revenue ?? 0) }}</p>
       </div>
       <span
         v-if="growthLabel"
-        class="flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-sm font-medium backdrop-blur-[2px]"
+        class="flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-sm font-medium backdrop-blur-[2px] max-md:absolute max-md:top-4 max-md:right-4 max-md:px-2 max-md:text-xs"
         :title="growthCompare"
       >
         <!-- The design only has a rising arrow; mirrored for a decline. -->
@@ -87,7 +87,7 @@ const growthLabel = computed(() =>
         <button
           v-if="target && targetEditable"
           type="button"
-          class="-mx-1 -my-0.5 inline-flex cursor-pointer items-center gap-1 rounded-md px-1 py-0.5 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+          class="-mx-1 -my-0.5 max-md:-my-3.5 inline-flex cursor-pointer items-center gap-1 rounded-md px-1 py-0.5 max-md:min-h-11 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
           title="Klik untuk mengubah target"
           :aria-label="`${targetLabel}. Ubah target pendapatan`"
           @click="$emit('editTarget')"

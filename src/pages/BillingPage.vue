@@ -2,7 +2,7 @@
 // Figma: 11.1-D-Billing (1097:27746) & 11.2-D-Konfirmasi Pembayaran (1097:27910)
 // Legacy parity: subscription-end.vue (Self Billing + Redeem Voucher tabs), composables/useSelfBilling.ts
 // & billingPaymentController.ts. The Self Billing tab has no Figma frame; it follows the v2 cards.
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onMounted, ref, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 import BillingTabs from '@/components/billing/BillingTabs.vue'
 import PaymentSuccessModal from '@/components/billing/PaymentSuccessModal.vue'
@@ -124,6 +124,7 @@ const voucherError = ref<string | null>(null)
 const validatedVoucher = ref<VoucherData | null>(null)
 const showConfirmModal = ref(false)
 const isPaying = ref(false)
+const payError = ref<string | null>(null)
 const showSuccessModal = ref(false)
 const paidAmount = ref(0)
 
@@ -146,6 +147,7 @@ async function handleRedeemVoucher(code: string) {
   try {
     const data = await validateVoucher({ clientId, voucher: code })
     validatedVoucher.value = data
+    payError.value = null
     showConfirmModal.value = true
   } catch (err) {
     const message = err instanceof ApiError || err instanceof Error ? err.message : 'Voucher Tidak Valid!'
@@ -160,6 +162,7 @@ async function handleRedeemVoucher(code: string) {
 async function handleConfirmPayment() {
   if (!validatedVoucher.value) return
   isPaying.value = true
+  payError.value = null
 
   const voucher = validatedVoucher.value
   const amountNumeric = typeof voucher.billingAmount === 'number'
@@ -183,6 +186,9 @@ async function handleConfirmPayment() {
     await loadMidtransSnap()
 
     if (typeof window !== 'undefined' && window.snap?.pay) {
+      // Midtrans puts its popup in the page, which an open dialog covers and blocks.
+      showConfirmModal.value = false
+      await nextTick()
       window.snap.pay(tokenResp.transaction_token, {
         onSuccess: async (result: MidtransSnapResult) => {
           try {
@@ -190,12 +196,10 @@ async function handleConfirmPayment() {
           } catch {
             // Webhook may handle confirmation automatically
           }
-          showConfirmModal.value = false
           paidAmount.value = parseInt(result.gross_amount, 10) || amountNumeric
           showSuccessModal.value = true
         },
         onPending: () => {
-          showConfirmModal.value = false
           showToast('Pembayaran sedang diproses, silakan selesaikan pembayaran Anda.', 'success')
         },
         onError: () => {
@@ -211,7 +215,9 @@ async function handleConfirmPayment() {
     }
   } catch (err) {
     const message = err instanceof ApiError || err instanceof Error ? err.message : 'Gagal memproses pembayaran.'
-    showToast(message, 'error')
+    // While the dialog is open it would cover a toast; it stays open to try again.
+    if (showConfirmModal.value) payError.value = message
+    else showToast(message, 'error')
   } finally {
     isPaying.value = false
   }
@@ -268,6 +274,7 @@ function handleSuccessConfirmed() {
       :open="showConfirmModal"
       :voucher="validatedVoucher"
       :busy="isPaying"
+      :error="payError"
       @close="showConfirmModal = false"
       @confirm="handleConfirmPayment"
     />

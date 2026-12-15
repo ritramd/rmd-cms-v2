@@ -5,6 +5,8 @@ import uploadIcon from '@/assets/form/upload.svg'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
+import AppSwitch from '@/components/ui/AppSwitch.vue'
 import { createAdvertisement } from '@/services/advertisements'
 import type { Advertisement, AdvertisementClient, AdvertisementSpot } from '@/types/advertisement'
 
@@ -177,6 +179,7 @@ async function handleSubmit() {
     :open="open"
     title="Tambah Konten"
     width="w-[900px]"
+    tall
     :busy="busy"
     @close="$emit('close')"
   >
@@ -184,7 +187,8 @@ async function handleSubmit() {
       <!-- Error Banner -->
       <div
         v-if="errorMessage"
-        class="rounded-xl border border-danger bg-danger-soft p-4 text-sm font-semibold text-danger-strong"
+        role="alert"
+        class="max-md:hidden rounded-xl border border-danger bg-danger-soft p-4 text-sm font-semibold text-danger-strong"
       >
         {{ errorMessage }}
       </div>
@@ -261,18 +265,14 @@ async function handleSubmit() {
       </div>
 
       <!-- Atur Jadwal Toggle & Fields -->
-      <div class="rounded-2xl border border-line bg-surface-muted/30 p-5">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
+      <div class="rounded-2xl border border-line bg-surface-muted/30 p-5 max-md:p-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 max-md:flex-col max-md:items-start max-md:gap-0.5">
             <span class="text-sm font-bold text-ink-heading">Atur Jadwal Tayang</span>
             <span class="text-xs text-ink-subtle">(Opsional - batasi periode atau jam tayang)</span>
           </div>
 
-          <!-- Custom Toggle Switch -->
-          <label class="relative inline-flex cursor-pointer items-center">
-            <input v-model="form.useSchedule" type="checkbox" class="peer sr-only" />
-            <div class="peer h-6 w-11 rounded-full bg-line-strong transition-colors after:absolute after:top-0.5 after:left-[2px] after:size-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full peer-focus:outline-none" />
-          </label>
+          <AppSwitch v-model="form.useSchedule" label="Atur jadwal tayang" />
         </div>
 
         <!-- Conditional Schedule Controls -->
@@ -296,13 +296,13 @@ async function handleSubmit() {
                 <input
                   v-model="form.startDate"
                   type="date"
-                  class="rounded-xl border border-line bg-surface p-2 text-xs font-medium text-ink outline-none focus:border-primary"
+                  class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
                   required
                 />
                 <input
                   v-model="form.startHour"
                   type="time"
-                  class="rounded-xl border border-line bg-surface p-2 text-xs font-medium text-ink outline-none focus:border-primary"
+                  class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
                   required
                 />
               </div>
@@ -315,13 +315,13 @@ async function handleSubmit() {
                 <input
                   v-model="form.endDate"
                   type="date"
-                  class="rounded-xl border border-line bg-surface p-2 text-xs font-medium text-ink outline-none focus:border-primary"
+                  class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
                   required
                 />
                 <input
                   v-model="form.endHour"
                   type="time"
-                  class="rounded-xl border border-line bg-surface p-2 text-xs font-medium text-ink outline-none focus:border-primary"
+                  class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
                   required
                 />
               </div>
@@ -360,7 +360,8 @@ async function handleSubmit() {
 
           <button
             type="button"
-            class="rounded-lg border border-line p-2 text-ink-subtle hover:bg-danger-soft hover:text-danger-strong transition"
+            aria-label="Hapus file"
+            class="max-md:size-11 shrink-0 rounded-lg border border-line p-2 text-ink-subtle hover:bg-danger-soft hover:text-danger-strong transition"
             title="Hapus file"
             @click="removeFile"
           >
@@ -394,7 +395,8 @@ async function handleSubmit() {
             <img :src="uploadIcon" alt="" class="size-7" />
           </div>
 
-          <p class="mt-4 text-sm font-bold text-ink-heading">
+          <p class="mt-4 text-sm font-bold text-primary-hover md:hidden">Ambil foto atau pilih file</p>
+          <p class="mt-4 text-sm font-bold text-ink-heading max-md:hidden">
             Tarik & Lepas file di sini, atau <span class="text-primary underline">Jelajahi</span>
           </p>
           <p class="mt-1 text-xs text-ink-subtle">
@@ -404,7 +406,8 @@ async function handleSubmit() {
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex items-center justify-end gap-3 border-t border-line-soft pt-4">
+      <div class="sheet-footer flex items-center justify-end gap-3 border-t border-line-soft pt-4">
+        <SheetError :message="errorMessage" />
         <AppButton variant="secondary" :disabled="busy" @click="$emit('close')">
           Batal
         </AppButton>

@@ -45,7 +45,7 @@ defineEmits<{
 
       <p v-if="error" role="alert" class="text-sm font-medium text-danger-strong">{{ error }}</p>
 
-      <div class="flex items-center justify-end gap-3 border-t border-line-soft pt-4">
+      <div class="sheet-footer flex items-center justify-end gap-3 border-t border-line-soft pt-4">
         <AppButton type="button" :disabled="busy" @click="$emit('close')">
           Batalkan
         </AppButton>

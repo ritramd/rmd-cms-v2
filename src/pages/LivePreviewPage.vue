@@ -1,7 +1,9 @@
 <script setup lang="ts">
-// Figma: 5.10-D-Physics UI Preview (1097:21468) & 5.9-D-Editor Visual Fullscreen (1097:12209)
+// Figma: 5.10-D-Physics UI Preview (1097:21468) & 5.9-D-Editor Visual Fullscreen (1097:12209).
+// Phones: preview and settings take turns under two tabs (1097:65371, 1097:65480, 1097:65638, 1097:65696).
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import MobileTopBar from '@/components/layout/MobileTopBar.vue'
 import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
@@ -13,6 +15,7 @@ import LivePreviewMachineMockup from '@/components/editor/LivePreviewMachineMock
 import LivePreviewStatus from '@/components/editor/LivePreviewStatus.vue'
 import VendingMachine3DViewer from '@/components/editor/VendingMachine3DViewer.vue'
 import MediaPreviewModal from '@/components/ui-material/MediaPreviewModal.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { fetchAdvertisements } from '@/services/advertisements'
 import { ApiError } from '@/services/api'
@@ -48,6 +51,7 @@ import type { KelolaVendingMachine } from '@/types/kelolaVending'
 
 const route = useRoute()
 const router = useRouter()
+const { isMobile } = useBreakpoint()
 
 // Machine selection & permissions
 const session = getSession()
@@ -62,12 +66,21 @@ const machineAds = ref<Advertisement[]>([])
 const loadingMaterials = ref(false)
 const previewAd = ref<Advertisement | null>(null)
 
-// Fullscreen mode state
-const isFullscreen = ref(
+// Fullscreen mode state. Phones have no such mode: a link to it shows the normal phone layout.
+const fullscreenWanted = ref(
   route.query.mode === 'fullscreen' ||
     route.query.fullscreen === 'true' ||
     route.path === '/editor-visual',
 )
+const isFullscreen = computed(() => fullscreenWanted.value && !isMobile.value)
+
+// Phones show one pane at a time. Both stay mounted, so the 3D scene, the kiosk and the draft survive switching.
+const PANES = [
+  { id: 'preview', label: 'Pratinjau', tour: 'live-preview-area' },
+  { id: 'settings', label: 'Pengaturan', tour: 'live-editor' },
+] as const
+const pane = ref<(typeof PANES)[number]['id']>('preview')
+watch([pane, isMobile], () => nextTick(updateAutoFit))
 
 // Reactive configuration state (draft vs saved snapshot; changes never auto-save until Simpan Perubahan)
 const uiConfig = ref<UiEditorConfig>({ ...DEFAULT_UI_CONFIG })
@@ -187,6 +200,11 @@ function updateAutoFit() {
   // Fullscreen keeps the scale it had (the preview container used to be standard-mode only).
   if (isFullscreen.value || !previewContainerRef.value) return
   const rect = previewContainerRef.value.getBoundingClientRect()
+  if (isMobile.value) {
+    // Room for the machine picker and the mode switch above, the status below, and the screen's width.
+    if (rect.height) autoFitScale.value = Math.min(1, Math.max(0.3, Math.min((rect.height - 204) / 690, (rect.width - 32) / 340)))
+    return
+  }
   // Kiosk body height is ~672px + shadow ~684px.
   // Reserve space for top breadcrumb/switcher and bottom controls so the kiosk frame never overlaps them.
   const availableH = rect.height - 176
@@ -359,7 +377,7 @@ watch(
 watch(
   () => [route.query, route.path],
   ([query, path]) => {
-    isFullscreen.value =
+    fullscreenWanted.value =
       (query as Record<string, string>).mode === 'fullscreen' ||
       (query as Record<string, string>).fullscreen === 'true' ||
       path === '/editor-visual'
@@ -367,15 +385,15 @@ watch(
 )
 
 function toggleFullscreen() {
-  isFullscreen.value = !isFullscreen.value
+  fullscreenWanted.value = !fullscreenWanted.value
   const query = { ...route.query }
-  if (isFullscreen.value) {
+  if (fullscreenWanted.value) {
     query.mode = 'fullscreen'
   } else {
     delete query.mode
     delete query.fullscreen
   }
-  if (route.path === '/editor-visual' && !isFullscreen.value) {
+  if (route.path === '/editor-visual' && !fullscreenWanted.value) {
     void router.push({ path: '/live-preview', query })
   } else {
     void router.replace({ query })
@@ -383,7 +401,7 @@ function toggleFullscreen() {
 }
 
 function exitFullscreen() {
-  isFullscreen.value = false
+  fullscreenWanted.value = false
   const query = { ...route.query }
   delete query.mode
   delete query.fullscreen
@@ -580,7 +598,11 @@ onUnmounted(() => {
        5.10-D-Physics UI Preview 1097:21468) share one tree, so toggling between them keeps the 3D scene and the
        kiosk iframe instead of rebuilding them. -->
   <DashboardLayout title="Live Preview" :no-padding="true" :hide-header="true" :bare="isFullscreen">
-    <div class="flex h-screen w-full flex-col overflow-hidden" :class="isFullscreen ? 'bg-[#eff6ff] select-none' : 'bg-canvas'">
+    <MobileTopBar v-if="!isFullscreen" title="Live Preview" />
+    <div
+      class="flex h-screen w-full flex-col overflow-hidden"
+      :class="isFullscreen ? 'bg-[#eff6ff] select-none max-lg:h-dvh' : 'bg-canvas max-lg:h-[calc(100dvh-3.5rem)]'"
+    >
       <!-- TopNavBar (Figma: 1097:12210) -->
       <LivePreviewFullscreenHeader
         v-if="isFullscreen"
@@ -589,6 +611,22 @@ onUnmounted(() => {
         @exit-fullscreen="exitFullscreen"
         @save="handleSave"
       />
+
+      <div v-if="isMobile" role="tablist" aria-label="Tampilan" class="flex shrink-0 border-b border-line-soft bg-surface">
+        <button
+          v-for="item in PANES"
+          :key="item.id"
+          type="button"
+          role="tab"
+          :data-tour="item.tour"
+          :aria-selected="pane === item.id"
+          class="min-h-12 flex-1 border-b-2 text-sm font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+          :class="pane === item.id ? 'border-primary text-primary-hover' : 'border-transparent text-ink-muted'"
+          @click="pane = item.id"
+        >
+          {{ item.label }}
+        </button>
+      </div>
 
       <div class="relative flex min-h-0 w-full flex-1 overflow-hidden">
         <!-- LEFT in fullscreen: Editor sidebar (Figma: 1097:12231) -->
@@ -623,10 +661,13 @@ onUnmounted(() => {
 
         <!-- PREVIEW AREA (Figma: 1097:12333 fullscreen / 1097:21735 / 1097:21523) -->
         <div
-          data-tour="live-preview-area"
+          :data-tour="isMobile ? undefined : 'live-preview-area'"
           ref="previewContainerRef"
           class="relative flex flex-1 overflow-hidden bg-[#eff6ff]"
-          :class="isFullscreen ? 'flex-col items-center justify-between' : 'items-center justify-center select-none'"
+          :class="[
+            isFullscreen ? 'flex-col items-center justify-between' : 'items-center justify-center select-none',
+            pane !== 'preview' && 'max-md:hidden',
+          ]"
           :style="
             isFullscreen
               ? undefined
@@ -635,7 +676,7 @@ onUnmounted(() => {
         >
           <!-- Floating Top Bar: status label or breadcrumb + machine selector, and the 3D type pill -->
           <div
-            class="pointer-events-none absolute inset-x-6 z-20 flex flex-wrap items-center justify-between"
+            class="pointer-events-none absolute inset-x-6 z-20 flex flex-wrap items-center justify-between max-md:inset-x-4 max-md:top-3"
             :class="isFullscreen ? 'top-6 gap-3' : 'top-5 gap-2.5'"
           >
             <!-- Floating Label (Figma: 1097:12341) -->
@@ -661,9 +702,10 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <div v-else class="pointer-events-auto flex flex-wrap items-center gap-2.5">
+            <div v-else class="pointer-events-auto flex flex-wrap items-center gap-2.5 max-md:w-full">
               <!-- Breadcrumb (Figma: 1097:21737) -->
               <AppBreadcrumb
+                v-if="!isMobile"
                 class="shrink-0 whitespace-nowrap"
                 :items="[
                   { label: 'Home', to: '/' },
@@ -675,7 +717,7 @@ onUnmounted(() => {
               <!-- Machine Quick Selector Pill -->
               <div
                 data-tour="live-machine"
-                class="relative flex min-w-[160px] max-w-[230px] shrink-0 items-center gap-2 rounded-2xl border border-line-soft bg-surface/95 px-3.5 py-2 shadow-xs backdrop-blur transition hover:border-line hover:bg-surface cursor-pointer select-none"
+                class="relative flex min-w-[160px] max-w-[230px] shrink-0 items-center max-md:min-h-11 max-md:w-full max-md:max-w-none gap-2 rounded-2xl border border-line-soft bg-surface/95 px-3.5 py-2 shadow-xs backdrop-blur transition hover:border-line hover:bg-surface cursor-pointer select-none"
                 :title="selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : selectedMachineCode"
               >
                 <span class="shrink-0 text-xs font-semibold text-ink-subtle">Mesin:</span>
@@ -698,7 +740,7 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <div class="pointer-events-auto flex flex-wrap items-center" :class="isFullscreen ? 'gap-2.5' : 'gap-2'">
+            <div v-if="!isMobile" class="pointer-events-auto flex flex-wrap items-center" :class="isFullscreen ? 'gap-2.5' : 'gap-2'">
               <!-- 3D Model Indicator Pill (auto-resolved from backend type_machine) -->
               <div
                 v-if="previewMode === '3d'"
@@ -725,7 +767,7 @@ onUnmounted(() => {
           >
             <button
               type="button"
-              class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
+              class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer max-md:min-h-11"
               :class="previewMode === '3d' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
               @click="previewMode = '3d'"
             >
@@ -733,7 +775,7 @@ onUnmounted(() => {
             </button>
             <button
               type="button"
-              class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer"
+              class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer max-md:min-h-11"
               :class="previewMode === 'screen' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
               @click="previewMode = 'screen'"
             >
@@ -744,7 +786,7 @@ onUnmounted(() => {
           <!-- Failed load or no machine yet: says so instead of showing defaults as the machine's settings. -->
           <div
             v-if="loadError || (!loadingMachines && !machines.length && !selectedMachineCode)"
-            class="pointer-events-auto absolute top-[120px] left-1/2 z-30 flex max-w-[min(560px,calc(100%-3rem))] -translate-x-1/2 items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-card"
+            class="pointer-events-auto absolute top-[120px] max-md:top-[128px] max-md:w-[calc(100%-2rem)] max-md:max-w-none left-1/2 z-30 flex max-w-[min(560px,calc(100%-3rem))] -translate-x-1/2 items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-card"
             :class="loadError ? 'border-danger/30 bg-danger-soft text-danger-strong' : 'border-line bg-surface text-ink'"
             :role="loadError ? 'alert' : 'status'"
           >
@@ -752,7 +794,7 @@ onUnmounted(() => {
             <button
               v-if="loadError"
               type="button"
-              class="shrink-0 font-semibold underline-offset-2 hover:underline"
+              class="touch-target shrink-0 font-semibold underline-offset-2 hover:underline"
               @click="retryLoad"
             >
               Coba lagi
@@ -779,7 +821,7 @@ onUnmounted(() => {
             <div
               v-show="previewMode === 'screen'"
               class="relative z-10 flex size-full items-center justify-center"
-              :class="isFullscreen ? 'my-auto p-8 pt-20 pb-16 overflow-hidden' : 'pt-28 pb-14'"
+              :class="isFullscreen ? 'my-auto p-8 pt-20 pb-16 overflow-hidden' : 'pt-28 pb-14 max-md:pt-32 max-md:pb-[76px]'"
             >
               <LivePreviewMachineMockup
                 :config="uiConfig"
@@ -794,16 +836,17 @@ onUnmounted(() => {
             <div
               v-if="!isFullscreen"
               v-show="previewMode === 'screen'"
-              class="absolute bottom-8 left-8 z-20 flex max-w-[calc(50%-180px)] items-center gap-2 rounded-full border border-white/60 bg-white/80 px-4 py-2 shadow-sm backdrop-blur-md"
+              class="absolute bottom-8 left-8 z-20 flex max-w-[calc(50%-180px)] max-md:bottom-4 max-md:left-4 max-md:max-w-[calc(100%-6rem)] items-center gap-2 rounded-full border border-white/60 bg-white/80 px-4 py-2 shadow-sm backdrop-blur-md"
             >
               <LivePreviewStatus :draft="hasUnsavedChanges" :machine-label="machineLabel" />
             </div>
 
             <!-- Floating Bottom Right: View Controls (Figma: 1097:12336 / 1097:21744) -->
-            <div v-show="previewMode === 'screen'" class="absolute bottom-8 right-8 z-20">
+            <div v-show="previewMode === 'screen'" class="absolute bottom-8 right-8 z-20 max-md:right-4 max-md:bottom-4">
               <LivePreviewControls
                 :scale="scale"
                 :is-fullscreen="isFullscreen"
+                :can-fullscreen="!isMobile"
                 @zoom-in="zoomIn"
                 @zoom-out="zoomOut"
                 @reset="resetZoom"
@@ -815,8 +858,9 @@ onUnmounted(() => {
 
         <!-- RIGHT in standard mode: Editor sidebar (Figma: 1097:21756) -->
         <LivePreviewEditorSidebar
-          data-tour="live-editor"
+          :data-tour="isMobile ? undefined : 'live-editor'"
           v-if="!isFullscreen"
+          :class="pane !== 'settings' && 'max-md:hidden'"
           v-model:active-tab="activeTab"
           v-model:config="uiConfig"
           v-model:physical-config="physicalConfig"

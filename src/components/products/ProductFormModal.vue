@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import uploadIcon from '@/assets/form/upload.svg'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import { storageUrl } from '@/config/env'
 import { ApiError } from '@/services/api'
@@ -235,9 +236,10 @@ const labelClass = fieldLabelClass
         </div>
       </div>
 
-      <p v-if="submitError" role="alert" class="text-sm text-danger-strong">{{ submitError }}</p>
+      <p v-if="submitError" role="alert" class="max-md:hidden text-sm text-danger-strong">{{ submitError }}</p>
 
-      <div class="sticky -bottom-5 -mx-6 -mb-5 flex justify-end gap-3 px-6 py-4 border-t border-line/40 bg-surface z-10">
+      <div class="sheet-footer sticky -bottom-(--modal-pb) -mx-4 md:-mx-6 -mb-(--modal-pb) flex justify-end gap-3 px-4 md:px-6 py-4 border-t border-line/40 bg-surface z-10">
+        <SheetError :message="submitError" />
         <AppButton :disabled="submitting" @click="close">Batalkan</AppButton>
         <AppButton type="submit" variant="primary" :disabled="submitting">
           {{ submitting ? 'Menyimpan…' : submitLabel }}

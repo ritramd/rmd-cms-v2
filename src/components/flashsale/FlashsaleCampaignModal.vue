@@ -7,6 +7,8 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { FlashsaleCampaign, FlashsaleCampaignInput } from '@/types/flashsale'
 
 const props = defineProps<{
@@ -25,6 +27,7 @@ const emit = defineEmits<{
 
 const DAYS_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
 const nameId = useId()
+const { isMobile } = useBreakpoint()
 
 const form = reactive({
   name: '',
@@ -97,11 +100,12 @@ function submit() {
     :open="open"
     :title="campaign ? 'Edit Campaign' : 'Add New Flashsale Category'"
     width="w-[900px]"
+    tall
     :busy="busy"
     @close="emit('close')"
   >
 
-    <form class="flex flex-col gap-6" novalidate @submit.prevent="submit">
+    <form class="flex flex-col gap-6 max-md:min-h-full" novalidate @submit.prevent="submit">
       <!-- Flashsale Name -->
       <div class="flex flex-col gap-1.5">
         <label :for="nameId" class="font-inter text-xs font-bold uppercase tracking-wider text-ink-subtle">
@@ -196,11 +200,11 @@ function submit() {
         <label class="font-inter text-xs font-bold uppercase tracking-wider text-ink-subtle">
           DAYS APPLIED
         </label>
-        <div class="flex flex-wrap items-center gap-6 pt-1">
+        <div class="flex flex-wrap items-center gap-6 pt-1 max-md:gap-x-6 max-md:gap-y-0 max-md:pt-0">
           <label
             v-for="day in DAYS_LIST"
             :key="day"
-            class="flex cursor-pointer items-center gap-2 font-inter text-sm text-ink-heading"
+            class="flex cursor-pointer items-center gap-2 font-inter text-sm text-ink-heading max-md:min-h-11"
           >
             <AppCheckbox
               :label="`Pilih hari ${day}`"
@@ -235,17 +239,18 @@ function submit() {
         </div>
       </div>
 
-      <p v-if="errorMessage || error" role="alert" class="text-sm text-danger-strong">
+      <p v-if="errorMessage || error" role="alert" class="max-md:hidden text-sm text-danger-strong">
         {{ errorMessage || error }}
       </p>
 
       <!-- Footer Buttons -->
-      <div class="sticky -bottom-5 -mx-6 -mb-5 flex items-center justify-end gap-3 px-6 py-4 border-t border-line/40 bg-surface z-10">
+      <div class="sheet-footer sticky -bottom-(--modal-pb) -mx-4 md:-mx-6 -mb-(--modal-pb) flex items-center justify-end gap-3 px-4 md:px-6 py-4 border-t border-line/40 bg-surface z-10 max-md:mt-auto">
+        <SheetError :message="errorMessage || error" />
         <AppButton type="button" :disabled="busy" @click="emit('close')">
-          Cancel
+          {{ isMobile ? 'Batal' : 'Cancel' }}
         </AppButton>
         <AppButton type="submit" variant="primary" :disabled="busy">
-          {{ busy ? 'Menyimpan…' : 'Save & Continue Add Items' }}
+          {{ busy ? 'Menyimpan…' : isMobile ? 'Simpan & Lanjut' : 'Save & Continue Add Items' }}
         </AppButton>
       </div>
     </form>

@@ -3,9 +3,13 @@
 // delete, and "Tambah Item Lainnya" rows (product + its flashsale price) saved by "Konfirmasi" or "Save".
 // The price is read-only: the campaign's discount % applies to every product (that's what machines read).
 import { computed, ref, shallowRef, watch } from 'vue'
+import trashIcon from '@/assets/icons/line-trash.svg'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
+import TintedIcon from '@/components/ui/TintedIcon.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { storageUrl } from '@/config/env'
 import { ApiError } from '@/services/api'
 import { addCampaignItems, fetchCampaignItems, fetchMachineProducts, removeCampaignItems } from '@/services/flashsale'
@@ -27,6 +31,8 @@ const emit = defineEmits<{
   changed: []
 }>()
 
+const { isMobile } = useBreakpoint()
+
 interface NewItem {
   key: number
   productId: number | null
@@ -39,6 +45,11 @@ const items = shallowRef<FlashsaleCampaignItem[]>([])
 const itemsLoading = ref(false)
 const itemsError = ref<string | null>(null)
 const search = ref('')
+const emptyText = computed(() =>
+  search.value.trim()
+    ? `Tidak ada item yang cocok dengan "${search.value.trim()}".`
+    : 'Belum ada produk di flashsale ini. Klik Tambah Item Lainnya untuk menambahkan.',
+)
 let itemsRequest = 0
 
 async function loadItems() {
@@ -199,8 +210,8 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
 </script>
 
 <template>
-  <AppModal :open="open" :title="title" width="w-[1100px]" :busy="saving" @close="emit('close')">
-    <div class="flex flex-col gap-5 font-inter">
+  <AppModal :open="open" :title="title" width="w-[1100px]" tall :busy="saving" @close="emit('close')">
+    <div class="flex flex-col gap-5 font-inter max-md:min-h-full">
       <p v-if="campaign" class="text-sm text-ink-soft">
         Diskon {{ campaign.amount }}% untuk semua item · harga flashsale dihitung otomatis.
       </p>
@@ -219,7 +230,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
         </div>
         <button
           type="button"
-          class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold text-white shadow-primary transition-all hover:bg-primary-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold max-md:min-h-11 max-md:w-full max-md:justify-center text-white shadow-primary transition-all hover:bg-primary-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="!canAddRow || saving"
           @click="addRow"
         >
@@ -230,7 +241,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
 
       <p v-if="productsError" class="text-sm text-danger-strong" role="alert">
         {{ productsError }}
-        <button type="button" class="ml-2 font-medium text-link hover:underline" @click="loadProducts">Coba lagi</button>
+        <button type="button" class="touch-target ml-2 font-medium text-link hover:underline" @click="loadProducts">Coba lagi</button>
       </p>
       <p v-else-if="!productsLoading && !products.length" class="text-sm text-ink-soft">
         Mesin ini belum punya produk. Tambahkan produk ke mesin lewat Planogram dulu.
@@ -238,8 +249,8 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
 
       <!-- New items (1097:37946) -->
       <div v-if="newItems.length" class="flex flex-col gap-3 border-b border-line pb-5">
-        <div v-for="(row, idx) in newItems" :key="row.key" class="grid grid-cols-[1fr_1fr_auto] items-end gap-4">
-          <label class="flex flex-col gap-1.5">
+        <div v-for="(row, idx) in newItems" :key="row.key" class="grid grid-cols-[1fr_1fr_auto] items-end gap-4 max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-3">
+          <label class="flex flex-col gap-1.5 max-md:col-span-2">
             <span class="text-[11px] font-semibold tracking-[0.6px] text-ink-subtle uppercase">New Item #{{ idx + 1 }}</span>
             <span class="relative flex items-center">
               <span class="pointer-events-none absolute left-2 z-10 flex size-8 items-center justify-center overflow-hidden rounded-md bg-surface-muted">
@@ -278,7 +289,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
           </div>
           <button
             type="button"
-            class="mb-1.5 inline-flex size-9 cursor-pointer items-center justify-center rounded-lg bg-ink-subtle/70 text-white transition-colors hover:bg-ink-subtle"
+            class="mb-1.5 inline-flex size-9 max-md:mb-0.5 max-md:size-11 cursor-pointer items-center justify-center rounded-lg bg-ink-subtle/70 text-white transition-colors hover:bg-ink-subtle"
             :aria-label="`Hapus item baru ${idx + 1}`"
             @click="removeRow(row.key)"
           >
@@ -287,7 +298,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
         </div>
         <button
           type="button"
-          class="inline-flex cursor-pointer items-center gap-2 self-end rounded-xl bg-[#22c55e] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-green-600 disabled:opacity-50"
+          class="inline-flex cursor-pointer items-center gap-2 self-end rounded-xl bg-[#22c55e] px-4 py-2.5 text-sm max-md:min-h-11 font-bold text-white shadow-sm transition-colors hover:bg-green-600 disabled:opacity-50"
           :disabled="saving"
           @click="confirmNewItems"
         >
@@ -296,11 +307,45 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
         </button>
       </div>
 
-      <p v-if="saveError" class="rounded-lg bg-danger-soft px-4 py-2 text-sm text-danger-strong" role="alert">{{ saveError }}</p>
+      <p v-if="saveError" class="max-md:hidden rounded-lg bg-danger-soft px-4 py-2 text-sm text-danger-strong" role="alert">{{ saveError }}</p>
       <p v-else-if="notice" class="rounded-lg bg-success-soft px-4 py-2 text-sm text-success-strong" role="status">{{ notice }}</p>
 
       <!-- Items of the campaign (1097:36905) -->
-      <div class="overflow-x-auto">
+      <template v-if="isMobile">
+        <p v-if="itemsError" class="py-8 text-center text-sm text-danger-strong" role="alert">
+          {{ itemsError }}
+          <button type="button" class="min-h-11 px-3 font-bold text-primary-hover hover:underline" @click="loadItems">Coba lagi</button>
+        </p>
+        <div v-else-if="itemsLoading && !items.length" class="flex flex-col gap-3" aria-busy="true">
+          <div v-for="n in 3" :key="n" class="h-14 animate-pulse rounded-lg bg-surface-muted" />
+        </div>
+        <p v-else-if="!items.length" class="py-8 text-center text-sm text-ink-soft">{{ emptyText }}</p>
+        <ul v-else aria-label="Item flashsale" class="divide-y divide-line-soft" :aria-busy="itemsLoading">
+          <li v-for="item in items" :key="item.flashsale_id" class="flex items-center gap-3 py-3 first:pt-0">
+            <span class="flex size-12 shrink-0 items-center justify-center overflow-clip rounded-lg border border-line bg-surface-muted p-1">
+              <img v-if="item.photo" :src="storageUrl(item.photo) ?? undefined" alt="" class="size-full object-contain" loading="lazy" />
+              <AppIcon v-else name="package" class="size-5 text-ink-placeholder" />
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="line-clamp-2 text-sm font-semibold break-words text-ink-strong">{{ item.name }}</p>
+              <p class="mt-0.5 flex flex-wrap gap-x-2 text-sm text-ink-heading">
+                <span class="font-semibold">{{ formatRupiah(item.flashsale_price) }}</span>
+                <span class="text-xs leading-5 text-ink-subtle line-through">{{ formatRupiah(item.price) }}</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-danger-soft focus-visible:outline-2 focus-visible:outline-danger disabled:opacity-50"
+              :aria-label="`Hapus ${item.name} dari flashsale`"
+              :disabled="removingIds.includes(item.flashsale_id)"
+              @click="removeItem(item)"
+            >
+              <TintedIcon :src="trashIcon" color="bg-danger-strong" class="size-[18px]" />
+            </button>
+          </li>
+        </ul>
+      </template>
+      <div v-else class="overflow-x-auto">
         <table class="w-full min-w-[720px] text-left">
           <thead>
             <tr class="border-b border-line text-[11px] font-semibold tracking-[0.6px] text-ink-subtle uppercase">
@@ -329,11 +374,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
             </tr>
             <tr v-else-if="!items.length">
               <td colspan="5" class="py-10 text-center text-ink-soft">
-                {{
-                  search.trim()
-                    ? `Tidak ada item yang cocok dengan "${search.trim()}".`
-                    : 'Belum ada produk di flashsale ini. Klik Tambah Item Lainnya untuk menambahkan.'
-                }}
+                {{ emptyText }}
               </td>
             </tr>
             <template v-else>
@@ -370,14 +411,15 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
       </div>
 
       <!-- Footer (1097:37092) -->
-      <div class="sticky -bottom-5 z-10 -mx-6 -mb-5 flex items-center justify-end gap-3 border-t border-line/40 bg-surface px-6 py-4">
+      <div class="sheet-footer sticky -bottom-(--modal-pb) z-10 -mx-4 md:-mx-6 -mb-(--modal-pb) flex items-center justify-end gap-3 border-t border-line/40 bg-surface px-4 md:px-6 py-4 max-md:mt-auto">
+        <SheetError :message="saveError" />
         <button
           type="button"
           class="cursor-pointer rounded-[12px] border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted disabled:opacity-50"
           :disabled="saving"
           @click="emit('close')"
         >
-          Cancel
+          {{ isMobile ? 'Batal' : 'Cancel' }}
         </button>
         <button
           type="button"
@@ -385,7 +427,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
           :disabled="saving"
           @click="save"
         >
-          {{ saving ? 'Menyimpan…' : 'Save' }}
+          {{ saving ? 'Menyimpan…' : isMobile ? 'Simpan' : 'Save' }}
         </button>
       </div>
     </div>

@@ -1,17 +1,25 @@
 <script setup lang="ts">
 // Figma: 6.1..6.4 Planogram (1097:24597, 1097:25348, 1097:25873, 1097:24930) + legacy pages/kelola-vending/[machine].vue.
+// Mobile: 1097:58953–1097:58755, 1097:65758–1097:66183.
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import downloadIcon from '@/assets/sales/download.svg'
+import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
 import PlanogramDeleteModal from '@/components/planogram/PlanogramDeleteModal.vue'
 import PlanogramDetailModal from '@/components/planogram/PlanogramDetailModal.vue'
 import PlanogramFormModal from '@/components/planogram/PlanogramFormModal.vue'
 import PlanogramInfoBanner from '@/components/planogram/PlanogramInfoBanner.vue'
+import PlanogramMachineChips from '@/components/planogram/PlanogramMachineChips.vue'
 import PlanogramTable from '@/components/planogram/PlanogramTable.vue'
 import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
+import FilterTabs from '@/components/ui/FilterTabs.vue'
+import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
+import TintedIcon from '@/components/ui/TintedIcon.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
@@ -30,6 +38,8 @@ import type {
   PlanogramPayload,
   PlanogramProductOption,
 } from '@/types/planogram'
+import type { FilterTab } from '@/types/ui'
+import { planogramStockLevel } from '@/utils/planogram'
 
 const props = defineProps<{
   machine: string
@@ -37,6 +47,7 @@ const props = defineProps<{
 
 const route = useRoute()
 const router = useRouter()
+const { isMobile } = useBreakpoint()
 
 const queryText = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : '')
 const search = ref(queryText('search'))
@@ -76,7 +87,7 @@ const canManagePlanogram = computed(() => {
   return true
 })
 
-const filteredItems = computed(() => {
+const foundItems = computed(() => {
   const q = search.value.trim().toLowerCase()
   if (!q) return items.value
   return items.value.filter(
@@ -87,6 +98,26 @@ const filteredItems = computed(() => {
   )
 })
 
+// Stock tabs, phones only: the table on wider screens always lists everything.
+const stockTab = ref('all')
+watch(isMobile, () => (stockTab.value = 'all'))
+
+const countLevel = (level: string) => foundItems.value.filter((item) => planogramStockLevel(item) === level).length
+const stockTabs = computed<FilterTab[]>(() => {
+  const known = !error.value && (!loading.value || items.value.length > 0)
+  return [
+    { id: 'all', label: 'Semua', count: known ? foundItems.value.length : undefined },
+    { id: 'low', label: 'Stok Rendah', tone: 'warning', count: known ? countLevel('low') : undefined },
+    { id: 'empty', label: 'Habis', tone: 'danger', count: known ? countLevel('empty') : undefined },
+  ]
+})
+
+const filteredItems = computed(() =>
+  stockTab.value === 'all'
+    ? foundItems.value
+    : foundItems.value.filter((item) => planogramStockLevel(item) === stockTab.value),
+)
+
 const totalPages = computed(() => Math.max(1, Math.ceil(filteredItems.value.length / pageSize.value)))
 
 const paginatedItems = computed(() => {
@@ -95,11 +126,12 @@ const paginatedItems = computed(() => {
   return filteredItems.value.slice(start, start + pageSize.value)
 })
 
-const emptyText = computed(() =>
-  search.value.trim()
-    ? 'Tidak ada produk planogram yang cocok dengan pencarian.'
-    : 'Belum ada produk di planogram mesin ini.',
-)
+const emptyText = computed(() => {
+  if (search.value.trim()) return 'Tidak ada produk planogram yang cocok dengan pencarian.'
+  if (stockTab.value === 'low') return 'Tidak ada produk dengan stok rendah.'
+  if (stockTab.value === 'empty') return 'Tidak ada produk yang habis.'
+  return 'Belum ada produk di planogram mesin ini.'
+})
 
 const breadcrumbItems = computed(() => [
   { label: 'Planogram', to: { name: 'planogram' } },
@@ -169,12 +201,14 @@ watch(
   () => props.machine,
   () => {
     page.value = 1
+    items.value = []
+    machineMeta.value = null
     void load()
   },
   { immediate: true },
 )
 
-watch([search, pageSize], () => {
+watch([search, pageSize, stockTab], () => {
   page.value = 1
   syncQuery()
 })
@@ -284,9 +318,30 @@ async function handleConfirmDelete(item: PlanogramItem) {
       <PageHeader
         v-model:search="machineSearch"
         :title="`Planogram ${machine}`"
-        search-placeholder="Cari mesin..."
+        :mobile-title="machine"
+        :search-placeholder="isMobile ? '' : 'Cari mesin...'"
         @submit="searchMachines"
       >
+        <template #actions>
+          <button
+            type="button"
+            aria-label="Download"
+            data-tour="page-download"
+            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50"
+            :disabled="downloading"
+            @click="download"
+          >
+            <TintedIcon :src="downloadIcon" color="bg-primary-hover" class="size-[18px]" />
+          </button>
+        </template>
+        <template #strip>
+          <PlanogramMachineChips data-tour="page-info" :meta="machineMeta" />
+        </template>
+        <template #mobile>
+          <HeaderSearchField v-model="search" data-tour="page-search" placeholder="Cari produk apa" />
+          <FilterTabs v-model="stockTab" label="Filter stok" :items="stockTabs" />
+        </template>
+
         <PlanogramInfoBanner data-tour="page-info" :meta="machineMeta" :loading="loading && !machineMeta" />
 
         <div class="flex flex-wrap items-center justify-between gap-4">
@@ -328,7 +383,7 @@ async function handleConfirmDelete(item: PlanogramItem) {
     </template>
 
     <div class="flex flex-col gap-4">
-      <div class="flex items-center justify-between">
+      <div v-if="!isMobile" class="flex items-center justify-between">
         <AppBreadcrumb :items="breadcrumbItems" />
       </div>
 
@@ -349,6 +404,8 @@ async function handleConfirmDelete(item: PlanogramItem) {
         @delete="openDelete"
       />
     </div>
+
+    <FloatingAddButton v-if="isMobile && canManagePlanogram" data-tour="page-action" label="Tambah" @click="openAdd" />
 
     <PlanogramFormModal
       :open="formOpen"

@@ -2,6 +2,7 @@
 // Lightbox modal for previewing ad media files (image or video)
 import AppModal from '@/components/ui/AppModal.vue'
 import type { Advertisement } from '@/types/advertisement'
+import { isVideoAd } from '@/utils/advertisement'
 
 defineProps<{
   open: boolean
@@ -11,12 +12,6 @@ defineProps<{
 defineEmits<{
   close: []
 }>()
-
-function isVideo(url?: string, type?: string): boolean {
-  if (!url) return false
-  if (type?.includes('video')) return true
-  return url.endsWith('.mp4') || url.endsWith('.webm') || url.endsWith('.mov')
-}
 </script>
 
 <template>
@@ -29,7 +24,7 @@ function isVideo(url?: string, type?: string): boolean {
     <div v-if="ad" class="flex flex-col items-center justify-center gap-4">
       <div class="relative flex max-h-[500px] w-full items-center justify-center overflow-hidden rounded-2xl bg-black/90 p-2">
         <video
-          v-if="isVideo(ad.file, ad.file_type)"
+          v-if="isVideoAd(ad)"
           :src="ad.file"
           controls
           autoplay

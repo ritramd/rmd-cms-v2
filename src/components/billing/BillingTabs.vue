@@ -19,7 +19,7 @@ const tabs: { id: BillingTab; label: string }[] = [
       type="button"
       role="tab"
       :aria-selected="tab === t.id"
-      class="flex-1 rounded-xl px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      class="flex-1 max-md:min-h-11 rounded-xl px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       :class="
         tab === t.id
           ? 'bg-primary py-[11px] font-bold text-white shadow-primary'

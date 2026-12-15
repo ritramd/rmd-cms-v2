@@ -39,7 +39,7 @@ const STEPS = [
 
 <template>
   <div class="grid w-full items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-    <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
+    <section class="flex flex-col gap-6 rounded-2xl bg-surface p-4 md:p-6 shadow-card">
       <header class="flex flex-col gap-1">
         <h2 class="text-lg font-bold text-ink-strong">Redeem Voucher</h2>
         <p class="text-sm text-ink-muted">
@@ -64,10 +64,10 @@ const STEPS = [
               :aria-invalid="!!error"
               :aria-describedby="error ? 'redeem-error' : undefined"
               :disabled="loading"
-              class="min-w-0 flex-1 rounded-lg border bg-surface px-3.5 py-2.5 font-mono text-sm tracking-wider text-ink-strong outline-none transition placeholder:font-inter placeholder:tracking-normal placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
+              class="min-w-0 flex-1 rounded-lg border bg-surface px-3.5 py-2.5 max-sm:flex-none max-md:min-h-11 font-mono text-sm tracking-wider text-ink-strong outline-none transition placeholder:font-inter placeholder:tracking-normal placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
               :class="error ? 'border-danger' : 'border-line'"
             />
-            <AppButton variant="primary" type="submit" :disabled="!voucherCode.trim() || loading">
+            <AppButton variant="primary" type="submit" class="max-md:min-h-11 max-md:justify-center" :disabled="!voucherCode.trim() || loading">
               {{ loading ? 'Memeriksa…' : 'Cek Voucher' }}
             </AppButton>
           </div>
@@ -76,7 +76,7 @@ const STEPS = [
       </form>
     </section>
 
-    <section class="flex flex-col gap-5 rounded-2xl bg-surface p-6 shadow-card xl:sticky xl:top-6">
+    <section class="flex flex-col gap-5 rounded-2xl bg-surface p-4 md:p-6 shadow-card xl:sticky xl:top-6">
       <h2 class="text-lg font-bold text-ink-strong">Cara Pakai Voucher</h2>
       <ol class="flex flex-col gap-4">
         <li v-for="(step, i) in STEPS" :key="step.title" class="flex gap-3">

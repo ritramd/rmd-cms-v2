@@ -6,6 +6,7 @@ import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import type { StockMachine } from '@/types/stock'
+import { stockPercent } from '@/utils/stock'
 import StockLevelBar from './StockLevelBar.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 
@@ -45,13 +46,6 @@ function toggleAll(on: boolean) {
   selected.value = on ? [...others, ...props.machines] : others
 }
 
-/** `isi` is a 0–1 ratio (MySQL decimal, may arrive as a string). */
-function level(machine: StockMachine): number | null {
-  if (machine.isi === null || machine.isi === '') return null
-  const ratio = Number(machine.isi)
-  return Number.isNaN(ratio) ? null : ratio * 100
-}
-
 const thClass = 'px-6 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase'
 const tdClass = 'px-6 pt-4 pb-[17px] align-middle'
 const linkClass =
@@ -59,7 +53,7 @@ const linkClass =
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-8 pt-[29px] pb-6 font-inter shadow-card">
+  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
@@ -121,7 +115,7 @@ const linkClass =
             <td :class="tdClass" class="text-ink-muted">{{ firstIndex + i }}</td>
             <td :class="tdClass" class="truncate text-ink-deep">{{ machine.vmcode }}</td>
             <td :class="tdClass" class="text-ink-deep">{{ machine.name || '-' }}</td>
-            <td :class="tdClass"><StockLevelBar :value="level(machine)" /></td>
+            <td :class="tdClass"><StockLevelBar :value="stockPercent(machine.isi)" /></td>
             <td :class="tdClass" class="text-right">
               <button type="button" :class="linkClass" @click="$emit('download', machine)">Download</button>
             </td>

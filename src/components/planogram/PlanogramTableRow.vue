@@ -6,6 +6,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import { storageUrl } from '@/config/env'
 import type { PlanogramItem } from '@/types/planogram'
 import { formatRupiah } from '@/utils/format'
+import { planogramStockLevel } from '@/utils/planogram'
 
 const props = withDefaults(
   defineProps<{
@@ -32,17 +33,13 @@ watch(
 
 const photoUrl = computed(() => (imageError.value ? null : storageUrl(props.item.photo)))
 
-// Mirrors v1 components/kelola-vending/planogram.vue stockColor(stock, capacity) thresholds (<30% red, 30-70% yellow, >70% green)
-const stockPillClass = computed(() => {
-  const { stock, capacity } = props.item
-  if (stock <= 0 || capacity <= 0) {
-    return stock <= 0 ? 'bg-danger text-white' : 'bg-[#16a34a] text-white'
-  }
-  const pct = (stock / capacity) * 100
-  if (pct < 30) return 'bg-danger text-white'
-  if (pct <= 70) return 'bg-[#eab308] text-ink-black'
-  return 'bg-[#16a34a] text-white'
-})
+const STOCK_PILL = {
+  empty: 'bg-danger text-white',
+  low: 'bg-danger text-white',
+  mid: 'bg-[#eab308] text-ink-black',
+  high: 'bg-[#16a34a] text-white',
+}
+const stockPillClass = computed(() => STOCK_PILL[planogramStockLevel(props.item)])
 </script>
 
 <template>

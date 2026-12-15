@@ -3,6 +3,7 @@
 import { computed } from 'vue'
 import nextIcon from '@/assets/table/page-next.svg'
 import prevIcon from '@/assets/table/page-prev.svg'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { usePageWindow } from '@/composables/usePageWindow'
 import TintedIcon from './TintedIcon.vue'
 
@@ -12,7 +13,9 @@ const props = defineProps<{
 
 const page = defineModel<number>('page', { required: true })
 
-const around = usePageWindow(page, () => props.totalPages, 3)
+const { isMobile } = useBreakpoint()
+// Phones: larger buttons, so fewer of them fit.
+const around = usePageWindow(page, () => props.totalPages, () => (isMobile.value ? 1 : 3))
 // First and last page stay reachable; gaps become "…".
 const items = computed(() => {
   const pages = around.value
@@ -29,11 +32,11 @@ function goTo(target: number) {
 }
 
 const buttonClass =
-  'flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link'
+  'flex size-8 max-md:size-11 shrink-0 items-center justify-center rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link'
 </script>
 
 <template>
-  <nav aria-label="Pagination" class="flex items-center gap-1 font-inter">
+  <nav aria-label="Pagination" class="flex items-center gap-1 font-inter max-md:gap-0">
     <button
       type="button"
       aria-label="Halaman sebelumnya"

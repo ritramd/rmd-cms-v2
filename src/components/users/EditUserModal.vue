@@ -6,11 +6,15 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { UserAndVending, YourVending } from '@/types/user'
 
 const props = defineProps<{
   open: boolean
   busy?: boolean
+  /** Phones: why saving failed (wider screens show a toast). */
+  error?: string | null
   user: UserAndVending | null
   yourVendings: YourVending[]
 }>()
@@ -23,6 +27,7 @@ const emit = defineEmits<{
 const selectedRole = ref('Pro')
 const selectedMachineIds = ref<number[]>([])
 const machineSearch = ref('')
+const { isMobile } = useBreakpoint()
 
 const roles = [
   { label: 'Basic (Starter)', value: 'Starter' },
@@ -87,10 +92,11 @@ function handleSubmit() {
     :open="open"
     title="Ubah User"
     width="w-[720px]"
+    tall
     :busy="busy"
     @close="$emit('close')"
   >
-    <form v-if="user" class="space-y-5" @submit.prevent="handleSubmit">
+    <form v-if="user" class="space-y-5 max-md:flex max-md:min-h-full max-md:flex-col" @submit.prevent="handleSubmit">
       <!-- Nama User (Disabled in Figma) -->
       <div class="space-y-1.5">
         <label class="block font-inter text-xs font-bold uppercase tracking-wider text-ink-placeholder">
@@ -120,7 +126,7 @@ function handleSubmit() {
           <select
             id="edit-user-role"
             v-model="selectedRole"
-            class="w-full appearance-none cursor-pointer rounded-lg border border-line bg-surface pl-3.5 pr-10 py-2.5 text-sm text-ink-strong shadow-xs transition-colors focus:border-brand focus:outline-none"
+            class="w-full appearance-none cursor-pointer rounded-lg border border-line bg-surface pl-3.5 pr-10 py-2.5 max-md:min-h-11 text-sm text-ink-strong shadow-xs transition-colors focus:border-brand focus:outline-none"
             :disabled="busy"
           >
             <option v-for="r in roles" :key="r.value" :value="r.value">
@@ -143,7 +149,7 @@ function handleSubmit() {
           <div v-if="yourVendings.length > 0" class="flex gap-2 text-xs">
             <button
               type="button"
-              class="text-brand hover:underline cursor-pointer"
+              class="touch-target text-brand hover:underline cursor-pointer"
               @click="selectAllMachines"
             >
               Pilih Semua ({{ yourVendings.length }})
@@ -151,7 +157,7 @@ function handleSubmit() {
             <span class="text-ink-placeholder">•</span>
             <button
               type="button"
-              class="text-ink-muted hover:underline cursor-pointer"
+              class="touch-target text-ink-muted hover:underline cursor-pointer"
               @click="clearAllMachines"
             >
               Hapus Pilihan
@@ -168,7 +174,7 @@ function handleSubmit() {
             v-model="machineSearch"
             type="text"
             placeholder="Cari mesin untuk dikelola user"
-            class="w-full rounded-lg border border-line bg-surface pl-9 pr-3.5 py-2 text-sm text-ink-strong shadow-xs transition-colors placeholder:text-ink-placeholder focus:border-brand focus:outline-none"
+            class="w-full rounded-lg border border-line bg-surface pl-9 pr-3.5 py-2 max-md:h-11 text-sm text-ink-strong shadow-xs transition-colors placeholder:text-ink-placeholder focus:border-brand focus:outline-none"
             :disabled="busy"
           />
         </div>
@@ -176,22 +182,22 @@ function handleSubmit() {
         <!-- Mesin List -->
         <div
           v-if="yourVendings.length > 0"
-          class="grid max-h-48 grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto rounded-lg border border-line-soft bg-surface-muted/30 p-2.5"
+          class="grid max-h-48 max-md:max-h-none max-md:gap-0 grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto rounded-lg border border-line-soft bg-surface-muted/30 p-2.5"
         >
-          <div
+          <label
             v-for="vending in filteredVendings"
             :key="vending.vendingId"
-            class="flex items-center gap-2 rounded-md p-2 transition-colors hover:bg-surface"
+            class="flex min-w-0 cursor-pointer items-center gap-2 rounded-md p-2 transition-colors hover:bg-surface max-md:min-h-11"
           >
             <AppCheckbox
               :label="vending.name"
               :model-value="isMachineChecked(vending.vendingId)"
               @update:model-value="(val) => toggleMachine(vending.vendingId, val)"
             />
-            <span class="text-xs font-medium text-ink-strong truncate" :title="vending.name">
+            <span class="text-xs font-medium text-ink-strong truncate max-md:text-sm" :title="vending.name">
               {{ vending.name }}
             </span>
-          </div>
+          </label>
           <div v-if="filteredVendings.length === 0" class="col-span-full py-4 text-center text-xs text-ink-muted">
             Tidak ada mesin sesuai pencarian.
           </div>
@@ -202,20 +208,21 @@ function handleSubmit() {
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex items-center justify-end gap-3 pt-4 border-t border-line-soft">
+      <div class="sheet-footer flex items-center justify-end gap-3 pt-4 border-t border-line-soft max-md:mt-auto">
+        <SheetError :message="error" everywhere />
         <AppButton
           type="button"
           :disabled="busy"
           @click="$emit('close')"
         >
-          Cancel
+          {{ isMobile ? 'Batalkan' : 'Cancel' }}
         </AppButton>
         <AppButton
           type="submit"
           variant="primary"
           :disabled="busy"
         >
-          {{ busy ? 'Menyimpan...' : 'Save' }}
+          {{ busy ? 'Menyimpan...' : isMobile ? 'Simpan' : 'Save' }}
         </AppButton>
       </div>
     </form>

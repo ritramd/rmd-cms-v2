@@ -1,8 +1,10 @@
 <script setup lang="ts">
-// Figma: 6.2-D-Ubah Detail SKU (1097:25348) and legacy add-product.vue / edit-product.vue.
+// Figma: 6.2-D-Ubah Detail SKU (1097:25348) and legacy add-product.vue / edit-product.vue. Mobile 1097:58755.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SheetError from '@/components/ui/SheetError.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { storageUrl } from '@/config/env'
 import type { PlanogramItem, PlanogramPayload, PlanogramProductOption } from '@/types/planogram'
 import { formatCurrencyInput, parseCurrencyInput } from '@/utils/format'
@@ -28,6 +30,7 @@ const emit = defineEmits<{
   save: [payload: PlanogramPayload]
 }>()
 
+const { isMobile } = useBreakpoint()
 const productId = ref<number | null>(null)
 const promoText = ref('0')
 const slotText = ref('1')
@@ -251,8 +254,8 @@ function requestClose() {
 </script>
 
 <template>
-  <AppModal :open="open" :title="modalTitle" width="w-[900px]" :busy="busy" @close="requestClose">
-    <form class="space-y-6 font-inter" @submit.prevent="handleSave">
+  <AppModal :open="open" :title="modalTitle" width="w-[900px]" tall :busy="busy" @close="requestClose">
+    <form class="space-y-6 font-inter max-md:flex max-md:min-h-full max-md:flex-col" @submit.prevent="handleSave">
       <!-- Pilih Item (Figma 1097:25707) -->
       <div ref="pickerRef" class="relative flex flex-col gap-2">
         <label class="text-xs font-bold tracking-[0.8px] text-ink-subtle uppercase">
@@ -359,7 +362,7 @@ function requestClose() {
               type="button"
               aria-label="Kurangi promo"
               :disabled="busy || promoValue <= 0"
-              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
               @click="stepPromo(-1000)"
             >
               −
@@ -370,7 +373,7 @@ function requestClose() {
               type="text"
               inputmode="numeric"
               :disabled="busy"
-              class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-center text-sm font-medium text-ink-strong outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 tabular-nums"
+              class="h-10 w-full rounded-lg max-md:h-11 border border-line bg-surface px-3 text-center text-sm font-medium text-ink-strong outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 tabular-nums"
               @input="onPromoInput"
               @blur="onPromoBlur"
             />
@@ -378,7 +381,7 @@ function requestClose() {
               type="button"
               aria-label="Tambah promo"
               :disabled="busy"
-              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
               @click="stepPromo(1000)"
             >
               +
@@ -396,7 +399,7 @@ function requestClose() {
               type="button"
               :aria-label="`Kurangi ${field.label.toLowerCase()}`"
               :disabled="busy || getFieldNumeric(field.key, field.min) <= field.min"
-              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
               @click="stepNumber(field.key, field.min, -1)"
             >
               −
@@ -407,7 +410,7 @@ function requestClose() {
               type="text"
               inputmode="numeric"
               :disabled="busy"
-              class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-center text-sm font-medium text-ink-strong outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 tabular-nums"
+              class="h-10 w-full rounded-lg max-md:h-11 border border-line bg-surface px-3 text-center text-sm font-medium text-ink-strong outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 tabular-nums"
               @input="onIntInput(field.key, $event)"
               @blur="onIntBlur(field.key, field.min)"
             />
@@ -415,7 +418,7 @@ function requestClose() {
               type="button"
               :aria-label="`Tambah ${field.label.toLowerCase()}`"
               :disabled="busy"
-              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+              class="flex size-8 shrink-0 items-center justify-center rounded-lg text-lg max-md:size-11 max-md:border max-md:border-line font-semibold text-ink-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
               @click="stepNumber(field.key, field.min, 1)"
             >
               +
@@ -424,26 +427,27 @@ function requestClose() {
         </div>
       </div>
 
-      <p v-if="validationError || error" role="alert" class="text-sm font-medium text-danger-strong">
+      <p v-if="validationError || error" role="alert" class="max-md:hidden text-sm font-medium text-danger-strong">
         {{ validationError || error }}
       </p>
 
       <!-- Footer actions -->
-      <div class="flex items-center justify-end gap-3 pt-2">
+      <div class="sheet-footer flex items-center justify-end gap-3 pt-2 max-md:mt-auto max-md:pt-3">
+        <SheetError :message="validationError || error" />
         <button
           type="button"
           class="rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-surface-muted disabled:opacity-50"
           :disabled="busy"
           @click="requestClose"
         >
-          Cancel
+          {{ isMobile ? 'Batal' : 'Cancel' }}
         </button>
         <button
           type="submit"
           class="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
           :disabled="busy"
         >
-          {{ busy ? 'Menyimpan…' : 'Save' }}
+          {{ busy ? 'Menyimpan…' : isMobile ? 'Simpan' : 'Save' }}
         </button>
       </div>
     </form>

@@ -1,13 +1,17 @@
 <script setup lang="ts">
-// Figma: 1.7-D-Final Homepage (1097:42239)
-import { computed, ref } from 'vue'
+// Figma: 1.7-D-Final Homepage (1097:42239); mobile 1097:56298
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import AttentionCard from '@/components/dashboard/AttentionCard.vue'
 import MachineTable from '@/components/dashboard/MachineTable.vue'
 import RevenueCard from '@/components/dashboard/RevenueCard.vue'
 import RevenueTargetModal from '@/components/dashboard/RevenueTargetModal.vue'
+import StatusChips from '@/components/dashboard/StatusChips.vue'
+import TodaySalesCard from '@/components/dashboard/TodaySalesCard.vue'
 import VendingStatusCard from '@/components/dashboard/VendingStatusCard.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import { useAsyncData } from '@/composables/useAsyncData'
+import { useBreakpoint } from '@/composables/useBreakpoint'
+import { useTodayRecap } from '@/composables/useTodayRecap'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
 import { getSession } from '@/services/auth'
@@ -35,6 +39,9 @@ const recap = useAsyncData(fetchRecapSales, 'Gagal memuat total pendapatan.') //
 const revenueTarget = useAsyncData(fetchRevenueTarget, 'Gagal memuat target pendapatan.') // GET /client/revenue-target
 const status = useAsyncData(fetchVendingStatus, 'Gagal memuat status mesin.') // GET /status-vending/resume
 const list = useAsyncData(fetchVendingMachines, 'Gagal memuat daftar mesin.') // GET /status-vending
+
+const { isMobile } = useBreakpoint()
+const { days, transactions } = useTodayRecap(isMobile) // GET /sales/recap, /sales/recap/machine
 
 /** "2026-11-01 sampai 2026-11-03" → "Bulan ini · 1–3 Nov 2026" */
 const revenuePeriod = computed(() => {
@@ -113,6 +120,8 @@ async function onSaveTarget(amount: number) {
 const machines = computed(() => list.data.value ?? [])
 const attention = computed(() => buildAttentionItems(machines.value))
 
+/** False until either source of the counts below has answered. */
+const summaryKnown = computed(() => Boolean(status.data.value || list.data.value))
 const vendingSummary = computed(() => {
   const apiTotal = Number(status.data.value?.total ?? 0)
   const apiOnline = Number(status.data.value?.online ?? 0)
@@ -155,8 +164,23 @@ const filteredMachines = computed(() => {
   })
 })
 
+const attentionSection = useTemplateRef('attentionSection')
+const machineSection = useTemplateRef('machineSection')
+
+/** On phones the filtered list is further down the page than the chip or card that filters it. */
+async function scrollToSection(name: 'attention' | 'machines') {
+  if (!isMobile.value) return
+  await nextTick()
+  const element: unknown = (name === 'attention' ? attentionSection : machineSection).value?.$el
+  if (!(element instanceof HTMLElement)) return
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  element.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
+}
+
 function onSelectStatus(status: 'online' | 'offline') {
-  filters.value.status = filters.value.status === status ? 'all' : status
+  const turnOn = filters.value.status !== status
+  filters.value.status = turnOn ? status : 'all'
+  if (turnOn) void scrollToSection('machines')
 }
 
 function onSelectAttention(item: AttentionItem) {
@@ -165,6 +189,7 @@ function onSelectAttention(item: AttentionItem) {
   } else if (item.kind === 'disconnected') {
     filters.value.status = filters.value.status === 'offline' ? 'all' : 'offline'
   }
+  void scrollToSection('machines')
 }
 
 function exportMachines() {
@@ -177,12 +202,23 @@ function exportMachines() {
 </script>
 
 <template>
-  <DashboardLayout v-model:search="search" title="Ringkasan Bisnis" :subtitle="greeting">
-    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+  <DashboardLayout v-model:search="search" searchable title="Ringkasan Bisnis" :subtitle="greeting">
+    <template #strip>
+      <StatusChips
+        :online="summaryKnown ? vendingSummary.online : null"
+        :offline="summaryKnown ? vendingSummary.offline : null"
+        :attention="attention.length"
+        :active-status="filters.status"
+        @select-status="onSelectStatus"
+        @show-attention="scrollToSection('attention')"
+      />
+    </template>
+
+    <div class="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
       <!-- Growth from /recap-sales (month to date vs. the same days last month); target from /client/revenue-target, main clients set it by clicking it. -->
       <RevenueCard
         data-tour="dashboard-revenue"
-        class="md:col-span-2 xl:col-span-2"
+        class="col-span-2"
         :revenue="recap.data.value?.total.monthlySales ?? null"
         :loading="recap.loading.value"
         :error="recap.error.value"
@@ -207,9 +243,19 @@ function exportMachines() {
         @retry="status.reload"
         @select-status="onSelectStatus"
       />
+      <TodaySalesCard
+        v-if="isMobile"
+        :total="recap.data.value?.total.dailySales ?? null"
+        :growth="recap.data.value?.growth?.dailySales.percentage"
+        :loading="recap.loading.value"
+        :error="recap.error.value"
+        :days="days"
+        @retry="recap.reload"
+      />
       <AttentionCard
+        ref="attentionSection"
         data-tour="dashboard-attention"
-        class="xl:col-span-1"
+        class="max-md:col-span-2 xl:col-span-1"
         :items="attention"
         :loading="list.loading.value"
         :error="list.error.value"
@@ -219,9 +265,11 @@ function exportMachines() {
     </div>
 
     <MachineTable
+      ref="machineSection"
       data-tour="dashboard-machines"
       v-model:filters="filters"
       :machines="filteredMachines"
+      :transactions="transactions"
       :loading="list.loading.value"
       :error="list.error.value"
       :empty-text="machines.length ? 'Tidak ada mesin yang cocok.' : 'Belum ada mesin yang terdaftar di akun kamu.'"
@@ -229,7 +277,7 @@ function exportMachines() {
       @download="exportMachines"
     >
       <template #subtitle>
-        {{ list.loading.value ? 'Memuat data mesin…' : machines.length ? `Memantau performa ${machines.length} mesin aktif hari ini` : 'Belum ada mesin yang terdaftar di akun kamu' }}
+        {{ list.loading.value ? 'Memuat data mesin…' : list.error.value && !list.data.value ? 'Data mesin gagal dimuat' : machines.length ? `Memantau performa ${machines.length} mesin aktif hari ini` : 'Belum ada mesin yang terdaftar di akun kamu' }}
       </template>
     </MachineTable>
 
