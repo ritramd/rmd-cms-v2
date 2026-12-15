@@ -1,162 +1,181 @@
 <script setup lang="ts">
-// Rekap Penjualan: settled sales of all the account's machines per day, month or year
-// (v1 pages/sales-recap/index.vue, same path). No Figma frame; header and filters follow Vending Sales
-// (1097:20239). Filters apply as they change, like the other v2 pages (v1 had a "Terapkan" button).
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+// Rekap Penjualan: settled sales of the account's machines per period, per product or per machine, over one
+// shared date range (v1 pages/sales-recap/index.vue, same path and query). Not in Figma; header and filters
+// follow Vending Sales (1097:20239).
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
-import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
-import DateField from '@/components/sales/DateField.vue'
-import RecapStatCard from '@/components/sales-recap/RecapStatCard.vue'
-import SalesRecapTable from '@/components/sales-recap/SalesRecapTable.vue'
-import AppSwitch from '@/components/ui/AppSwitch.vue'
+import RecapMachineTab from '@/components/sales-recap/RecapMachineTab.vue'
+import RecapPeriodTab from '@/components/sales-recap/RecapPeriodTab.vue'
+import RecapProductTab from '@/components/sales-recap/RecapProductTab.vue'
+import RecapRangePicker from '@/components/sales-recap/RecapRangePicker.vue'
+import RecapTabs from '@/components/sales-recap/RecapTabs.vue'
+import AppButton from '@/components/ui/AppButton.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
-import { downloadSalesRecap, fetchSalesRecap, RECAP_MAX_RANGE_DAYS } from '@/services/salesRecap'
-import type { SalesRecapGroupBy, SalesRecapRow, SalesRecapSummary } from '@/types/salesRecap'
-import { formatRupiah } from '@/utils/format'
-import { defaultRecapRange, formatCount, recapRangeError } from '@/utils/salesRecap'
-
-const GROUP_OPTIONS: { label: string; value: SalesRecapGroupBy }[] = [
-  { label: 'Harian', value: 'day' },
-  { label: 'Bulanan', value: 'month' },
-  { label: 'Tahunan', value: 'year' },
-]
+import {
+  downloadMachineRecap,
+  downloadProductRecap,
+  downloadSalesRecap,
+  PRODUCT_RECAP_MAX_RANGE_DAYS,
+  RECAP_MAX_RANGE_DAYS,
+} from '@/services/salesRecap'
+import type { RecapTab, SalesRecapGroupBy } from '@/types/salesRecap'
+import {
+  defaultRecapRange,
+  formatCount,
+  isRecapDate,
+  RECAP_GROUPS,
+  RECAP_TABS,
+  recapRangeDays,
+  shiftRecapDate,
+} from '@/utils/salesRecap'
 
 const route = useRoute()
 const router = useRouter()
+const { isMobile } = useBreakpoint()
 
-// Same query as v1 (?groupBy=&startDate=&endDate=).
 const queryText = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : '')
-const initialGroup = GROUP_OPTIONS.find((o) => o.value === queryText('groupBy'))?.value ?? 'day'
-const [defaultStart, defaultEnd] = defaultRecapRange(initialGroup)
 
-const groupBy = ref<SalesRecapGroupBy | ''>(initialGroup)
-const startDate = ref(queryText('startDate') || defaultStart)
-const endDate = ref(queryText('endDate') || defaultEnd)
-const hideEmpty = ref(false)
+const tab = ref<RecapTab>(RECAP_TABS.find((item) => item.id === queryText('tab'))?.id ?? 'period')
+const groupIds = Object.keys(RECAP_GROUPS) as SalesRecapGroupBy[]
+const groupBy = ref<SalesRecapGroupBy>(groupIds.find((id) => id === queryText('groupBy')) ?? 'day')
+const [defaultStart, defaultEnd] = defaultRecapRange(tab.value === 'period' ? groupBy.value : 'day')
+const startDate = ref(isRecapDate(queryText('startDate')) ? queryText('startDate') : defaultStart)
+const endDate = ref(isRecapDate(queryText('endDate')) ? queryText('endDate') : defaultEnd)
+const machineId = ref<number | null>(/^\d+$/.test(queryText('machineId')) ? Number(queryText('machineId')) : null)
 
-const rows = shallowRef<SalesRecapRow[]>([])
-const summary = shallowRef<SalesRecapSummary | null>(null)
-const loading = ref(true)
-const error = ref<string | null>(null)
-const toast = ref<string | null>(null)
-
-// LogFilterSelect allows '' (an "all" option); this one has none, so it is always set.
-const group = computed<SalesRecapGroupBy>(() => groupBy.value || 'day')
-const groupLabel = computed(() => GROUP_OPTIONS.find((o) => o.value === group.value)?.label ?? '')
-const rangeError = computed(() =>
-  recapRangeError(
-    startDate.value,
-    endDate.value,
-    RECAP_MAX_RANGE_DAYS[group.value],
-    `untuk rekap ${groupLabel.value.toLowerCase()}`,
-  ),
+// The address always describes the view on screen, so it can be reloaded or shared.
+watch(
+  [tab, groupBy, startDate, endDate, machineId],
+  () => {
+    const query: Record<string, string> = { tab: tab.value, startDate: startDate.value, endDate: endDate.value }
+    if (tab.value === 'period') query.groupBy = groupBy.value
+    if (tab.value === 'product' && machineId.value) query.machineId = String(machineId.value)
+    void router.replace({ query })
+  },
+  { immediate: true },
 )
-const query = computed(() => ({ groupBy: group.value, startDate: startDate.value, endDate: endDate.value }))
-const visibleRows = computed(() => (hideEmpty.value ? rows.value.filter((r) => r.transactions > 0) : rows.value))
 
-let requestId = 0
-async function load() {
-  if (rangeError.value) {
-    toast.value = rangeError.value
-    return
-  }
-  const id = ++requestId
-  loading.value = true
-  error.value = null
-  void router.replace({ query: { ...query.value } })
-  try {
-    const result = await fetchSalesRecap(query.value)
-    if (id !== requestId) return // a newer request superseded this one
-    rows.value = result?.data ?? []
-    summary.value = result?.summary ?? null
-  } catch (err) {
-    if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat rekap penjualan.'
-  } finally {
-    if (id === requestId) loading.value = false
+// ── Range limits (the API answers 400 beyond them) ──
+const maxDays = computed(() =>
+  tab.value === 'period' ? RECAP_MAX_RANGE_DAYS[groupBy.value] : PRODUCT_RECAP_MAX_RANGE_DAYS,
+)
+const tabLabel = computed(() => RECAP_TABS.find((item) => item.id === tab.value)?.label ?? '')
+/** Why the range can't be shown in this tab, or null. */
+const rangeProblem = computed(() => {
+  if (!startDate.value || !endDate.value) return 'Pilih tanggal awal dan tanggal akhir.'
+  if (startDate.value > endDate.value) return 'Tanggal awal tidak boleh setelah tanggal akhir.'
+  const days = recapRangeDays(startDate.value, endDate.value)
+  if (days <= maxDays.value) return null
+  const what = tab.value === 'period' ? `rekap ${RECAP_GROUPS[groupBy.value].label}` : `rekap ${tabLabel.value}`
+  return `Rentang tanggal untuk ${what.toLowerCase()} maksimal ${formatCount(maxDays.value)} hari, sedangkan yang dipilih ${formatCount(days + 1)} hari.`
+})
+
+/** Keeps the end date and shortens the range to what the tab allows. */
+function fixRange() {
+  if (!startDate.value || !endDate.value || startDate.value > endDate.value) {
+    ;[startDate.value, endDate.value] = defaultRecapRange('day')
+  } else {
+    startDate.value = shiftRecapDate(endDate.value, -maxDays.value)
   }
 }
 
-// v1: another granularity starts from its default range.
-watch(group, (value) => {
-  ;[startDate.value, endDate.value] = defaultRecapRange(value)
-})
-watch(query, () => void load())
-onMounted(() => void load())
+/** Another granularity keeps the range unless it is too short to compare or too long to load (v1). */
+function changeGroup(value: SalesRecapGroupBy) {
+  groupBy.value = value
+  const days = recapRangeDays(startDate.value, endDate.value)
+  if (days + 1 < RECAP_GROUPS[value].minDays || days > RECAP_MAX_RANGE_DAYS[value]) {
+    ;[startDate.value, endDate.value] = defaultRecapRange(value)
+  }
+}
 
+function showProductsOf(id: number) {
+  machineId.value = id
+  tab.value = 'product'
+  window.scrollTo({ top: 0 })
+}
+
+// ── Download ──
 const downloading = ref(false)
+const toast = ref<string | null>(null)
+
 async function download() {
-  if (rangeError.value) {
-    toast.value = rangeError.value
+  if (rangeProblem.value) {
+    toast.value = rangeProblem.value
     return
   }
+  const range = { startDate: startDate.value, endDate: endDate.value }
   downloading.value = true
   try {
-    await downloadSalesRecap(query.value)
+    if (tab.value === 'period') await downloadSalesRecap({ ...range, groupBy: groupBy.value })
+    else if (tab.value === 'product') await downloadProductRecap({ ...range, machineId: machineId.value ?? undefined })
+    else await downloadMachineRecap(range)
   } catch (err) {
     toast.value = err instanceof ApiError ? err.message : 'Gagal mengunduh rekap penjualan.'
   } finally {
     downloading.value = false
   }
 }
-
-const emptyText = computed(() =>
-  hideEmpty.value && rows.value.length ? 'Tidak ada periode dengan penjualan.' : 'Tidak ada data pada rentang ini.',
-)
 </script>
 
 <template>
   <DashboardLayout title="Rekap Penjualan">
     <template #header>
       <PageHeader title="Rekap Penjualan">
-        <div class="flex flex-wrap items-end gap-6 lg:flex-nowrap">
-          <LogFilterSelect v-model="groupBy" data-tour="recap-group" label="Rekap" :options="GROUP_OPTIONS" />
-          <div class="flex flex-wrap gap-6 sm:flex-nowrap" data-tour="recap-period">
-            <DateField v-model="startDate" label="Tanggal Awal" :max="endDate || undefined" />
-            <DateField v-model="endDate" label="Tanggal Akhir" :min="startDate || undefined" />
-          </div>
-          <div class="ml-auto flex shrink-0 items-center gap-4">
-            <LogDownloadButton data-tour="recap-download" :busy="downloading" @click="download" />
-          </div>
+        <template #actions>
+          <button
+            type="button"
+            aria-label="Download"
+            data-tour="page-download"
+            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50"
+            :disabled="downloading"
+            @click="download"
+          >
+            <AppIcon name="download" class="size-6" />
+          </button>
+        </template>
+        <div class="flex items-end gap-6">
+          <RecapRangePicker v-model:start-date="startDate" v-model:end-date="endDate" />
+          <LogDownloadButton v-if="!isMobile" :busy="downloading" @click="download" />
         </div>
       </PageHeader>
     </template>
 
-    <p class="-mt-4 text-sm text-ink-muted">
-      Rekap penjualan (transaksi settlement) dari semua vending machine Anda, dijumlahkan per hari, bulan, atau
-      tahun.
-    </p>
+    <RecapTabs v-model="tab" />
 
-    <div v-if="summary && !loading && !error" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <RecapStatCard label="Total Penjualan (Gross)" :value="formatRupiah(summary.gross)" />
-      <RecapStatCard label="Transaksi" :value="formatCount(summary.transactions)" />
-      <RecapStatCard label="Qty Terjual" :value="formatCount(summary.qty)" />
-      <RecapStatCard
-        label="Mesin Bertransaksi"
-        :value="`${formatCount(summary.machines)} / ${formatCount(summary.totalMachines)}`"
-      />
+    <div
+      v-if="rangeProblem"
+      role="status"
+      class="flex flex-col gap-3 rounded-2xl border border-warning/50 bg-warning-soft p-4 font-inter text-sm md:flex-row md:items-center md:justify-between md:px-6"
+    >
+      <div>
+        <p class="font-semibold text-warning-strong">Rentang tanggal belum sesuai untuk tab {{ tabLabel }}</p>
+        <p class="mt-1 text-ink-strong">{{ rangeProblem }}</p>
+      </div>
+      <AppButton class="shrink-0 justify-center max-lg:min-h-11" @click="fixRange">Sesuaikan otomatis</AppButton>
     </div>
-
-    <label class="flex w-fit cursor-pointer items-center gap-3 text-sm text-ink">
-      <AppSwitch v-model="hideEmpty" label="Sembunyikan periode tanpa penjualan" />
-      Sembunyikan periode tanpa penjualan
-    </label>
-
-    <SalesRecapTable
-      data-tour="recap-table"
-      :rows="visibleRows"
-      :summary="summary"
-      :group-by="group"
-      :group-label="groupLabel"
-      :loading="loading"
-      :error="error"
-      :empty-text="emptyText"
-      @retry="load"
-    />
+    <!-- A tab opened before comes back as it was: same search, sort and data. -->
+    <KeepAlive v-else>
+      <RecapPeriodTab
+        v-if="tab === 'period'"
+        :start-date="startDate"
+        :end-date="endDate"
+        :group-by="groupBy"
+        @update:group-by="changeGroup"
+      />
+      <RecapProductTab
+        v-else-if="tab === 'product'"
+        v-model:machine-id="machineId"
+        :start-date="startDate"
+        :end-date="endDate"
+      />
+      <RecapMachineTab v-else :start-date="startDate" :end-date="endDate" @drill="showProductsOf" />
+    </KeepAlive>
 
     <AppToast v-model="toast" variant="error" />
   </DashboardLayout>

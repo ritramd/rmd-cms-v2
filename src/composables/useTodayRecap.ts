@@ -18,9 +18,11 @@ export function useTodayRecap(enabled: Readonly<Ref<boolean>>) {
   }
 
   async function loadTransactions(today: string) {
-    const rows = await fetchMachineRecap({ startDate: today, endDate: today })
+    const recap = await fetchMachineRecap({ startDate: today, endDate: today })
+    if (!recap) return
     // "-" stands for sales of machines that no longer exist.
-    transactions.value = new Map(rows.filter((row) => row.code !== '-').map((row) => [row.code, row.transactions]))
+    const rows = recap.data.filter((row) => row.code !== '-')
+    transactions.value = new Map(rows.map((row) => [row.code, row.transactions]))
   }
 
   let started = false

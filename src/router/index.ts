@@ -26,12 +26,12 @@ export const router = createRouter({
       name: 'product-categories',
       component: () => import('@/pages/ProductCategoryPage.vue'),
     },
-    // Same paths as v1; sidebar: Penjualan → Rekap Penjualan / Rekap Penjualan per Produk.
+    // Same path as v1; sidebar: Penjualan → Rekap Penjualan.
     { path: '/sales-recap', name: 'sales-recap', component: () => import('@/pages/SalesRecapPage.vue') },
+    // The per-product recap is a tab of that page now; saved links keep their dates.
     {
       path: '/sales-recap-product',
-      name: 'sales-recap-product',
-      component: () => import('@/pages/ProductRecapPage.vue'),
+      redirect: (to) => ({ path: '/sales-recap', query: { ...to.query, tab: 'product' } }),
     },
     // Same paths as v1; sidebar: Penjualan → Vending Sales / Vending Sales Digital.
     {

@@ -234,25 +234,30 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
   ],
   'sales-recap': [
     {
-      target: 'recap-group',
-      title: 'Jenis rekap',
-      description: 'Jumlahkan penjualan per hari, bulan, atau tahun.',
-    },
-    {
       target: 'recap-period',
-      title: 'Periode',
-      description: 'Pilih rentang tanggal yang ingin direkap.',
+      title: 'Rentang tanggal',
+      description: 'Pakai pilihan cepat atau isi sendiri tanggalnya. Rentang ini berlaku untuk ketiga tab.',
     },
     {
-      target: 'recap-download',
-      title: 'Unduh Excel',
-      description: 'Simpan rekap periode ini sebagai file Excel.',
+      target: 'recap-tabs',
+      title: 'Tiga cara melihat',
+      description: 'Lihat penjualan per periode, per produk, atau per mesin. Dari Per Mesin, buka produk yang laku di satu mesin.',
+    },
+    {
+      target: 'recap-group',
+      title: 'Kelompokkan',
+      description: 'Jumlahkan penjualan per hari, bulan, atau tahun.',
     },
     {
       target: 'recap-table',
       title: 'Hasil rekap',
-      description: 'Penjualan, transaksi, dan qty per periode dari semua mesin.',
+      description: 'Rincian angka dari semua mesin pada rentang ini.',
       placement: 'top',
+    },
+    {
+      target: 'page-download',
+      title: 'Unduh Excel',
+      description: 'Simpan rekap pada tab yang sedang dibuka sebagai file Excel.',
     },
   ],
   'vending-sales': SALES_MACHINE_STEPS,
@@ -304,13 +309,6 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
   ],
 
   // ── Penjualan ──
-  'sales-recap-product': [
-    step('page-search', 'Cari produk', 'Cari berdasarkan nama produk atau SKU.'),
-    step('page-filters', 'Periode', 'Pilih tanggal awal dan akhir yang ingin direkap.'),
-    download('Simpan rekap per produk periode ini sebagai file Excel.'),
-    step('page-summary', 'Ringkasan', 'Total penjualan, produk terjual, transaksi, dan qty pada periode ini.'),
-    content('Rekap per produk', 'Penjualan tiap produk dari semua mesin pada periode ini.'),
-  ],
   'vending-sales-machine': [
     step('page-filters', 'Filter', 'Cari transaksi per produk, SKU, atau slot dan pilih periodenya. Klik Reset untuk kembali ke awal.'),
     step('page-download', 'Unduh laporan', 'Simpan transaksi mesin ini sesuai filter sebagai file Excel.'),
