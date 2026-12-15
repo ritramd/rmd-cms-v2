@@ -9,7 +9,7 @@ import { storageUrl } from '@/config/env'
 import type { PlanogramItem } from '@/types/planogram'
 import type { SheetAction } from '@/types/ui'
 import { formatRupiah } from '@/utils/format'
-import { planogramStockLevel } from '@/utils/planogram'
+import { machinePrice, planogramStockLevel } from '@/utils/planogram'
 
 const props = defineProps<{
   items: PlanogramItem[]
@@ -105,13 +105,13 @@ function runAction(key: string) {
               <p class="line-clamp-2 text-sm font-bold break-words text-ink-black">{{ item.product }}</p>
               <p class="mt-0.5 text-xs text-ink">Slot {{ item.slot }}</p>
               <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink tabular-nums">
-                {{ formatRupiah(item.price) }}
-                <span
-                  v-if="item.promo_price > 0"
-                  class="rounded border border-warning-accent/50 bg-warning-bg px-1.5 py-0.5 text-[11px] font-semibold text-warning-text"
-                >
-                  Promo {{ formatRupiah(item.promo_price) }}
-                </span>
+                <span>Harga di mesin <b v-if="!(item.promo_price > 0)" class="font-bold text-ink-black">{{ formatRupiah(machinePrice(item)) }}</b></span>
+                <template v-if="item.promo_price > 0">
+                  <span class="rounded border border-warning-accent/50 bg-warning-bg px-1.5 py-0.5 text-[11px] font-semibold text-warning-text">
+                    Promo {{ formatRupiah(machinePrice(item)) }}
+                  </span>
+                  <s><span class="sr-only">Harga normal </span>{{ formatRupiah(item.price) }}</s>
+                </template>
               </p>
             </div>
             <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums" :class="style.pill">

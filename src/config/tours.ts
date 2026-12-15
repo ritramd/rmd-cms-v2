@@ -502,6 +502,7 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
     content('Tulis pesan', 'Isi pesanmu lalu kirim. Tim Smartven akan menindaklanjutinya.'),
   ],
   announcement: [
+    step('page-action', 'Buat pengumuman', 'Tulis pengumuman untuk semua client, atau simpan dulu sebagai draft.'),
     step('page-filters', 'Kategori', 'Tampilkan pengumuman per kategori.'),
     content('Pengumuman', 'Pengumuman terbaru dari tim Smartven.'),
   ],

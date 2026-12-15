@@ -1,5 +1,5 @@
-import type { Announcement, AnnouncementCategory } from '@/types/announcement'
-import { apiGet } from './api'
+import type { Announcement, AnnouncementCategory, AnnouncementPayload, ManagedAnnouncement } from '@/types/announcement'
+import { apiDelete, apiGet, ApiError, apiSendJson } from './api'
 
 /** Published announcements for the logged-in user, unread first (GET /announcements). */
 export async function fetchAnnouncements(): Promise<{ announcements: Announcement[]; categories: AnnouncementCategory[] }> {
@@ -19,4 +19,31 @@ export async function fetchUnreadCount(): Promise<number> {
 /** Opening an announcement by permalink is what marks it as read on the backend. */
 export async function markAnnouncementRead(permalink: string): Promise<void> {
   await apiGet(`/announcements/${encodeURIComponent(permalink)}`)
+}
+
+// ── Writing them (staff only, see canManageAnnouncement) ──
+
+/** Every announcement, drafts included (GET /announcements/manage). */
+export async function fetchManagedAnnouncements(): Promise<ManagedAnnouncement[]> {
+  const body = await apiGet<{ data?: unknown } | undefined>('/announcements/manage')
+  // A backend without this route takes "manage" for a permalink and doesn't answer with a list.
+  if (!Array.isArray(body?.data)) throw new ApiError(404, 'Server belum mendukung pengelolaan pengumuman.')
+  return body.data as ManagedAnnouncement[]
+}
+
+export async function fetchAnnouncementCategories(): Promise<AnnouncementCategory[]> {
+  const body = await apiGet<{ data?: AnnouncementCategory[] } | undefined>('/announcement-categories')
+  return body?.data ?? []
+}
+
+export async function createAnnouncement(payload: AnnouncementPayload): Promise<void> {
+  await apiSendJson('/announcements', 'POST', payload)
+}
+
+export async function updateAnnouncement(id: number, payload: AnnouncementPayload): Promise<void> {
+  await apiSendJson(`/announcements/${id}`, 'PUT', payload)
+}
+
+export async function deleteAnnouncement(id: number): Promise<void> {
+  await apiDelete(`/announcements/${id}`)
 }

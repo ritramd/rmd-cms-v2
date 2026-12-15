@@ -19,10 +19,13 @@ import SelectionBar from '@/components/ui/SelectionBar.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { usePagedList } from '@/composables/usePagedList'
+import { useQueryData } from '@/composables/useQueryData'
 import { ApiError } from '@/services/api'
 import { downloadSales, fetchSalesMachines } from '@/services/sales'
-import type { SalesChannel, SalesMachine } from '@/types/sales'
+import { fetchMachineRecap, PRODUCT_RECAP_MAX_RANGE_DAYS } from '@/services/salesRecap'
+import type { MachineSalesSummary, SalesChannel, SalesMachine } from '@/types/sales'
 import { dateFilterLabel } from '@/utils/format'
+import { recapRangeDays } from '@/utils/salesRecap'
 
 const props = defineProps<{
   channel: SalesChannel
@@ -68,6 +71,39 @@ function resetFilters() {
   startDate.value = ''
   endDate.value = ''
 }
+
+// With a period chosen the list shows what each machine sold in it. Only Vending Sales: the recap counts
+// every sale, not just the digital, OTP or member ones. It needs both dates, at most a year apart.
+const periodDays = computed(() => (startDate.value && endDate.value ? recapRangeDays(startDate.value, endDate.value) : -1))
+const recapRange = computed(() =>
+  props.channel === 'vending' && periodDays.value >= 0 && periodDays.value <= PRODUCT_RECAP_MAX_RANGE_DAYS
+    ? { startDate: startDate.value, endDate: endDate.value }
+    : null,
+)
+const {
+  data: recap,
+  loading: recapLoading,
+  error: recapError,
+} = useQueryData(
+  () => recapRange.value,
+  async (range) => (range ? await fetchMachineRecap(range) : null),
+  'Gagal memuat penjualan per mesin.',
+)
+const salesSummary = computed<MachineSalesSummary | undefined>(() =>
+  recapRange.value
+    ? {
+        loading: recapLoading.value,
+        byMachine: recapError.value ? null : new Map((recap.value?.data ?? []).map((row) => [row.machine_id, row])),
+      }
+    : undefined,
+)
+const periodNote = computed(() => {
+  if (props.channel !== 'vending' || rangeError.value) return null
+  if (Boolean(startDate.value) !== Boolean(endDate.value))
+    return 'Isi tanggal awal dan akhir untuk melihat penjualan setiap mesin.'
+  if (periodDays.value > PRODUCT_RECAP_MAX_RANGE_DAYS) return `Penjualan setiap mesin tampil untuk periode paling lama ${PRODUCT_RECAP_MAX_RANGE_DAYS} hari.`
+  return recapError.value
+})
 
 // No "Apply" button: dates auto-sync and validate as soon as they change.
 watch([startDate, endDate], () => {
@@ -190,7 +226,13 @@ const CHANNELS: Record<SalesChannel, { title: string; heading: string; short: st
 }
 const channelInfo = computed(() => CHANNELS[props.channel])
 const detailBase = computed(() => channelInfo.value.base)
-const detailPath = (code: string) => `${detailBase.value}/${encodeURIComponent(code)}`
+/** The chosen period goes along, so the detail opens on the same dates. */
+function detailPath(code: string) {
+  const dates = new URLSearchParams()
+  if (startDate.value && !rangeError.value) dates.set('startDate', startDate.value)
+  if (endDate.value && !rangeError.value) dates.set('endDate', endDate.value)
+  return `${detailBase.value}/${encodeURIComponent(code)}${dates.size ? `?${dates}` : ''}`
+}
 
 const buttonClass =
   'inline-flex items-center justify-center gap-2 rounded-lg font-inter text-sm font-medium whitespace-nowrap text-white shadow-hairline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-wait disabled:opacity-70'
@@ -249,6 +291,8 @@ const buttonClass =
       </PageHeader>
     </template>
 
+    <p v-if="periodNote" role="status" class="mb-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink">{{ periodNote }}</p>
+
     <SalesMachineTable
       data-tour="sales-table"
       v-model:page="page"
@@ -259,6 +303,7 @@ const buttonClass =
       :total="pagination.totalItem"
       :total-pages="pagination.totalPage"
       :detail-path="detailPath"
+      :sales-summary="salesSummary"
       :downloading-id="downloadingId"
       :loading="loading"
       :error="error"

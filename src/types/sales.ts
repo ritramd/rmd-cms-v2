@@ -47,6 +47,13 @@ export interface SaveRevenueTargetPayload {
 export type SalesChannel = 'vending' | 'digital' | 'instax-otp' | 'membership'
 
 // Row of GET /vending-machines (rmd-api-cms vendingMachine.model.ts → filterByUser, `vm.*`). Only the fields the list uses.
+/** Sales per machine in the chosen period, for two extra columns on the machine list. */
+export interface MachineSalesSummary {
+  loading: boolean
+  /** By machine id. A machine without sales isn't in it; null when it couldn't be loaded. */
+  byMachine: Map<number, { transactions: number; gross: number }> | null
+}
+
 export interface SalesMachine {
   id: number
   /** Machine code (vmcode), e.g. "VMENIG010". */

@@ -16,6 +16,20 @@ export interface Announcement {
   updated_at: string | null
 }
 
+/** Row of GET /announcements/manage: drafts too, without the read state. */
+export type ManagedAnnouncement = Omit<Announcement, 'read_state'>
+
+/** Body of POST /announcements and PUT /announcements/:id. */
+export interface AnnouncementPayload {
+  title: string
+  id_category: number
+  /** HTML. */
+  content: string
+  /** Line under the title; the start of the content when empty. */
+  description: string
+  state: 'publish' | 'draft'
+}
+
 export interface AnnouncementCategory {
   id: number
   name: string
