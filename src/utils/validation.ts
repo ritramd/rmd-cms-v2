@@ -5,11 +5,12 @@ export function isValidEmail(value: string): boolean {
 
 /**
  * After a failed submit on a long form, bring the first invalid field (fieldStateClass marks it with
- * border-input-error) into view and focus it; the error toast alone doesn't say where to look.
+ * border-critical-accent) into view and focus it; the error toast alone doesn't say where to look.
  */
 export async function revealFirstInvalidField(): Promise<void> {
   await nextTick()
-  const field = document.querySelector<HTMLElement>('.border-input-error')
+  // Only fields: empty stock and alert cards wear the same border.
+  const field = document.querySelector<HTMLElement>(':is(input, select, textarea).border-critical-accent')
   field?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   field?.focus({ preventScroll: true })
 }

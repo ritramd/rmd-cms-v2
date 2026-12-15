@@ -64,8 +64,8 @@ const stats = computed(() => {
           :key="id"
           type="button"
           :aria-pressed="groupBy === id"
-          class="min-h-11 rounded-md px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-primary-hover lg:min-h-9"
-          :class="groupBy === id ? 'bg-primary-soft text-primary-hover' : 'text-ink hover:bg-surface-muted'"
+          class="min-h-11 rounded-md px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-action-hover lg:min-h-9"
+          :class="groupBy === id ? 'bg-selected-bg text-selected-text' : 'text-ink hover:bg-surface-muted'"
           @click="$emit('update:groupBy', id)"
         >
           {{ item.label }}

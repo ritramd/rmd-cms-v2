@@ -601,7 +601,7 @@ onUnmounted(() => {
     <MobileTopBar v-if="!isFullscreen" title="Live Preview" />
     <div
       class="flex min-h-0 w-full flex-1 flex-col overflow-hidden"
-      :class="isFullscreen ? 'bg-[#eff6ff] select-none' : 'bg-canvas'"
+      :class="isFullscreen ? 'bg-selected-bg select-none' : 'bg-canvas'"
     >
       <!-- TopNavBar (Figma: 1097:12210) -->
       <LivePreviewFullscreenHeader
@@ -612,7 +612,7 @@ onUnmounted(() => {
         @save="handleSave"
       />
 
-      <div v-if="isMobile" role="tablist" aria-label="Tampilan" class="flex shrink-0 border-b border-line-soft bg-surface">
+      <div v-if="isMobile" role="tablist" aria-label="Tampilan" class="flex shrink-0 border-b border-line bg-surface">
         <button
           v-for="item in PANES"
           :key="item.id"
@@ -620,8 +620,8 @@ onUnmounted(() => {
           role="tab"
           :data-tour="item.tour"
           :aria-selected="pane === item.id"
-          class="min-h-12 flex-1 border-b-2 text-sm font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-          :class="pane === item.id ? 'border-primary text-primary-hover' : 'border-transparent text-ink-muted'"
+          class="min-h-12 flex-1 border-b-2 text-sm font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover"
+          :class="pane === item.id ? 'border-selected-accent text-action-hover' : 'border-transparent text-ink'"
           @click="pane = item.id"
         >
           {{ item.label }}
@@ -663,7 +663,7 @@ onUnmounted(() => {
         <div
           :data-tour="isMobile ? undefined : 'live-preview-area'"
           ref="previewContainerRef"
-          class="relative flex flex-1 overflow-hidden bg-[#eff6ff]"
+          class="relative flex flex-1 overflow-hidden bg-selected-bg"
           :class="[
             isFullscreen ? 'flex-col items-center justify-between' : 'items-center justify-center select-none',
             pane !== 'preview' && 'max-md:hidden',
@@ -698,7 +698,7 @@ onUnmounted(() => {
                     {{ m.code }} - {{ m.name }}
                   </option>
                 </select>
-                <AppIcon name="line-chevron-down" class="size-3 text-slate-400 pointer-events-none" />
+                <AppIcon name="line-chevron-down" class="size-3 text-ink pointer-events-none" />
               </div>
             </div>
 
@@ -717,14 +717,14 @@ onUnmounted(() => {
               <!-- Machine Quick Selector Pill -->
               <div
                 data-tour="live-machine"
-                class="relative flex min-w-[160px] max-w-[230px] shrink-0 items-center max-md:min-h-11 max-md:w-full max-md:max-w-none gap-2 rounded-2xl border border-line-soft bg-surface/95 px-3.5 py-2 shadow-xs backdrop-blur transition hover:border-line hover:bg-surface cursor-pointer select-none"
+                class="relative flex min-w-[160px] max-w-[230px] shrink-0 items-center max-md:min-h-11 max-md:w-full max-md:max-w-none gap-2 rounded-2xl border border-line bg-surface/95 px-3.5 py-2 shadow-xs backdrop-blur transition hover:border-control-border hover:bg-surface cursor-pointer select-none"
                 :title="selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : selectedMachineCode"
               >
-                <span class="shrink-0 text-xs font-semibold text-ink-subtle">Mesin:</span>
-                <span class="min-w-0 flex-1 truncate text-xs font-bold text-ink-strong">
+                <span class="shrink-0 text-xs font-semibold text-ink">Mesin:</span>
+                <span class="min-w-0 flex-1 truncate text-xs font-bold text-ink-black">
                   {{ selectedMachine ? `${selectedMachine.code} - ${selectedMachine.name}` : selectedMachineCode || 'Pilih Mesin' }}
                 </span>
-                <AppIcon name="line-chevron-down" class="size-3.5 shrink-0 text-ink-subtle pointer-events-none" />
+                <AppIcon name="line-chevron-down" class="size-3.5 shrink-0 text-ink pointer-events-none" />
 
                 <!-- Invisible native select overlay for accessible click interaction -->
                 <select
@@ -748,11 +748,11 @@ onUnmounted(() => {
                 :class="isFullscreen ? 'gap-2 bg-white/90' : 'gap-1.5 bg-white/95'"
                 :title="backendTypeMachine ? `Tipe Mesin: ${backendTypeMachine}` : 'Default: SV 22 Chiller'"
               >
-                <span class="text-[11px] font-semibold text-ink-subtle">Tipe 3D:</span>
-                <span class="text-xs font-bold text-ink-heading">{{ active3DModelMeta.shortName }}</span>
+                <span class="text-[11px] font-semibold text-ink">Tipe 3D:</span>
+                <span class="text-xs font-bold text-ink">{{ active3DModelMeta.shortName }}</span>
                 <span
                   v-if="backendTypeMachine"
-                  class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-ink-subtle"
+                  class="rounded-full bg-canvas px-2 py-0.5 text-[10px] font-semibold text-ink"
                 >
                   {{ backendTypeMachine }}
                 </span>
@@ -768,7 +768,7 @@ onUnmounted(() => {
             <button
               type="button"
               class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer max-md:min-h-11"
-              :class="previewMode === '3d' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
+              :class="previewMode === '3d' ? 'bg-action text-white shadow-xs' : 'text-ink hover:text-ink-black hover:bg-canvas'"
               @click="previewMode = '3d'"
             >
               <span>Model 3D</span>
@@ -776,7 +776,7 @@ onUnmounted(() => {
             <button
               type="button"
               class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer max-md:min-h-11"
-              :class="previewMode === 'screen' ? 'bg-primary text-white shadow-xs' : 'text-ink-subtle hover:text-ink-heading hover:bg-slate-100'"
+              :class="previewMode === 'screen' ? 'bg-action text-white shadow-xs' : 'text-ink hover:text-ink-black hover:bg-canvas'"
               @click="previewMode = 'screen'"
             >
               <span>Layar UI Kiosk</span>
@@ -787,7 +787,7 @@ onUnmounted(() => {
           <div
             v-if="loadError || (!loadingMachines && !machines.length && !selectedMachineCode)"
             class="pointer-events-auto absolute top-[120px] max-md:top-[128px] max-md:w-[calc(100%-2rem)] max-md:max-w-none left-1/2 z-30 flex max-w-[min(560px,calc(100%-3rem))] -translate-x-1/2 items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-card"
-            :class="loadError ? 'border-danger/30 bg-danger-soft text-danger-strong' : 'border-line bg-surface text-ink'"
+            :class="loadError ? 'border-offline-accent/30 bg-offline-bg text-offline-text' : 'border-line bg-surface text-ink'"
             :role="loadError ? 'alert' : 'status'"
           >
             <span class="min-w-0 flex-1">{{ loadError ?? 'Belum ada vending machine di akun kamu untuk dipratinjau.' }}</span>

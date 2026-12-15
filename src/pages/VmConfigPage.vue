@@ -168,19 +168,19 @@ onMounted(() => {
     </template>
 
     <section v-if="!isMainClient" class="rounded-2xl bg-surface p-4 md:p-8 text-center shadow-card">
-      <p class="text-sm font-bold text-ink-strong">Halaman ini hanya untuk akun utama.</p>
-      <p class="mt-1 text-sm text-ink-muted">Hubungi pemilik akun untuk mengubah konfigurasi mesin.</p>
+      <p class="text-sm font-bold text-ink-black">Halaman ini hanya untuk akun utama.</p>
+      <p class="mt-1 text-sm text-ink">Hubungi pemilik akun untuk mengubah konfigurasi mesin.</p>
     </section>
     <section v-else-if="!hasPackage" class="rounded-2xl bg-surface p-4 md:p-8 text-center shadow-card">
-      <p class="text-sm font-bold text-ink-strong">Halaman ini tersedia untuk paket Pro dan Priority.</p>
-      <p class="mt-1 text-sm text-ink-muted">Upgrade paket untuk mengatur konfigurasi mesin.</p>
+      <p class="text-sm font-bold text-ink-black">Halaman ini tersedia untuk paket Pro dan Priority.</p>
+      <p class="mt-1 text-sm text-ink">Upgrade paket untuk mengatur konfigurasi mesin.</p>
     </section>
 
     <template v-else>
       <section data-tour="page-filters" class="flex flex-col gap-3 rounded-2xl bg-surface p-6 shadow-card">
         <div class="flex flex-col gap-1">
-          <h2 class="text-sm font-bold text-ink-strong">Pilih Mesin</h2>
-          <p class="text-xs text-ink-muted">Pilih mesin vending untuk melihat dan mengubah konfigurasinya.</p>
+          <h2 class="text-sm font-bold text-ink-black">Pilih Mesin</h2>
+          <p class="text-xs text-ink">Pilih mesin vending untuk melihat dan mengubah konfigurasinya.</p>
         </div>
         <div class="flex flex-wrap items-center gap-4">
           <MachineSearchField
@@ -190,25 +190,25 @@ onMounted(() => {
             @select="selectMachine"
           />
           <p v-if="selectedMachine" class="text-sm text-ink">
-            <span class="font-bold text-ink-strong">{{ selectedMachine.code }}</span>
+            <span class="font-bold text-ink-black">{{ selectedMachine.code }}</span>
             <template v-if="selectedMachine.name"> · {{ selectedMachine.name }}</template>
           </p>
         </div>
-        <p v-if="machinesError" role="alert" class="flex items-center gap-2 text-sm text-danger-strong">
+        <p v-if="machinesError" role="alert" class="flex items-center gap-2 text-sm text-offline-text">
           {{ machinesError }}
-          <button type="button" class="font-bold text-primary hover:underline" @click="loadMachines">Coba lagi</button>
+          <button type="button" class="font-bold text-action-hover hover:underline" @click="loadMachines">Coba lagi</button>
         </p>
       </section>
 
-      <p v-if="!selectedCode" class="py-10 text-center text-sm text-ink-muted">
+      <p v-if="!selectedCode" class="py-10 text-center text-sm text-ink">
         Belum ada mesin yang dipilih.
       </p>
       <div v-else-if="loading" class="grid gap-6 xl:grid-cols-2" aria-busy="true">
         <div v-for="n in 2" :key="n" class="h-80 animate-pulse rounded-2xl bg-surface shadow-card" />
       </div>
-      <div v-else-if="loadError" class="flex flex-col items-center gap-2 py-10 text-sm text-ink-muted">
+      <div v-else-if="loadError" class="flex flex-col items-center gap-2 py-10 text-sm text-ink">
         {{ loadError }}
-        <button type="button" class="font-bold text-primary hover:underline" @click="loadConfigs(selectedCode)">
+        <button type="button" class="font-bold text-action-hover hover:underline" @click="loadConfigs(selectedCode)">
           Coba lagi
         </button>
       </div>
@@ -230,7 +230,7 @@ onMounted(() => {
           v-if="!readOnly"
           class="sticky bottom-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-surface px-6 py-4 shadow-card"
         >
-          <p class="text-sm text-ink-muted">Perubahan diterapkan ke mesin sekitar 15 menit setelah disimpan.</p>
+          <p class="text-sm text-ink">Perubahan diterapkan ke mesin sekitar 15 menit setelah disimpan.</p>
           <AppButton data-tour="page-action" variant="primary" :disabled="saving" @click="requestSave">Simpan Konfigurasi</AppButton>
         </div>
       </template>

@@ -32,7 +32,7 @@ const pageTours = computed({
     <!-- 1. Ganti Password -->
     <button
       type="button"
-      class="flex w-full items-center justify-between py-1 max-lg:min-h-11 text-left text-sm font-bold text-ink-strong transition hover:text-primary cursor-pointer"
+      class="flex w-full items-center justify-between py-1 max-lg:min-h-11 text-left text-sm font-bold text-ink-black transition hover:text-action-hover cursor-pointer"
       role="menuitem"
       @click="$emit('changePassword')"
     >
@@ -40,11 +40,11 @@ const pageTours = computed({
     </button>
 
     <!-- Divider -->
-    <div class="my-3 h-px w-full bg-line-soft" />
+    <div class="my-3 h-px w-full bg-canvas" />
 
     <!-- 2. Panduan (product tour); not in Figma -->
     <div class="flex flex-col gap-3 w-full">
-      <div class="flex items-center gap-2 text-sm font-bold text-ink-strong">
+      <div class="flex items-center gap-2 text-sm font-bold text-ink-black">
         <AppIcon name="help" class="size-4 shrink-0" />
         <span>Panduan</span>
       </div>
@@ -54,7 +54,7 @@ const pageTours = computed({
       </label>
       <button
         type="button"
-        class="w-full py-1 max-lg:min-h-11 text-left text-sm font-bold text-primary transition hover:text-primary-hover cursor-pointer"
+        class="w-full py-1 max-lg:min-h-11 text-left text-sm font-bold text-action-hover transition hover:text-action-pressed cursor-pointer"
         role="menuitem"
         @click="$emit('replayTours')"
       >
@@ -63,11 +63,11 @@ const pageTours = computed({
     </div>
 
     <!-- Divider -->
-    <div class="my-3 h-px w-full bg-line-soft" />
+    <div class="my-3 h-px w-full bg-canvas" />
 
     <!-- 3. Paket Berlangganan -->
     <div class="flex flex-col gap-2 w-full">
-      <div class="flex items-center gap-2 text-sm font-bold text-ink-strong">
+      <div class="flex items-center gap-2 text-sm font-bold text-ink-black">
         <AppIcon name="package" class="size-4 shrink-0" />
         <span>Paket Berlangganan</span>
       </div>
@@ -75,23 +75,23 @@ const pageTours = computed({
       <!-- Subscription Badge Card -->
       <router-link
         to="/subscription-end"
-        class="flex flex-col rounded-[10px] border border-[#e5e2f7] bg-[#f5f4fd] px-4 py-2 text-left transition hover:border-primary/40 block"
+        class="flex flex-col rounded-[10px] border border-line bg-selected-bg px-4 py-2 text-left transition hover:border-selected-accent/40 block"
         role="menuitem"
         @click="$emit('close')"
       >
-        <span class="text-sm font-bold text-[#1a1a2e]">{{ packageName }}</span>
-        <span class="text-sm font-bold text-[#1a1a2e]">Masa Berlaku:</span>
-        <span class="text-[13px] text-[#1a1a2e]">{{ endDate }}</span>
+        <span class="text-sm font-bold text-ink-black">{{ packageName }}</span>
+        <span class="text-sm font-bold text-ink-black">Masa Berlaku:</span>
+        <span class="text-[13px] text-ink-black">{{ endDate }}</span>
       </router-link>
     </div>
 
     <!-- Divider -->
-    <div class="my-3 h-px w-full bg-line-soft" />
+    <div class="my-3 h-px w-full bg-canvas" />
 
     <!-- 4. Keluar -->
     <button
       type="button"
-      class="flex w-full items-center gap-2 py-1 max-lg:min-h-11 text-left text-sm font-bold text-ink-strong transition hover:text-danger-strong cursor-pointer"
+      class="flex w-full items-center gap-2 py-1 max-lg:min-h-11 text-left text-sm font-bold text-ink-black transition hover:text-action-hover cursor-pointer"
       role="menuitem"
       @click="$emit('logout')"
     >

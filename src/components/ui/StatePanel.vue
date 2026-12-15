@@ -21,10 +21,10 @@ defineEmits<{ retry: [] }>()
     :role="variant === 'error' ? 'alert' : undefined"
   >
     <slot name="illustration" />
-    <p class="text-base font-semibold" :class="variant === 'error' ? 'text-danger-strong' : 'text-ink-heading'">
+    <p class="text-base font-semibold" :class="variant === 'error' ? 'text-offline-text' : 'text-ink'">
       {{ title }}
     </p>
-    <p v-if="description" class="mt-1 max-w-md text-sm text-ink-muted">{{ description }}</p>
+    <p v-if="description" class="mt-1 max-w-md text-sm text-ink">{{ description }}</p>
     <AppButton v-if="variant === 'error'" class="mt-4" @click="$emit('retry')">Coba lagi</AppButton>
     <slot />
   </div>

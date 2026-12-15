@@ -16,11 +16,11 @@ defineProps<{
     :disabled="disabled"
     :aria-current="active ? 'page' : undefined"
     :aria-label="kind === 'prev' ? 'Halaman sebelumnya' : kind === 'next' ? 'Halaman berikutnya' : `Halaman ${page}`"
-    class="flex size-8 shrink-0 items-center justify-center rounded-lg text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+    class="flex size-8 shrink-0 items-center justify-center rounded-lg text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-not-allowed disabled:opacity-50"
     :class="
       active
-        ? 'bg-primary font-bold text-white shadow-primary-sm'
-        : 'border border-line font-medium text-ink-muted enabled:hover:bg-surface-muted'
+        ? 'bg-action font-bold text-white shadow-primary-sm'
+        : 'border border-line font-medium text-ink enabled:hover:bg-surface-muted'
     "
   >
     <AppIcon v-if="kind === 'prev'" name="chevron-left" />

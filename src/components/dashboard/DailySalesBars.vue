@@ -28,8 +28,8 @@ function toggle(period: string) {
 }
 
 function barColor(bar: { period: string; isToday: boolean }) {
-  if (bar.period === selectedPeriod.value) return 'bg-primary-hover'
-  return bar.isToday ? 'bg-primary' : 'bg-primary/30'
+  if (bar.period === selectedPeriod.value) return 'bg-ink-black'
+  return bar.isToday ? 'bg-action-pressed' : 'bg-selected-accent'
 }
 </script>
 
@@ -43,17 +43,17 @@ function barColor(bar: { period: string; isToday: boolean }) {
         type="button"
         :aria-label="`${bar.date}: ${bar.amount}`"
         :aria-pressed="bar.period === selectedPeriod"
-        class="flex h-full min-w-0 flex-1 items-end justify-center rounded-sm px-px focus-visible:outline-2 focus-visible:outline-primary"
+        class="flex h-full min-w-0 flex-1 items-end justify-center rounded-sm px-px focus-visible:outline-2 focus-visible:outline-action-hover"
         @click="toggle(bar.period)"
       >
         <span class="min-h-0.5 w-full max-w-6 rounded-t" :class="barColor(bar)" :style="{ height: bar.height }" />
       </button>
     </div>
     <!-- Two lines are always reserved, so tapping a bar does not move the page. -->
-    <div class="mt-1.5 min-h-8 text-xs text-ink-muted" aria-live="polite">
+    <div class="mt-1.5 min-h-8 text-xs text-ink" aria-live="polite">
       <template v-if="selected">
         <p>{{ selected.date }}</p>
-        <p class="font-bold text-ink-strong">{{ selected.amount }}</p>
+        <p class="font-bold text-ink-black">{{ selected.amount }}</p>
       </template>
       <p v-else>7 hari terakhir</p>
     </div>

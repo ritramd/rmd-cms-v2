@@ -238,7 +238,7 @@ onBeforeUnmount(() => {
       <div class="absolute inset-0" :class="!highlightStyle && 'bg-[rgb(15_23_42/0.55)]'" />
       <div
         v-if="highlightStyle"
-        class="pointer-events-none absolute rounded-xl shadow-[0_0_0_9999px_rgb(15_23_42/0.55)] ring-2 ring-white/80 transition-all duration-200"
+        class="pointer-events-none absolute rounded-xl shadow-[0_0_0_9999px_rgb(15_23_42/0.55)] ring-2 ring-info-accent transition-all duration-200"
         :style="highlightStyle"
       />
       <div

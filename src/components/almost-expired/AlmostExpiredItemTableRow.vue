@@ -30,7 +30,7 @@ function onCheckboxChange(val: boolean) {
 </script>
 
 <template>
-  <tr class="border-t border-[#f8fafc] transition-colors hover:bg-surface-muted/50 font-inter">
+  <tr class="border-t border-line transition-colors hover:bg-canvas font-inter" :class="selected && 'row-selected'">
     <!-- Select checkbox -->
     <td v-if="!readOnly" class="w-16 px-6 py-4">
       <AppCheckbox
@@ -41,13 +41,13 @@ function onCheckboxChange(val: boolean) {
     </td>
 
     <!-- No -->
-    <td class="w-14 px-4 py-4 text-sm font-normal text-ink-muted">
+    <td class="w-14 px-4 py-4 text-sm font-normal text-ink">
       {{ index }}
     </td>
 
     <!-- Photo -->
     <td class="w-20 px-4 py-4">
-      <div class="size-[46px] overflow-hidden rounded-lg border border-line-soft bg-surface-muted p-1">
+      <div class="size-[46px] overflow-hidden rounded-lg border border-line bg-surface-muted p-1">
         <img
           v-if="item.photo"
           :src="item.photo"
@@ -55,7 +55,7 @@ function onCheckboxChange(val: boolean) {
           loading="lazy"
           class="size-full object-contain pointer-events-none"
         />
-        <span v-else class="flex size-full items-center justify-center text-ink-placeholder" role="img" aria-label="Tanpa foto">
+        <span v-else class="flex size-full items-center justify-center text-ink" role="img" aria-label="Tanpa foto">
           <AppIcon name="package" class="size-5" />
         </span>
       </div>
@@ -85,7 +85,7 @@ function onCheckboxChange(val: boolean) {
           :disabled="readOnly || statusBusy"
           @update:model-value="emit('toggleStatus', item, $event)"
         />
-        <span :class="item.status ? 'text-ink' : 'text-ink-placeholder'">{{ item.status ? 'Aktif' : 'Non Aktif' }}</span>
+        <span :class="item.status ? 'text-ink' : 'text-ink'">{{ item.status ? 'Aktif' : 'Non Aktif' }}</span>
       </span>
     </td>
 
@@ -95,7 +95,7 @@ function onCheckboxChange(val: boolean) {
         type="button"
         title="Edit Item"
         aria-label="Edit Item"
-        class="inline-flex size-9 items-center justify-center rounded-xl bg-[#f7f9fc] text-ink-muted drop-shadow-xs transition hover:bg-surface-muted hover:text-ink-strong focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
+        class="inline-flex size-9 items-center justify-center rounded-xl bg-surface-muted text-ink drop-shadow-xs transition hover:bg-canvas hover:text-ink-black focus-visible:outline-2 focus-visible:outline-action-hover cursor-pointer"
         @click="emit('edit', item)"
       >
         <AppIcon name="line-pencil" class="size-4" />

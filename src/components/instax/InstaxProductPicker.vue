@@ -48,7 +48,7 @@ function add() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 rounded-xl border border-line-soft p-4">
+  <div class="flex flex-col gap-3 rounded-xl border border-line p-4">
     <div class="flex flex-wrap items-center gap-3">
       <SearchInput v-model="search" placeholder="Cari produk Instax…" class="min-w-60 flex-1" />
       <AppButton variant="primary" icon="add" :disabled="!picked.size" @click="add">
@@ -57,15 +57,15 @@ function add() {
     </div>
 
     <div class="max-h-72 overflow-y-auto">
-      <p v-if="loading" class="py-8 text-center text-sm text-ink-muted">Memuat produk…</p>
-      <p v-else-if="error" class="py-8 text-center text-sm text-ink-muted">
+      <p v-if="loading" class="py-8 text-center text-sm text-ink">Memuat produk…</p>
+      <p v-else-if="error" class="py-8 text-center text-sm text-ink">
         {{ error }}
-        <button type="button" class="ml-2 font-medium text-link hover:underline" @click="emit('retry')">Coba lagi</button>
+        <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="emit('retry')">Coba lagi</button>
       </p>
-      <p v-else-if="!available.length" class="py-8 text-center text-sm text-ink-muted">
+      <p v-else-if="!available.length" class="py-8 text-center text-sm text-ink">
         {{ search ? 'Tidak ada produk yang cocok.' : 'Semua produk Instax sudah punya aturan.' }}
       </p>
-      <ul v-else class="divide-y divide-line-soft">
+      <ul v-else class="divide-y divide-line">
         <li v-for="product in available" :key="product.id">
           <label class="flex cursor-pointer items-center gap-3 py-2.5">
             <AppCheckbox
@@ -80,8 +80,8 @@ function add() {
               class="size-10 shrink-0 rounded-lg object-cover"
             />
             <span class="flex min-w-0 flex-1 flex-col">
-              <span class="truncate text-sm font-semibold text-ink-strong">{{ product.display_name ?? product.name }}</span>
-              <span class="truncate text-xs text-ink-muted">
+              <span class="truncate text-sm font-semibold text-ink-black">{{ product.display_name ?? product.name }}</span>
+              <span class="truncate text-xs text-ink">
                 ID {{ product.id }}<template v-if="product.sku"> · {{ product.sku }}</template>
               </span>
             </span>

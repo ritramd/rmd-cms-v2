@@ -125,7 +125,7 @@ onBeforeUnmount(() => {
     <template v-if="variant === 'drawer'">
       <button
         type="button"
-        class="flex min-h-14 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+        class="flex min-h-14 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover"
         aria-haspopup="true"
         :aria-expanded="menuOpen"
         aria-label="Menu profil pengguna"
@@ -133,8 +133,8 @@ onBeforeUnmount(() => {
       >
         <UserAvatar :src="src" :name="displayName" shape="round" />
         <span class="min-w-0 flex-1">
-          <span class="block truncate text-base font-bold text-ink-strong">{{ displayName }}</span>
-          <span class="block truncate text-sm text-ink-muted">{{ packageName }}</span>
+          <span class="block truncate text-base font-bold text-ink-black">{{ displayName }}</span>
+          <span class="block truncate text-sm text-ink">{{ packageName }}</span>
         </span>
         <AppIcon name="line-chevron-right" class="size-5 shrink-0" />
       </button>
@@ -151,10 +151,10 @@ onBeforeUnmount(() => {
       <slot />
       <button
         type="button"
-        class="flex min-h-11 w-full items-center gap-4 rounded-xl px-4 text-left text-base font-medium text-danger-strong hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-primary"
+        class="flex min-h-11 w-full items-center gap-4 rounded-xl px-4 text-left text-base font-medium text-ink-black hover:bg-canvas focus-visible:outline-2 focus-visible:outline-action-hover"
         @click="promptLogout"
       >
-        <TintedIcon :src="icons['log-out']" color="bg-danger-strong" class="size-6 shrink-0" />
+        <TintedIcon :src="icons['log-out']" color="bg-ink" class="size-6 shrink-0" />
         Keluar
       </button>
     </template>
@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
     <button
       v-if="variant === 'popover'"
       type="button"
-      class="block cursor-pointer rounded-2xl outline-none transition focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      class="block cursor-pointer rounded-2xl outline-none transition focus-visible:ring-2 focus-visible:ring-action-hover focus-visible:ring-offset-2"
       :aria-expanded="menuOpen"
       aria-haspopup="true"
       aria-label="Menu profil pengguna"

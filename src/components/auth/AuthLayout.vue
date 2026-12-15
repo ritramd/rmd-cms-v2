@@ -18,13 +18,13 @@ const year = new Date().getFullYear()
 </script>
 
 <template>
-  <div v-if="isMobile" class="flex min-h-dvh flex-col bg-line-soft px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+  <div v-if="isMobile" class="flex min-h-dvh flex-col bg-canvas px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
     <div class="h-14 shrink-0 pt-1.5">
       <RouterLink
         v-if="backTo"
         :to="backTo"
         aria-label="Kembali"
-        class="-ml-2 flex size-11 items-center justify-center rounded-full hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary"
+        class="-ml-2 flex size-11 items-center justify-center rounded-full hover:bg-surface focus-visible:outline-2 focus-visible:outline-action-hover"
       >
         <AppIcon name="back" class="size-6" />
       </RouterLink>
@@ -32,20 +32,20 @@ const year = new Date().getFullYear()
     <main class="flex flex-1 flex-col items-center">
       <div class="flex flex-1 flex-col items-center justify-center gap-3 py-8 text-center">
         <component :is="backTo ? 'div' : 'h1'" class="flex flex-col items-center gap-3">
-          <span class="text-lg font-bold text-primary-hover">Selamat Datang di</span>
+          <span class="text-lg font-bold text-action-hover">Selamat Datang di</span>
           <SmartvenLogo tone="primary" />
         </component>
-        <p class="text-sm text-ink-subtle">Sistem Manajemen Mesin Vending</p>
+        <p class="text-sm text-ink">Sistem Manajemen Mesin Vending</p>
       </div>
-      <h1 v-if="backTo" class="mb-4 max-w-[360px] text-center text-xl font-bold text-primary-hover">{{ title }}</h1>
+      <h1 v-if="backTo" class="mb-4 max-w-[360px] text-center text-xl font-bold text-action-hover">{{ title }}</h1>
       <div class="flex w-full max-w-[400px] flex-col items-center rounded-2xl bg-surface p-5 shadow-card">
         <slot />
       </div>
     </main>
-    <footer class="pt-6 text-center text-xs text-ink-subtle">© {{ year }} PT. Ritra Media Distribusi</footer>
+    <footer class="pt-6 text-center text-xs text-ink">© {{ year }} PT. Ritra Media Distribusi</footer>
   </div>
 
-  <div v-else class="flex min-h-screen bg-line-soft">
+  <div v-else class="flex min-h-screen bg-canvas">
     <aside class="relative hidden w-[576px] shrink-0 overflow-clip lg:block">
       <img :src="heroImage" alt="" class="absolute inset-0 size-full object-cover" />
       <div class="absolute inset-0 bg-linear-to-b from-transparent from-42% to-black/80" />
@@ -63,13 +63,13 @@ const year = new Date().getFullYear()
 
     <div class="flex min-w-0 flex-1 flex-col">
       <main class="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-12">
-        <h1 class="max-w-full text-center font-inter text-3xl font-bold tracking-[-0.75px] text-primary-hover">
+        <h1 class="max-w-full text-center font-inter text-3xl font-bold tracking-[-0.75px] text-action-hover">
           {{ title }}
         </h1>
         <slot />
       </main>
 
-      <footer class="bg-surface-muted py-4 text-center font-inter text-sm font-medium text-ink-strong">
+      <footer class="bg-surface-muted py-4 text-center font-inter text-sm font-medium text-ink-black">
         © {{ year }} PT. Ritra Media Distribusi
       </footer>
     </div>

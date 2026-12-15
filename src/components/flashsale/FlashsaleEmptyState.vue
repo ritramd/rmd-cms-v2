@@ -13,10 +13,10 @@ import emptyIllustration from '@/assets/flashsale/empty-flashsale.png'
       />
     </div>
     <div class="flex flex-col items-center gap-2">
-      <h2 class="font-inter text-[30px] font-bold tracking-[-0.75px] text-ink-strong leading-[36px]">
+      <h2 class="font-inter text-[30px] font-bold tracking-[-0.75px] text-ink-black leading-[36px]">
         Belum Ada Flashsale
       </h2>
-      <p class="font-inter text-[16px] font-normal leading-[24px] text-ink-muted">
+      <p class="font-inter text-[16px] font-normal leading-[24px] text-ink">
         Yuk atur jadwal flashsale dan pilih produk yang ingin didiskon
       </p>
     </div>

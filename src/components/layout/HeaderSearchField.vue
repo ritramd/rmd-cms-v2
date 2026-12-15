@@ -22,7 +22,7 @@ const search = defineModel<string>({ default: '' })
       v-model="search"
       type="search"
       :placeholder="placeholder"
-      class="w-full rounded-lg border border-line bg-surface py-[9px] pr-3 pl-9 text-sm text-ink-strong outline-none placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/20"
+      class="w-full rounded-lg border border-control-border bg-surface py-[9px] pr-3 pl-9 text-sm text-ink-black outline-none placeholder:text-control-border focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
       @keydown.enter="$emit('submit', search)"
     />
   </label>

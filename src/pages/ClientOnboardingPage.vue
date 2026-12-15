@@ -106,19 +106,19 @@ const input = (invalid?: string) => [fieldClass, fieldStateClass(!!invalid), 'h-
     <form class="flex flex-col gap-6" novalidate @submit.prevent="ask">
       <section data-tour="page-content" class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
         <header class="flex flex-col gap-1">
-          <h2 class="text-lg font-bold text-ink-strong">Data User</h2>
-          <p class="text-sm text-ink-muted">Dibuat sebagai main client.</p>
+          <h2 class="text-lg font-bold text-ink-black">Data User</h2>
+          <p class="text-sm text-ink">Dibuat sebagai main client.</p>
         </header>
         <div class="grid gap-x-6 gap-y-5 md:grid-cols-3">
           <label class="flex flex-col gap-1">
             <span :class="fieldLabelClass">Nama *</span>
             <input v-model="name" type="text" :class="input(userErrors.name)" />
-            <span v-if="userErrors.name" class="text-xs text-danger-strong">{{ userErrors.name }}</span>
+            <span v-if="userErrors.name" class="text-xs text-critical-text">{{ userErrors.name }}</span>
           </label>
           <label class="flex flex-col gap-1">
             <span :class="fieldLabelClass">Email *</span>
             <input v-model="email" type="email" :class="input(userErrors.email)" />
-            <span v-if="userErrors.email" class="text-xs text-danger-strong">{{ userErrors.email }}</span>
+            <span v-if="userErrors.email" class="text-xs text-critical-text">{{ userErrors.email }}</span>
           </label>
           <label class="flex flex-col gap-1">
             <span :class="fieldLabelClass">Paket *</span>
@@ -126,7 +126,7 @@ const input = (invalid?: string) => [fieldClass, fieldStateClass(!!invalid), 'h-
               <option value="" disabled>Pilih paket</option>
               <option v-for="p in PACKAGES" :key="p" :value="p">{{ p }}</option>
             </AppSelect>
-            <span v-if="userErrors.pkg" class="text-xs text-danger-strong">{{ userErrors.pkg }}</span>
+            <span v-if="userErrors.pkg" class="text-xs text-critical-text">{{ userErrors.pkg }}</span>
           </label>
         </div>
       </section>

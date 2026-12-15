@@ -72,9 +72,9 @@ function submit() {
 <template>
   <AppModal :open="open" title="Upload Voucher Massal" :busy="submitting" width="w-[640px]" @close="emit('close')">
     <form class="flex flex-col gap-4" @submit.prevent="submit">
-      <p class="text-sm text-ink-muted">
+      <p class="text-sm text-ink">
         Isi template Excel, satu voucher per baris.
-        <button type="button" class="font-medium text-link hover:underline" @click="emit('template')">Unduh template</button>
+        <button type="button" class="font-medium text-action-hover hover:underline" @click="emit('template')">Unduh template</button>
       </p>
       <label v-if="clients.length" class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Owner / Client *</span>
@@ -89,27 +89,27 @@ function submit() {
           :key="inputKey"
           type="file"
           accept=".xls,.xlsx"
-          class="text-sm text-ink file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary-soft file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary"
+          class="text-sm text-ink file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-selected-bg file:px-4 file:py-2 file:text-sm file:font-medium file:text-action-hover"
           @change="pick"
         />
-        <span v-if="fileError" class="text-xs text-danger-strong">{{ fileError }}</span>
+        <span v-if="fileError" class="text-xs text-critical-text">{{ fileError }}</span>
       </label>
 
-      <p v-if="error" role="alert" class="text-sm text-danger-strong">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-sm text-offline-text">{{ error }}</p>
 
       <div v-if="result" class="flex flex-col gap-2 rounded-xl bg-surface-muted p-4">
-        <p class="text-sm font-semibold text-ink-strong">
+        <p class="text-sm font-semibold text-ink-black">
           Berhasil {{ result.summary.created }} dari {{ result.summary.total }} baris; gagal {{ result.summary.failed }}.
         </p>
         <ul v-if="result.rows.some((r) => r.status !== 'created')" class="max-h-48 overflow-y-auto text-xs">
           <li
             v-for="r in result.rows.filter((row) => row.status !== 'created')"
             :key="r.row"
-            class="border-t border-line-soft py-1.5 first:border-t-0"
+            class="border-t border-line py-1.5 first:border-t-0"
           >
-            <span class="font-semibold text-ink-strong">Baris {{ r.row }}</span>
+            <span class="font-semibold text-ink-black">Baris {{ r.row }}</span>
             <span v-if="r.code" class="font-mono"> · {{ r.code }}</span>
-            <span class="text-danger-strong"> · {{ r.message ?? r.status }}</span>
+            <span class="text-offline-text"> · {{ r.message ?? r.status }}</span>
           </li>
         </ul>
       </div>

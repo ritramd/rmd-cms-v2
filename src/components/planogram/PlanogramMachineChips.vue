@@ -20,17 +20,17 @@ const chips = computed(() => [
 </script>
 
 <template>
-  <section aria-label="Informasi Mesin" class="bg-primary-soft px-4 py-2.5">
-    <p v-if="meta && meta.name !== meta.code" class="mb-2 text-xs font-semibold break-words text-primary-hover">
+  <section aria-label="Informasi Mesin" class="bg-selected-bg px-4 py-2.5">
+    <p v-if="meta && meta.name !== meta.code" class="mb-2 text-xs font-semibold break-words text-action-hover">
       {{ meta.name }}
     </p>
     <ul class="flex flex-wrap gap-2">
       <li
         v-for="chip in chips"
         :key="chip.icon"
-        class="flex items-center gap-1.5 rounded-full border border-primary/30 bg-surface px-2.5 py-1 text-xs font-semibold text-ink-strong"
+        class="flex items-center gap-1.5 rounded-full border border-selected-accent/30 bg-surface px-2.5 py-1 text-xs font-semibold text-ink-black"
       >
-        <TintedIcon :src="chip.icon" color="bg-primary-hover" class="size-3.5 shrink-0" />
+        <TintedIcon :src="chip.icon" color="bg-action" class="size-3.5 shrink-0" />
         {{ chip.text }}
       </li>
     </ul>

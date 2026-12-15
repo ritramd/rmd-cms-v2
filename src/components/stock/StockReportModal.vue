@@ -37,16 +37,16 @@ const options: { type: StockReportType; label: string; hint: string }[] = [
         type="button"
         :data-autofocus="i === 0 ? '' : undefined"
         :disabled="!!busy"
-        class="flex flex-col items-start gap-0.5 rounded-xl border border-line px-4 py-3 text-left transition-colors enabled:hover:border-primary enabled:hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+        class="flex flex-col items-start gap-0.5 rounded-xl border border-line px-4 py-3 text-left transition-colors enabled:hover:border-selected-accent enabled:hover:bg-selected-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-wait disabled:opacity-60"
         @click="$emit('download', option.type)"
       >
-        <span class="text-sm font-bold text-ink-strong">
+        <span class="text-sm font-bold text-ink-black">
           {{ busy === option.type ? 'Mengunduh…' : `Download ${option.label}` }}
         </span>
-        <span class="text-xs text-ink-muted">{{ option.hint }}</span>
+        <span class="text-xs text-ink">{{ option.hint }}</span>
       </button>
     </div>
-    <p v-if="error" role="alert" class="text-sm text-danger-strong">{{ error }}</p>
+    <p v-if="error" role="alert" class="text-sm text-offline-text">{{ error }}</p>
     <div class="flex justify-end">
       <AppButton :disabled="!!busy" @click="$emit('close')">Batal</AppButton>
     </div>

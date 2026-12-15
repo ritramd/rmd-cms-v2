@@ -43,7 +43,7 @@ const horizontalPointerStyle = computed(() =>
 
 <template>
   <div
-    class="relative z-50 flex w-[313px] flex-col gap-4 rounded-[16px] bg-[#2563eb] p-6 text-white shadow-xl"
+    class="relative z-50 flex w-[313px] flex-col gap-4 rounded-[16px] bg-info-accent p-6 text-ink-black shadow-xl"
     role="dialog"
     aria-modal="true"
   >
@@ -57,7 +57,7 @@ const horizontalPointerStyle = computed(() =>
       aria-hidden="true"
     >
       <svg width="15" height="30" viewBox="0 0 15 30" fill="none">
-        <path d="M15 0L0 15L15 30V0Z" fill="#2563eb" />
+        <path d="M15 0L0 15L15 30V0Z" fill="var(--color-info-accent)" />
       </svg>
     </div>
 
@@ -70,7 +70,7 @@ const horizontalPointerStyle = computed(() =>
       aria-hidden="true"
     >
       <svg width="15" height="30" viewBox="0 0 15 30" fill="none">
-        <path d="M0 0L15 15L0 30V0Z" fill="#2563eb" />
+        <path d="M0 0L15 15L0 30V0Z" fill="var(--color-info-accent)" />
       </svg>
     </div>
 
@@ -84,7 +84,7 @@ const horizontalPointerStyle = computed(() =>
       aria-hidden="true"
     >
       <svg width="30" height="15" viewBox="0 0 30 15" fill="none">
-        <path d="M0 15L15 0L30 15H0Z" fill="#2563eb" />
+        <path d="M0 15L15 0L30 15H0Z" fill="var(--color-info-accent)" />
       </svg>
     </div>
 
@@ -97,19 +97,19 @@ const horizontalPointerStyle = computed(() =>
       aria-hidden="true"
     >
       <svg width="30" height="15" viewBox="0 0 30 15" fill="none">
-        <path d="M0 0L15 15L30 0H0Z" fill="#2563eb" />
+        <path d="M0 0L15 15L30 0H0Z" fill="var(--color-info-accent)" />
       </svg>
     </div>
 
     <!-- Content header -->
     <div class="flex items-start justify-between gap-2">
-      <h3 class="whitespace-pre-line font-sans text-[20px] font-semibold leading-tight text-white">
+      <h3 class="whitespace-pre-line font-sans text-[20px] font-semibold leading-tight text-ink-black">
         {{ title }}
       </h3>
       <button
         v-if="showClose"
         type="button"
-        class="flex size-6 shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+        class="flex size-6 shrink-0 items-center justify-center rounded-full text-ink-black transition-colors hover:bg-ink-black/10 focus-visible:outline-2 focus-visible:outline-ink-black"
         aria-label="Tutup panduan"
         @click="emit('close')"
       >
@@ -121,7 +121,7 @@ const horizontalPointerStyle = computed(() =>
     </div>
 
     <!-- Content description -->
-    <p class="font-inter text-[16px] font-normal leading-[1.5] text-white">
+    <p class="font-inter text-[16px] font-normal leading-[1.5] text-ink-black">
       {{ description }}
     </p>
 
@@ -130,7 +130,7 @@ const horizontalPointerStyle = computed(() =>
       <button
         v-if="backText"
         type="button"
-        class="inline-flex items-center justify-center rounded-[45px] px-3 py-2 font-inter text-[16px] font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+        class="inline-flex items-center justify-center rounded-[45px] px-3 py-2 font-inter text-[16px] font-medium text-ink-black transition-colors hover:bg-ink-black/10 focus-visible:outline-2 focus-visible:outline-ink-black"
         @click="emit('back')"
       >
         {{ backText }}
@@ -138,12 +138,12 @@ const horizontalPointerStyle = computed(() =>
       <button
         type="button"
         data-tour-primary
-        class="inline-flex items-center justify-center rounded-[45px] bg-white px-5 py-2 font-inter text-[16px] font-medium text-[#1f2937] transition-all hover:bg-slate-100 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        class="inline-flex items-center justify-center rounded-[45px] bg-action px-5 py-2 font-inter text-[16px] font-medium text-white transition-colors hover:bg-action-hover active:bg-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-black"
         @click="emit('next')"
       >
         {{ buttonText }}
       </button>
-      <span v-if="stepLabel" class="ml-auto font-inter text-sm text-white/80">{{ stepLabel }}</span>
+      <span v-if="stepLabel" class="ml-auto font-inter text-sm text-ink-black">{{ stepLabel }}</span>
     </div>
   </div>
 </template>

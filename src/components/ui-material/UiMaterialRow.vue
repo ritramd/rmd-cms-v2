@@ -24,8 +24,8 @@ const readOnly = useReadOnly()
 
 <template>
   <tr
-    class="border-b border-[#f1f5f9] transition-colors hover:bg-[#f8fafc]"
-    :class="selected ? 'bg-[#6495ed]/5' : ''"
+    class="border-b border-line transition-colors hover:bg-surface-muted"
+    :class="selected && 'row-selected'"
   >
     <!-- Checkbox selection -->
     <td class="w-[64px] px-[24px] py-[16px] text-center">
@@ -37,26 +37,26 @@ const readOnly = useReadOnly()
     </td>
 
     <!-- Index Number -->
-    <td class="w-[84px] px-[24px] py-[16px] text-left font-inter text-[14px] text-[#64748b]">
+    <td class="w-[84px] px-[24px] py-[16px] text-left font-inter text-[14px] text-ink">
       {{ index }}
     </td>
 
     <!-- Advertiser -->
-    <td class="min-w-[160px] px-[24px] py-[16px] text-left font-inter text-[14px] text-[#0f172a]">
+    <td class="min-w-[160px] px-[24px] py-[16px] text-left font-inter text-[14px] text-ink-black">
       <span class="line-clamp-1" :title="ad.advertiser">
         {{ ad.advertiser }}
       </span>
     </td>
 
     <!-- Deskripsi -->
-    <td class="min-w-[160px] px-[24px] py-[16px] text-left font-inter text-[14px] text-[#0f172a]">
+    <td class="min-w-[160px] px-[24px] py-[16px] text-left font-inter text-[14px] text-ink-black">
       <p class="line-clamp-2" :title="ad.description">
         {{ ad.description }}
       </p>
     </td>
 
     <!-- POSISI -->
-    <td class="min-w-[140px] px-[24px] py-[16px] text-left font-inter text-[14px] text-[#0f172a] capitalize">
+    <td class="min-w-[140px] px-[24px] py-[16px] text-left font-inter text-[14px] text-ink-black capitalize">
       {{ ad.spot }}
     </td>
 
@@ -64,7 +64,7 @@ const readOnly = useReadOnly()
     <td class="w-[200px] py-[16px] text-center">
       <div class="flex items-center justify-center">
         <div
-          class="group relative flex h-[70px] w-[90px] cursor-pointer items-center justify-center overflow-hidden rounded-[8px] border border-[#e2e8f0] bg-[#f8fafc] transition-all hover:ring-2 hover:ring-[#5f93ec]"
+          class="group relative flex h-[70px] w-[90px] cursor-pointer items-center justify-center overflow-hidden rounded-[8px] border border-line bg-surface-muted transition-all hover:ring-2 hover:ring-[#5f93ec]"
           title="Klik untuk melihat media"
           @click="emit('previewMedia', ad)"
         >
@@ -85,7 +85,7 @@ const readOnly = useReadOnly()
     </td>
 
     <!-- Dibuat Pada -->
-    <td class="min-w-[140px] px-[24px] py-[16px] text-right font-inter text-[14px] text-[#0f172a]">
+    <td class="min-w-[140px] px-[24px] py-[16px] text-right font-inter text-[14px] text-ink-black">
       {{ ad.created_at ? ad.created_at.split(' ')[0] : '-' }}
     </td>
 
@@ -95,25 +95,25 @@ const readOnly = useReadOnly()
         <span
           v-for="code in ad.vmcode.slice(0, 2)"
           :key="code"
-          class="inline-flex items-center justify-center rounded-[16px] bg-[#f7f9fc] px-4 py-1 font-inter text-[14px] text-[#0f172a] whitespace-nowrap"
+          class="inline-flex items-center justify-center rounded-[16px] bg-surface-muted px-4 py-1 font-inter text-[14px] text-ink-black whitespace-nowrap"
         >
           {{ code }}
         </span>
         <span
           v-if="ad.vmcode.length > 2"
-          class="text-[12px] font-medium text-[#5f93ec]"
+          class="text-[12px] font-medium text-action-hover"
           :title="ad.vmcode.slice(2).join(', ')"
         >
           +{{ ad.vmcode.length - 2 }} lainnya
         </span>
       </div>
-      <span v-else class="font-inter text-[14px] text-[#64748b]">
+      <span v-else class="font-inter text-[14px] text-ink">
         -
       </span>
     </td>
 
     <!-- Jadwal -->
-    <td class="min-w-[120px] px-[24px] py-[16px] text-right font-inter text-[14px] text-[#0f172a]">
+    <td class="min-w-[120px] px-[24px] py-[16px] text-right font-inter text-[14px] text-ink-black">
       {{ adSchedule(ad) }}
     </td>
 
@@ -123,7 +123,7 @@ const readOnly = useReadOnly()
         <!-- Edit / Terapkan button -->
         <button
           type="button"
-          class="flex size-9 items-center justify-center rounded-[12px] bg-[#f7f9fc] text-[#64748b] drop-shadow-xs transition hover:bg-[#edf2f7] hover:text-[#5f93ec] cursor-pointer"
+          class="flex size-9 items-center justify-center rounded-[12px] bg-surface-muted text-ink drop-shadow-xs transition hover:bg-canvas hover:text-action-hover cursor-pointer"
           title="Terapkan ke mesin / Ubah jadwal"
           @click="emit('apply', ad)"
         >
@@ -133,7 +133,7 @@ const readOnly = useReadOnly()
         <!-- Delete button -->
         <button
           type="button"
-          class="flex size-9 items-center justify-center rounded-[12px] bg-[#f7f9fc] text-[#64748b] drop-shadow-xs transition hover:bg-danger-soft hover:text-danger-strong cursor-pointer"
+          class="flex size-9 items-center justify-center rounded-[12px] bg-surface-muted text-ink drop-shadow-xs transition hover:bg-critical-bg hover:text-critical-text cursor-pointer"
           title="Hapus konten"
           @click="emit('delete', ad)"
         >

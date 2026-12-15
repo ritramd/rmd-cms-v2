@@ -29,23 +29,23 @@ const growthLabel = computed(() =>
 
 <template>
   <section class="flex flex-col gap-2 rounded-2xl border border-white bg-surface p-4 shadow-card" :aria-busy="loading">
-    <h2 class="text-sm font-medium text-ink-muted">Penjualan Hari Ini</h2>
+    <h2 class="text-sm font-medium text-ink">Penjualan Hari Ini</h2>
     <template v-if="loading">
       <div class="h-7 w-24 animate-pulse rounded-lg bg-surface-muted" />
       <div class="h-16 animate-pulse rounded-lg bg-surface-muted" />
     </template>
     <div v-else-if="error" class="flex flex-col items-start gap-2">
-      <p class="text-sm text-ink-muted">{{ error }}</p>
-      <button type="button" class="max-md:min-h-11 text-sm font-bold text-primary hover:underline" @click="$emit('retry')">
+      <p class="text-sm text-ink">{{ error }}</p>
+      <button type="button" class="max-md:min-h-11 text-sm font-bold text-action-hover hover:underline" @click="$emit('retry')">
         Coba lagi
       </button>
     </div>
     <template v-else>
-      <p class="text-xl font-bold text-ink-strong">{{ formatRupiahCompact(total ?? 0) }}</p>
+      <p class="text-xl font-bold text-ink-black">{{ formatRupiahCompact(total ?? 0) }}</p>
       <span
         v-if="growthLabel"
         class="inline-flex items-center gap-1 self-start rounded-full px-2 py-1 text-[11px] font-semibold"
-        :class="falling ? 'bg-danger-soft text-danger-strong' : 'bg-success-soft text-success-strong'"
+        :class="falling ? 'bg-warning-bg text-warning-text' : 'bg-online-bg text-online-text'"
       >
         <!-- Takes the text color, which the trending-up icon (white, for the revenue card) cannot. -->
         <svg

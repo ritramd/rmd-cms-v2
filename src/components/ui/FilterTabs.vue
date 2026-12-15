@@ -11,9 +11,9 @@ defineProps<{
 const tab = defineModel<string>({ required: true })
 
 const tones = {
-  danger: 'border-danger/50 bg-danger-soft text-danger-strong',
-  warning: 'border-warning/50 bg-warning-soft text-warning-strong',
-  success: 'border-success/50 bg-success-soft text-success-strong',
+  danger: 'border-critical-accent/50 bg-critical-bg text-critical-text',
+  warning: 'border-warning-accent/50 bg-warning-bg text-warning-text',
+  success: 'border-online-text/30 bg-online-bg text-online-text',
 }
 </script>
 
@@ -26,10 +26,10 @@ const tones = {
       type="button"
       role="tab"
       :aria-selected="tab === item.id"
-      class="min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-hover"
+      class="min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover"
       :class="
         tab === item.id
-          ? 'border-primary bg-primary text-white'
+          ? 'border-selected-accent bg-action text-white'
           : item.tone
             ? tones[item.tone]
             : 'border-line bg-surface text-ink'

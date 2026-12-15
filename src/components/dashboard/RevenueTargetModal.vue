@@ -89,23 +89,23 @@ function onSubmit() {
 <template>
   <AppModal :open="open" title="Atur Target Pendapatan" width="w-[480px]" :busy="busy" @close="emit('close')">
     <form class="flex flex-col gap-5" novalidate @submit.prevent="onSubmit">
-      <p class="text-sm text-ink-muted">
-        Target untuk bulan <span class="font-semibold text-ink-strong">{{ periodLabel }}</span>. Progress di kartu Total
+      <p class="text-sm text-ink">
+        Target untuk bulan <span class="font-semibold text-ink-black">{{ periodLabel }}</span>. Progress di kartu Total
         Pendapatan dihitung dari target ini.
       </p>
 
-      <div v-if="message" role="alert" class="rounded-lg bg-danger-soft p-3 text-xs font-medium text-danger-strong">
+      <div v-if="message" role="alert" class="rounded-lg bg-offline-bg p-3 text-xs font-medium text-offline-text">
         {{ message }}
       </div>
 
       <div class="flex flex-col gap-1.5">
-        <label for="revenue-target" class="text-xs font-bold uppercase tracking-[1.2px] text-ink-subtle">
+        <label for="revenue-target" class="text-xs font-bold uppercase tracking-[1.2px] text-ink">
           Target Bulanan
         </label>
         <div
-          class="flex items-center rounded-lg border border-line bg-surface transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
+          class="flex items-center rounded-lg border border-control-border bg-surface transition focus-within:border-action-hover focus-within:ring-2 focus-within:ring-action-hover/20"
         >
-          <span class="pl-3.5 text-sm font-medium text-ink-subtle" aria-hidden="true">Rp</span>
+          <span class="pl-3.5 text-sm font-medium text-ink" aria-hidden="true">Rp</span>
           <input
             id="revenue-target"
             :value="display"
@@ -114,18 +114,18 @@ function onSubmit() {
             autocomplete="off"
             :placeholder="formatCurrencyInput(defaultTarget)"
             aria-describedby="revenue-target-hint"
-            class="w-full bg-transparent px-2 py-2.5 text-sm font-medium text-ink-strong outline-none placeholder:text-ink-subtle"
+            class="w-full bg-transparent px-2 py-2.5 text-sm font-medium text-ink-black outline-none placeholder:text-control-border"
             :disabled="busy"
             @input="onInput"
           />
         </div>
-        <p id="revenue-target-hint" class="text-xs text-ink-subtle">{{ defaultHint }}</p>
+        <p id="revenue-target-hint" class="text-xs text-ink">{{ defaultHint }}</p>
       </div>
 
       <div
         v-if="confirmAmount !== null"
         role="alert"
-        class="flex flex-col gap-1 rounded-lg bg-warning-soft p-3 text-xs text-warning-strong"
+        class="flex flex-col gap-1 rounded-lg bg-warning-bg p-3 text-xs text-warning-text"
       >
         <p class="font-bold">Target {{ formatRupiah(confirmAmount) }} di bawah {{ formatRupiah(LOW_TARGET_THRESHOLD) }}.</p>
         <p>Pastikan nominalnya sudah benar. Tekan "Ya, Simpan" sekali lagi untuk menyimpan, atau ubah nominalnya.</p>

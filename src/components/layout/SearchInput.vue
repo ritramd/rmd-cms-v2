@@ -18,7 +18,7 @@ const query = defineModel<string>({ default: '' })
       v-model="query"
       type="search"
       :placeholder="placeholder"
-      class="w-full rounded-2xl bg-surface py-[13px] pr-3 pl-10 text-sm text-ink-strong shadow-card outline-none placeholder:text-ink-subtle focus:ring-2 focus:ring-primary/30"
+      class="w-full rounded-2xl border border-control-border bg-surface py-3 pr-3 pl-10 text-sm text-ink-black shadow-card outline-none placeholder:text-control-border focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
     />
   </label>
 </template>

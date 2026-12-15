@@ -40,7 +40,7 @@ function toggleChevron(e: Event) {
       tabindex="0"
       :aria-expanded="open"
       :aria-controls="panelId"
-      class="group flex w-full items-center justify-between rounded-xl px-4 py-3 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer select-none"
+      class="group flex w-full items-center justify-between rounded-xl px-4 py-3 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover cursor-pointer select-none"
       :class="open && 'bg-surface-muted'"
       @click="handleHeaderClick"
       @keydown.enter="handleHeaderClick"
@@ -50,20 +50,20 @@ function toggleChevron(e: Event) {
         <!-- Painted via mask so one asset covers both states (Figma ships some group icons in one color only). -->
         <TintedIcon
           :src="icons[icon]"
-          :color="open ? 'bg-primary' : 'bg-ink-muted group-hover:bg-primary'"
+          :color="open ? 'bg-action' : 'bg-ink group-hover:bg-action-hover'"
           class="my-1 size-6 shrink-0"
           :class="isFlippedGlyph(icon) && '-scale-y-100'"
         />
         <span
           class="min-w-0 flex-1 text-left text-base leading-snug break-words"
-          :class="open ? 'font-semibold text-ink-strong' : 'font-medium text-ink-muted group-hover:text-primary'"
+          :class="open ? 'font-semibold text-ink-black' : 'font-medium text-ink group-hover:text-action-hover'"
         >
           {{ label }}
         </span>
       </span>
       <button
         type="button"
-        class="-mr-1 flex size-6 shrink-0 items-center justify-center rounded-md p-1 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
+        class="-mr-1 flex size-6 shrink-0 items-center justify-center rounded-md p-1 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-action-hover cursor-pointer"
         :aria-label="open ? `Tutup ${label}` : `Buka ${label}`"
         @click="toggleChevron"
       >

@@ -17,7 +17,7 @@ const emit = defineEmits<{
 }>()
 
 const actionClass =
-  'flex size-8 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary'
+  'flex size-8 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-action-hover'
 </script>
 
 <template>
@@ -25,23 +25,23 @@ const actionClass =
     <div
       v-for="item in items"
       :key="item.id"
-      class="rounded-2xl border border-line-soft bg-surface shadow-card transition"
+      class="rounded-2xl border border-line bg-surface shadow-card transition"
     >
       <div class="flex items-center justify-between gap-4 p-5">
         <button
           type="button"
-          class="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary rounded-lg"
+          class="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-action-hover rounded-lg"
           :aria-expanded="openIds.has(item.id)"
           @click="emit('toggle', item.id)"
         >
-          <span class="min-w-0 flex-1 text-base font-bold text-ink-strong">{{ item.question }}</span>
+          <span class="min-w-0 flex-1 text-base font-bold text-ink-black">{{ item.question }}</span>
           <span
             v-if="isAdmin"
             class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold"
             :class="
               item.status === 'publish'
-                ? 'bg-success-soft text-success-strong'
-                : 'bg-surface-muted text-ink-muted'
+                ? 'bg-online-bg text-online-text'
+                : 'bg-surface-muted text-ink'
             "
           >
             {{ item.status === 'publish' ? 'Publish' : 'Draft' }}
@@ -54,11 +54,11 @@ const actionClass =
           </span>
         </button>
 
-        <div v-if="isAdmin" class="flex shrink-0 items-center gap-1 border-l border-line-soft pl-3">
+        <div v-if="isAdmin" class="flex shrink-0 items-center gap-1 border-l border-line pl-3">
           <button
             type="button"
             :class="actionClass"
-            class="text-ink-muted hover:bg-surface-muted hover:text-primary"
+            class="text-ink hover:bg-surface-muted hover:text-action-hover"
             :aria-label="`Edit ${item.question}`"
             title="Ubah FAQ"
             @click.stop="emit('edit', item)"
@@ -68,7 +68,7 @@ const actionClass =
           <button
             type="button"
             :class="actionClass"
-            class="text-danger-strong hover:bg-danger-soft"
+            class="text-critical-text hover:bg-critical-bg"
             :aria-label="`Hapus ${item.question}`"
             title="Hapus FAQ"
             @click.stop="emit('delete', item)"
@@ -80,7 +80,7 @@ const actionClass =
 
       <div
         v-if="openIds.has(item.id)"
-        class="border-t border-line-soft px-5 pt-3 pb-5 text-sm leading-relaxed text-ink [&_a]:text-link [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5"
+        class="border-t border-line px-5 pt-3 pb-5 text-sm leading-relaxed text-ink [&_a]:text-action-hover [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5"
         v-html="sanitizeHtml(item.answer)"
       />
     </div>

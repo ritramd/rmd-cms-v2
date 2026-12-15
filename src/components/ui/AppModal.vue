@@ -104,11 +104,11 @@ onMounted(() => {
       >
         <span class="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-line md:hidden" aria-hidden="true" />
         <div class="flex shrink-0 items-center justify-between gap-2 border-b border-surface-muted/60 px-4 py-2 md:px-6 md:py-4">
-          <h2 :id="titleId" class="flex-1 text-lg font-bold text-ink-strong md:text-2xl/[32px]">{{ title }}</h2>
+          <h2 :id="titleId" class="flex-1 text-lg font-bold text-ink-black md:text-2xl/[32px]">{{ title }}</h2>
           <button
             type="button"
             aria-label="Tutup"
-            class="flex shrink-0 items-center justify-center rounded-lg p-1 max-md:-mr-2 max-md:size-11 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50 cursor-pointer transition-colors"
+            class="flex shrink-0 items-center justify-center rounded-lg p-1 max-md:-mr-2 max-md:size-11 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover disabled:opacity-50 cursor-pointer transition-colors"
             :disabled="busy"
             @click="requestClose"
           >

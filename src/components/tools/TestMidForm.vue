@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Gateway, MID, TID and amount for a test QRIS (v1 pages/tools/test-mid form).
 import { computed, ref, useId } from 'vue'
-import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import type { TestMidProvider, TestMidProviderOption, TestMidRequest } from '@/types/testMid'
@@ -46,18 +46,18 @@ function reset() {
   emit('reset')
 }
 
-const input = [fieldHintClass, fieldStateClass(false), 'h-10 text-sm']
+const input = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
 </script>
 
 <template>
   <form class="flex flex-col gap-5 rounded-2xl bg-surface p-6 shadow-card" @submit.prevent="submit">
-    <h2 class="text-lg font-bold text-ink-strong">Generate Test QR</h2>
+    <h2 class="text-lg font-bold text-ink-black">Generate Test QR</h2>
     <label class="flex flex-col gap-1">
       <span :class="fieldLabelClass">Payment Gateway</span>
       <AppSelect v-model="provider" :class="input">
         <option v-for="p in PROVIDERS" :key="p.value" :value="p.value">{{ p.label }}</option>
       </AppSelect>
-      <span class="text-xs text-ink-muted">{{ info.hint }}</span>
+      <span class="text-xs text-ink">{{ info.hint }}</span>
     </label>
     <label class="flex flex-col gap-1">
       <span :class="fieldLabelClass">MID *</span>

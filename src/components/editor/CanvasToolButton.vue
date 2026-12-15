@@ -15,7 +15,7 @@ defineProps<{
     :aria-label="label"
     :title="label"
     :disabled="disabled"
-    class="group flex size-10 shrink-0 items-center justify-center overflow-clip rounded-full border border-line-soft bg-surface shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+    class="group flex size-10 shrink-0 items-center justify-center overflow-clip rounded-full border border-line bg-surface shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-not-allowed disabled:opacity-50"
   >
     <AppIcon :name="icon" class="group-enabled:group-hover:hidden" />
     <AppIcon :name="`${icon}-active`" class="hidden group-enabled:group-hover:block" />

@@ -17,17 +17,17 @@ defineEmits<{
 }>()
 
 // The button is taller than the pill it shows, for tapping.
-const buttonClass = 'flex min-h-11 items-center rounded-full focus-visible:outline-2 focus-visible:outline-primary'
+const buttonClass = 'flex min-h-11 items-center rounded-full focus-visible:outline-2 focus-visible:outline-action-hover'
 const pillClass = 'flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap'
-const idleClass = 'border-line bg-surface text-ink-strong'
-const activeClass = 'border-primary bg-primary-soft text-primary-hover'
+const idleClass = 'border-line bg-surface text-ink-black'
+const activeClass = 'border-selected-accent bg-selected-bg text-selected-text'
 </script>
 
 <template>
   <div
     role="group"
     aria-label="Ringkasan mesin"
-    class="flex gap-2 overflow-x-auto border-b border-line-soft bg-surface-muted px-4"
+    class="flex gap-2 overflow-x-auto border-b border-line bg-surface-muted px-4"
   >
     <button
       type="button"
@@ -36,7 +36,7 @@ const activeClass = 'border-primary bg-primary-soft text-primary-hover'
       @click="$emit('selectStatus', 'online')"
     >
       <span :class="[pillClass, activeStatus === 'online' ? activeClass : idleClass]">
-        <span class="size-2 rounded-full bg-success" />{{ online ?? '-' }} Online
+        <span class="size-2.5 rounded-full mark-online" />{{ online ?? '-' }} Online
       </span>
     </button>
     <button
@@ -46,12 +46,12 @@ const activeClass = 'border-primary bg-primary-soft text-primary-hover'
       @click="$emit('selectStatus', 'offline')"
     >
       <span :class="[pillClass, activeStatus === 'offline' ? activeClass : idleClass]">
-        <span class="size-2 rounded-full bg-danger" />{{ offline ?? '-' }} Offline
+        <span class="size-2.5 rounded-full mark-offline" />{{ offline ?? '-' }} Offline
       </span>
     </button>
     <button v-if="attention" type="button" :class="buttonClass" @click="$emit('showAttention')">
       <span :class="[pillClass, idleClass]">
-        <span class="size-2 rounded-full bg-warning" />{{ attention }} Perlu perhatian
+        <span class="size-2.5 rounded-full mark-warning" />{{ attention }} Perlu perhatian
       </span>
     </button>
   </div>

@@ -93,7 +93,7 @@ async function submit() {
   <DashboardLayout title="Tambah Vending" subtitle="Daftarkan mesin baru beserta konfigurasinya.">
     <p
       v-if="owners.error.value"
-      class="mb-6 rounded-2xl bg-danger-soft px-6 py-4 text-sm font-medium text-danger-strong"
+      class="mb-6 rounded-2xl bg-offline-bg px-6 py-4 text-sm font-medium text-offline-text"
     >
       {{ owners.error.value }}
       <button type="button" class="ml-2 font-semibold underline-offset-2 hover:underline" @click="owners.reload">Coba lagi</button>

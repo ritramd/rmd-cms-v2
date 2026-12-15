@@ -30,22 +30,22 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
-const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink-placeholder uppercase 2xl:px-6'
+const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase 2xl:px-6'
 const tdClass = 'px-3 py-4 2xl:px-6'
 const actionClass =
-  'flex size-8 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary'
+  'flex size-8 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-action-hover'
 const readOnly = useReadOnly()
 const columnCount = computed(() => (readOnly.value ? 6 : 7))
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line-faint/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
       <table class="w-full min-w-[820px] text-left">
         <thead>
-          <tr class="border-b border-line-faint">
+          <tr class="border-b border-line">
             <th scope="col" :class="thClass">No</th>
             <th scope="col" :class="thClass">Nomor NFC</th>
             <th scope="col" :class="thClass">Nama</th>
@@ -58,36 +58,36 @@ const columnCount = computed(() => (readOnly.value ? 6 : 7))
         <tbody :aria-busy="loading" class="text-sm">
           <TableSkeletonRows v-if="loading" :columns="columnCount" />
           <tr v-else-if="error">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">
+            <td :colspan="columnCount" class="py-16 text-center text-ink">
               {{ error }}
-              <button type="button" class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
+              <button type="button" class="ml-2 font-medium text-action-hover hover:underline" @click="$emit('retry')">Coba lagi</button>
             </td>
           </tr>
           <tr v-else-if="!rows.length">
-            <td :colspan="columnCount" class="py-16 text-center text-ink-muted">{{ emptyText }}</td>
+            <td :colspan="columnCount" class="py-16 text-center text-ink">{{ emptyText }}</td>
           </tr>
           <tr
             v-for="(row, i) in rows"
             v-else
             :key="row.id"
-            class="border-t border-row-line transition-colors first:border-t-0 hover:bg-row-line"
-            :class="memberCard(row.nomor_nfc).deactivatedAt ? 'text-ink-muted' : 'text-ink'"
+            class="border-t border-line transition-colors first:border-t-0 hover:bg-canvas"
+            :class="memberCard(row.nomor_nfc).deactivatedAt ? 'text-ink' : 'text-ink'"
           >
-            <td :class="tdClass" class="text-ink-muted">{{ firstIndex + i }}</td>
+            <td :class="tdClass" class="text-ink">{{ firstIndex + i }}</td>
             <td :class="tdClass" class="whitespace-nowrap">
-              <span class="font-mono font-semibold" :class="!memberCard(row.nomor_nfc).deactivatedAt && 'text-ink-deep'">
+              <span class="font-mono font-semibold" :class="!memberCard(row.nomor_nfc).deactivatedAt && 'text-ink-black'">
                 {{ memberCard(row.nomor_nfc).number }}
               </span>
               <span
                 v-if="memberCard(row.nomor_nfc).deactivatedAt"
-                class="ml-2 rounded-md bg-surface-muted px-1.5 py-0.5 text-[11px] font-bold text-ink-muted"
+                class="ml-2 rounded-md bg-surface-muted px-1.5 py-0.5 text-[11px] font-bold text-ink"
               >
                 Nonaktif
               </span>
             </td>
             <td :class="tdClass" class="min-w-40">
               {{ row.nama || '-' }}
-              <span v-if="row.nik" class="block text-xs text-ink-muted">NIK {{ row.nik }}</span>
+              <span v-if="row.nik" class="block text-xs text-ink">NIK {{ row.nik }}</span>
             </td>
             <td :class="tdClass" class="text-center">{{ row.limit ?? '-' }}</td>
             <td :class="tdClass" class="text-center">{{ row.sisa ?? '-' }}</td>
@@ -97,7 +97,7 @@ const columnCount = computed(() => (readOnly.value ? 6 : 7))
                 <button
                   type="button"
                   :class="actionClass"
-                  class="text-ink-muted hover:bg-surface-muted hover:text-primary"
+                  class="text-ink hover:bg-surface-muted hover:text-action-hover"
                   :aria-label="`Edit ${row.nomor_nfc}`"
                   @click="$emit('edit', row)"
                 >
@@ -106,7 +106,7 @@ const columnCount = computed(() => (readOnly.value ? 6 : 7))
                 <button
                   type="button"
                   :class="actionClass"
-                  class="text-danger-strong hover:bg-danger-soft"
+                  class="text-critical-text hover:bg-critical-bg"
                   :aria-label="`Nonaktifkan ${row.nomor_nfc}`"
                   @click="$emit('deactivate', row)"
                 >

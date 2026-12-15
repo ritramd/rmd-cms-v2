@@ -41,26 +41,26 @@ const isActive = (campaign: FlashsaleCampaign) => campaign.status === 'scheduled
 const dayText = (days: string[]) => (days.length === 7 ? 'Setiap hari' : days.join(', ') || '-')
 
 const buttonClass =
-  'flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-surface-muted text-sm font-semibold text-ink-strong focus-visible:outline-2 focus-visible:outline-primary'
+  'flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-surface-muted text-sm font-semibold text-ink-black focus-visible:outline-2 focus-visible:outline-action-hover'
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
-    <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ error }}
-      <button type="button" class="min-h-11 px-3 font-bold text-primary-hover hover:underline" @click="$emit('retry')">
+      <button type="button" class="min-h-11 px-3 font-bold text-action-hover hover:underline" @click="$emit('retry')">
         Coba lagi
       </button>
     </div>
     <div v-else-if="loading && !campaigns.length" class="flex flex-col gap-3" aria-busy="true">
       <div v-for="i in 3" :key="i" class="h-44 animate-pulse rounded-2xl bg-surface shadow-card" />
     </div>
-    <p v-else-if="!campaigns.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <p v-else-if="!campaigns.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ emptyText }}
     </p>
     <template v-else>
       <ul aria-label="Daftar flashsale" class="flex flex-col gap-3" :aria-busy="loading">
-        <li v-for="campaign in campaigns" :key="campaign.id" class="rounded-2xl bg-surface p-4 shadow-card">
+        <li v-for="campaign in campaigns" :key="campaign.id" class="rounded-2xl bg-surface p-4 shadow-card" :class="selecting && selectedIds.includes(campaign.id) && 'row-selected'">
           <component :is="selecting ? 'label' : 'div'" class="flex gap-3" :class="selecting && 'cursor-pointer'">
             <AppCheckbox
               v-if="selecting"
@@ -73,12 +73,12 @@ const buttonClass =
               <div class="flex items-center gap-2 text-xs font-bold">
                 <span
                   class="flex items-center gap-1.5 rounded-full px-2.5 py-1"
-                  :class="isActive(campaign) ? 'bg-success-soft text-success-strong' : 'bg-surface-muted text-ink-muted'"
+                  :class="isActive(campaign) ? 'bg-online-bg text-online-text' : 'bg-neutral-bg text-neutral-text'"
                 >
-                  <span class="size-1.5 rounded-full" :class="isActive(campaign) ? 'bg-success' : 'bg-ink-subtle'" />
+                  <span class="size-1.5 rounded-full" :class="isActive(campaign) ? 'mark-online' : 'mark-neutral'" />
                   {{ isActive(campaign) ? 'Aktif' : 'Non Aktif' }}
                 </span>
-                <span class="text-ink-strong">Diskon {{ campaign.amount }}%</span>
+                <span class="text-ink-black">Diskon {{ campaign.amount }}%</span>
                 <AppSwitch
                   v-if="!selecting && !readOnly"
                   class="ml-auto"
@@ -88,13 +88,13 @@ const buttonClass =
                   @update:model-value="$emit('toggleStatus', campaign, $event)"
                 />
               </div>
-              <p class="mt-2 text-base font-bold break-words text-ink-strong">{{ campaign.name }}</p>
-              <p class="mt-1 text-sm text-ink-muted">{{ formatDateRange(campaign.start_date, campaign.end_date) }}</p>
-              <p class="text-sm text-ink-muted">{{ campaign.start_hour }}–{{ campaign.end_hour }} WIB</p>
-              <p class="mt-1 text-xs font-medium text-ink-muted">{{ dayText(campaign.days) }} · {{ campaign.item_count }} item</p>
+              <p class="mt-2 text-base font-bold break-words text-ink-black">{{ campaign.name }}</p>
+              <p class="mt-1 text-sm text-ink">{{ formatDateRange(campaign.start_date, campaign.end_date) }}</p>
+              <p class="text-sm text-ink">{{ campaign.start_hour }}–{{ campaign.end_hour }} WIB</p>
+              <p class="mt-1 text-xs font-medium text-ink">{{ dayText(campaign.days) }} · {{ campaign.item_count }} item</p>
             </div>
           </component>
-          <div v-if="!selecting" class="mt-3 flex gap-3 border-t border-line-soft pt-3">
+          <div v-if="!selecting" class="mt-3 flex gap-3 border-t border-line pt-3">
             <button
               type="button"
               aria-haspopup="dialog"

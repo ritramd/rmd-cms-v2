@@ -29,13 +29,13 @@ function goBack() {
 }
 
 const buttonClass =
-  'flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary'
+  'flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover'
 </script>
 
 <template>
   <div
     v-if="!isDesktop"
-    class="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1 border-b border-line-soft bg-surface px-2"
+    class="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface px-2"
   >
     <button v-if="parent" type="button" aria-label="Kembali" :class="buttonClass" @click="goBack">
       <AppIcon name="back" class="size-6" />
@@ -43,7 +43,7 @@ const buttonClass =
     <button v-else type="button" aria-label="Buka menu" :class="buttonClass" @click="drawer.show">
       <AppIcon name="menu" class="size-6" />
     </button>
-    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-ink-strong">{{ title }}</h1>
+    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-ink-black">{{ title }}</h1>
     <slot name="actions" />
     <NotificationMenu trigger="round" data-tour="notifications" />
   </div>

@@ -406,7 +406,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
         <div class="flex flex-wrap items-center justify-between gap-4 w-full">
           <!-- Search input box (480px width) -->
           <div class="relative w-full max-w-[480px]">
-            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-ink-placeholder">
+            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-ink">
               <AppIcon name="search" class="size-4" />
             </span>
             <input
@@ -414,7 +414,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
               type="search"
               placeholder="Cari nama, email, atau role…"
               aria-label="Cari user"
-              class="w-full rounded-lg border border-line bg-surface pl-10 pr-4 py-2.5 text-sm text-ink-strong shadow-xs placeholder:text-ink-placeholder focus:border-brand focus:outline-none transition-colors"
+              class="w-full rounded-lg border border-control-border bg-surface pl-10 pr-4 py-2.5 text-sm text-ink-black shadow-xs placeholder:text-control-border focus:border-action-hover focus:outline-none transition-colors"
             />
           </div>
 
@@ -422,7 +422,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
           <button
             data-tour="page-action"
             type="button"
-            class="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white shadow-primary hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand transition-colors cursor-pointer"
+            class="inline-flex items-center gap-2 rounded-xl bg-action px-4 py-2.5 text-sm font-bold text-white shadow-primary hover:bg-action-hover active:bg-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover transition-colors cursor-pointer"
             @click="onOpenAddUser"
           >
             <AppIcon name="line-plus" class="size-4.5" />
@@ -456,7 +456,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
       <FloatingAddButton data-tour="page-action" label="Tambah User" @click="onOpenAddUser" />
     </template>
     <!-- Main Content Card (Figma 1097:28258) -->
-    <div v-else class="rounded-2xl border border-line-soft bg-surface p-5 sm:p-6 lg:p-8 shadow-card">
+    <div v-else class="rounded-2xl border border-line bg-surface p-5 sm:p-6 lg:p-8 shadow-card">
       <!-- Table Controls: Show Entries -->
       <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <EntriesSelect v-model="pageSize" />

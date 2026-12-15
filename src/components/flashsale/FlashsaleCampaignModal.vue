@@ -108,7 +108,7 @@ function submit() {
     <form class="flex flex-col gap-6 max-md:min-h-full" novalidate @submit.prevent="submit">
       <!-- Flashsale Name -->
       <div class="flex flex-col gap-1.5">
-        <label :for="nameId" class="font-inter text-xs font-bold uppercase tracking-wider text-ink-subtle">
+        <label :for="nameId" class="font-inter text-xs font-bold uppercase tracking-wider text-ink">
           Flashsale Name
         </label>
         <input
@@ -117,18 +117,18 @@ function submit() {
           type="text"
           maxlength="100"
           placeholder="Flashsale 1"
-          class="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm font-medium text-ink-heading focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+          class="h-11 w-full rounded-xl border border-control-border bg-surface px-3.5 text-sm font-medium text-ink focus:border-action-hover focus:outline-none focus:ring-1 focus:ring-action-hover shadow-sm"
         />
       </div>
 
       <!-- Date Range -->
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div class="flex flex-col gap-1.5">
-          <label class="font-inter text-xs font-medium text-ink-muted">
+          <label class="font-inter text-xs font-medium text-ink">
             Start Date
           </label>
           <div class="relative flex items-center">
-            <span class="pointer-events-none absolute left-3.5 text-ink-subtle">
+            <span class="pointer-events-none absolute left-3.5 text-ink">
               <svg width="15" height="15" viewBox="0 0 13.5 15" fill="none">
                 <path d="M1.5 15C1.0875 15 0.734375 14.8531 0.440625 14.5594C0.146875 14.2656 0 13.9125 0 13.5V3C0 2.5875 0.146875 2.23438 0.440625 1.94062C0.734375 1.64687 1.0875 1.5 1.5 1.5H2.25V0H3.75V1.5H9.75V0H11.25V1.5H12C12.4125 1.5 12.7656 1.64687 13.0594 1.94062C13.3531 2.23438 13.5 2.5875 13.5 3V13.5C13.5 13.9125 13.3531 14.2656 13.0594 14.5594C12.7656 14.8531 12.4125 15 12 15H1.5ZM1.5 13.5H12V6H1.5V13.5ZM1.5 4.5H12V3H1.5V4.5Z" fill="#94A3B8" />
               </svg>
@@ -136,17 +136,17 @@ function submit() {
             <input
               v-model="form.startDate"
               type="date"
-              class="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-3 text-sm font-medium text-ink-heading focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+              class="h-11 w-full rounded-xl border border-control-border bg-surface pl-10 pr-3 text-sm font-medium text-ink focus:border-action-hover focus:outline-none focus:ring-1 focus:ring-action-hover shadow-sm"
             />
           </div>
         </div>
 
         <div class="flex flex-col gap-1.5">
-          <label class="font-inter text-xs font-medium text-ink-muted">
+          <label class="font-inter text-xs font-medium text-ink">
             End Date
           </label>
           <div class="relative flex items-center">
-            <span class="pointer-events-none absolute left-3.5 text-ink-subtle">
+            <span class="pointer-events-none absolute left-3.5 text-ink">
               <svg width="15" height="15" viewBox="0 0 13.5 15" fill="none">
                 <path d="M1.5 15C1.0875 15 0.734375 14.8531 0.440625 14.5594C0.146875 14.2656 0 13.9125 0 13.5V3C0 2.5875 0.146875 2.23438 0.440625 1.94062C0.734375 1.64687 1.0875 1.5 1.5 1.5H2.25V0H3.75V1.5H9.75V0H11.25V1.5H12C12.4125 1.5 12.7656 1.64687 13.0594 1.94062C13.3531 2.23438 13.5 2.5875 13.5 3V13.5C13.5 13.9125 13.3531 14.2656 13.0594 14.5594C12.7656 14.8531 12.4125 15 12 15H1.5ZM1.5 13.5H12V6H1.5V13.5ZM1.5 4.5H12V3H1.5V4.5Z" fill="#94A3B8" />
               </svg>
@@ -154,7 +154,7 @@ function submit() {
             <input
               v-model="form.endDate"
               type="date"
-              class="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-3 text-sm font-medium text-ink-heading focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+              class="h-11 w-full rounded-xl border border-control-border bg-surface pl-10 pr-3 text-sm font-medium text-ink focus:border-action-hover focus:outline-none focus:ring-1 focus:ring-action-hover shadow-sm"
             />
           </div>
         </div>
@@ -163,33 +163,33 @@ function submit() {
       <!-- Time Range -->
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div class="flex flex-col gap-1.5">
-          <label class="font-inter text-xs font-medium text-ink-muted">
+          <label class="font-inter text-xs font-medium text-ink">
             Start Time
           </label>
           <div class="relative flex items-center">
-            <span class="pointer-events-none absolute left-3.5 text-ink-subtle">
+            <span class="pointer-events-none absolute left-3.5 text-ink">
               <AppIcon name="clock" class="size-4" />
             </span>
             <input
               v-model="form.startTime"
               type="time"
-              class="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-3 text-sm font-medium text-ink-heading focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+              class="h-11 w-full rounded-xl border border-control-border bg-surface pl-10 pr-3 text-sm font-medium text-ink focus:border-action-hover focus:outline-none focus:ring-1 focus:ring-action-hover shadow-sm"
             />
           </div>
         </div>
 
         <div class="flex flex-col gap-1.5">
-          <label class="font-inter text-xs font-medium text-ink-muted">
+          <label class="font-inter text-xs font-medium text-ink">
             End Time
           </label>
           <div class="relative flex items-center">
-            <span class="pointer-events-none absolute left-3.5 text-ink-subtle">
+            <span class="pointer-events-none absolute left-3.5 text-ink">
               <AppIcon name="clock" class="size-4" />
             </span>
             <input
               v-model="form.endTime"
               type="time"
-              class="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-3 text-sm font-medium text-ink-heading focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+              class="h-11 w-full rounded-xl border border-control-border bg-surface pl-10 pr-3 text-sm font-medium text-ink focus:border-action-hover focus:outline-none focus:ring-1 focus:ring-action-hover shadow-sm"
             />
           </div>
         </div>
@@ -197,14 +197,14 @@ function submit() {
 
       <!-- Days Applied -->
       <div class="flex flex-col gap-2">
-        <label class="font-inter text-xs font-bold uppercase tracking-wider text-ink-subtle">
+        <label class="font-inter text-xs font-bold uppercase tracking-wider text-ink">
           DAYS APPLIED
         </label>
         <div class="flex flex-wrap items-center gap-6 pt-1 max-md:gap-x-6 max-md:gap-y-0 max-md:pt-0">
           <label
             v-for="day in DAYS_LIST"
             :key="day"
-            class="flex cursor-pointer items-center gap-2 font-inter text-sm text-ink-heading max-md:min-h-11"
+            class="flex cursor-pointer items-center gap-2 font-inter text-sm text-ink max-md:min-h-11"
           >
             <AppCheckbox
               :label="`Pilih hari ${day}`"
@@ -218,7 +218,7 @@ function submit() {
 
       <!-- Discount Value -->
       <div class="flex flex-col gap-1.5">
-        <label class="font-inter text-xs font-bold uppercase tracking-wider text-ink-subtle">
+        <label class="font-inter text-xs font-bold uppercase tracking-wider text-ink">
           Discount Value
         </label>
         <div class="relative flex w-36 items-center">
@@ -229,17 +229,17 @@ function submit() {
             max="99"
             step="1"
             placeholder="0"
-            class="h-11 w-full rounded-xl border border-line bg-surface pl-3.5 pr-11 text-sm font-medium text-ink-heading focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+            class="h-11 w-full rounded-xl border border-control-border bg-surface pl-3.5 pr-11 text-sm font-medium text-ink focus:border-action-hover focus:outline-none focus:ring-1 focus:ring-action-hover shadow-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
           />
           <span
-            class="pointer-events-none absolute right-0 flex h-full w-10 items-center justify-center rounded-r-xl border-l border-line bg-surface-muted text-xs font-semibold text-ink-muted"
+            class="pointer-events-none absolute right-0 flex h-full w-10 items-center justify-center rounded-r-xl border-l border-line bg-surface-muted text-xs font-semibold text-ink"
           >
             %
           </span>
         </div>
       </div>
 
-      <p v-if="errorMessage || error" role="alert" class="max-md:hidden text-sm text-danger-strong">
+      <p v-if="errorMessage || error" role="alert" class="max-md:hidden text-sm text-offline-text">
         {{ errorMessage || error }}
       </p>
 

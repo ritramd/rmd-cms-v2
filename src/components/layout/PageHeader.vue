@@ -46,7 +46,7 @@ const { isMobile, isDesktop } = useBreakpoint()
 <template>
   <header v-if="isDesktop" class="flex flex-col gap-6 px-8" :class="$slots.default ? 'pt-6 pb-[25px]' : 'pt-10 pb-10'">
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <h1 class="text-2xl font-bold text-ink-strong">{{ title }}</h1>
+      <h1 class="text-2xl font-bold text-ink-black">{{ title }}</h1>
       <div class="flex items-center gap-4">
         <HeaderSearchField
           v-if="searchPlaceholder"

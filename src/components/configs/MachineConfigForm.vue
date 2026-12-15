@@ -20,9 +20,9 @@ const form = defineModel<MachineConfigForm>({ required: true })
 <template>
   <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
     <header class="flex flex-col gap-1">
-      <h2 class="text-lg font-bold text-ink-strong">Konfigurasi Perangkat</h2>
-      <p class="text-sm text-ink-muted">
-        Jenis mesin dan sensor pada mesin <span class="font-bold text-ink-strong">{{ code }}</span>.
+      <h2 class="text-lg font-bold text-ink-black">Konfigurasi Perangkat</h2>
+      <p class="text-sm text-ink">
+        Jenis mesin dan sensor pada mesin <span class="font-bold text-ink-black">{{ code }}</span>.
       </p>
     </header>
 
@@ -37,7 +37,7 @@ const form = defineModel<MachineConfigForm>({ required: true })
       </AppSelect>
     </ConfigField>
 
-    <div class="divide-y divide-line-soft">
+    <div class="divide-y divide-line">
       <ConfigToggleRow
         v-model="form.isDropSensor"
         label="Sensor Jatuh (Drop Sensor)"

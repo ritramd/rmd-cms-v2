@@ -244,7 +244,7 @@ function handleSuccessConfirmed() {
       <p
         v-if="isPolling"
         role="status"
-        class="rounded-full bg-warning-soft px-4 py-2 text-sm font-semibold text-warning-strong"
+        class="rounded-full bg-warning-bg px-4 py-2 text-sm font-semibold text-warning-text"
       >
         Memproses pembayaran, mohon tunggu…
       </p>

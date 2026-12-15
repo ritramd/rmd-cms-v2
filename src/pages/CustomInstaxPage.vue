@@ -111,7 +111,7 @@ const cardClass = 'rounded-2xl bg-surface p-4 md:p-8 shadow-card'
       <div v-for="n in 4" :key="n" class="h-11 animate-pulse rounded-xl bg-surface-muted" />
     </div>
     <div v-else-if="loadError || !config" :class="cardClass" class="flex flex-col items-center gap-3">
-      <p class="text-sm font-medium text-danger-strong">{{ loadError }}</p>
+      <p class="text-sm font-medium text-offline-text">{{ loadError }}</p>
       <AppButton variant="primary" @click="loadConfig">Coba Lagi</AppButton>
     </div>
 
@@ -124,8 +124,8 @@ const cardClass = 'rounded-2xl bg-surface p-4 md:p-8 shadow-card'
 
         <section :class="cardClass" class="flex flex-col gap-4">
           <div>
-            <h2 class="text-base font-bold text-ink-strong">Produk yang Membutuhkan PDP / OTP</h2>
-            <p class="mt-1 text-sm text-ink-muted">
+            <h2 class="text-base font-bold text-ink-black">Produk yang Membutuhkan PDP / OTP</h2>
+            <p class="mt-1 text-sm text-ink">
               Produk baru memakai batas default di atas; ubah batas tiap produk di daftar aturan.
             </p>
           </div>

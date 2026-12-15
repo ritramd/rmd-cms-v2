@@ -81,7 +81,7 @@ onBeforeUnmount(() => {
 <template>
   <div ref="containerRef" class="relative w-full min-w-56 sm:w-auto sm:flex-[0_1_480px]">
     <div
-      class="flex min-h-[46px] cursor-text items-center gap-2 rounded-lg border border-line bg-surface py-[7px] pr-[13px] pl-[37px] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
+      class="flex min-h-[46px] cursor-text items-center gap-2 rounded-lg border border-control-border bg-surface py-[7px] pr-[13px] pl-[37px] focus-within:border-action-hover focus-within:ring-2 focus-within:ring-action-hover/20"
       @mousedown.self.prevent="input?.focus()"
     >
       <AppIcon name="search-sm" class="pointer-events-none absolute top-[23px] left-3 -translate-y-1/2" />
@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
         :aria-activedescendant="open && matches.length ? `${listId}-${highlighted}` : undefined"
         :placeholder="placeholder"
         autocomplete="off"
-        class="h-7 min-w-24 flex-1 bg-transparent text-sm text-ink-strong outline-none placeholder:text-ink-subtle [&::-webkit-search-cancel-button]:appearance-none"
+        class="h-7 min-w-24 flex-1 bg-transparent text-sm text-ink-black outline-none placeholder:text-control-border [&::-webkit-search-cancel-button]:appearance-none"
         @focus="open = true"
         @input="((open = true), (highlighted = 0))"
         @keydown="onKeydown"
@@ -106,7 +106,7 @@ onBeforeUnmount(() => {
         v-if="search"
         type="button"
         aria-label="Hapus pencarian"
-        class="flex size-5 items-center justify-center rounded-full text-xs text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink"
+        class="flex size-5 items-center justify-center rounded-full text-xs text-ink transition-colors hover:bg-surface-muted hover:text-ink-black"
         @click="clear"
       >
         ✕
@@ -133,12 +133,12 @@ onBeforeUnmount(() => {
         role="option"
         :aria-selected="i === highlighted"
         class="flex cursor-pointer items-center justify-between gap-3 px-3 py-2 transition-colors"
-        :class="i === highlighted ? 'bg-surface-muted text-ink-strong' : 'text-ink'"
+        :class="i === highlighted ? 'bg-surface-muted text-ink-black' : 'text-ink'"
         @mousedown.prevent="selectMachine(machine)"
         @mouseenter="highlighted = i"
       >
         <span class="truncate font-medium">{{ machine.name ?? machine.code }}</span>
-        <span class="shrink-0 rounded bg-primary-soft px-1.5 py-0.5 text-xs font-semibold text-primary">
+        <span class="shrink-0 rounded bg-selected-bg px-1.5 py-0.5 text-xs font-semibold text-selected-text">
           #{{ machine.code }}
         </span>
       </li>

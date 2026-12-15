@@ -28,11 +28,11 @@ const visible = computed(() =>
   categoryId.value === 0 ? announcements.value : announcements.value.filter((a) => a.id_category === categoryId.value),
 )
 
-// The design alternates orange / red tiles; tie the color to the category so it stays stable.
+// The design alternates two icons; tie the icon to the category so it stays stable.
 const categoryOrder = computed(() => new Map(categories.value.map((c, i) => [c.id, i])))
-function toneFor(item: Announcement): 'warning' | 'danger' {
+function iconFor(item: Announcement): 'restock' | 'power-off' {
   const index = item.id_category === null ? 0 : (categoryOrder.value.get(item.id_category) ?? item.id_category)
-  return index % 2 === 0 ? 'warning' : 'danger'
+  return index % 2 === 0 ? 'restock' : 'power-off'
 }
 
 async function markRead(item: Announcement) {
@@ -81,10 +81,10 @@ watch(
           type="button"
           role="tab"
           :aria-selected="categoryId === c.id"
-          class="rounded-xl px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          class="rounded-xl px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
           :class="
             categoryId === c.id
-              ? 'bg-primary font-bold text-white shadow-primary'
+              ? 'bg-action font-bold text-white shadow-primary'
               : 'bg-surface font-medium text-ink shadow-card hover:bg-surface-muted'
           "
           @click="categoryId = c.id"
@@ -98,19 +98,19 @@ watch(
           <div v-for="n in 5" :key="n" class="h-14 animate-pulse rounded-xl bg-surface-muted" />
         </div>
         <div v-else-if="error" class="flex flex-col items-center gap-3 py-12">
-          <p class="text-sm font-medium text-danger-strong">{{ error }}</p>
+          <p class="text-sm font-medium text-offline-text">{{ error }}</p>
           <AppButton variant="primary" @click="reload">Coba Lagi</AppButton>
         </div>
-        <p v-else-if="!visible.length" class="py-12 text-center text-sm text-ink-muted">
+        <p v-else-if="!visible.length" class="py-12 text-center text-sm text-ink">
           Belum ada pengumuman{{ categoryId ? ' di kategori ini' : '' }}.
         </p>
-        <ul v-else class="divide-y divide-line-soft">
+        <ul v-else class="divide-y divide-line">
           <AnnouncementItem
             v-for="item in visible"
             :key="item.id"
             :announcement="item"
             :open="expandedId === item.id"
-            :tone="toneFor(item)"
+            :icon="iconFor(item)"
             detailed
             class="py-4 first:pt-0 last:pb-0"
             @toggle="toggle(item)"

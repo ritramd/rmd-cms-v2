@@ -32,7 +32,7 @@ const failure = ref<string | null>(null)
         <div class="h-28 animate-pulse rounded-xl bg-surface-muted" />
       </div>
       <div v-else-if="options.error.value" class="flex flex-col items-center gap-3 py-8">
-        <p class="text-sm font-medium text-danger-strong">{{ options.error.value }}</p>
+        <p class="text-sm font-medium text-offline-text">{{ options.error.value }}</p>
         <AppButton variant="primary" @click="options.reload">Coba Lagi</AppButton>
       </div>
       <TsReportForm

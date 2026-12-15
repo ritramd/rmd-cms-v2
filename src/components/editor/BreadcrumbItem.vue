@@ -13,7 +13,7 @@ defineProps<{
   <a
     v-else
     :href="href"
-    class="font-inter text-sm leading-[21px] font-medium text-ink-soft transition-colors hover:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    class="font-inter text-sm leading-[21px] font-medium text-ink transition-colors hover:text-ink-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
   >
     <slot />
   </a>

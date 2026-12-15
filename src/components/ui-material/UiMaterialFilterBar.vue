@@ -39,7 +39,7 @@ function onInputClick(event: MouseEvent) {
     <div v-if="showDateFilter" class="flex flex-wrap items-end gap-6">
       <!-- Start Date Field -->
       <div class="flex flex-col gap-1.5 w-full sm:w-[268px]">
-        <label class="font-inter text-[12px] font-medium uppercase tracking-[0.3px] text-[#64748b]">
+        <label class="font-inter text-[12px] font-medium uppercase tracking-[0.3px] text-ink">
           Start Date
         </label>
         <div class="relative w-full">
@@ -47,19 +47,19 @@ function onInputClick(event: MouseEvent) {
             :value="startDate"
             type="date"
             placeholder="Select date"
-            class="h-[44px] w-full rounded-[8px] border border-[#e2e8f0] bg-white pl-[41px] pr-3 font-inter text-[14px] text-[#0f172a] shadow-xs outline-none transition focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
+            class="h-[44px] w-full rounded-[8px] border border-control-border bg-white pl-[41px] pr-3 font-inter text-[14px] text-ink-black shadow-xs outline-none transition focus:border-action-hover focus:ring-1 focus:ring-action-hover cursor-pointer"
             @input="emit('update:startDate', ($event.target as HTMLInputElement).value)"
             @click="onInputClick"
           />
-          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-[14px] text-[#64748b]">
-            <AppIcon name="calendar-outline" class="size-[15px] text-[#64748b]" />
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-[14px] text-ink">
+            <AppIcon name="calendar-outline" class="size-[15px] text-ink" />
           </div>
         </div>
       </div>
 
       <!-- End Date Field -->
       <div class="flex flex-col gap-1.5 w-full sm:w-[268px]">
-        <label class="font-inter text-[12px] font-medium uppercase tracking-[0.3px] text-[#64748b]">
+        <label class="font-inter text-[12px] font-medium uppercase tracking-[0.3px] text-ink">
           End Date
         </label>
         <div class="relative w-full">
@@ -67,12 +67,12 @@ function onInputClick(event: MouseEvent) {
             :value="endDate"
             type="date"
             placeholder="Select date"
-            class="h-[44px] w-full rounded-[8px] border border-[#e2e8f0] bg-white pl-[41px] pr-3 font-inter text-[14px] text-[#0f172a] shadow-xs outline-none transition focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
+            class="h-[44px] w-full rounded-[8px] border border-control-border bg-white pl-[41px] pr-3 font-inter text-[14px] text-ink-black shadow-xs outline-none transition focus:border-action-hover focus:ring-1 focus:ring-action-hover cursor-pointer"
             @input="emit('update:endDate', ($event.target as HTMLInputElement).value)"
             @click="onInputClick"
           />
-          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-[14px] text-[#64748b]">
-            <AppIcon name="calendar-outline" class="size-[15px] text-[#64748b]" />
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-[14px] text-ink">
+            <AppIcon name="calendar-outline" class="size-[15px] text-ink" />
           </div>
         </div>
       </div>
@@ -85,7 +85,7 @@ function onInputClick(event: MouseEvent) {
       <button
         v-if="showDateFilter && (startDate || endDate)"
         type="button"
-        class="h-[44px] px-3 font-inter text-[14px] font-medium text-[#64748b] hover:text-[#0f172a] transition cursor-pointer"
+        class="h-[44px] px-3 font-inter text-[14px] font-medium text-ink hover:text-ink-black transition cursor-pointer"
         title="Reset tanggal"
         @click="emit('resetFilter')"
       >
@@ -95,10 +95,10 @@ function onInputClick(event: MouseEvent) {
       <!-- UI Editor Button -->
       <button
         type="button"
-        class="flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-[#e2e8f0] bg-white px-5 font-inter text-[14px] font-medium text-[#334155] shadow-xs transition hover:bg-[#f8fafc] cursor-pointer"
+        class="flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-line bg-white px-5 font-inter text-[14px] font-medium text-ink shadow-xs transition hover:bg-surface-muted cursor-pointer"
         @click="emit('openEditor')"
       >
-        <AppIcon name="devices" class="size-[18px] text-[#64748b]" />
+        <AppIcon name="devices" class="size-[18px] text-ink" />
         <span>UI Editor</span>
       </button>
 
@@ -106,7 +106,7 @@ function onInputClick(event: MouseEvent) {
       <button
         v-if="showDateFilter"
         type="button"
-        class="flex h-[44px] items-center justify-center gap-2 rounded-[8px] bg-[#1e293b] px-6 font-inter text-[14px] font-medium text-white shadow-xs transition hover:bg-[#0f172a] cursor-pointer"
+        class="flex h-[44px] items-center justify-center gap-2 rounded-[8px] bg-ink-black px-6 font-inter text-[14px] font-medium text-white shadow-xs transition hover:bg-ink cursor-pointer"
         @click="emit('applyFilter')"
       >
         <AppIcon name="filter-funnel" class="size-[14px] text-white" />
@@ -117,7 +117,7 @@ function onInputClick(event: MouseEvent) {
       <button
         v-if="!readOnly"
         type="button"
-        class="flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-[#e2e8f0] bg-[#5f93ec] px-6 font-inter text-[14px] font-medium text-white shadow-xs transition hover:bg-[#4b7ecc] cursor-pointer"
+        class="flex h-[44px] items-center justify-center gap-2 rounded-[8px] bg-action px-6 font-inter text-[14px] font-medium text-white shadow-xs transition hover:bg-action-hover active:bg-action-pressed cursor-pointer"
         @click="emit('addContent')"
       >
         <AppIcon name="add" class="size-[18px] text-white" />

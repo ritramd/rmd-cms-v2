@@ -24,8 +24,8 @@ const hoverIcons: Record<TabIcon, IconName> = {
     type="button"
     role="tab"
     :aria-selected="active"
-    class="group flex h-[50px] items-center gap-2 border-b-2 pt-2 pb-3.5 font-inter text-xs font-bold tracking-[0.6px] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    :class="active ? 'border-ink-subtle text-ink-subtle' : 'border-transparent text-ink-subtle hover:text-ink-gray'"
+    class="group flex h-[50px] items-center gap-2 border-b-2 pt-2 pb-3.5 font-inter text-xs font-bold tracking-[0.6px] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
+    :class="active ? 'border-selected-accent text-selected-text' : 'border-transparent text-ink hover:text-ink-black'"
   >
     <span class="relative my-[3px] shrink-0 transition-transform" :class="active ? '' : 'group-hover:-translate-y-0.5'">
       <AppIcon :name="icon" :class="active ? '' : 'group-hover:invisible'" />

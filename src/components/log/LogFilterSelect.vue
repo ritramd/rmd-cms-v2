@@ -14,12 +14,12 @@ const id = useId()
 
 <template>
   <div class="flex w-full flex-col gap-1.5 font-inter sm:w-auto sm:min-w-36 sm:flex-[0_1_200px]">
-    <label :for="id" class="text-xs font-medium tracking-[0.3px] text-ink-muted uppercase">{{ label }}</label>
+    <label :for="id" class="text-xs font-medium tracking-[0.3px] text-ink uppercase">{{ label }}</label>
     <AppSelect
       :id="id"
       v-model="value"
       chevron-class="right-3"
-      class="h-[45px] w-full cursor-pointer rounded-lg border border-cta-border bg-surface px-3 text-sm text-ink-heading shadow-[0_1px_2px_rgb(0_0_0/0.05)] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+      class="h-[45px] w-full cursor-pointer rounded-lg border border-control-border bg-surface px-3 text-sm text-ink shadow-[0_1px_2px_rgb(0_0_0/0.05)] outline-none focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
     >
       <option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option>
     </AppSelect>

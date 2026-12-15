@@ -33,10 +33,10 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 
 // Same colours as the table; empty and low also get a mark on the card's edge.
 const levelStyles = {
-  empty: { pill: 'bg-danger text-white', edge: 'border-danger' },
-  low: { pill: 'bg-danger text-white', edge: 'border-warning' },
-  mid: { pill: 'bg-[#eab308] text-ink-black', edge: 'border-transparent' },
-  high: { pill: 'bg-[#16a34a] text-white', edge: 'border-transparent' },
+  empty: { pill: 'bg-critical-accent text-white', edge: 'border-critical-accent' },
+  low: { pill: 'bg-critical-bg text-critical-text', edge: 'border-critical-accent/40' },
+  mid: { pill: 'bg-warning-bg text-warning-text', edge: 'border-transparent' },
+  high: { pill: 'bg-online-bg text-online-text', edge: 'border-transparent' },
 }
 
 const brokenPhotos = ref(new Set<string>())
@@ -70,22 +70,22 @@ function runAction(key: string) {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ error }}
-      <button type="button" class="min-h-11 px-3 font-bold text-primary-hover hover:underline" @click="$emit('retry')">
+      <button type="button" class="min-h-11 px-3 font-bold text-action-hover hover:underline" @click="$emit('retry')">
         Coba lagi
       </button>
     </div>
-    <div v-else-if="loading && !items.length" class="divide-y divide-line-soft rounded-2xl bg-surface shadow-card" aria-busy="true">
+    <div v-else-if="loading && !items.length" class="divide-y divide-line rounded-2xl bg-surface shadow-card" aria-busy="true">
       <div v-for="i in 6" :key="i" class="p-4"><div class="h-12 animate-pulse rounded-lg bg-surface-muted" /></div>
     </div>
-    <p v-else-if="!items.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <p v-else-if="!items.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ emptyText }}
     </p>
     <template v-else>
       <ul
         aria-label="Produk planogram"
-        class="divide-y divide-line-soft overflow-clip rounded-2xl bg-surface shadow-card"
+        class="divide-y divide-line overflow-clip rounded-2xl bg-surface shadow-card"
         :aria-busy="loading"
       >
         <li v-for="{ item, photo, style } in rows" :key="item.id">
@@ -99,16 +99,16 @@ function runAction(key: string) {
                 loading="lazy"
                 @error="item.photo && brokenPhotos.add(item.photo)"
               />
-              <AppIcon v-else name="package" class="size-6 text-ink-subtle" />
+              <AppIcon v-else name="package" class="size-6 text-ink" />
             </span>
             <div class="min-w-0 flex-1">
-              <p class="line-clamp-2 text-sm font-bold break-words text-ink-strong">{{ item.product }}</p>
-              <p class="mt-0.5 text-xs text-ink-muted">Slot {{ item.slot }}</p>
-              <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted tabular-nums">
+              <p class="line-clamp-2 text-sm font-bold break-words text-ink-black">{{ item.product }}</p>
+              <p class="mt-0.5 text-xs text-ink">Slot {{ item.slot }}</p>
+              <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink tabular-nums">
                 {{ formatRupiah(item.price) }}
                 <span
                   v-if="item.promo_price > 0"
-                  class="rounded border border-warning/50 bg-warning-soft px-1.5 py-0.5 text-[11px] font-semibold text-warning-strong"
+                  class="rounded border border-warning-accent/50 bg-warning-bg px-1.5 py-0.5 text-[11px] font-semibold text-warning-text"
                 >
                   Promo {{ formatRupiah(item.promo_price) }}
                 </span>

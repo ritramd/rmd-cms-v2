@@ -5,7 +5,7 @@ import { computed } from 'vue'
 
 const props = defineProps<{
   src: string
-  /** Background utility that sets the color, e.g. "bg-ink-muted". */
+  /** Background utility that sets the color, e.g. "bg-neutral-accent". */
   color: string
 }>()
 

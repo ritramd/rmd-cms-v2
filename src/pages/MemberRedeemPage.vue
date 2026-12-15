@@ -49,7 +49,7 @@ if (identifier.value) void search()
             v-model="identifier"
             type="text"
             placeholder="1234ABC"
-            class="h-10 w-full rounded-lg border border-line bg-surface-muted px-[13px] font-inter text-sm text-ink-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            class="h-10 w-full rounded-lg border border-control-border bg-surface-muted px-[13px] font-inter text-sm text-ink outline-none placeholder:text-control-border focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
           />
         </label>
         <AppButton variant="primary" type="submit" icon="search" :disabled="!identifier.trim() || loading">Cari</AppButton>

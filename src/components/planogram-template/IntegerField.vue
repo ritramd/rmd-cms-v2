@@ -27,15 +27,15 @@ function onInput(event: Event) {
 
 <template>
   <label class="flex min-w-0 flex-col gap-1">
-    <span class="text-xs text-ink-muted xl:sr-only">{{ label }}</span>
+    <span class="text-xs text-ink xl:sr-only">{{ label }}</span>
     <input
       :value="text"
       type="text"
       inputmode="numeric"
       autocomplete="off"
       :aria-invalid="invalid || undefined"
-      class="h-11 w-full min-w-0 rounded-lg border bg-surface px-3 text-sm text-ink-strong tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 xl:h-10"
-      :class="invalid ? 'border-danger' : 'border-line'"
+      class="h-11 w-full min-w-0 rounded-lg border bg-surface px-3 text-sm text-ink-black tabular-nums outline-none focus:border-action-hover focus:ring-2 focus:ring-action-hover/20 xl:h-10"
+      :class="invalid ? 'border-critical-accent' : 'border-control-border'"
       @input="onInput"
     />
   </label>

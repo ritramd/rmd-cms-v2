@@ -133,8 +133,8 @@ const emptyText = computed(() =>
               :key="chip.value"
               type="button"
               :aria-pressed="status === chip.value"
-              class="rounded-xl px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              :class="status === chip.value ? 'bg-primary font-bold text-white' : 'bg-surface-muted font-medium text-ink hover:bg-surface-hover'"
+              class="rounded-xl px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
+              :class="status === chip.value ? 'bg-action font-bold text-white' : 'bg-surface-muted font-medium text-ink hover:bg-canvas'"
               @click="status = chip.value"
             >
               {{ chip.label }} · {{ chipCount(chip.value) }}

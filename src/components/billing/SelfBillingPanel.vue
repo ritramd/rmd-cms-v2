@@ -91,20 +91,20 @@ function confirm() {
 </script>
 
 <template>
-  <div v-if="loading" class="rounded-2xl bg-surface p-10 text-center text-sm text-ink-muted shadow-card">Menghitung tagihan…</div>
-  <div v-else-if="error" class="flex flex-col items-center gap-2 rounded-2xl bg-surface p-10 text-sm text-ink-muted shadow-card">
+  <div v-if="loading" class="rounded-2xl bg-surface p-10 text-center text-sm text-ink shadow-card">Menghitung tagihan…</div>
+  <div v-else-if="error" class="flex flex-col items-center gap-2 rounded-2xl bg-surface p-10 text-sm text-ink shadow-card">
     {{ error }}
-    <button type="button" class="font-bold text-primary hover:underline max-md:min-h-11 max-md:px-3 max-md:text-primary-hover" @click="$emit('retry')">Coba lagi</button>
+    <button type="button" class="font-bold text-action-hover hover:underline max-md:min-h-11 max-md:px-3 max-md:text-action-hover" @click="$emit('retry')">Coba lagi</button>
   </div>
-  <div v-else-if="!machines.length" class="rounded-2xl bg-surface p-10 text-center text-sm text-ink-muted shadow-card">
+  <div v-else-if="!machines.length" class="rounded-2xl bg-surface p-10 text-center text-sm text-ink shadow-card">
     Belum ada mesin yang bisa ditagihkan untuk akun ini.
   </div>
 
   <div v-else data-tour="page-content" class="grid w-full items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <section class="flex flex-col gap-6 rounded-2xl bg-surface p-4 md:p-6 shadow-card">
       <header class="flex flex-col gap-1">
-        <h2 class="text-lg font-bold text-ink-strong">Pembayaran Langsung</h2>
-        <p class="text-sm text-ink-muted">Perpanjang langganan mesin dan lunasi tagihan tertunggak dalam satu pembayaran.</p>
+        <h2 class="text-lg font-bold text-ink-black">Pembayaran Langsung</h2>
+        <p class="text-sm text-ink">Perpanjang langganan mesin dan lunasi tagihan tertunggak dalam satu pembayaran.</p>
       </header>
       <OutstandingBillingTable
         v-if="outstandingMachines.length"

@@ -234,13 +234,13 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
 <template>
   <main class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-8">
     <header>
-      <h1 class="text-2xl font-bold text-ink-strong">Smartven UI Kit</h1>
-      <p class="text-sm text-ink-muted">Komponen rmd-cms-v2 dari Figma SMRTVN. Hover setiap elemen untuk melihat state-nya.</p>
+      <h1 class="text-2xl font-bold text-ink-black">Smartven UI Kit</h1>
+      <p class="text-sm text-ink">Komponen rmd-cms-v2 dari Figma SMRTVN. Hover setiap elemen untuk melihat state-nya.</p>
     </header>
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,260px)_1fr]">
       <section class="flex flex-col gap-1 rounded-2xl bg-surface p-4 shadow-card">
-        <h2 class="mb-2 px-1 text-xs font-bold tracking-wide text-ink-subtle uppercase">SidebarNavItem</h2>
+        <h2 class="mb-2 px-1 text-xs font-bold tracking-wide text-ink uppercase">SidebarNavItem</h2>
         <SidebarNavItem
           v-for="item in navItems"
           :key="item.icon"
@@ -250,7 +250,7 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
           @click="activeNav = item.icon"
         />
 
-        <h2 class="mt-4 mb-2 px-1 text-xs font-bold tracking-wide text-ink-subtle uppercase">SidebarSubItem</h2>
+        <h2 class="mt-4 mb-2 px-1 text-xs font-bold tracking-wide text-ink uppercase">SidebarSubItem</h2>
         <SidebarSubItem
           v-for="label in ['Daftar vending', 'Planogram', 'Hadiah']"
           :key="label"
@@ -262,7 +262,7 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
 
       <div class="flex min-w-0 flex-col gap-6">
         <section class="rounded-2xl bg-surface p-6 shadow-card">
-          <h2 class="mb-4 text-xs font-bold tracking-wide text-ink-subtle uppercase">AppButton · IconButton · NotificationButton · TextLink</h2>
+          <h2 class="mb-4 text-xs font-bold tracking-wide text-ink uppercase">AppButton · IconButton · NotificationButton · TextLink</h2>
           <div class="flex flex-wrap items-center gap-4">
             <AppButton icon="filter">Filter</AppButton>
             <AppButton variant="primary" icon="filter">Filter (Aktif)</AppButton>
@@ -277,7 +277,7 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
         </section>
 
         <section class="rounded-2xl bg-surface p-6 shadow-card">
-          <h2 class="mb-4 text-xs font-bold tracking-wide text-ink-subtle uppercase">StatusCountCard</h2>
+          <h2 class="mb-4 text-xs font-bold tracking-wide text-ink uppercase">StatusCountCard</h2>
           <div class="grid max-w-[332px] gap-3">
             <StatusCountCard status="online" label="Online" :count="21" />
             <StatusCountCard status="offline" label="Offline" :count="3" />
@@ -285,7 +285,7 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
         </section>
 
         <section class="rounded-2xl bg-surface p-6 shadow-card">
-          <h2 class="mb-4 text-xs font-bold tracking-wide text-ink-subtle uppercase">VendingTableRow · AppPagination</h2>
+          <h2 class="mb-4 text-xs font-bold tracking-wide text-ink uppercase">VendingTableRow · AppPagination</h2>
           <div class="overflow-x-auto">
             <table class="w-full min-w-[880px] table-fixed text-left">
               <colgroup>
@@ -309,11 +309,11 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
     </div>
 
     <section class="overflow-clip rounded-2xl bg-surface shadow-card">
-      <h2 class="px-6 pt-6 text-xs font-bold tracking-wide text-ink-subtle uppercase">Editor Tampilan (Figma 4:1025)</h2>
+      <h2 class="px-6 pt-6 text-xs font-bold tracking-wide text-ink uppercase">Editor Tampilan (Figma 4:1025)</h2>
       <header class="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-3">
         <div class="flex items-center gap-3">
           <BackButton />
-          <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-ink-subtle">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-ink">
             <BreadcrumbItem href="#">DASHBOARD</BreadcrumbItem>
             <span aria-hidden="true">/</span>
             <BreadcrumbItem current>TAMPILAN LAYAR</BreadcrumbItem>
@@ -335,7 +335,7 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
             />
           </div>
 
-          <div class="flex flex-col gap-4 font-inter text-sm text-ink-gray">
+          <div class="flex flex-col gap-4 font-inter text-sm text-ink">
             <div class="flex items-center justify-between">
               <span>Warna aksen</span>
               <div class="flex items-center gap-3">
@@ -352,7 +352,7 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
               <span class="relative">
                 <select
                   v-model="template"
-                  class="appearance-none rounded-xl border border-line bg-surface py-2 pr-9 pl-3 text-sm text-ink-gray"
+                  class="appearance-none rounded-xl border border-control-border bg-surface py-2 pr-9 pl-3 text-sm text-ink"
                 >
                   <option value="grid">Grid 2 kolom</option>
                   <option value="list">Daftar</option>
@@ -379,7 +379,7 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
     </section>
 
     <section class="overflow-clip rounded-2xl bg-surface shadow-card">
-      <h2 class="px-6 pt-6 pb-4 text-xs font-bold tracking-wide text-ink-subtle uppercase">Manajemen Produk (Figma 187:4283)</h2>
+      <h2 class="px-6 pt-6 pb-4 text-xs font-bold tracking-wide text-ink uppercase">Manajemen Produk (Figma 187:4283)</h2>
       <div class="grid lg:grid-cols-[256px_1fr]">
         <nav class="flex flex-col gap-1 bg-ink-black p-4">
           <ProductSidebarItem
@@ -395,7 +395,7 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
 
         <div class="min-w-0">
           <header class="flex items-center justify-between border-b border-line px-8 py-4 font-inter">
-            <span class="text-sm font-semibold text-ink-navy">Daftar Produk</span>
+            <span class="text-sm font-semibold text-ink-black">Daftar Produk</span>
             <NotificationBell has-unread />
           </header>
           <div class="overflow-x-auto">
@@ -424,10 +424,10 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
     <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-xs font-bold tracking-wide text-ink-subtle uppercase">
+          <h2 class="text-xs font-bold tracking-wide text-ink uppercase">
             Billing & Voucher Redeem (Figma 1097:27746 & 1097:27910)
           </h2>
-          <p class="text-sm text-ink-muted">Tampilan Langganan Habis dan Popup Konfirmasi Pembayaran Promosi</p>
+          <p class="text-sm text-ink">Tampilan Langganan Habis dan Popup Konfirmasi Pembayaran Promosi</p>
         </div>
         <AppButton variant="primary" @click="showBillingModal = true">
           Buka Modal Konfirmasi
@@ -450,10 +450,10 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
     <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-xs font-bold tracking-wide text-ink-subtle uppercase">
+          <h2 class="text-xs font-bold tracking-wide text-ink uppercase">
             Profile Dropdown & Ganti Password (Figma 1097:12648 & 1097:41893)
           </h2>
-          <p class="text-sm text-ink-muted">Dropdown popover profil dan dialog modal ganti kata sandi</p>
+          <p class="text-sm text-ink">Dropdown popover profil dan dialog modal ganti kata sandi</p>
         </div>
         <AppButton variant="primary" @click="showPasswordModal = true">
           Buka Dialog Ganti Password
@@ -462,11 +462,11 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
 
       <div class="flex items-center gap-12 rounded-xl bg-canvas p-6">
         <div>
-          <p class="mb-2 text-xs font-semibold text-ink-muted">Square Avatar Trigger (Header):</p>
+          <p class="mb-2 text-xs font-semibold text-ink">Square Avatar Trigger (Header):</p>
           <ProfileMenu align="left" />
         </div>
         <div>
-          <p class="mb-2 text-xs font-semibold text-ink-muted">Round Avatar Trigger (Page Header):</p>
+          <p class="mb-2 text-xs font-semibold text-ink">Round Avatar Trigger (Page Header):</p>
           <ProfileMenu shape="round" align="left" />
         </div>
       </div>
@@ -481,10 +481,10 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
     <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-xs font-bold tracking-wide text-ink-subtle uppercase">
+          <h2 class="text-xs font-bold tracking-wide text-ink uppercase">
             Tutorial & Troubleshoot Table (Figma 1097:27375)
           </h2>
-          <p class="text-sm text-ink-muted">Tabel panduan tutorial dan troubleshoot vending machine</p>
+          <p class="text-sm text-ink">Tabel panduan tutorial dan troubleshoot vending machine</p>
         </div>
         <AppButton variant="primary" @click="showTutorialModal = true">
           Buka Modal Tambah Panduan
@@ -511,10 +511,10 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
     <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="text-xs font-bold tracking-wide text-ink-subtle uppercase">
+          <h2 class="text-xs font-bold tracking-wide text-ink uppercase">
             User Management (Figma 1097:28128, 1097:28419, 1097:28899, 1097:29379)
           </h2>
-          <p class="text-sm text-ink-muted">Tabel pengguna, tambah user modal, ubah user modal, dan konfirmasi hapus</p>
+          <p class="text-sm text-ink">Tabel pengguna, tambah user modal, ubah user modal, dan konfirmasi hapus</p>
         </div>
         <div class="flex gap-2">
           <AppButton variant="primary" @click="showAddUserModal = true">
@@ -524,7 +524,7 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
       </div>
 
       <div class="flex flex-col lg:flex-row gap-6 items-start">
-        <div class="w-64 h-[780px] shrink-0 rounded-2xl border border-line-soft overflow-hidden shadow-card">
+        <div class="w-64 h-[780px] shrink-0 rounded-2xl border border-line overflow-hidden shadow-card">
           <AppSidebar :persist="false" />
         </div>
         <div class="flex-1 min-w-0 w-full overflow-hidden">
@@ -567,10 +567,10 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
     <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="text-xs font-bold tracking-wide text-ink-subtle uppercase">
+          <h2 class="text-xs font-bold tracking-wide text-ink uppercase">
             Almost Expired Item (Figma 1097:27019, 1097:30280, 1097:30646, 1097:31104)
           </h2>
-          <p class="text-sm text-ink-muted">Tabel vending machine kedaluwarsa, tabel detail produk, breadcrumb, dan modal ubah harga (single & batch)</p>
+          <p class="text-sm text-ink">Tabel vending machine kedaluwarsa, tabel detail produk, breadcrumb, dan modal ubah harga (single & batch)</p>
         </div>
         <div class="flex gap-2">
           <AppButton
@@ -594,13 +594,13 @@ const galleryItemsToEdit = ref<AlmostExpiredItem[]>([sampleAlmostExpiredItems[0]
 
       <!-- Main list table preview -->
       <div class="space-y-2">
-        <h3 class="text-sm font-semibold text-ink-strong">1. Tabel Daftar Vending Machine (1097:27019)</h3>
+        <h3 class="text-sm font-semibold text-ink-black">1. Tabel Daftar Vending Machine (1097:27019)</h3>
         <AlmostExpiredMachineTable :machines="sampleAlmostExpiredMachines" />
       </div>
 
       <!-- Detail table preview -->
       <div class="space-y-2">
-        <h3 class="text-sm font-semibold text-ink-strong">2. Tabel Detail Produk Kedaluwarsa (1097:30280)</h3>
+        <h3 class="text-sm font-semibold text-ink-black">2. Tabel Detail Produk Kedaluwarsa (1097:30280)</h3>
         <AlmostExpiredItemTable
           v-model:selected-ids="gallerySelectedAlmostExpiredIds"
           :items="sampleAlmostExpiredItems"

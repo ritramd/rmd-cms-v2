@@ -22,8 +22,8 @@ const { isDesktop, isMobile } = useBreakpoint()
   <header v-if="isDesktop" class="sticky top-0 z-10 bg-canvas/80 px-8 py-6 backdrop-blur-[6px]">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-ink-strong">{{ title }}</h1>
-        <p v-if="subtitle" class="text-sm text-ink-muted">{{ subtitle }}</p>
+        <h1 class="text-2xl font-bold text-ink-black">{{ title }}</h1>
+        <p v-if="subtitle" class="text-sm text-ink">{{ subtitle }}</p>
       </div>
       <div class="flex items-center gap-4">
         <SearchInput v-model="search" data-tour="page-search" placeholder="Cari mesin, lokasi, atau transaksi..." class="w-80 max-w-[50vw]" />
@@ -37,7 +37,7 @@ const { isDesktop, isMobile } = useBreakpoint()
     <MobileTopBar :title="title" />
     <slot v-if="isMobile" name="strip" />
     <div class="flex flex-col gap-3 px-4 py-4 md:px-8">
-      <p v-if="subtitle" class="text-sm text-ink-muted">{{ subtitle }}</p>
+      <p v-if="subtitle" class="text-sm text-ink">{{ subtitle }}</p>
       <SearchInput v-if="searchable" v-model="search" data-tour="page-search" placeholder="Cari..." class="w-full" />
     </div>
   </template>

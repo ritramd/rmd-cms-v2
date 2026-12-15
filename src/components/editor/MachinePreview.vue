@@ -41,7 +41,7 @@ const navItems: { icon: IconName; label: string }[] = [
   <div class="relative w-[340px] font-inter transition-transform duration-300 hover:scale-[1.01]">
     <div class="absolute inset-x-[12.5%] -bottom-12 h-8 rounded-full bg-black/20 blur-md" aria-hidden="true" />
 
-    <div class="relative h-[640px] overflow-clip rounded-[32px] border-8 border-line-soft bg-surface shadow-device">
+    <div class="relative h-[640px] overflow-clip rounded-[32px] border-8 border-line bg-surface shadow-device">
       <div class="absolute inset-x-0 top-0 flex h-8 items-center justify-between bg-black px-6">
         <div class="flex gap-1">
           <span v-for="i in 3" :key="i" class="size-1 rounded-full bg-white/50" />
@@ -60,15 +60,15 @@ const navItems: { icon: IconName; label: string }[] = [
               <AppIcon name="qr-code" class="my-0.5" />
             </div>
           </div>
-          <h2 class="mt-6 text-2xl font-bold text-ink-strong">{{ title }}</h2>
-          <p class="mt-1 text-sm text-ink-soft">{{ subtitle }}</p>
+          <h2 class="mt-6 text-2xl font-bold text-ink-black">{{ title }}</h2>
+          <p class="mt-1 text-sm text-ink">{{ subtitle }}</p>
         </header>
 
         <div class="grid h-[368px] shrink-0 grid-cols-2 content-start gap-3 overflow-clip px-6">
           <div
             v-for="product in products"
             :key="product.name"
-            class="flex flex-col gap-2 rounded-2xl border border-line-soft bg-surface p-3 shadow-hairline"
+            class="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3 shadow-hairline"
           >
             <div
               class="relative flex h-24 items-center justify-center overflow-clip rounded-3xl"
@@ -83,8 +83,8 @@ const navItems: { icon: IconName; label: string }[] = [
               </div>
             </div>
             <div>
-              <p class="truncate text-sm font-bold text-ink-strong">{{ product.name }}</p>
-              <p class="text-xs font-bold text-ink-subtle">{{ formatRupiah(product.price) }}</p>
+              <p class="truncate text-sm font-bold text-ink-black">{{ product.name }}</p>
+              <p class="text-xs font-bold text-ink">{{ formatRupiah(product.price) }}</p>
             </div>
           </div>
         </div>
@@ -93,7 +93,7 @@ const navItems: { icon: IconName; label: string }[] = [
           <div class="flex items-center gap-16 px-8">
             <div v-for="(item, i) in navItems" :key="item.label" class="flex flex-col items-center gap-1">
               <AppIcon :name="item.icon" class="my-0.5" />
-              <span class="text-[10px] leading-[15px] text-ink-subtle" :class="i === 0 ? 'font-bold' : 'font-medium'">
+              <span class="text-[10px] leading-[15px] text-ink" :class="i === 0 ? 'font-bold' : 'font-medium'">
                 {{ item.label }}
               </span>
             </div>

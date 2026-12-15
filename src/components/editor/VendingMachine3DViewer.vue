@@ -143,7 +143,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="relative size-full overflow-hidden bg-gradient-to-br from-[#eff6ff] via-[#f1f5f9] to-[#e2e8f0] select-none">
+  <div class="relative size-full overflow-hidden bg-gradient-to-br from-selected-bg via-canvas to-line select-none">
     <!-- WebGL + CSS3D Hybrid Canvas Mount Container -->
     <div
       ref="canvasMountRef"
@@ -154,7 +154,7 @@ defineExpose({
     <div class="hidden" aria-hidden="true">
       <div
         ref="screenOverlayRef"
-        class="flex items-center justify-center overflow-hidden bg-[#0f172a]"
+        class="flex items-center justify-center overflow-hidden bg-ink-black"
         :style="{
           width: `${screenFrameMetrics.width}px`,
           height: `${screenFrameMetrics.height}px`,
@@ -175,25 +175,25 @@ defineExpose({
 
     <!-- Subtle Radial Background Floor Grid -->
     <div
-      class="pointer-events-none absolute inset-0 z-10 opacity-40 bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:24px_24px]"
+      class="pointer-events-none absolute inset-0 z-10 opacity-40 bg-[radial-gradient(var(--color-neutral-accent)_1px,transparent_1px)] [background-size:24px_24px]"
     />
 
     <!-- Bottom-Left 3D Dimension Badge (positioned cleanly above Live Preview pill) -->
     <div class="pointer-events-none absolute bottom-20 left-8 z-10 flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3.5 py-1.5 shadow-xs backdrop-blur-xs max-md:top-[124px] max-md:bottom-auto max-md:left-1/2 max-md:-translate-x-1/2 max-md:whitespace-nowrap">
-      <span class="size-2 rounded-full bg-emerald-500 animate-pulse" />
-      <span class="text-xs font-semibold text-ink-heading">{{ activeModelMeta.shortName }}</span>
-      <span class="text-[11px] text-ink-subtle">{{ activeModelMeta.dimensionsLabel }}</span>
+      <span class="size-2 rounded-full mark-online animate-pulse" />
+      <span class="text-xs font-semibold text-ink">{{ activeModelMeta.shortName }}</span>
+      <span class="text-[11px] text-ink">{{ activeModelMeta.dimensionsLabel }}</span>
     </div>
 
     <!-- Bottom-Left Floating Live Preview Label (Figma 1097:21128) -->
     <div class="pointer-events-none absolute bottom-8 left-8 z-10 flex items-center gap-2.5 rounded-full border border-white/60 bg-white/85 px-4 py-2 shadow-xs backdrop-blur-sm max-md:hidden">
       <span class="relative flex size-2.5">
-        <span class="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75" />
-        <span class="relative inline-flex size-2.5 rounded-full bg-primary" />
+        <span class="absolute inline-flex size-full animate-ping rounded-full bg-action opacity-75" />
+        <span class="relative inline-flex size-2.5 rounded-full bg-action" />
       </span>
       <div class="text-xs">
-        <span class="font-medium text-ink-subtle">Live 3D Preview: </span>
-        <span class="font-bold text-ink-strong">{{ machineName || '-' }}<template v-if="machineCode"> ({{ machineCode }})</template></span>
+        <span class="font-medium text-ink">Live 3D Preview: </span>
+        <span class="font-bold text-ink-black">{{ machineName || '-' }}<template v-if="machineCode"> ({{ machineCode }})</template></span>
       </div>
     </div>
 
@@ -205,11 +205,11 @@ defineExpose({
         class="pointer-events-auto flex items-center gap-1.5 rounded-full border border-white/70 bg-white/90 px-2 py-1 shadow-md backdrop-blur-md transition hover:bg-white"
       >
         <!-- Kiosk Screen Route Switcher (Utama / Idle) -->
-        <div class="flex items-center rounded-full bg-slate-100 p-0.5">
+        <div class="flex items-center rounded-full bg-canvas p-0.5">
           <button
             type="button"
             class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer max-md:min-h-11 max-md:min-w-11"
-            :class="screenView === 'home' ? 'bg-white text-ink-strong shadow-xs' : 'text-ink-subtle hover:text-ink-heading'"
+            :class="screenView === 'home' ? 'bg-white text-ink-black shadow-xs' : 'text-ink hover:text-ink-black'"
             @click="screenView = 'home'"
           >
             Utama
@@ -217,14 +217,14 @@ defineExpose({
           <button
             type="button"
             class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer max-md:min-h-11 max-md:min-w-11"
-            :class="screenView === 'idle' ? 'bg-white text-ink-strong shadow-xs' : 'text-ink-subtle hover:text-ink-heading'"
+            :class="screenView === 'idle' ? 'bg-white text-ink-black shadow-xs' : 'text-ink hover:text-ink-black'"
             @click="screenView = 'idle'"
           >
             Idle
           </button>
         </div>
 
-        <div class="h-3.5 w-px bg-slate-200" />
+        <div class="h-3.5 w-px bg-line" />
 
         <!-- Focus & Enable Direct Touch Interaction on 3D Kiosk Screen -->
         <button
@@ -232,8 +232,8 @@ defineExpose({
           class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer whitespace-nowrap max-md:min-h-11"
           :class="
             isScreenInteractive
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-ink-heading hover:bg-slate-100'
+              ? 'bg-action text-white shadow-xs'
+              : 'text-ink hover:bg-canvas'
           "
           :title="isScreenInteractive ? 'Nonaktifkan interaksi layar & kembali orbit 3D' : 'Fokus & sentuh langsung layar kiosk 3D'"
           @click="toggleScreenInteraction"
@@ -245,7 +245,7 @@ defineExpose({
         <!-- Reload Kiosk UI -->
         <button
           type="button"
-          class="inline-flex size-7 max-md:size-11 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
+          class="inline-flex size-7 max-md:size-11 items-center justify-center rounded-full text-ink hover:bg-canvas transition cursor-pointer"
           title="Muat Ulang Layar Kiosk"
           @click="reloadScreen"
         >
@@ -258,7 +258,7 @@ defineExpose({
         <!-- Step Rotate Left 45° -->
         <button
           type="button"
-          class="inline-flex size-9 max-md:size-11 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
+          class="inline-flex size-9 max-md:size-11 items-center justify-center rounded-full text-ink hover:bg-canvas transition cursor-pointer"
           title="Putar Kiri 45°"
           @click="rotateByStep(Math.PI / 4)"
         >
@@ -271,8 +271,8 @@ defineExpose({
           class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition cursor-pointer max-md:min-h-11"
           :class="
             isAutoRotating
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-ink-heading hover:bg-slate-100'
+              ? 'bg-action text-white shadow-xs'
+              : 'text-ink hover:bg-canvas'
           "
           title="Putar Otomatis (360°)"
           @click="toggleAutoRotate()"
@@ -284,19 +284,19 @@ defineExpose({
         <!-- Step Rotate Right 45° -->
         <button
           type="button"
-          class="inline-flex size-9 max-md:size-11 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
+          class="inline-flex size-9 max-md:size-11 items-center justify-center rounded-full text-ink hover:bg-canvas transition cursor-pointer"
           title="Putar Kanan 45°"
           @click="rotateByStep(-Math.PI / 4)"
         >
           <span class="text-sm font-bold">↷</span>
         </button>
 
-        <div class="h-4 w-px bg-slate-200" />
+        <div class="h-4 w-px bg-line" />
 
         <!-- Reset Camera Angle -->
         <button
           type="button"
-          class="inline-flex size-9 max-md:size-11 items-center justify-center rounded-full text-ink-heading hover:bg-slate-100 transition cursor-pointer"
+          class="inline-flex size-9 max-md:size-11 items-center justify-center rounded-full text-ink hover:bg-canvas transition cursor-pointer"
           title="Reset Sudut Pandang"
           @click="resetCamera"
         >
@@ -310,7 +310,7 @@ defineExpose({
       <!-- Zoom In Button -->
       <button
         type="button"
-        class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-slate-100 bg-white shadow-md text-ink-heading hover:bg-slate-50 transition cursor-pointer"
+        class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line bg-white shadow-md text-ink hover:bg-surface-muted transition cursor-pointer"
         title="Perbesar"
         @click="zoom(-0.4)"
       >
@@ -320,7 +320,7 @@ defineExpose({
       <!-- Zoom Out Button -->
       <button
         type="button"
-        class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-slate-100 bg-white shadow-md text-ink-heading hover:bg-slate-50 transition cursor-pointer"
+        class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line bg-white shadow-md text-ink hover:bg-surface-muted transition cursor-pointer"
         title="Perkecil"
         @click="zoom(0.4)"
       >
@@ -330,7 +330,7 @@ defineExpose({
       <!-- Center Reset View Button -->
       <button
         type="button"
-        class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-slate-100 bg-white shadow-md text-ink-heading hover:bg-slate-50 transition cursor-pointer"
+        class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line bg-white shadow-md text-ink hover:bg-surface-muted transition cursor-pointer"
         title="Sudut Depan / Default"
         @click="resetCamera"
       >
@@ -343,8 +343,8 @@ defineExpose({
       v-if="!isLoaded"
       class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/70 backdrop-blur-xs"
     >
-      <div class="size-10 animate-spin rounded-full border-3 border-primary border-t-transparent" />
-      <p class="mt-3 text-xs font-semibold text-ink-heading">
+      <div class="size-10 animate-spin rounded-full border-3 border-selected-accent border-t-transparent" />
+      <p class="mt-3 text-xs font-semibold text-ink">
         Memuat Model 3D {{ activeModelMeta.shortName }}...
       </p>
     </div>

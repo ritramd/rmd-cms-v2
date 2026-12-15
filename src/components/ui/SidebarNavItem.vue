@@ -18,8 +18,8 @@ defineProps<{
     :to="to"
     :type="to ? undefined : 'button'"
     :aria-current="active ? 'page' : undefined"
-    class="group flex w-full items-center gap-4 rounded-xl px-4 py-3 text-left text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    :class="active ? 'bg-surface-muted text-primary' : 'text-ink-muted hover:bg-surface-muted hover:text-primary'"
+    class="group flex w-full items-center gap-4 rounded-xl px-4 py-3 text-left text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
+    :class="active ? 'bg-selected-bg text-selected-text' : 'text-ink hover:bg-surface-muted hover:text-action-pressed'"
   >
     <!-- The active icon is 1.1× larger in the design; it overflows the 24px slot so the label stays put. -->
     <span class="relative my-1 size-6 shrink-0">

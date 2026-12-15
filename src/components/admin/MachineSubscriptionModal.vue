@@ -55,7 +55,7 @@ const input = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
     @close="emit('close')"
   >
     <form class="flex flex-col gap-4" @submit.prevent="submit">
-      <p class="text-sm text-ink-muted">{{ machine?.name }}</p>
+      <p class="text-sm text-ink">{{ machine?.name }}</p>
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Owner</span>
         <AppSelect v-model="ownerId" :class="input">
@@ -66,10 +66,10 @@ const input = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
       <label class="flex flex-col gap-1">
         <span :class="fieldLabelClass">Subscription Berakhir</span>
         <input v-model="endDate" type="date" :class="input" />
-        <span class="text-xs text-ink-muted">Kosongkan untuk menghapus tanggal (dihitung berakhir).</span>
+        <span class="text-xs text-ink">Kosongkan untuk menghapus tanggal (dihitung berakhir).</span>
       </label>
 
-      <p v-if="error" role="alert" class="text-sm text-danger-strong">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-sm text-offline-text">{{ error }}</p>
 
       <div class="flex justify-end gap-3">
         <AppButton :disabled="submitting" @click="emit('close')">Batalkan</AppButton>

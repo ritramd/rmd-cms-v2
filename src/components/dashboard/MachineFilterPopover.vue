@@ -65,16 +65,16 @@ onBeforeUnmount(() => {
 
 const statusOptions: { label: string; value: VendingStatus | 'all'; dot?: string }[] = [
   { label: 'Semua', value: 'all' },
-  { label: 'Online', value: 'online', dot: 'bg-success shadow-glow-success' },
-  { label: 'Offline', value: 'offline', dot: 'bg-danger shadow-glow-danger' },
-  { label: 'Maintenance', value: 'maintenance', dot: 'bg-warning shadow-glow-warning' },
+  { label: 'Online', value: 'online', dot: 'mark-online' },
+  { label: 'Offline', value: 'offline', dot: 'mark-offline' },
+  { label: 'Maintenance', value: 'maintenance', dot: 'mark-warning' },
 ]
 
 const stockOptions: { label: string; value: StockFilterRange; tag?: string; tagColor?: string }[] = [
   { label: 'Semua Stok', value: 'all' },
-  { label: 'Kritis (< 40%)', value: 'critical', tag: 'Menipis', tagColor: 'bg-danger-soft text-danger' },
-  { label: 'Sedang (40% - 70%)', value: 'medium', tag: 'Normal', tagColor: 'bg-warning-soft text-warning' },
-  { label: 'Aman (> 70%)', value: 'safe', tag: 'Penuh', tagColor: 'bg-success-soft text-success' },
+  { label: 'Kritis (< 40%)', value: 'critical', tag: 'Menipis', tagColor: 'bg-critical-bg text-critical-text' },
+  { label: 'Sedang (40% - 70%)', value: 'medium', tag: 'Normal', tagColor: 'bg-warning-bg text-warning-text' },
+  { label: 'Aman (> 70%)', value: 'safe', tag: 'Penuh', tagColor: 'bg-online-bg text-online-text' },
 ]
 
 const typeOptions: { label: string; value: VendingType | 'all' }[] = [
@@ -107,11 +107,11 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
         "
       >
         <!-- Header -->
-        <div class="flex items-center justify-between border-b border-line-soft pb-3">
-          <h3 class="text-sm font-bold text-ink-strong">{{ isMobile ? 'Tampilkan mesin' : 'Filter Mesin' }}</h3>
+        <div class="flex items-center justify-between border-b border-line pb-3">
+          <h3 class="text-sm font-bold text-ink-black">{{ isMobile ? 'Tampilkan mesin' : 'Filter Mesin' }}</h3>
           <button
             type="button"
-            class="text-xs font-semibold text-primary transition-colors hover:text-primary-hover hover:underline cursor-pointer"
+            class="text-xs font-semibold text-action-hover transition-colors hover:text-action-pressed hover:underline cursor-pointer"
             @click="resetFilters"
           >
             Reset
@@ -121,7 +121,7 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
         <div class="mt-4 flex flex-col gap-4">
           <!-- Section 1: Status -->
           <div class="flex flex-col gap-2">
-            <span class="text-xs font-semibold tracking-wider text-ink-subtle uppercase">Status Mesin</span>
+            <span class="text-xs font-semibold tracking-wider text-ink uppercase">Status Mesin</span>
             <div class="grid grid-cols-2 gap-1.5">
               <button
                 v-for="opt in statusOptions"
@@ -130,8 +130,8 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
                 class="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs transition-colors cursor-pointer max-md:min-h-11 max-md:text-sm"
                 :class="
                   modelValue.status === opt.value
-                    ? 'bg-primary font-bold text-white shadow-xs'
-                    : 'bg-surface-muted font-medium text-ink hover:bg-surface-hover'
+                    ? 'bg-action font-bold text-white shadow-xs'
+                    : 'bg-surface-muted font-medium text-ink hover:bg-canvas'
                 "
                 @click="setStatus(opt.value)"
               >
@@ -143,7 +143,7 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
 
           <!-- Section 2: Kapasitas Stok -->
           <div class="flex flex-col gap-2">
-            <span class="text-xs font-semibold tracking-wider text-ink-subtle uppercase">Kapasitas Stok</span>
+            <span class="text-xs font-semibold tracking-wider text-ink uppercase">Kapasitas Stok</span>
             <div class="flex flex-col gap-1.5">
               <button
                 v-for="opt in stockOptions"
@@ -152,8 +152,8 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
                 class="flex items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors cursor-pointer max-md:min-h-11 max-md:text-sm"
                 :class="
                   modelValue.stockRange === opt.value
-                    ? 'bg-primary font-bold text-white shadow-xs'
-                    : 'bg-surface-muted font-medium text-ink hover:bg-surface-hover'
+                    ? 'bg-action font-bold text-white shadow-xs'
+                    : 'bg-surface-muted font-medium text-ink hover:bg-canvas'
                 "
                 @click="setStockRange(opt.value)"
               >
@@ -171,7 +171,7 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
 
           <!-- Section 3: Tipe Mesin -->
           <div class="flex flex-col gap-2">
-            <span class="text-xs font-semibold tracking-wider text-ink-subtle uppercase">Tipe Mesin</span>
+            <span class="text-xs font-semibold tracking-wider text-ink uppercase">Tipe Mesin</span>
             <div class="grid grid-cols-4 gap-1.5">
               <button
                 v-for="opt in typeOptions"
@@ -180,8 +180,8 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
                 class="flex items-center justify-center rounded-xl px-2 py-2 text-xs transition-colors cursor-pointer max-md:min-h-11 max-md:text-sm text-center"
                 :class="
                   modelValue.type === opt.value
-                    ? 'bg-primary font-bold text-white shadow-xs'
-                    : 'bg-surface-muted font-medium text-ink hover:bg-surface-hover'
+                    ? 'bg-action font-bold text-white shadow-xs'
+                    : 'bg-surface-muted font-medium text-ink hover:bg-canvas'
                 "
                 @click="setType(opt.value)"
               >
@@ -192,7 +192,7 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
         </div>
 
         <!-- Footer -->
-        <div class="mt-5 border-t border-line-soft pt-4">
+        <div class="mt-5 border-t border-line pt-4">
           <AppButton variant="primary" class="w-full justify-center" @click="close">
             Terapkan Filter
           </AppButton>

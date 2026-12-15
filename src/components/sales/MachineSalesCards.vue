@@ -34,22 +34,22 @@ function toggle(key: string) {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div v-if="error" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <div v-if="error" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ error }}
-      <button type="button" class="min-h-11 px-3 font-bold text-primary-hover hover:underline" @click="$emit('retry')">
+      <button type="button" class="min-h-11 px-3 font-bold text-action-hover hover:underline" @click="$emit('retry')">
         Coba lagi
       </button>
     </div>
-    <div v-else-if="loading && !sales.length" class="divide-y divide-line-soft rounded-2xl bg-surface shadow-card" aria-busy="true">
+    <div v-else-if="loading && !sales.length" class="divide-y divide-line rounded-2xl bg-surface shadow-card" aria-busy="true">
       <div v-for="i in 6" :key="i" class="p-4"><div class="h-14 animate-pulse rounded-lg bg-surface-muted" /></div>
     </div>
-    <p v-else-if="!sales.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <p v-else-if="!sales.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ emptyText }}
     </p>
     <ul
       v-else
       aria-label="Daftar transaksi"
-      class="divide-y divide-line-soft overflow-clip rounded-2xl bg-surface shadow-card transition-opacity"
+      class="divide-y divide-line overflow-clip rounded-2xl bg-surface shadow-card transition-opacity"
       :class="loading && 'opacity-60'"
       :aria-busy="loading"
     >
@@ -57,17 +57,17 @@ function toggle(key: string) {
         <button
           type="button"
           :aria-expanded="opened.has(saleKey(sale))"
-          class="flex w-full items-start gap-3 p-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+          class="flex w-full items-start gap-3 p-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover"
           @click="toggle(saleKey(sale))"
         >
           <span class="min-w-0 flex-1">
-            <span class="block text-sm font-bold break-words text-ink-strong">{{ sale.product || '-' }}</span>
+            <span class="block text-sm font-bold break-words text-ink-black">{{ sale.product || '-' }}</span>
             <span class="mt-1 block text-xs break-all text-ink">ID: {{ sale.transaction_id || '-' }}</span>
-            <span class="mt-1 block text-xs text-ink-muted">{{ formatSaleTime(sale.transaction_time).join(' ') }}</span>
+            <span class="mt-1 block text-xs text-ink">{{ formatSaleTime(sale.transaction_time).join(' ') }}</span>
           </span>
           <span class="flex max-w-[45%] shrink-0 flex-col items-end gap-1">
-            <span class="text-sm font-bold text-ink-strong">{{ formatSaleAmount(sale.gross_amount) }}</span>
-            <span class="rounded-full bg-primary-soft px-2.5 py-0.5 text-right text-xs font-medium break-words text-primary-hover">
+            <span class="text-sm font-bold text-ink-black">{{ formatSaleAmount(sale.gross_amount) }}</span>
+            <span class="rounded-full bg-selected-bg px-2.5 py-0.5 text-right text-xs font-medium break-words text-selected-text">
               {{ sale.payment_type || '-' }}
             </span>
             <AppIcon
@@ -79,20 +79,20 @@ function toggle(key: string) {
         </button>
         <dl v-if="opened.has(saleKey(sale))" class="mx-4 mb-4 grid grid-cols-2 gap-3 rounded-xl bg-surface-muted p-3 text-sm">
           <div class="min-w-0">
-            <dt class="text-xs text-ink-muted">SKU</dt>
-            <dd class="font-semibold break-all text-ink-strong">{{ sale.sku || '-' }}</dd>
+            <dt class="text-xs text-ink">SKU</dt>
+            <dd class="font-semibold break-all text-ink-black">{{ sale.sku || '-' }}</dd>
           </div>
           <div class="min-w-0">
-            <dt class="text-xs text-ink-muted">Slot</dt>
-            <dd class="font-semibold text-ink-strong">{{ sale.slot ?? '-' }}</dd>
+            <dt class="text-xs text-ink">Slot</dt>
+            <dd class="font-semibold text-ink-black">{{ sale.slot ?? '-' }}</dd>
           </div>
           <div class="min-w-0">
-            <dt class="text-xs text-ink-muted">Harga SKU</dt>
-            <dd class="font-semibold text-ink-strong">{{ formatSaleAmount(sale.price) }}</dd>
+            <dt class="text-xs text-ink">Harga SKU</dt>
+            <dd class="font-semibold text-ink-black">{{ formatSaleAmount(sale.price) }}</dd>
           </div>
           <div v-if="showOtp" class="min-w-0">
-            <dt class="text-xs text-ink-muted">Nomor OTP</dt>
-            <dd class="font-semibold break-all text-ink-strong">{{ sale.otp_phone_number || '-' }}</dd>
+            <dt class="text-xs text-ink">Nomor OTP</dt>
+            <dd class="font-semibold break-all text-ink-black">{{ sale.otp_phone_number || '-' }}</dd>
           </div>
         </dl>
       </li>

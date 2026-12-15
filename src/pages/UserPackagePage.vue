@@ -154,8 +154,8 @@ const emptyText = computed(() =>
             :key="f.value"
             type="button"
             :aria-pressed="roleFilter === f.value"
-            class="rounded-xl px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            :class="roleFilter === f.value ? 'bg-primary font-bold text-white' : 'bg-surface-muted font-medium text-ink hover:bg-surface-hover'"
+            class="rounded-xl px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
+            :class="roleFilter === f.value ? 'bg-action font-bold text-white' : 'bg-surface-muted font-medium text-ink hover:bg-canvas'"
             @click="roleFilter = f.value"
           >
             {{ f.label }} · {{ counts[f.value] }}

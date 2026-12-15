@@ -18,12 +18,12 @@ const first = computed(() => (page.value - 1) * props.pageSize + 1)
 </script>
 
 <template>
-  <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-row-line pt-[25px] font-inter">
-    <p v-if="!hidden" class="text-sm text-ink-placeholder">
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-[25px] font-inter">
+    <p v-if="!hidden" class="text-sm text-ink">
       <template v-if="total">
-        Showing <span class="font-medium text-ink-heading">{{ first }}</span> to
-        <span class="font-medium text-ink-heading">{{ first + count - 1 }}</span> of
-        <span class="font-medium text-ink-heading">{{ total }}</span> entries
+        Showing <span class="font-medium text-ink">{{ first }}</span> to
+        <span class="font-medium text-ink">{{ first + count - 1 }}</span> of
+        <span class="font-medium text-ink">{{ total }}</span> entries
       </template>
       <template v-else>No entries</template>
     </p>

@@ -103,27 +103,27 @@ async function handleSubmit() {
     @close="$emit('close')"
   >
     <form class="flex flex-col gap-6" @submit.prevent="handleSubmit">
-      <div v-if="errorMessage" role="alert" class="rounded-lg bg-danger-soft p-3 text-xs font-medium text-danger-strong">
+      <div v-if="errorMessage" role="alert" class="rounded-lg bg-offline-bg p-3 text-xs font-medium text-offline-text">
         {{ errorMessage }}
       </div>
 
       <!-- Password Lama -->
       <div class="flex flex-col gap-1.5">
-        <label for="old-pwd" class="text-xs font-bold uppercase tracking-[1.2px] text-ink-subtle">
+        <label for="old-pwd" class="text-xs font-bold uppercase tracking-[1.2px] text-ink">
           Password Lama
         </label>
-        <div class="relative flex items-center rounded-lg border border-line bg-surface transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+        <div class="relative flex items-center rounded-lg border border-control-border bg-surface transition focus-within:border-action-hover focus-within:ring-2 focus-within:ring-action-hover/20">
           <input
             id="old-pwd"
             v-model="oldPassword"
             :type="showOld ? 'text' : 'password'"
             autocomplete="current-password"
             placeholder="Masukkan password lama"
-            class="w-full bg-transparent px-3.5 py-2.5 text-xs font-medium text-ink-strong outline-none placeholder:text-ink-subtle"
+            class="w-full bg-transparent px-3.5 py-2.5 text-xs font-medium text-ink-black outline-none placeholder:text-control-border"
           />
           <button
             type="button"
-            class="flex size-9 shrink-0 items-center justify-center p-2 text-ink-subtle transition hover:text-ink cursor-pointer"
+            class="flex size-9 shrink-0 items-center justify-center p-2 text-ink transition hover:text-ink-black cursor-pointer"
             :aria-label="showOld ? 'Sembunyikan password' : 'Lihat password'"
             @click="showOld = !showOld"
           >
@@ -133,25 +133,25 @@ async function handleSubmit() {
       </div>
 
       <!-- Divider line matching Figma 1097:41939 -->
-      <div class="h-px w-full bg-line-soft" />
+      <div class="h-px w-full bg-canvas" />
 
       <!-- Password Baru -->
       <div class="flex flex-col gap-1.5">
-        <label for="new-pwd" class="text-xs font-bold uppercase tracking-[1.2px] text-ink-subtle">
+        <label for="new-pwd" class="text-xs font-bold uppercase tracking-[1.2px] text-ink">
           Password Baru
         </label>
-        <div class="relative flex items-center rounded-lg border border-line bg-surface transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+        <div class="relative flex items-center rounded-lg border border-control-border bg-surface transition focus-within:border-action-hover focus-within:ring-2 focus-within:ring-action-hover/20">
           <input
             id="new-pwd"
             v-model="newPassword"
             :type="showNew ? 'text' : 'password'"
             autocomplete="new-password"
             placeholder="Masukkan password baru"
-            class="w-full bg-transparent px-3.5 py-2.5 text-xs font-medium text-ink-strong outline-none placeholder:text-ink-subtle"
+            class="w-full bg-transparent px-3.5 py-2.5 text-xs font-medium text-ink-black outline-none placeholder:text-control-border"
           />
           <button
             type="button"
-            class="flex size-9 shrink-0 items-center justify-center p-2 text-ink-subtle transition hover:text-ink cursor-pointer"
+            class="flex size-9 shrink-0 items-center justify-center p-2 text-ink transition hover:text-ink-black cursor-pointer"
             :aria-label="showNew ? 'Sembunyikan password' : 'Lihat password'"
             @click="showNew = !showNew"
           >
@@ -162,21 +162,21 @@ async function handleSubmit() {
 
       <!-- Ulangi Password Baru -->
       <div class="flex flex-col gap-1.5">
-        <label for="confirm-pwd" class="text-xs font-bold uppercase tracking-[1.2px] text-ink-subtle">
+        <label for="confirm-pwd" class="text-xs font-bold uppercase tracking-[1.2px] text-ink">
           Ulangi Password Baru
         </label>
-        <div class="relative flex items-center rounded-lg border border-line bg-surface transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+        <div class="relative flex items-center rounded-lg border border-control-border bg-surface transition focus-within:border-action-hover focus-within:ring-2 focus-within:ring-action-hover/20">
           <input
             id="confirm-pwd"
             v-model="confirmPassword"
             :type="showConfirm ? 'text' : 'password'"
             autocomplete="new-password"
             placeholder="Ulangi password baru"
-            class="w-full bg-transparent px-3.5 py-2.5 text-xs font-medium text-ink-strong outline-none placeholder:text-ink-subtle"
+            class="w-full bg-transparent px-3.5 py-2.5 text-xs font-medium text-ink-black outline-none placeholder:text-control-border"
           />
           <button
             type="button"
-            class="flex size-9 shrink-0 items-center justify-center p-2 text-ink-subtle transition hover:text-ink cursor-pointer"
+            class="flex size-9 shrink-0 items-center justify-center p-2 text-ink transition hover:text-ink-black cursor-pointer"
             :aria-label="showConfirm ? 'Sembunyikan password' : 'Lihat password'"
             @click="showConfirm = !showConfirm"
           >
@@ -189,7 +189,7 @@ async function handleSubmit() {
       <div class="flex items-center justify-end gap-3 pt-2">
         <button
           type="button"
-          class="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink-muted shadow-xs transition hover:bg-surface-muted cursor-pointer"
+          class="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink shadow-xs transition hover:bg-surface-muted cursor-pointer"
           :disabled="submitting"
           @click="$emit('close')"
         >
@@ -197,7 +197,7 @@ async function handleSubmit() {
         </button>
         <button
           type="submit"
-          class="rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold text-white shadow-primary transition hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+          class="rounded-xl bg-action px-4 py-2.5 text-sm font-bold text-white shadow-primary transition hover:bg-action-hover active:bg-action-pressed disabled:opacity-50 cursor-pointer"
           :disabled="submitting"
         >
           {{ submitting ? 'Menyimpan...' : 'Simpan' }}

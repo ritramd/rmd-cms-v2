@@ -69,7 +69,7 @@ async function submit() {
     />
     <div class="grid gap-6 sm:grid-cols-2">
       <div class="flex flex-col gap-2">
-        <label :for="timeId" :class="fieldLabelClass">Waktu Kejadian <span class="text-danger-strong">*</span></label>
+        <label :for="timeId" :class="fieldLabelClass">Waktu Kejadian <span class="text-critical-text">*</span></label>
         <input
           :id="timeId"
           v-model="time"
@@ -80,7 +80,7 @@ async function submit() {
         />
       </div>
       <div class="flex flex-col gap-2">
-        <label :for="deviceId" :class="fieldLabelClass">Perangkat yang Digunakan <span class="text-danger-strong">*</span></label>
+        <label :for="deviceId" :class="fieldLabelClass">Perangkat yang Digunakan <span class="text-critical-text">*</span></label>
         <AppSelect :id="deviceId" v-model="device" required :class="[fieldClass, fieldStateClass(false), 'h-10 text-sm']">
           <option value="" disabled>Pilih perangkat</option>
           <option v-for="d in DEVICES" :key="d" :value="d">{{ d }}</option>

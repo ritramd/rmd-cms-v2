@@ -3,7 +3,7 @@
 // the offer plus PPN and MDR is what the voucher is worth. PPN follows v1: 12% of 11/12 of the offer.
 import { computed, ref, useId, watch } from 'vue'
 import BillingMachinePicker from '@/components/billing/BillingMachinePicker.vue'
-import { fieldHintClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
+import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import { ApiError } from '@/services/api'
@@ -87,13 +87,13 @@ async function submit() {
   }
 }
 
-const input = [fieldHintClass, fieldStateClass(false), 'h-10 text-sm']
+const input = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
 const rowClass = 'flex items-center justify-between gap-4 text-sm'
 </script>
 
 <template>
   <form class="flex flex-col gap-5 rounded-2xl bg-surface p-6 shadow-card" @submit.prevent="submit">
-    <h2 class="text-lg font-bold text-ink-strong">Buat Voucher Subscription</h2>
+    <h2 class="text-lg font-bold text-ink-black">Buat Voucher Subscription</h2>
 
     <label class="flex flex-col gap-1">
       <span :class="fieldLabelClass">Client *</span>
@@ -103,7 +103,7 @@ const rowClass = 'flex items-center justify-between gap-4 text-sm'
       </AppSelect>
     </label>
 
-    <p v-if="machinesLoading" class="text-sm text-ink-muted">Memuat mesin…</p>
+    <p v-if="machinesLoading" class="text-sm text-ink">Memuat mesin…</p>
     <BillingMachinePicker
       v-else-if="clientId"
       v-model="selected"
@@ -128,10 +128,10 @@ const rowClass = 'flex items-center justify-between gap-4 text-sm'
 
     <div class="flex flex-col gap-3 rounded-xl bg-surface-muted p-4">
       <div :class="rowClass">
-        <span class="text-ink-muted">
+        <span class="text-ink">
           Harga normal: {{ selected.length }} mesin × {{ months }} bulan × {{ formatRupiah(PACKAGE_PRICES[pkg]) }}
         </span>
-        <span class="font-semibold text-ink-strong">{{ formatRupiah(listPrice) }}</span>
+        <span class="font-semibold text-ink-black">{{ formatRupiah(listPrice) }}</span>
       </div>
       <label :class="rowClass">
         <span :class="fieldLabelClass" :id="`${id}-offer`">Penawaran *</span>
@@ -145,8 +145,8 @@ const rowClass = 'flex items-center justify-between gap-4 text-sm'
         />
       </label>
       <div :class="rowClass">
-        <span class="text-ink-muted">PPN 12%</span>
-        <span class="font-semibold text-success-strong">{{ formatRupiah(ppn) }}</span>
+        <span class="text-ink">PPN 12%</span>
+        <span class="font-semibold text-ink-black">{{ formatRupiah(ppn) }}</span>
       </div>
       <label :class="rowClass">
         <span :class="fieldLabelClass" :id="`${id}-mdr`">MDR Fee</span>
@@ -159,11 +159,11 @@ const rowClass = 'flex items-center justify-between gap-4 text-sm'
           @input="mdrText = formatCurrencyInput(($event.target as HTMLInputElement).value)"
         />
       </label>
-      <div :class="rowClass" class="border-t border-line-soft pt-3">
-        <span class="font-bold text-ink-strong">Total Voucher</span>
-        <span class="text-lg font-bold text-ink-strong">{{ formatRupiah(total) }}</span>
+      <div :class="rowClass" class="border-t border-line pt-3">
+        <span class="font-bold text-ink-black">Total Voucher</span>
+        <span class="text-lg font-bold text-ink-black">{{ formatRupiah(total) }}</span>
       </div>
-      <p class="text-right text-xs text-ink-muted">Diskon dari harga normal: {{ discount }}%</p>
+      <p class="text-right text-xs text-ink">Diskon dari harga normal: {{ discount }}%</p>
     </div>
 
     <div class="flex justify-end">

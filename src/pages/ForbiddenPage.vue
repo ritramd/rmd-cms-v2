@@ -6,11 +6,11 @@ import DashboardLayout from '@/layouts/DashboardLayout.vue'
 <template>
   <DashboardLayout title="Akses Terbatas">
     <section class="rounded-2xl border border-white bg-surface p-4 shadow-card md:rounded-[32px] md:p-8">
-      <h2 class="text-base font-bold text-ink-strong">Halaman ini tidak tersedia</h2>
-      <p class="mt-1 text-sm text-ink-muted">
+      <h2 class="text-base font-bold text-ink-black">Halaman ini tidak tersedia</h2>
+      <p class="mt-1 text-sm text-ink">
         Isinya hanya untuk mengubah data, sedangkan akun kamu read-only. Hubungi pemilik akun utama bila perlu akses penuh.
       </p>
-      <RouterLink to="/" class="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-primary hover:underline">
+      <RouterLink to="/" class="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-action-hover hover:underline">
         ← Kembali ke Dashboard
       </RouterLink>
     </section>

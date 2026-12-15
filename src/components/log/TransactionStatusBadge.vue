@@ -6,21 +6,21 @@ const props = defineProps<{
   status: string | null
 }>()
 
-type Tone = 'warning' | 'danger' | 'neutral'
+type Tone = 'busy' | 'failed' | 'neutral'
 const STATUSES: Record<string, { label: string; tone: Tone }> = {
-  initiated: { label: 'Dimulai', tone: 'warning' },
-  pending: { label: 'Menunggu', tone: 'warning' },
-  expire: { label: 'Kedaluwarsa', tone: 'danger' },
-  failure: { label: 'Gagal', tone: 'danger' },
-  failed: { label: 'Gagal', tone: 'danger' },
-  deny: { label: 'Ditolak', tone: 'danger' },
-  cancel: { label: 'Dibatalkan', tone: 'danger' },
+  initiated: { label: 'Dimulai', tone: 'busy' },
+  pending: { label: 'Menunggu', tone: 'busy' },
+  expire: { label: 'Kedaluwarsa', tone: 'failed' },
+  failure: { label: 'Gagal', tone: 'failed' },
+  failed: { label: 'Gagal', tone: 'failed' },
+  deny: { label: 'Ditolak', tone: 'failed' },
+  cancel: { label: 'Dibatalkan', tone: 'failed' },
   refund: { label: 'Refund', tone: 'neutral' },
 }
 const TONES: Record<Tone, string> = {
-  warning: 'bg-warning-soft text-warning-strong',
-  danger: 'bg-danger-soft text-danger-strong',
-  neutral: 'bg-surface-muted text-ink',
+  busy: 'bg-info-bg text-info-text',
+  failed: 'bg-offline-bg text-offline-text',
+  neutral: 'bg-neutral-bg text-neutral-text',
 }
 
 const info = computed(() => STATUSES[props.status ?? ''] ?? { label: props.status || '-', tone: 'neutral' as Tone })

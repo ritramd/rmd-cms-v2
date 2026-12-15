@@ -39,18 +39,18 @@ const field = (name: keyof VmConfigForm) => [fieldClass, fieldStateClass(!!props
 <template>
   <section class="flex flex-col gap-6 rounded-2xl bg-surface p-6 shadow-card">
     <header class="flex flex-col gap-1">
-      <h2 class="text-lg font-bold text-ink-strong">Konfigurasi Kiosk</h2>
-      <p class="text-sm text-ink-muted">
-        Fitur, tampilan, dan pembayaran di layar mesin <span class="font-bold text-ink-strong">{{ code }}</span>.
+      <h2 class="text-lg font-bold text-ink-black">Konfigurasi Kiosk</h2>
+      <p class="text-sm text-ink">
+        Fitur, tampilan, dan pembayaran di layar mesin <span class="font-bold text-ink-black">{{ code }}</span>.
       </p>
-      <p v-if="!exists && !isNew" class="mt-1 rounded-lg bg-warning-soft px-3 py-2 text-xs font-medium text-warning-strong">
+      <p v-if="!exists && !isNew" class="mt-1 rounded-lg bg-warning-bg px-3 py-2 text-xs font-medium text-warning-text">
         Mesin ini belum punya konfigurasi. Konfigurasi baru akan dibuat saat disimpan.
       </p>
     </header>
 
     <div class="flex flex-col">
-      <h3 class="text-xs font-bold tracking-[1.2px] text-ink-subtle uppercase">Fitur Mesin</h3>
-      <div class="divide-y divide-line-soft">
+      <h3 class="text-xs font-bold tracking-[1.2px] text-ink uppercase">Fitur Mesin</h3>
+      <div class="divide-y divide-line">
         <ConfigToggleRow v-model="form.isIdleScreen" label="Layar Idle" hint="Tampilkan layar idle saat mesin tidak digunakan." />
         <ConfigToggleRow v-model="form.isCash" label="Pembayaran Tunai" hint="Terima pembayaran dengan uang tunai." />
         <ConfigToggleRow v-model="form.isQris" label="QRIS" hint="Terima pembayaran QRIS. MID dan TID wajib diisi." />
@@ -61,7 +61,7 @@ const field = (name: keyof VmConfigForm) => [fieldClass, fieldStateClass(!!props
     </div>
 
     <div class="flex flex-col gap-4">
-      <h3 class="text-xs font-bold tracking-[1.2px] text-ink-subtle uppercase">Tampilan & Alur Belanja</h3>
+      <h3 class="text-xs font-bold tracking-[1.2px] text-ink uppercase">Tampilan & Alur Belanja</h3>
       <div class="grid gap-4 sm:grid-cols-2">
         <ConfigField label="Alur Belanja" :error="errors.journey">
           <AppSelect v-model="form.journey" :class="field('journey')">
@@ -96,7 +96,7 @@ const field = (name: keyof VmConfigForm) => [fieldClass, fieldStateClass(!!props
       </div>
       <!-- Live sample of the two colors, as the kiosk button will look. -->
       <div class="flex items-center gap-3 rounded-lg bg-surface-muted px-3 py-2">
-        <span class="text-xs text-ink-muted">Pratinjau tombol</span>
+        <span class="text-xs text-ink">Pratinjau tombol</span>
         <span
           class="rounded-lg px-4 py-1.5 text-sm font-bold"
           :style="{ backgroundColor: form.buttonColor, color: form.fontColor }"
@@ -107,7 +107,7 @@ const field = (name: keyof VmConfigForm) => [fieldClass, fieldStateClass(!!props
     </div>
 
     <div class="flex flex-col gap-4">
-      <h3 class="text-xs font-bold tracking-[1.2px] text-ink-subtle uppercase">Pembayaran</h3>
+      <h3 class="text-xs font-bold tracking-[1.2px] text-ink uppercase">Pembayaran</h3>
       <div class="grid gap-4 sm:grid-cols-2">
         <ConfigField label="Penyedia QR" :error="errors.qrProviders" :locked="!isDev" class="sm:col-span-2">
           <input

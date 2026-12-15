@@ -132,7 +132,7 @@ async function download() {
             type="button"
             aria-label="Download"
             data-tour="page-download"
-            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50"
+            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover disabled:cursor-wait disabled:opacity-50"
             :disabled="downloading"
             @click="download"
           >
@@ -151,11 +151,11 @@ async function download() {
     <div
       v-if="rangeProblem"
       role="status"
-      class="flex flex-col gap-3 rounded-2xl border border-warning/50 bg-warning-soft p-4 font-inter text-sm md:flex-row md:items-center md:justify-between md:px-6"
+      class="flex flex-col gap-3 rounded-2xl border border-warning-accent/50 bg-warning-bg p-4 font-inter text-sm md:flex-row md:items-center md:justify-between md:px-6"
     >
       <div>
-        <p class="font-semibold text-warning-strong">Rentang tanggal belum sesuai untuk tab {{ tabLabel }}</p>
-        <p class="mt-1 text-ink-strong">{{ rangeProblem }}</p>
+        <p class="font-semibold text-warning-text">Rentang tanggal belum sesuai untuk tab {{ tabLabel }}</p>
+        <p class="mt-1 text-ink-black">{{ rangeProblem }}</p>
       </div>
       <AppButton class="shrink-0 justify-center max-lg:min-h-11" @click="fixRange">Sesuaikan otomatis</AppButton>
     </div>

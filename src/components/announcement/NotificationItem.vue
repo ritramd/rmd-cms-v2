@@ -3,9 +3,9 @@
 // Same anatomy as AnnouncementItem; the subtitle is "<machine> - <accent>" with the accent tinted.
 import { computed, useId } from 'vue'
 import { useRouter } from 'vue-router'
-import type { IconName } from '@/assets/icons'
+import { icons, isFlippedGlyph, type IconName } from '@/assets/icons'
 import chevronIcon from '@/assets/announcement/chevron.svg'
-import AppIcon from '@/components/ui/AppIcon.vue'
+import TintedIcon from '@/components/ui/TintedIcon.vue'
 import type { AppNotification } from '@/types/notification'
 
 const props = defineProps<{
@@ -22,19 +22,22 @@ defineEmits<{
 const router = useRouter()
 const bodyId = useId()
 
-// Machine faults are red in the design, stock (and refunds) orange; a cleared error is green.
-type Tone = 'warning' | 'danger' | 'success'
+// A machine that is out is pink, a fault on it or low stock red, the rest (refunds) orange; a cleared error is lime.
+type Tone = 'warning' | 'lowStock' | 'offline' | 'critical' | 'success'
 const TONE_BY_TYPE: Record<string, Tone> = {
-  machine_error: 'danger',
-  machine_offline: 'danger',
-  maintenance: 'danger',
+  low_stock: 'lowStock',
+  machine_error: 'critical',
+  machine_offline: 'offline',
+  maintenance: 'offline',
   machine_error_cleared: 'success',
 }
 const tone = computed<Tone>(() => TONE_BY_TYPE[props.notification.type] ?? 'warning')
-const tones: Record<Tone, { icon: IconName; tile: string; accent: string }> = {
-  warning: { icon: 'restock', tile: 'bg-warning-soft', accent: 'text-warning' },
-  danger: { icon: 'power-off', tile: 'bg-danger-soft', accent: 'text-danger' },
-  success: { icon: 'restart', tile: 'bg-success-soft', accent: 'text-success-strong' },
+const tones: Record<Tone, { icon: IconName; tile: string; accent: string; tint: string }> = {
+  warning: { icon: 'restock', tile: 'bg-warning-bg', accent: 'text-warning-text', tint: 'bg-warning-text' },
+  lowStock: { icon: 'restock', tile: 'bg-critical-bg', accent: 'text-critical-text', tint: 'bg-critical-text' },
+  offline: { icon: 'power-off', tile: 'bg-offline-bg', accent: 'text-offline-text', tint: 'bg-offline-text' },
+  critical: { icon: 'release-alert', tile: 'bg-critical-bg', accent: 'text-critical-text', tint: 'bg-critical-text' },
+  success: { icon: 'restart', tile: 'bg-online-bg', accent: 'text-online-text', tint: 'bg-online-text' },
 }
 
 /**
@@ -85,21 +88,26 @@ const detailLink = computed(() => {
   <li>
     <button
       type="button"
-      class="flex w-full gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+      class="flex w-full gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action-hover"
       :class="open ? 'items-start' : 'items-center'"
       :aria-expanded="open"
       :aria-controls="bodyId"
       @click="$emit('toggle')"
     >
-      <span class="shrink-0 rounded-lg px-2 pt-[9px] pb-[11px]" :class="tones[tone].tile">
-        <AppIcon :name="tones[tone].icon" class="my-[3px]" />
+      <span class="flex shrink-0 rounded-lg px-2 py-[13px]" :class="tones[tone].tile">
+        <TintedIcon
+          :src="icons[tones[tone].icon]"
+          :color="tones[tone].tint"
+          class="size-3.5"
+          :class="isFlippedGlyph(tones[tone].icon) && '-scale-y-100'"
+        />
       </span>
       <span class="flex min-w-0 flex-1 flex-col">
-        <span class="flex items-center gap-1.5 text-sm font-bold text-ink-strong">
-          <span v-if="!notification.is_read" class="size-1.5 shrink-0 rounded-full bg-primary" title="Belum dibaca" />
+        <span class="flex items-center gap-1.5 text-sm font-bold text-ink-black">
+          <span v-if="!notification.is_read" class="size-1.5 shrink-0 rounded-full bg-action" title="Belum dibaca" />
           <span :class="!open && 'truncate'">{{ notification.title }}</span>
         </span>
-        <span class="truncate text-xs text-ink-muted">
+        <span class="truncate text-xs text-ink">
           <template v-if="machine">{{ machine }} - </template>
           <span :class="tones[tone].accent">{{ accent }}</span>
         </span>
@@ -117,7 +125,7 @@ const detailLink = computed(() => {
       <RouterLink
         v-if="detailLink"
         :to="detailLink"
-        class="font-bold text-primary hover:underline"
+        class="font-bold text-action-hover hover:underline"
         @click="$emit('navigate')"
       >
         Lihat detail

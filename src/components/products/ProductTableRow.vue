@@ -20,7 +20,7 @@ const readOnly = useReadOnly()
 
 <template>
   <tr class="border-t border-surface-muted font-inter text-sm transition-colors first:border-t-0 hover:bg-surface-muted/30">
-    <td class="px-8 py-6 align-middle text-ink-subtle">{{ index }}</td>
+    <td class="px-8 py-6 align-middle text-ink">{{ index }}</td>
     <td class="max-w-0 px-8 py-6 align-middle">
       <div class="flex items-center gap-4 min-w-0">
         <div
@@ -32,27 +32,27 @@ const readOnly = useReadOnly()
           <img v-if="product.image" :src="product.image" :alt="product.name" class="size-full object-cover" loading="lazy" />
         </div>
         <div class="min-w-0 flex-1">
-          <p v-if="readOnly" class="truncate font-medium text-ink-navy" :title="product.name">{{ product.name }}</p>
+          <p v-if="readOnly" class="truncate font-medium text-ink-black" :title="product.name">{{ product.name }}</p>
           <button
             v-else
             type="button"
-            class="block w-full truncate text-left font-medium text-ink-navy transition-colors hover:text-brand focus-visible:underline cursor-pointer"
+            class="block w-full truncate text-left font-medium text-ink-black transition-colors hover:text-action-hover focus-visible:underline cursor-pointer"
             :title="`Ubah ${product.name}`"
             @click="$emit('edit', product)"
           >
             {{ product.name }}
           </button>
-          <p class="block w-full truncate text-xs text-ink-subtle" :title="product.variant || undefined">{{ product.variant || 'N/A' }}</p>
+          <p class="block w-full truncate text-xs text-ink" :title="product.variant || undefined">{{ product.variant || 'N/A' }}</p>
         </div>
       </div>
     </td>
-    <td class="max-w-0 px-8 py-6 align-middle font-mono text-ink-soft">
+    <td class="max-w-0 px-8 py-6 align-middle font-mono text-ink">
       <span class="block truncate" :title="product.code">{{ product.code }}</span>
     </td>
-    <td class="max-w-0 px-8 py-6 align-middle text-ink-gray">
+    <td class="max-w-0 px-8 py-6 align-middle text-ink">
       <span class="block truncate" :title="product.description">{{ product.description }}</span>
     </td>
-    <td class="px-8 py-6 align-middle whitespace-nowrap text-ink-navy">{{ formatRupiah(product.price) }}</td>
+    <td class="px-8 py-6 align-middle whitespace-nowrap text-ink-black">{{ formatRupiah(product.price) }}</td>
     <td v-if="!readOnly" class="px-8 py-6 align-middle text-center">
       <EditButton :label="`Ubah ${product.name}`" @click="$emit('edit', product)" />
     </td>

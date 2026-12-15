@@ -65,7 +65,7 @@ function accept() {
         klik Simpan.
       </p>
       <div v-if="result.errors.length">
-        <p v-if="result.slots.length" class="font-semibold text-ink-strong">
+        <p v-if="result.slots.length" class="font-semibold text-ink-black">
           {{ replaces ? `${result.errors.length} baris dilewati:` : 'Baris ini dilewati:' }}
         </p>
         <ul class="mt-1 max-h-64 list-disc overflow-y-auto pl-5 leading-6">

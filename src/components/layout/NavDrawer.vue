@@ -57,13 +57,13 @@ function showGuide() {
     <div
       class="flex h-full w-[calc(20rem+env(safe-area-inset-left))] max-w-[85vw] flex-col bg-surface pl-[env(safe-area-inset-left)] shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none starting:-translate-x-full"
     >
-      <div class="flex h-16 shrink-0 items-center gap-3 border-b border-line-soft pr-2 pl-5">
-        <span class="flex size-8 items-center justify-center rounded-lg bg-primary text-lg font-bold text-white" aria-hidden="true">S</span>
-        <span class="flex-1 text-xl font-bold text-ink-strong">Smartven</span>
+      <div class="flex h-16 shrink-0 items-center gap-3 border-b border-line pr-2 pl-5">
+        <span class="flex size-8 items-center justify-center rounded-lg bg-action text-lg font-bold text-white" aria-hidden="true">S</span>
+        <span class="flex-1 text-xl font-bold text-ink-black">Smartven</span>
         <button
           type="button"
           aria-label="Tutup menu"
-          class="flex size-11 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+          class="flex size-11 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover"
           @click="hide"
         >
           <img :src="closeIcon" alt="" />
@@ -72,11 +72,11 @@ function showGuide() {
 
       <AppSidebar ref="sidebar" embedded class="min-h-0 flex-1" />
 
-      <div class="shrink-0 border-t border-line-soft px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <div class="shrink-0 border-t border-line px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <ProfileMenu variant="drawer">
           <button
             type="button"
-            class="flex min-h-11 w-full items-center gap-4 rounded-xl px-4 text-left text-base font-medium text-ink-muted hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+            class="flex min-h-11 w-full items-center gap-4 rounded-xl px-4 text-left text-base font-medium text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="showGuide"
           >
             <AppIcon name="help" class="size-6 shrink-0" />

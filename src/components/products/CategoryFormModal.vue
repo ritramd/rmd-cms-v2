@@ -77,7 +77,7 @@ async function submit() {
         />
       </label>
 
-      <p v-if="error" role="alert" class="text-sm text-danger-strong">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-sm text-offline-text">{{ error }}</p>
 
       <div class="flex justify-end gap-3">
         <AppButton :disabled="submitting" @click="emit('close')">Batalkan</AppButton>

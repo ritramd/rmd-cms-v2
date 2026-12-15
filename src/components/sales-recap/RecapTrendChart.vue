@@ -73,8 +73,8 @@ function labelSide(i: number) {
 }
 
 function barColor(i: number) {
-  if (i === picked.value) return 'bg-primary-hover'
-  return i === best.value || best.value < 0 ? 'bg-primary' : 'bg-primary/50'
+  if (i === picked.value) return 'bg-ink-black'
+  return i === best.value ? 'bg-action-pressed' : 'bg-selected-accent'
 }
 
 /** The bars are one tab stop; arrows move between them. */
@@ -89,26 +89,26 @@ function move(event: KeyboardEvent, from: number) {
 <template>
   <figure
     aria-label="Tren Penjualan"
-    class="rounded-2xl border border-line-faint/50 bg-surface p-4 font-inter shadow-card md:px-8 md:py-6"
+    class="rounded-2xl border border-line/50 bg-surface p-4 font-inter shadow-card md:px-8 md:py-6"
   >
     <!-- The height is reserved on phones, so reading another bar does not move the page. -->
     <figcaption class="mb-5 flex min-h-17 flex-wrap items-baseline justify-between gap-x-6 gap-y-1 md:min-h-6">
-      <span class="text-sm font-semibold text-ink-strong">Tren Penjualan (Gross)</span>
+      <span class="text-sm font-semibold text-ink-black">Tren Penjualan (Gross)</span>
       <span v-if="shown" class="text-sm text-ink" aria-live="polite">
         {{ formatRecapPeriod(shown.period, groupBy) }}
         <span
           v-if="shownIndex === best"
-          class="rounded bg-primary-soft px-1.5 py-0.5 text-xs font-medium text-primary-hover"
+          class="rounded bg-selected-bg px-1.5 py-0.5 text-xs font-medium text-selected-text"
         >
           Tertinggi
         </span>
-        <strong class="mx-1 font-semibold text-ink-strong">{{ formatRupiah(shown.gross) }}</strong>
+        <strong class="mx-1 font-semibold text-ink-black">{{ formatRupiah(shown.gross) }}</strong>
         · {{ formatCount(shown.transactions) }} trx · {{ formatCount(shown.qty) }} qty
       </span>
     </figcaption>
 
     <div class="flex gap-3">
-      <div class="relative h-44 w-14 shrink-0 text-xs text-ink-muted tabular-nums md:h-52" aria-hidden="true">
+      <div class="relative h-44 w-14 shrink-0 text-xs text-ink tabular-nums md:h-52" aria-hidden="true">
         <span
           v-for="line in gridlines"
           :key="line.top"
@@ -125,7 +125,7 @@ function move(event: KeyboardEvent, from: number) {
               v-for="line in gridlines"
               :key="line.top"
               class="absolute inset-x-0 border-t"
-              :class="line.baseline ? 'border-line-strong' : 'border-line-faint'"
+              :class="line.baseline ? 'border-neutral-accent' : 'border-line'"
               :style="{ top: line.top }"
             />
             <div
@@ -143,7 +143,7 @@ function move(event: KeyboardEvent, from: number) {
                 type="button"
                 :aria-label="`${formatRecapPeriod(row.period, groupBy)}: ${formatRupiah(row.gross)}`"
                 :tabindex="i === Math.max(shownIndex, 0) ? 0 : -1"
-                class="flex h-full min-w-0 flex-1 items-end justify-center rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-hover"
+                class="flex h-full min-w-0 flex-1 items-end justify-center rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover"
                 @mouseenter="picked = i"
                 @focus="picked = i"
                 @click="picked = i"
@@ -157,7 +157,7 @@ function move(event: KeyboardEvent, from: number) {
               </button>
             </div>
           </div>
-          <div class="mt-2 flex h-4 text-xs text-ink-muted" :class="dense ? 'gap-px' : 'gap-0.5'" aria-hidden="true">
+          <div class="mt-2 flex h-4 text-xs text-ink" :class="dense ? 'gap-px' : 'gap-0.5'" aria-hidden="true">
             <div v-for="(row, i) in rows" :key="row.period" class="relative min-w-0 flex-1">
               <span v-if="showLabel(i)" class="absolute whitespace-nowrap" :class="labelSide(i)">
                 {{ formatRecapPeriodShort(row.period, groupBy) }}

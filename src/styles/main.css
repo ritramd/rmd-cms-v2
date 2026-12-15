@@ -9,85 +9,99 @@
   /* Screen editor (4:1025) uses Inter: font family/Font 1 */
   --font-inter: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand */
-  --color-primary: #6495ed; /* color/azure/66 */
-  --color-primary-hover: #2563eb; /* color/azure/53 */
-  --color-primary-soft: #eff6ff; /* color/grey/97 */
-  --color-primary-tint: rgb(100 149 237 / 0.1); /* color/azure/66 10% */
-  /* Product management screens (187:4283) use an indigo brand */
-  --color-brand: #635bff; /* color/blue/68 */
-  --color-brand-tint: rgb(99 91 255 / 0.1); /* color/blue/68 10% */
+  /*
+   * Colours: docs/Smartven_Digital_Product_and_Color_System_V2.0.pdf. One meaning per colour:
+   * blue = navigation and actions, lime = online / succeeded / target, pink = offline / failed but can be retried,
+   * cyan = information and tours, orange = warning, red = critical or permanent deletion.
+   * Stock departs from the guide on purpose: low is red (the guide has orange), mid orange, enough lime.
+   * Accents are for marks and fills; text on them is ink-black, text on a -bg is its own -text.
+   */
 
   /* Surfaces & lines */
-  --color-canvas: #f3f4f8; /* app background behind cards (dashboard) */
-  --color-surface: #ffffff; /* color/white/solid */
-  --color-surface-muted: #f7f9fc; /* color/grey/98 */
-  --color-surface-hover: #f3f4f8; /* color/grey/96 */
-  --color-line: #e3e8ee; /* color/grey/91 */
-  --color-line-soft: #f3f4f8; /* color/grey/96 */
-  --color-line-strong: #cbd5e1; /* color/azure/84 */
-  --color-bullet: #cbd5e1; /* color/azure/84 */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f7f9fc; /* page background */
+  --color-canvas: #f3f4f8; /* dashboard background, row hover, tracks */
+  --color-line: #e3e8ee; /* dividers only; a control's own outline is control-border */
+  --color-control-border: #64748b; /* field outlines and placeholders, on white */
 
   /* Text */
-  --color-ink-black: #111827; /* color/azure/11 */
-  --color-ink-navy: #1a1f36; /* color/blue/16 */
-  --color-ink-strong: #1f2937; /* color/azure/17 */
-  --color-ink-heading: #334155; /* color/azure/27 */
-  --color-ink: #475569; /* color/azure/35 */
-  --color-ink-gray: #4b5563; /* color/azure/34 */
-  --color-ink-muted: #64748b; /* color/azure/47 */
-  --color-ink-soft: #6b7280; /* color/grey/46 */
-  --color-ink-subtle: #9ca3af; /* color/azure/65 */
+  --color-ink-black: #111827; /* titles, KPIs, text on lime, pink or cyan */
+  --color-ink: #475569; /* table cells and supporting text */
+
+  /* Actions. White labels need this blue; on Royal Blue (selected-accent) they only reach 4.14:1. */
+  --color-action: #2563eb;
+  --color-action-hover: #1d4ed8; /* also links and focus outlines */
+  --color-action-pressed: #1e40af;
 
   /* Status */
-  --color-success: #22c55e; /* color/spring green/45 */
-  --color-success-soft: #dcfce7; /* color/grey/93 */
-  --color-success-strong: #15803d; /* color/spring green/29 */
-  --color-danger: #ef4444; /* color/red/60 */
-  --color-danger-soft: #fee2e2; /* color/grey/94 */
-  --color-danger-strong: #b91c1c; /* color/red/42 */
-  --color-warning: #f97316; /* color/orange/53 */
-  --color-warning-light: #fb923c; /* color/orange/61 */
-  --color-warning-soft: #ffedd5; /* color/grey/92 */
-  --color-warning-strong: #c2410c; /* color/orange/40 */
-
-  /* Dashboard (1097:42239) */
-  --color-revenue-end: #7b61ff; /* color/blue/69, revenue card gradient end */
-  --color-revenue-glow: #93c5fd; /* color/azure/78 */
-  --color-avatar-end: #8b5cf6; /* color/violet/66, avatar ring gradient end */
-
-  /* Product form upload area (1097:23189) */
-  --color-dropzone: #f4f9fa;
-  --color-dropzone-border: #e0e1e4;
-
-  /* Login (1097:12965) */
-  --color-cta: #5f93ec;
-  --color-cta-border: #e2e8f0;
-  --color-input-error: #dc2626; /* color/red/51 */
-  --color-toast: #2d3438; /* Black */
-  --color-toast-error-tint: rgb(240 67 73 / 0.1); /* Accent/Error 10% */
-
-  /* Penjualan (1097:20195) */
-  --color-ink-deep: #0f172a;
-  --color-ink-placeholder: #94a3b8;
-  --color-link: #4f46e5;
-  --color-action-dark: #1e293b;
-  --color-line-faint: #f1f5f9;
-  --color-row-line: #f8fafc;
+  --color-online-accent: #cdff00;
+  --color-online-bg: #f4ffd1;
+  --color-online-text: #405500;
+  --color-offline-accent: #f873ff;
+  --color-offline-bg: #fde5ff;
+  --color-offline-text: #86198f;
+  --color-warning-accent: #f97316;
+  --color-warning-bg: #ffedd5;
+  --color-warning-text: #9a3412;
+  --color-info-accent: #61c6ec;
+  --color-info-bg: #e0f7ff;
+  --color-info-text: #075985;
+  --color-selected-accent: #2775ff; /* Royal Blue */
+  --color-selected-bg: #eaf1ff;
+  --color-selected-text: #1d4ed8;
+  --color-neutral-accent: #94a3b8;
+  --color-neutral-bg: #f1f5f9;
+  --color-neutral-text: #475569;
+  --color-critical-accent: #dc2626;
+  --color-critical-bg: #fee2e2;
+  --color-critical-text: #991b1b;
 
   /* Elevation */
   --shadow-card: 0 4px 20px -2px rgb(0 0 0 / 0.05);
   --shadow-hairline: 0 1px 1px rgb(0 0 0 / 0.05);
-  --shadow-primary: 0 10px 15px -3px rgb(59 130 246 / 0.2), 0 4px 6px -4px rgb(59 130 246 / 0.2);
-  --shadow-primary-sm: 0 4px 6px -1px rgb(59 130 246 / 0.2), 0 2px 4px -2px rgb(59 130 246 / 0.2);
-  --shadow-glow-success: 0 0 10px 0 rgb(34 197 94 / 0.5);
-  --shadow-glow-danger: 0 0 10px 0 rgb(239 68 68 / 0.5);
-  --shadow-primary-hairline: 0 1px 1px rgb(59 130 246 / 0.2);
-  --shadow-accent: 0 10px 15px -3px rgb(59 130 246 / 0.3), 0 4px 6px -4px rgb(59 130 246 / 0.3);
+  --shadow-primary: 0 10px 15px -3px rgb(37 99 235 / 0.2), 0 4px 6px -4px rgb(37 99 235 / 0.2);
+  --shadow-primary-sm: 0 4px 6px -1px rgb(37 99 235 / 0.2), 0 2px 4px -2px rgb(37 99 235 / 0.2);
+  --shadow-primary-hairline: 0 1px 1px rgb(37 99 235 / 0.2);
+  --shadow-accent: 0 10px 15px -3px rgb(37 99 235 / 0.3), 0 4px 6px -4px rgb(37 99 235 / 0.3);
   --shadow-device: 0 25px 50px -12px rgb(0 0 0 / 0.15);
-  --shadow-swatch-hover: 0 0 0 2px rgb(95 147 236 / 0.2), 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-swatch-hover: 0 0 0 2px rgb(29 78 216 / 0.2), 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-toast: 0 16px 20px -8px rgb(3 5 18 / 0.1);
   --shadow-popover: 0 4px 20px -2px rgb(0 0 0 / 0.28); /* Pengumuman panel (1097:21859) */
+}
+
+/*
+ * Dots and bars in a status colour. Lime, pink and orange are too light to make out on white by themselves
+ * (1.2:1 to 2.8:1), so the mark is outlined in the status' text colour.
+ */
+@utility mark-online {
+  border: 1px solid var(--color-online-text);
+  background-color: var(--color-online-accent);
+}
+@utility mark-offline {
+  border: 1px solid var(--color-offline-text);
+  background-color: var(--color-offline-accent);
+}
+@utility mark-warning {
+  border: 1px solid var(--color-warning-text);
+  background-color: var(--color-warning-accent);
+}
+@utility mark-critical {
+  border: 1px solid var(--color-critical-text);
+  background-color: var(--color-critical-accent);
+}
+@utility mark-neutral {
+  border: 1px solid var(--color-neutral-text);
+  background-color: var(--color-neutral-accent);
+}
+
+/* A picked row or card: tinted, with a blue line on its left (on the first cell; a <tr> may not draw shadows). */
+@utility row-selected {
+  background-color: var(--color-selected-bg) !important; /* over the row's own hover colour */
+
+  &:not(tr),
+  & > td:first-child {
+    box-shadow: inset 3px 0 0 var(--color-selected-accent);
+  }
 }
 
 @layer base {
@@ -138,7 +152,7 @@
     gap: 0.75rem;
     margin-inline: -1rem;
     margin-bottom: calc(var(--modal-pb) * -1);
-    border-top: 1px solid var(--color-line-soft);
+    border-top: 1px solid var(--color-line);
     background: var(--color-surface);
     padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
   }

@@ -17,7 +17,7 @@ const content = computed(() => {
   const status = props.status
   if (status.kind === 'expired') {
     return {
-      tone: 'bg-danger-soft text-danger-strong border-danger/30',
+      tone: 'bg-critical-bg text-critical-text border-critical-accent/30',
       title: 'Masa subscription kamu sudah habis',
       body:
         (status.endDate ? `Subscription berakhir pada ${longDate(status.endDate)}. ` : '') +
@@ -27,7 +27,7 @@ const content = computed(() => {
   }
   if (status.kind === 'active' && status.daysLeft <= RENEWAL_WARNING_DAYS) {
     return {
-      tone: 'bg-warning-soft text-warning-strong border-warning/30',
+      tone: 'bg-warning-bg text-warning-text border-warning-accent/30',
       title: status.daysLeft === 0 ? 'Subscription kamu berakhir hari ini' : `Subscription kamu berakhir dalam ${status.daysLeft} hari`,
       body: `Masa aktif sampai ${longDate(status.endDate)}. Perpanjang sebelum tanggal tersebut agar akses CMS tidak terkunci.`,
       role: 'status',
@@ -35,7 +35,7 @@ const content = computed(() => {
   }
   if (status.kind === 'active') {
     return {
-      tone: 'bg-primary-tint text-primary border-primary/20',
+      tone: 'bg-selected-bg text-selected-text border-selected-accent/20',
       title: 'Subscription kamu masih aktif',
       body: `Masa aktif sampai ${longDate(status.endDate)}. Kamu bisa memperpanjang lebih awal kapan saja.`,
       role: 'status',

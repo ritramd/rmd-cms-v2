@@ -33,10 +33,10 @@ function apply(preset: (typeof RECAP_PRESETS)[number]) {
         :key="preset.key"
         type="button"
         :aria-pressed="activePreset === preset.key"
-        class="min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-hover lg:min-h-9"
+        class="min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover lg:min-h-9"
         :class="
           activePreset === preset.key
-            ? 'border-primary-hover bg-primary-soft text-primary-hover'
+            ? 'border-selected-accent bg-selected-bg text-selected-text'
             : 'border-line bg-surface text-ink hover:bg-surface-muted'
         "
         @click="apply(preset)"

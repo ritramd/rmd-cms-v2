@@ -118,7 +118,7 @@ async function handleApply() {
       <div
         v-if="errorMessage"
         role="alert"
-        class="max-md:hidden rounded-xl border border-danger bg-danger-soft p-4 text-sm font-semibold text-danger-strong"
+        class="max-md:hidden rounded-xl border border-offline-accent bg-offline-bg p-4 text-sm font-semibold text-offline-text"
       >
         {{ errorMessage }}
       </div>
@@ -130,24 +130,24 @@ async function handleApply() {
         </div>
         <div class="min-w-0 flex-1 space-y-1">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-bold text-ink-heading">{{ ad.advertiser }}</span>
-            <span class="rounded bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary uppercase">
+            <span class="text-sm font-bold text-ink">{{ ad.advertiser }}</span>
+            <span class="rounded bg-selected-bg px-2 py-0.5 text-[10px] font-bold text-selected-text uppercase">
               {{ ad.spot }}
             </span>
           </div>
-          <p class="truncate text-xs font-medium text-ink-muted">{{ ad.description }}</p>
+          <p class="truncate text-xs font-medium text-ink">{{ ad.description }}</p>
         </div>
       </div>
 
       <!-- Machine Multi-Selection -->
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+          <label class="text-xs font-bold uppercase tracking-wider text-ink">
             Pilih Vending Machine Target ({{ selectedMachineIds.length }} Terpilih)
           </label>
           <button
             type="button"
-            class="text-xs font-semibold text-primary hover:underline max-md:min-h-11 max-md:text-sm max-md:text-primary-hover"
+            class="text-xs font-semibold text-action-hover hover:underline max-md:min-h-11 max-md:text-sm max-md:text-action-hover"
             @click="toggleSelectAll"
           >
             {{ isAllSelected ? 'Batalkan Semua' : 'Pilih Semua Mesin' }}
@@ -160,15 +160,15 @@ async function handleApply() {
             v-model="search"
             type="text"
             placeholder="Cari kode atau nama vending..."
-            class="w-full rounded-xl border border-line bg-surface py-2 pr-4 pl-9 text-xs text-ink max-md:h-11 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+            class="w-full rounded-xl border border-control-border bg-surface py-2 pr-4 pl-9 text-xs text-ink max-md:h-11 outline-none transition focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
           />
-          <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink-subtle">
+          <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink">
             <AppIcon name="line-search" class="size-3.5" />
           </span>
         </div>
 
         <!-- Machine list container with checkboxes -->
-        <div class="max-h-56 max-md:max-h-72 overflow-y-auto rounded-xl border border-line bg-surface divide-y divide-line-soft">
+        <div class="max-h-56 max-md:max-h-72 overflow-y-auto rounded-xl border border-line bg-surface divide-y divide-line">
           <div
             v-for="machine in filteredMachines"
             :key="machine.id"
@@ -182,8 +182,8 @@ async function handleApply() {
                 @update:model-value="toggleMachine(machine.id)"
               />
               <div class="min-w-0 break-words">
-                <span class="text-xs font-bold text-ink-heading uppercase">{{ machine.code }}</span>
-                <span class="ml-2 text-xs text-ink-muted">{{ machine.name }}</span>
+                <span class="text-xs font-bold text-ink uppercase">{{ machine.code }}</span>
+                <span class="ml-2 text-xs text-ink">{{ machine.name }}</span>
               </div>
             </div>
 
@@ -191,15 +191,15 @@ async function handleApply() {
               class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
               :class="
                 machine.isOnline
-                  ? 'bg-success-soft text-success-strong'
-                  : 'bg-surface-muted text-ink-subtle'
+                  ? 'bg-online-bg text-online-text'
+                  : 'bg-offline-bg text-offline-text'
               "
             >
               {{ machine.isOnline ? 'Online' : 'Offline' }}
             </span>
           </div>
 
-          <div v-if="filteredMachines.length === 0" class="p-6 text-center text-xs text-ink-subtle">
+          <div v-if="filteredMachines.length === 0" class="p-6 text-center text-xs text-ink">
             Tidak ada vending machine yang cocok dengan pencarian.
           </div>
         </div>
@@ -209,43 +209,43 @@ async function handleApply() {
       <div class="rounded-2xl border border-line bg-surface-muted/30 p-5 max-md:p-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <span class="text-sm font-bold text-ink-heading">Atur Jadwal Tayang Pada Mesin</span>
+            <span class="text-sm font-bold text-ink">Atur Jadwal Tayang Pada Mesin</span>
           </div>
 
           <AppSwitch v-model="useSchedule" label="Atur jadwal tayang pada mesin" />
         </div>
 
-        <div v-if="useSchedule" class="mt-4 grid grid-cols-1 gap-4 pt-4 border-t border-line-soft sm:grid-cols-2">
+        <div v-if="useSchedule" class="mt-4 grid grid-cols-1 gap-4 pt-4 border-t border-line sm:grid-cols-2">
           <!-- Start Date & Time -->
           <div class="space-y-1.5">
-            <label class="text-xs font-semibold text-ink-subtle">Mulai Tayang</label>
+            <label class="text-xs font-semibold text-ink">Mulai Tayang</label>
             <div class="grid grid-cols-2 gap-2">
               <input
                 v-model="startDate"
                 type="date"
-                class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
+                class="rounded-xl border border-control-border bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-action-hover"
               />
               <input
                 v-model="startHour"
                 type="time"
-                class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
+                class="rounded-xl border border-control-border bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-action-hover"
               />
             </div>
           </div>
 
           <!-- End Date & Time -->
           <div class="space-y-1.5">
-            <label class="text-xs font-semibold text-ink-subtle">Berakhir Tayang</label>
+            <label class="text-xs font-semibold text-ink">Berakhir Tayang</label>
             <div class="grid grid-cols-2 gap-2">
               <input
                 v-model="endDate"
                 type="date"
-                class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
+                class="rounded-xl border border-control-border bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-action-hover"
               />
               <input
                 v-model="endHour"
                 type="time"
-                class="rounded-xl border border-line bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-primary"
+                class="rounded-xl border border-control-border bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-action-hover"
               />
             </div>
           </div>
@@ -253,7 +253,7 @@ async function handleApply() {
       </div>
 
       <!-- Action Buttons -->
-      <div class="sheet-footer flex items-center justify-end gap-3 border-t border-line-soft pt-4 max-md:mt-auto">
+      <div class="sheet-footer flex items-center justify-end gap-3 border-t border-line pt-4 max-md:mt-auto">
         <SheetError :message="errorMessage" />
         <AppButton variant="secondary" :disabled="busy" @click="$emit('close')">
           Batal

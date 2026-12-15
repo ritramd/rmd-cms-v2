@@ -193,7 +193,7 @@ const detailBase = computed(() => channelInfo.value.base)
 const detailPath = (code: string) => `${detailBase.value}/${encodeURIComponent(code)}`
 
 const buttonClass =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-inter text-sm font-medium whitespace-nowrap text-white shadow-hairline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-70'
+  'inline-flex items-center justify-center gap-2 rounded-lg font-inter text-sm font-medium whitespace-nowrap text-white shadow-hairline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-wait disabled:opacity-70'
 </script>
 
 <template>
@@ -204,7 +204,7 @@ const buttonClass =
           <button
             type="button"
             data-tour="sales-download"
-            class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+            class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="selecting ? stopSelecting() : (selecting = true)"
           >
             {{ selecting ? 'Batal' : 'Pilih' }}
@@ -213,7 +213,7 @@ const buttonClass =
             type="button"
             aria-label="Filter tanggal"
             data-tour="sales-period"
-            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary"
+            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover"
             @click="dateSheetOpen = true"
           >
             <AppIcon name="tune" class="size-6" />
@@ -237,7 +237,7 @@ const buttonClass =
               type="button"
               data-tour="sales-download"
               :class="buttonClass"
-              class="border border-cta-border bg-cta px-[25px] py-[11px] hover:bg-primary"
+              class="border border-line bg-action px-[25px] py-[11px] hover:bg-action-hover active:bg-action-pressed"
               :disabled="bulkDownloading"
               @click="requestDownloadSelected"
             >

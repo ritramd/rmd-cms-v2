@@ -109,8 +109,8 @@ function runAction(key: string) {
 }
 
 const newLinkClass =
-  'inline-flex items-center justify-center rounded-xl bg-primary px-5 py-[11px] text-sm font-bold whitespace-nowrap text-white shadow-primary transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-lg:min-h-11'
-const thClass = 'px-6 py-4 text-xs font-semibold text-ink-muted'
+  'inline-flex items-center justify-center rounded-xl bg-action px-5 py-[11px] text-sm font-bold whitespace-nowrap text-white shadow-primary transition-colors hover:bg-action-hover active:bg-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover max-lg:min-h-11'
+const thClass = 'px-6 py-4 text-xs font-semibold text-ink'
 </script>
 
 <template>
@@ -149,15 +149,15 @@ const thClass = 'px-6 py-4 text-xs font-semibold text-ink-muted'
       <ul
         v-else-if="isMobile"
         aria-label="Template planogram"
-        class="divide-y divide-line-soft overflow-clip rounded-2xl bg-surface font-inter shadow-card"
+        class="divide-y divide-line overflow-clip rounded-2xl bg-surface font-inter shadow-card"
       >
         <li v-for="template in templates" :key="template.id" class="flex items-center gap-2 pr-1">
           <RouterLink
             :to="editorLink(template.id)"
-            class="min-w-0 flex-1 py-3 pl-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+            class="min-w-0 flex-1 py-3 pl-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover"
           >
-            <span class="block text-sm font-semibold break-words text-ink-strong">{{ template.name }}</span>
-            <span class="mt-0.5 block text-xs text-ink-muted">
+            <span class="block text-sm font-semibold break-words text-ink-black">{{ template.name }}</span>
+            <span class="mt-0.5 block text-xs text-ink">
               {{ template.slotCount }} slot · {{ formatWibDateTime(template.updatedAt) }}
             </span>
           </RouterLink>
@@ -184,12 +184,12 @@ const thClass = 'px-6 py-4 text-xs font-semibold text-ink-muted'
             <tr
               v-for="template in templates"
               :key="template.id"
-              class="border-t border-line-soft text-ink first:border-t-0 hover:bg-surface-muted/50"
+              class="border-t border-line text-ink first:border-t-0 hover:bg-surface-muted/50"
             >
               <td class="px-6 py-3">
                 <RouterLink
                   :to="editorLink(template.id)"
-                  class="font-semibold text-ink-strong hover:text-primary-hover hover:underline"
+                  class="font-semibold text-ink-black hover:text-action-hover hover:underline"
                 >
                   {{ template.name }}
                 </RouterLink>
@@ -205,7 +205,7 @@ const thClass = 'px-6 py-4 text-xs font-semibold text-ink-muted'
                     :aria-label="`Download ${template.name}`"
                     :title="`Download ${template.name}`"
                     :disabled="downloadingId === template.id"
-                    class="rounded-xl bg-surface-muted p-2.5 shadow-hairline transition-colors hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-50"
+                    class="rounded-xl bg-surface-muted p-2.5 shadow-hairline transition-colors hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-wait disabled:opacity-50"
                     @click="download(template)"
                   >
                     <AppIcon name="download" class="size-4" />

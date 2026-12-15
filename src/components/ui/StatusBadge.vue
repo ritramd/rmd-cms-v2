@@ -7,15 +7,15 @@ defineProps<{
 }>()
 
 const styles: Record<VendingStatus, { label: string; pill: string; dot: string }> = {
-  online: { label: 'Online', pill: 'bg-success-soft text-success-strong', dot: 'bg-success' },
-  offline: { label: 'Offline', pill: 'bg-danger-soft text-danger-strong', dot: 'bg-danger' },
-  maintenance: { label: 'Maintenance', pill: 'bg-warning-soft text-warning-strong', dot: 'bg-warning' },
+  online: { label: 'Online', pill: 'bg-online-bg text-online-text', dot: 'mark-online' },
+  offline: { label: 'Offline', pill: 'bg-offline-bg text-offline-text', dot: 'mark-offline' },
+  maintenance: { label: 'Maintenance', pill: 'bg-warning-bg text-warning-text', dot: 'mark-warning' },
 }
 </script>
 
 <template>
   <span class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold" :class="styles[status].pill">
-    <span class="size-1.5 shrink-0 rounded-full" :class="styles[status].dot" />
+    <span class="size-2 shrink-0 rounded-full" :class="styles[status].dot" />
     {{ styles[status].label }}
   </span>
 </template>

@@ -30,10 +30,10 @@ const emit = defineEmits<{
 }>()
 
 const STATUS: Record<SlotDiffStatus, { label: string; pill: string }> = {
-  changed: { label: 'Berubah', pill: 'bg-warning-soft text-warning-strong' },
-  added: { label: 'Ditambah', pill: 'bg-success-soft text-success-strong' },
-  removed: { label: 'Dihapus', pill: 'bg-danger-soft text-danger-strong' },
-  same: { label: 'Sama', pill: 'bg-surface-hover text-ink' },
+  changed: { label: 'Berubah', pill: 'bg-warning-bg text-warning-text' },
+  added: { label: 'Ditambah', pill: 'bg-online-bg text-online-text' },
+  removed: { label: 'Dihapus', pill: 'bg-critical-bg text-critical-text' },
+  same: { label: 'Sama', pill: 'bg-canvas text-ink' },
 }
 
 const {
@@ -145,27 +145,27 @@ const templateListLink = computed(() => ({
   name: 'draft-planogram',
   query: props.clientId ? { clientId: props.clientId } : {},
 }))
-const linkClass = 'font-semibold text-primary-hover hover:underline'
+const linkClass = 'font-semibold text-action-hover hover:underline'
 </script>
 
 <template>
   <AppModal open title="Terapkan Template" width="w-[680px]" :busy="busy" @close="$emit('close')">
     <div class="flex flex-col gap-4 font-inter text-sm text-ink">
-      <p v-if="applyError" role="alert" class="rounded-xl bg-danger-soft p-3 font-medium text-danger-strong">
+      <p v-if="applyError" role="alert" class="rounded-xl bg-offline-bg p-3 font-medium text-offline-text">
         {{ applyError }}
       </p>
 
       <template v-if="confirming && comparison && diff">
         <p>
-          Seluruh planogram <b class="text-ink-strong">{{ machine }}</b> diganti dengan template
-          <b class="break-words text-ink-strong">{{ comparison.template.name }}</b>.
+          Seluruh planogram <b class="text-ink-black">{{ machine }}</b> diganti dengan template
+          <b class="break-words text-ink-black">{{ comparison.template.name }}</b>.
         </p>
-        <p class="rounded-xl bg-warning-soft p-3 text-warning-strong">
+        <p class="rounded-xl bg-warning-bg p-3 text-warning-text">
           <b>Stok semua slot menjadi 0</b> dan baru terisi lagi dari data mesin.
         </p>
         <label
           v-if="slotsDiffer"
-          class="flex cursor-pointer items-start gap-3 rounded-xl border border-danger/40 p-3 text-ink-strong"
+          class="flex cursor-pointer items-start gap-3 rounded-xl border border-critical-accent/40 p-3 text-ink-black"
         >
           <AppCheckbox v-model="understood" label="Saya mengerti susunan slot mesin berubah" class="mt-0.5" />
           <span class="min-w-0">
@@ -175,7 +175,7 @@ const linkClass = 'font-semibold text-primary-hover hover:underline'
             <span v-if="removed.length" class="block">Slot dihapus: {{ removed.join(', ') }}</span>
           </span>
         </label>
-        <div class="sheet-footer flex justify-end gap-3 border-t border-line-soft pt-4">
+        <div class="sheet-footer flex justify-end gap-3 border-t border-line pt-4">
           <AppButton :disabled="busy" @click="confirming = false">Kembali</AppButton>
           <AppButton variant="danger" :disabled="busy || (slotsDiffer && !understood)" @click="apply">
             {{ busy ? 'Menerapkan…' : 'Ya, terapkan' }}
@@ -190,14 +190,14 @@ const linkClass = 'font-semibold text-primary-hover hover:underline'
             id="apply-template"
             v-model="selectedId"
             :disabled="loadingTemplates || !templates?.length"
-            class="h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-strong outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            class="h-11 w-full rounded-lg border border-control-border bg-surface px-3 text-sm text-ink-black outline-none focus:border-action-hover focus:ring-2 focus:ring-action-hover/20"
           >
             <option :value="null" disabled>{{ loadingTemplates ? 'Memuat template…' : 'Pilih template' }}</option>
             <option v-for="template in templates" :key="template.id" :value="template.id">
               {{ template.name }} ({{ template.slotCount }} slot)
             </option>
           </AppSelect>
-          <p v-if="templatesError" role="alert" class="text-danger-strong">
+          <p v-if="templatesError" role="alert" class="text-offline-text">
             {{ templatesError }}
             <button type="button" class="min-h-11 px-2" :class="linkClass" @click="reloadTemplates">Coba lagi</button>
           </p>
@@ -214,7 +214,7 @@ const linkClass = 'font-semibold text-primary-hover hover:underline'
             aria-label="Membandingkan template dengan mesin"
             class="h-40 animate-pulse rounded-xl bg-surface-muted"
           />
-          <p v-else-if="compareError" role="alert" class="rounded-xl bg-danger-soft p-3 text-danger-strong">
+          <p v-else-if="compareError" role="alert" class="rounded-xl bg-offline-bg p-3 text-offline-text">
             {{ compareError }}
             <button type="button" class="min-h-11 px-2 font-semibold underline" @click="compareAgain">Coba lagi</button>
           </p>
@@ -224,7 +224,7 @@ const linkClass = 'font-semibold text-primary-hover hover:underline'
                 {{ fact.label }}: <b>{{ fact.value }}</b>
               </li>
             </ul>
-            <p v-if="invalidSlots.length" class="rounded-xl bg-danger-soft p-3 text-danger-strong">
+            <p v-if="invalidSlots.length" class="rounded-xl bg-critical-bg p-3 text-critical-text">
               <b>Template tidak bisa diterapkan.</b>
               Produk di slot {{ invalidSlots.join(', ') }} sudah dihapus dari katalog.
               <RouterLink
@@ -234,20 +234,20 @@ const linkClass = 'font-semibold text-primary-hover hover:underline'
                 Ubah template
               </RouterLink>
             </p>
-            <p class="rounded-xl bg-warning-soft p-3 text-warning-strong">
+            <p class="rounded-xl bg-warning-bg p-3 text-warning-text">
               <b>Stok semua slot menjadi 0</b> setelah template diterapkan, lalu diperbarui dari data mesin.
             </p>
             <ul
               v-if="changes.length"
               aria-label="Perubahan slot"
-              class="divide-y divide-line-soft rounded-xl border border-line md:max-h-72 md:overflow-y-auto"
+              class="divide-y divide-line rounded-xl border border-line md:max-h-72 md:overflow-y-auto"
             >
               <li
                 v-for="change in changes"
                 :key="`${change.status}-${change.slot}-${change.vp_id ?? ''}`"
                 class="flex items-start gap-x-3 gap-y-1 px-3 py-2.5 max-md:flex-wrap"
               >
-                <span class="w-16 shrink-0 font-semibold text-ink-strong">Slot {{ change.slot }}</span>
+                <span class="w-16 shrink-0 font-semibold text-ink-black">Slot {{ change.slot }}</span>
                 <span class="shrink-0 rounded-lg px-2 py-0.5 text-xs font-semibold" :class="STATUS[change.status].pill">
                   {{ STATUS[change.status].label }}
                 </span>
@@ -255,13 +255,13 @@ const linkClass = 'font-semibold text-primary-hover hover:underline'
               </li>
             </ul>
             <p v-else>Produk, kapasitas, dan harga promo semua slot sudah sama dengan template.</p>
-            <p v-if="hiddenCount" class="text-xs text-ink-muted">
+            <p v-if="hiddenCount" class="text-xs text-ink">
               {{ hiddenCount }} baris lama yang tidak tampil di planogram (produknya sudah dihapus) ikut dibersihkan.
             </p>
           </template>
         </template>
 
-        <div class="sheet-footer flex justify-end gap-3 border-t border-line-soft pt-4">
+        <div class="sheet-footer flex justify-end gap-3 border-t border-line pt-4">
           <AppButton @click="$emit('close')">Batal</AppButton>
           <AppButton variant="primary" :disabled="!diff || invalidSlots.length > 0" @click="toConfirm">Lanjut</AppButton>
         </div>

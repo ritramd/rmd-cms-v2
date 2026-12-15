@@ -22,7 +22,7 @@ const stock = computed(() =>
   props.machine.stock === null ? null : Math.round(Math.min(Math.max(props.machine.stock, 0), 100)),
 )
 const stockColor = computed(
-  () => ({ low: 'bg-danger', mid: 'bg-warning-light', high: 'bg-success' })[stockBand(stock.value ?? 0)],
+  () => ({ low: 'mark-critical', mid: 'mark-warning', high: 'mark-online' })[stockBand(stock.value ?? 0)],
 )
 const tileClass = 'flex min-w-0 flex-col gap-1 rounded-xl bg-surface-muted p-2.5'
 </script>
@@ -31,8 +31,8 @@ const tileClass = 'flex min-w-0 flex-col gap-1 rounded-xl bg-surface-muted p-2.5
   <article :aria-label="machine.name" class="rounded-2xl border border-white bg-surface px-4 pt-4 pb-1 shadow-card">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
-        <h3 class="text-base font-bold break-words text-ink-strong">{{ machine.name }}</h3>
-        <p class="truncate text-xs text-ink-muted">ID: #{{ machine.id }}</p>
+        <h3 class="text-base font-bold break-words text-ink-black">{{ machine.name }}</h3>
+        <p class="truncate text-xs text-ink">ID: #{{ machine.id }}</p>
       </div>
       <StatusBadge :status="machine.status" class="shrink-0" />
     </div>
@@ -42,10 +42,10 @@ const tileClass = 'flex min-w-0 flex-col gap-1 rounded-xl bg-surface-muted p-2.5
       :class="transactions === undefined ? 'grid-cols-2' : 'grid-cols-[1fr_1.35fr_0.95fr]'"
     >
       <div :class="tileClass">
-        <p class="text-xs text-ink-muted">Kapasitas</p>
-        <p class="text-sm font-bold text-ink-strong">{{ stock === null ? 'N/A' : `${stock}%` }}</p>
+        <p class="text-xs text-ink">Kapasitas</p>
+        <p class="text-sm font-bold text-ink-black">{{ stock === null ? 'N/A' : `${stock}%` }}</p>
         <div
-          class="mt-auto h-1.5 overflow-clip rounded-full bg-line"
+          class="mt-auto h-2 overflow-clip rounded-full bg-line"
           role="progressbar"
           aria-label="Kapasitas stok"
           :aria-valuenow="stock ?? undefined"
@@ -56,21 +56,21 @@ const tileClass = 'flex min-w-0 flex-col gap-1 rounded-xl bg-surface-muted p-2.5
         </div>
       </div>
       <div :class="tileClass">
-        <p class="text-xs text-ink-muted">Penjualan</p>
-        <p class="text-sm font-bold text-ink-strong">
+        <p class="text-xs text-ink">Penjualan</p>
+        <p class="text-sm font-bold text-ink-black">
           {{ machine.revenue === undefined ? '—' : formatRupiah(machine.revenue) }}
         </p>
       </div>
       <div v-if="transactions !== undefined" :class="tileClass">
-        <p class="text-xs text-ink-muted">Transaksi</p>
-        <p class="text-sm font-bold text-ink-strong">{{ formatCount(transactions) }}</p>
+        <p class="text-xs text-ink">Transaksi</p>
+        <p class="text-sm font-bold text-ink-black">{{ formatCount(transactions) }}</p>
       </div>
     </div>
 
-    <div class="mt-3 flex items-center justify-between border-t border-line-soft">
+    <div class="mt-3 flex items-center justify-between border-t border-line">
       <RouterLink
         :to="`/vending-sales/${machine.id}`"
-        class="flex min-h-11 items-center text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+        class="flex min-h-11 items-center text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
       >
         Lihat Detail
       </RouterLink>

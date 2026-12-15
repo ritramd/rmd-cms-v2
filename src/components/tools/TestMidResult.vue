@@ -41,10 +41,10 @@ const rows = computed(() => [
 <template>
   <section class="flex flex-col gap-5 rounded-2xl bg-surface p-6 shadow-card">
     <header class="flex items-center justify-between gap-4">
-      <h2 class="text-lg font-bold text-ink-strong">Test QR · {{ formatRupiah(qr.amount) }}</h2>
+      <h2 class="text-lg font-bold text-ink-black">Test QR · {{ formatRupiah(qr.amount) }}</h2>
       <span
         class="rounded-lg px-2.5 py-1 text-xs font-bold uppercase"
-        :class="settled ? 'bg-success-soft text-success-strong' : 'bg-warning-soft text-warning-strong'"
+        :class="settled ? 'bg-online-bg text-online-text' : 'bg-info-bg text-info-text'"
       >
         {{ settled ? 'Settled' : status || 'pending' }}
       </span>
@@ -52,31 +52,31 @@ const rows = computed(() => [
 
     <div class="flex flex-wrap items-start gap-6">
       <!-- SVG generated locally by uqr. -->
-      <div v-if="svg" class="size-56 shrink-0 rounded-xl border border-line-soft bg-white p-3 [&_svg]:size-full" v-html="svg" />
-      <p v-else class="text-sm text-danger-strong">QR tidak bisa digambar dari data gateway.</p>
+      <div v-if="svg" class="size-56 shrink-0 rounded-xl border border-line bg-white p-3 [&_svg]:size-full" v-html="svg" />
+      <p v-else class="text-sm text-offline-text">QR tidak bisa digambar dari data gateway.</p>
 
       <dl class="flex min-w-60 flex-1 flex-col gap-3 text-sm">
         <div v-for="row in rows" :key="row.label" class="flex flex-col gap-0.5">
-          <dt class="text-xs font-semibold text-ink-muted">{{ row.label }}</dt>
-          <dd class="flex items-center gap-2 font-mono break-all text-ink-strong">
+          <dt class="text-xs font-semibold text-ink">{{ row.label }}</dt>
+          <dd class="flex items-center gap-2 font-mono break-all text-ink-black">
             {{ row.value }}
             <button
               v-if="row.value !== '-'"
               type="button"
-              class="shrink-0 font-sans text-xs font-medium text-link hover:underline"
+              class="shrink-0 font-sans text-xs font-medium text-action-hover hover:underline"
               @click="emit('copy', row.value, row.label)"
             >
               Salin
             </button>
           </dd>
         </div>
-        <button type="button" class="self-start text-xs font-medium text-link hover:underline" @click="emit('copy', qr.qr, 'QR string')">
+        <button type="button" class="self-start text-xs font-medium text-action-hover hover:underline" @click="emit('copy', qr.qr, 'QR string')">
           Salin QR string
         </button>
       </dl>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line-soft pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
       <label class="flex items-center gap-3 text-sm text-ink">
         <AppSwitch v-model="autoCheck" label="Cek otomatis tiap 5 detik" :disabled="settled" />
         Cek otomatis tiap 5 detik

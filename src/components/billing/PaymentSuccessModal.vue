@@ -31,11 +31,11 @@ const emit = defineEmits<{
 
       <div
         v-if="amount > 0"
-        class="inline-flex items-center justify-center rounded-xl border border-success/30 bg-success-soft px-4 py-2 text-base font-bold text-success-strong"
+        class="inline-flex items-center justify-center rounded-xl border border-online-accent/30 bg-online-bg px-4 py-2 text-base font-bold text-online-text"
       >
         {{ formatRupiah(amount) }}
       </div>
-      <p v-if="activeUntil" class="text-sm font-medium text-ink-strong">{{ formatSubscriptionDate(activeUntil) }}</p>
+      <p v-if="activeUntil" class="text-sm font-medium text-ink-black">{{ formatSubscriptionDate(activeUntil) }}</p>
 
       <div class="mt-4 flex w-full justify-center">
         <AppButton variant="primary" class="max-md:min-h-11 max-md:w-full max-md:justify-center" data-autofocus @click="emit('confirm')">

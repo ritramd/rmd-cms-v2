@@ -45,20 +45,20 @@ const brokenPhotos = ref(new Set<string>())
 
 <template>
   <div class="flex flex-col gap-4">
-    <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ error }}
-      <button type="button" class="min-h-11 px-3 font-bold text-primary-hover hover:underline" @click="$emit('retry')">
+      <button type="button" class="min-h-11 px-3 font-bold text-action-hover hover:underline" @click="$emit('retry')">
         Coba lagi
       </button>
     </div>
-    <div v-else-if="loading && !items.length" class="divide-y divide-line-soft rounded-2xl bg-surface shadow-card" aria-busy="true">
+    <div v-else-if="loading && !items.length" class="divide-y divide-line rounded-2xl bg-surface shadow-card" aria-busy="true">
       <div v-for="i in 5" :key="i" class="p-4"><div class="h-16 animate-pulse rounded-lg bg-surface-muted" /></div>
     </div>
-    <p v-else-if="!items.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink-muted shadow-card">
+    <p v-else-if="!items.length" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ emptyText }}
     </p>
     <template v-else>
-      <label v-if="selecting" class="flex min-h-11 cursor-pointer items-center gap-3 px-4 text-sm font-semibold text-ink-strong">
+      <label v-if="selecting" class="flex min-h-11 cursor-pointer items-center gap-3 px-4 text-sm font-semibold text-ink-black">
         <AppCheckbox
           label="Pilih semua"
           :model-value="picked === items.length"
@@ -69,10 +69,10 @@ const brokenPhotos = ref(new Set<string>())
       </label>
       <ul
         aria-label="Produk hampir kedaluwarsa"
-        class="divide-y divide-line-soft overflow-clip rounded-2xl bg-surface shadow-card"
+        class="divide-y divide-line overflow-clip rounded-2xl bg-surface shadow-card"
         :aria-busy="loading"
       >
-        <li v-for="item in items" :key="item.id">
+        <li v-for="item in items" :key="item.id" :class="selecting && selectedIds.includes(item.id) && 'row-selected'">
           <component
             :is="selecting ? 'label' : 'div'"
             class="flex items-center gap-3 px-4 py-3"
@@ -93,15 +93,15 @@ const brokenPhotos = ref(new Set<string>())
                 loading="lazy"
                 @error="item.photo && brokenPhotos.add(item.photo)"
               />
-              <AppIcon v-else name="package" class="size-5 text-ink-placeholder" />
+              <AppIcon v-else name="package" class="size-5 text-ink" />
             </span>
             <div class="min-w-0 flex-1">
-              <p class="line-clamp-2 text-sm font-bold break-words text-ink-strong">{{ item.name }}</p>
-              <p class="mt-0.5 text-xs font-medium text-warning-strong">Masa kedaluwarsa {{ item.expiredDays }} hari</p>
-              <p class="mt-0.5 text-sm font-semibold text-ink-strong">{{ formatRupiah(item.price) }}</p>
+              <p class="line-clamp-2 text-sm font-bold break-words text-ink-black">{{ item.name }}</p>
+              <p class="mt-0.5 text-xs font-medium text-warning-text">Masa kedaluwarsa {{ item.expiredDays }} hari</p>
+              <p class="mt-0.5 text-sm font-semibold text-ink-black">{{ formatRupiah(item.price) }}</p>
             </div>
             <template v-if="!selecting">
-              <span class="flex shrink-0 flex-col items-center gap-1 text-[11px] text-ink-muted">
+              <span class="flex shrink-0 flex-col items-center gap-1 text-[11px] text-ink">
                 <AppSwitch
                   v-if="!readOnly"
                   :model-value="item.status"
@@ -118,7 +118,7 @@ const brokenPhotos = ref(new Set<string>())
                 aria-haspopup="dialog"
                 :disabled="loading"
                 :aria-label="`Atur diskon ${item.name}`"
-                class="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
+                class="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover disabled:opacity-40"
                 @click="$emit('edit', item)"
               >
                 <AppIcon name="line-pencil" class="size-5" />

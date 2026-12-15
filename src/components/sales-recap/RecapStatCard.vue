@@ -13,10 +13,10 @@ defineProps<{
 
 <template>
   <div
-    class="flex min-w-0 flex-col gap-1 rounded-2xl border border-line-faint/50 bg-surface px-4 py-4 font-inter shadow-card md:px-6 md:py-5"
+    class="flex min-w-0 flex-col gap-1 rounded-2xl border border-line/50 bg-surface px-4 py-4 font-inter shadow-card md:px-6 md:py-5"
   >
-    <span class="text-xs font-medium text-ink-muted">{{ label }}</span>
-    <span class="text-lg font-bold break-words text-ink-strong md:text-xl">{{ value }}</span>
-    <span v-if="hint" class="text-xs" :class="warn ? 'text-warning-strong' : 'text-ink-muted'">{{ hint }}</span>
+    <span class="text-xs font-medium text-ink">{{ label }}</span>
+    <span class="text-lg font-bold break-words text-ink-black md:text-xl">{{ value }}</span>
+    <span v-if="hint" class="text-xs" :class="warn ? 'text-warning-text' : 'text-ink'">{{ hint }}</span>
   </div>
 </template>
