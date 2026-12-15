@@ -1,5 +1,7 @@
-// Rekap Penjualan pages (v1 pages/sales-recap, pages/sales-recap-product;
-// rmd-api-cms salesRecap.controller.ts / salesRecap.model.ts).
+// Rekap Penjualan page (v1 pages/sales-recap; rmd-api-cms salesRecap.controller.ts / salesRecap.model.ts).
+
+/** The page's views; also the `tab` value in its URL. */
+export type RecapTab = 'period' | 'product' | 'machine'
 
 export type SalesRecapGroupBy = 'day' | 'month' | 'year'
 
@@ -32,9 +34,15 @@ export interface SalesRecapResult {
   summary: SalesRecapSummary
 }
 
-export interface ProductRecapQuery {
+/** Date range of the machine recap. */
+export interface RecapRangeQuery {
   startDate: string
   endDate: string
+}
+
+export interface ProductRecapQuery extends RecapRangeQuery {
+  /** Only this machine's sales. */
+  machineId?: number
 }
 
 /** One product of GET /sales/recap/product. */
@@ -72,5 +80,35 @@ export interface MachineRecapRow {
   gross: number
 }
 
-/** Columns the product recap table sorts by. */
-export type ProductRecapSortKey = 'product' | 'transactions' | 'qty' | 'gross'
+export interface MachineRecapSummary {
+  transactions: number
+  qty: number
+  products: number
+  gross: number
+  /** Machines with at least one sale. */
+  machines: number
+  totalMachines: number
+}
+
+export interface MachineRecapResult {
+  data: MachineRecapRow[]
+  summary: MachineRecapSummary
+}
+
+/** A product or machine in the ranked recap list. */
+export interface RecapRankRow {
+  id: string | number
+  /** Place by sales, 1 is the best. */
+  rank: number
+  name: string
+  /** Second line: SKU or machine location. */
+  detail: string | null
+  transactions: number
+  qty: number
+  /** Distinct products sold (machines only). */
+  products?: number
+  gross: number
+  canOpen?: boolean
+}
+
+export type RecapRankSortKey = 'name' | 'transactions' | 'qty' | 'products' | 'gross'

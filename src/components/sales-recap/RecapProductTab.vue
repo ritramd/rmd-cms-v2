@@ -1,0 +1,163 @@
+<script setup lang="ts">
+// Per Produk: what sold, over all machines or one of them (v1 components/sales-recap/product-tab).
+import { computed, ref, shallowRef, watch } from 'vue'
+import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
+import RecapPanel from '@/components/sales-recap/RecapPanel.vue'
+import RecapRankList from '@/components/sales-recap/RecapRankList.vue'
+import RecapStatCard from '@/components/sales-recap/RecapStatCard.vue'
+import MachineSearchField from '@/components/sales/MachineSearchField.vue'
+import StatePanel from '@/components/ui/StatePanel.vue'
+import { useQueryData } from '@/composables/useQueryData'
+import { fetchMachineRecap, fetchProductRecap } from '@/services/salesRecap'
+import type { RecapRankRow } from '@/types/salesRecap'
+import type { SalesMachine } from '@/types/sales'
+import { formatRupiah } from '@/utils/format'
+import { formatCount, formatRecapPercent, recapPercent } from '@/utils/salesRecap'
+
+const props = defineProps<{
+  startDate: string
+  endDate: string
+}>()
+
+/** Only this machine's products; its code is unknown when it comes from the URL. */
+const machineId = defineModel<number | null>('machineId', { required: true })
+
+const { data, loading, error, reload } = useQueryData(
+  () => ({ startDate: props.startDate, endDate: props.endDate, machineId: machineId.value ?? undefined }),
+  fetchProductRecap,
+  'Gagal memuat rekap penjualan per produk.',
+)
+
+// The machine list is only needed to pick one, or to name the one in the URL.
+const machines = shallowRef<SalesMachine[]>([])
+let machinesRequested = false
+async function loadMachines() {
+  if (machinesRequested) return
+  machinesRequested = true
+  try {
+    const recap = await fetchMachineRecap({ startDate: props.startDate, endDate: props.endDate })
+    machines.value = (recap?.data ?? [])
+      .filter((machine) => machine.code !== '-') // sales of a machine that no longer exists
+      .map((machine) => ({ id: machine.machine_id, code: machine.code, name: machine.name }))
+      .sort((a, b) => a.code.localeCompare(b.code, 'id'))
+  } catch {
+    machinesRequested = false // the next focus tries again
+  }
+}
+
+const machine = computed(() => machines.value.find((item) => item.id === machineId.value))
+const machineSearch = ref('')
+watch(machineId, (id) => id && void loadMachines(), { immediate: true })
+watch([machineId, machine], () => (machineSearch.value = machine.value?.code ?? ''), { immediate: true })
+watch(machineSearch, (text) => {
+  if (!text && machine.value) machineId.value = null
+})
+
+const keyword = ref('')
+const rows = computed<RecapRankRow[]>(() =>
+  (data.value?.data ?? []).map((row, i) => ({
+    id: `${row.product_id}-${row.product}`,
+    rank: i + 1, // the API sends best sellers first
+    name: row.product,
+    detail: row.sku,
+    transactions: row.transactions,
+    qty: row.qty,
+    gross: row.gross,
+  })),
+)
+const visibleRows = computed(() => {
+  const q = keyword.value.trim().toLowerCase()
+  if (!q) return rows.value
+  return rows.value.filter((row) => row.name.toLowerCase().includes(q) || row.detail?.toLowerCase().includes(q))
+})
+
+/** How many of the best sellers make up 80% of sales. */
+const paretoCount = computed(() => {
+  const target = (data.value?.summary.gross ?? 0) * 0.8
+  let sum = 0
+  const index = rows.value.findIndex((row) => (sum += row.gross) >= target)
+  return target > 0 ? index + 1 : 0
+})
+
+const stats = computed(() => {
+  const summary = data.value?.summary
+  if (!summary) return null
+  const top = rows.value[0]?.gross ? rows.value[0] : null
+  return {
+    gross: { value: formatRupiah(summary.gross), hint: `${formatCount(summary.transactions)} transaksi` },
+    qty: { value: formatCount(summary.qty) },
+    products: {
+      value: formatCount(summary.products),
+      hint:
+        paretoCount.value && summary.products > 1
+          ? `${formatCount(paretoCount.value)} produk teratas = 80% penjualan`
+          : undefined,
+    },
+    top: {
+      value: top?.name ?? '-',
+      hint: top
+        ? `${formatCount(top.qty)} qty · ${formatRecapPercent(recapPercent(top.gross, summary.gross))} dari total`
+        : undefined,
+    },
+  }
+})
+</script>
+
+<template>
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-3 font-inter md:flex-row md:items-center" data-tour="recap-machine" @focusin="loadMachines">
+      <MachineSearchField
+        v-model="machineSearch"
+        :machines="machines"
+        placeholder="Semua mesin"
+        class="md:max-w-96 md:flex-1"
+        @select="machineId = $event.id"
+      />
+      <p v-if="!machineId" class="text-sm text-ink-muted">Gabungan semua mesin. Pilih satu mesin untuk menyaringnya.</p>
+      <div v-else class="flex min-w-0 flex-1 items-center gap-3 text-sm text-ink">
+        <p class="min-w-0">
+          Produk terjual di mesin <strong>{{ machine?.code ?? `#${machineId}` }}</strong>
+          <template v-if="machine?.name"> — {{ machine.name }}</template>
+        </p>
+        <button
+          type="button"
+          class="min-h-11 shrink-0 rounded-lg px-2 font-semibold text-primary-hover hover:underline focus-visible:outline-2 focus-visible:outline-primary lg:min-h-9"
+          @click="machineId = null"
+        >
+          Hapus filter
+        </button>
+      </div>
+    </div>
+
+    <RecapPanel :loading="loading" :error="error" error-title="Gagal memuat rekap per produk" @retry="reload">
+      <div v-if="stats" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <RecapStatCard class="max-md:col-span-2" label="Total Penjualan (Gross)" v-bind="stats.gross" />
+        <RecapStatCard label="Qty Terjual" v-bind="stats.qty" />
+        <RecapStatCard label="Jenis Produk Terjual" v-bind="stats.products" />
+        <RecapStatCard class="max-md:col-span-2" label="Produk Terlaris" v-bind="stats.top" />
+      </div>
+
+      <StatePanel
+        v-if="!rows.length"
+        title="Belum ada produk terjual"
+        :description="
+          machineId
+            ? 'Mesin ini tidak punya transaksi settlement pada rentang tanggal ini.'
+            : 'Tidak ada transaksi settlement pada rentang tanggal ini.'
+        "
+      />
+      <template v-else-if="data">
+        <HeaderSearchField v-model="keyword" placeholder="Cari nama produk / SKU" class="md:w-80" />
+        <RecapRankList
+          data-tour="recap-table"
+          :rows="visibleRows"
+          :total-rows="rows.length"
+          noun="produk"
+          name-label="Produk"
+          :total-label="`TOTAL (${formatCount(data.summary.products)} produk)`"
+          :totals="{ transactions: data.summary.transactions, qty: data.summary.qty, gross: data.summary.gross }"
+        />
+      </template>
+    </RecapPanel>
+  </div>
+</template>
