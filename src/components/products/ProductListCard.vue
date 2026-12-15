@@ -2,6 +2,7 @@
 // Figma: Table Container on Atur Produk (1097:22044) — entries + category filter, table, pagination footer.
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import type { CatalogProduct, ProductCategory } from '@/types/product'
 import ProductPagination from './ProductPagination.vue'
 import ProductTableRow from './ProductTableRow.vue'
@@ -26,6 +27,7 @@ const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 const categoryId = defineModel<number | null>('categoryId', { default: null })
 
+const readOnly = useReadOnly()
 const pageSizes = [10, 25, 50, 100]
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 const summary = computed(() => {
@@ -34,7 +36,7 @@ const summary = computed(() => {
 })
 const categoryName = computed(() => props.categories.find((c) => c.id === categoryId.value)?.category)
 
-const columns = [
+const COLUMNS = [
   { label: 'No', width: 'w-[8%]', class: 'text-left' },
   { label: 'Product', width: 'w-[28.5%]', class: 'text-left' },
   { label: 'SKU', width: 'w-[9%]', class: 'text-left' },
@@ -42,6 +44,14 @@ const columns = [
   { label: 'Price', width: 'w-[13.5%]', class: 'text-left' },
   { label: 'Action', width: 'w-[11%]', class: 'text-center' },
 ]
+/** The last column only holds the edit button. */
+const columns = computed(() => (readOnly.value ? COLUMNS.slice(0, -1) : COLUMNS))
+const emptyText = computed(() => {
+  if (props.filtered) return 'Tidak ada produk yang cocok.'
+  return readOnly.value
+    ? 'Belum ada produk.'
+    : 'Belum ada produk. Klik Tambah Produk untuk menambahkan produk pertama.'
+})
 </script>
 
 <template>
@@ -105,7 +115,7 @@ const columns = [
           </tr>
           <tr v-else-if="!products.length">
             <td :colspan="columns.length" class="py-16 text-center text-sm text-ink-soft">
-              {{ filtered ? 'Tidak ada produk yang cocok.' : 'Belum ada produk. Klik Tambah Produk untuk menambahkan produk pertama.' }}
+              {{ emptyText }}
             </td>
           </tr>
           <template v-else>

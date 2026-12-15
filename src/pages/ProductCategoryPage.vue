@@ -9,6 +9,7 @@ import DeleteButton from '@/components/products/DeleteButton.vue'
 import EditButton from '@/components/products/EditButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import { ApiError } from '@/services/api'
@@ -22,6 +23,7 @@ import {
 import type { ProductCategory } from '@/types/product'
 
 const subUser = isSubUser()
+const readOnly = useReadOnly()
 
 const categories = ref<ProductCategory[]>([])
 const loading = ref(true)
@@ -116,7 +118,7 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
     </template>
 
     <div class="flex flex-col gap-10">
-      <p v-if="subUser" class="rounded-2xl border border-warning/20 bg-warning-soft px-5 py-4 text-sm text-warning-strong">
+      <p v-if="subUser && !readOnly" class="rounded-2xl border border-warning/20 bg-warning-soft px-5 py-4 text-sm text-warning-strong">
         Anda masuk sebagai <strong>sub-user</strong>. Anda dapat melihat kategori umum sistem dan kategori milik akun
         utama, namun penambahan dan pengubahan kategori hanya dapat dilakukan oleh akun utama.
       </p>
@@ -129,7 +131,7 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
             Kustom Anda: {{ customCount }}
           </span>
         </div>
-        <AddButton data-tour="page-action" v-if="!subUser" @click="openAdd">Tambah Kategori</AddButton>
+        <AddButton data-tour="page-action" v-if="!subUser && !readOnly" @click="openAdd">Tambah Kategori</AddButton>
       </div>
 
       <section data-tour="page-content" class="overflow-clip rounded-3xl border border-line bg-surface font-inter shadow-[0_2px_4px_rgb(0_0_0/0.02),0_1px_2px_rgb(0_0_0/0.03)]">
@@ -140,7 +142,7 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
               <col class="w-[38%]" />
               <col class="w-[18%]" />
               <col class="w-[18%]" />
-              <col class="w-[16%]" />
+              <col v-if="!readOnly" class="w-[16%]" />
             </colgroup>
             <thead class="bg-surface-muted/50">
               <tr class="border-b border-line">
@@ -157,19 +159,19 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
                 </th>
                 <th scope="col" :class="thClass">Tipe Kategori</th>
                 <th scope="col" :class="thClass">Tanggal Dibuat</th>
-                <th scope="col" :class="thClass" class="pr-[61px] text-center">Aksi</th>
+                <th v-if="!readOnly" scope="col" :class="thClass" class="pr-[61px] text-center">Aksi</th>
               </tr>
             </thead>
             <tbody :aria-busy="loading">
-              <TableSkeletonRows v-if="loading" :columns="5" />
+              <TableSkeletonRows v-if="loading" :columns="readOnly ? 4 : 5" />
               <tr v-else-if="error">
-                <td colspan="5" class="py-16 text-center text-ink-soft">
+                <td :colspan="readOnly ? 4 : 5" class="py-16 text-center text-ink-soft">
                   {{ error }}
                   <button type="button" class="ml-2 font-medium text-brand hover:underline" @click="load">Coba lagi</button>
                 </td>
               </tr>
               <tr v-else-if="!rows.length">
-                <td colspan="5" class="py-16 text-center text-ink-soft">
+                <td :colspan="readOnly ? 4 : 5" class="py-16 text-center text-ink-soft">
                   {{ search ? 'Tidak ada kategori yang cocok.' : 'Belum ada kategori.' }}
                 </td>
               </tr>
@@ -190,7 +192,7 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
                   </span>
                 </td>
                 <td class="px-8 py-5 text-xs text-ink-soft">{{ formatDate(category.created_at) }}</td>
-                <td class="py-3 pr-[61px] pl-8">
+                <td v-if="!readOnly" class="py-3 pr-[61px] pl-8">
                   <div v-if="canModifyCategory(category)" class="flex justify-center gap-2">
                     <EditButton :label="`Ubah ${category.category}`" @click="openEdit(category)" />
                     <DeleteButton :label="`Hapus ${category.category}`" @click="askDelete(category)" />

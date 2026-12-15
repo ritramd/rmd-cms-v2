@@ -16,6 +16,7 @@ import AlmostExpiredItemCards from '@/components/almost-expired/AlmostExpiredIte
 import AlmostExpiredItemTable from '@/components/almost-expired/AlmostExpiredItemTable.vue'
 import EditAlmostExpiredModal from '@/components/almost-expired/EditAlmostExpiredModal.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
+import { useReadOnly } from '@/composables/useReadOnly'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { fetchAlmostExpiredItems, saveAlmostExpiredRules, toggleAlmostExpiredStatus } from '@/services/almostExpired'
@@ -69,6 +70,7 @@ const emptyText = computed(() =>
     ? 'Tidak ada produk yang cocok dengan pencarian.'
     : 'Tidak ada produk yang mendekati kedaluwarsa (15 hari atau kurang) pada vending machine ini.',
 )
+const readOnly = useReadOnly()
 const isSubmitting = ref(false)
 const saveError = ref<string | null>(null)
 
@@ -157,7 +159,7 @@ onMounted(() => {
         :search-placeholder="isMobile ? '' : 'Cari mesin...'"
         @submit="reloadFromFirstPage"
       >
-        <template v-if="items.length || selecting" #actions>
+        <template v-if="!readOnly && (items.length || selecting)" #actions>
           <button
             type="button"
             data-tour="page-action"
@@ -209,7 +211,7 @@ onMounted(() => {
         @toggle-status="handleToggleStatus"
       />
       <SelectionBar
-        v-if="selecting"
+        v-if="selecting && !readOnly"
         :count="pickedItems.length"
         noun="produk"
         action-label="Atur Diskon"
@@ -231,6 +233,7 @@ onMounted(() => {
 
           <!-- Batch edit button (Figma Component 7: 1097:30408; discount rules as v1, not a price) -->
           <button
+            v-if="!readOnly"
             data-tour="page-action"
             type="button"
             class="inline-flex items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold text-white shadow-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"

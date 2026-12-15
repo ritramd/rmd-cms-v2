@@ -5,6 +5,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import type { Member } from '@/types/membership'
 import { memberCard } from '@/utils/membership'
 import { formatWibDateTime } from '@/utils/format'
@@ -33,7 +34,8 @@ const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
 const tdClass = 'px-3 py-4 2xl:px-6'
 const actionClass =
   'flex size-8 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary'
-const columnCount = 7
+const readOnly = useReadOnly()
+const columnCount = computed(() => (readOnly.value ? 6 : 7))
 </script>
 
 <template>
@@ -50,7 +52,7 @@ const columnCount = 7
             <th scope="col" :class="thClass" class="text-center">Limit</th>
             <th scope="col" :class="thClass" class="text-center">Sisa</th>
             <th scope="col" :class="thClass">Dibuat</th>
-            <th scope="col" :class="thClass" class="text-right">Aksi</th>
+            <th v-if="!readOnly" scope="col" :class="thClass" class="text-right">Aksi</th>
           </tr>
         </thead>
         <tbody :aria-busy="loading" class="text-sm">
@@ -90,7 +92,7 @@ const columnCount = 7
             <td :class="tdClass" class="text-center">{{ row.limit ?? '-' }}</td>
             <td :class="tdClass" class="text-center">{{ row.sisa ?? '-' }}</td>
             <td :class="tdClass" class="whitespace-nowrap">{{ formatWibDateTime(row.created_at) }}</td>
-            <td :class="tdClass">
+            <td v-if="!readOnly" :class="tdClass">
               <span v-if="!memberCard(row.nomor_nfc).deactivatedAt" class="flex justify-end gap-1">
                 <button
                   type="button"

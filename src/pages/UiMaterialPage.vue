@@ -22,6 +22,7 @@ import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
+import { useReadOnly } from '@/composables/useReadOnly'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import {
   deleteAdvertisement,
@@ -67,6 +68,7 @@ const error = ref<string | null>(null)
 const loadedWithRange = ref(false)
 
 // Modals
+const readOnly = useReadOnly()
 const showAddModal = ref(false)
 const showApplyModal = ref(false)
 const activeAdForApply = ref<Advertisement | null>(null)
@@ -280,7 +282,7 @@ onMounted(() => {
         @apply="handleApply"
         @delete="promptDelete"
       />
-      <FloatingAddButton label="Tambah" @click="showAddModal = true" />
+      <FloatingAddButton v-if="!readOnly" label="Tambah" @click="showAddModal = true" />
       <UiMaterialFilterSheet
         :open="filterSheetOpen"
         :advertiser="advertiser"

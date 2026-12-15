@@ -22,18 +22,20 @@ defineEmits<{
   edit: [user: UserAndVending]
   delete: [user: UserAndVending]
   showVendings: [user: UserAndVending]
+  setReadOnly: [user: UserAndVending, readOnly: boolean]
   retry: []
 }>()
 </script>
 
 <template>
   <div class="w-full overflow-x-auto overscroll-x-contain pb-2">
-    <table class="w-full text-left border-collapse table-fixed min-w-[1128px]">
+    <table class="w-full text-left border-collapse table-fixed min-w-[1288px]">
       <colgroup>
         <col class="w-14" />
         <col class="w-44" />
         <col class="w-60" />
         <col class="w-28" />
+        <col class="w-40" />
         <col class="w-40" />
         <col class="w-64" />
         <col class="w-32" />
@@ -51,6 +53,9 @@ defineEmits<{
           </th>
           <th scope="col" class="px-4 py-4">
             Role
+          </th>
+          <th scope="col" class="px-4 py-4">
+            Akses
           </th>
           <th scope="col" class="px-4 py-4">
             <SortHeader
@@ -81,6 +86,7 @@ defineEmits<{
             <td class="px-4 py-3.5"><div class="h-4 w-6 rounded bg-surface-muted" /></td>
             <td class="px-4 py-3.5"><div class="h-4 w-28 rounded bg-surface-muted" /></td>
             <td class="px-4 py-3.5"><div class="h-4 w-36 rounded bg-surface-muted" /></td>
+            <td class="px-4 py-3.5"><div class="h-4 w-20 rounded bg-surface-muted" /></td>
             <td class="px-4 py-3.5"><div class="h-4 w-16 rounded bg-surface-muted" /></td>
             <td class="px-4 py-3.5"><div class="h-4 w-16 rounded bg-surface-muted" /></td>
             <td class="px-4 py-3.5"><div class="h-4 w-32 rounded bg-surface-muted" /></td>
@@ -93,7 +99,7 @@ defineEmits<{
         </template>
 
         <tr v-else-if="error">
-          <td colspan="7" class="px-6 py-12 text-center font-inter text-sm text-danger-strong" role="alert">
+          <td colspan="8" class="px-6 py-12 text-center font-inter text-sm text-danger-strong" role="alert">
             {{ error }}
             <button class="ml-2 font-medium text-link hover:underline" @click="$emit('retry')">Coba lagi</button>
           </td>
@@ -102,7 +108,7 @@ defineEmits<{
         <!-- Empty State -->
         <template v-else-if="users.length === 0">
           <tr>
-            <td colspan="7" class="px-6 py-12 text-center text-ink-muted font-inter text-sm">
+            <td colspan="8" class="px-6 py-12 text-center text-ink-muted font-inter text-sm">
               {{ filtered ? 'Tidak ada user yang cocok dengan pencarian.' : 'Belum ada sub-user. Klik Tambah User untuk menambahkan.' }}
             </td>
           </tr>
@@ -118,6 +124,7 @@ defineEmits<{
             @edit="$emit('edit', user)"
             @delete="$emit('delete', user)"
             @show-vendings="$emit('showVendings', user)"
+            @set-read-only="$emit('setReadOnly', user, $event)"
           />
         </template>
       </tbody>

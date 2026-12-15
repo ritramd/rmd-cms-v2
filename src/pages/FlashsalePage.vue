@@ -17,6 +17,7 @@ import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
 import SelectionBar from '@/components/ui/SelectionBar.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { usePagedList } from '@/composables/usePagedList'
+import { useReadOnly } from '@/composables/useReadOnly'
 import { useTourActions } from '@/composables/useTour'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
@@ -55,6 +56,7 @@ const statusBusyIds = ref<number[]>([])
 // Phones: campaigns are picked after tapping "Pilih". Picks that are no longer in view are dropped, and only
 // those still on screen can be deleted: a list that is being replaced stays tappable until the new one is in.
 const { isMobile } = useBreakpoint()
+const readOnly = useReadOnly()
 const selecting = ref(false)
 const pickedIds = computed(() =>
   error.value ? [] : campaigns.value.map((campaign) => campaign.id).filter((id) => selectedIds.value.includes(id)),
@@ -110,6 +112,7 @@ const itemCampaign = shallowRef<FlashsaleCampaign | null>(null)
 let itemsChanged = false
 
 function openAdd() {
+  if (readOnly.value) return
   editing.value = null
   saveError.value = null
   itemModalOpen.value = false
@@ -212,6 +215,7 @@ useTourActions({
     itemModalOpen.value = false
   },
   'flashsale:add-modal': () => {
+    if (readOnly.value) return false
     openAdd()
   },
   // The item step shows the first campaign's items; with none yet there's nothing to open.
@@ -243,7 +247,7 @@ useTourActions({
         :mobile-title="machineCode"
         search-placeholder="Cari flashsale…"
       >
-        <template v-if="campaigns.length || selecting" #actions>
+        <template v-if="!readOnly && (campaigns.length || selecting)" #actions>
           <button
             type="button"
             class="min-h-11 shrink-0 rounded-lg px-2 text-sm font-bold text-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
@@ -261,6 +265,7 @@ useTourActions({
 
         <!-- Tambah Flashsale (1097:35796) -->
         <button
+          v-if="!readOnly"
           type="button"
           data-tour="flashsale-add"
           class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold text-white shadow-primary transition-all hover:bg-primary-hover active:scale-95"
@@ -299,14 +304,14 @@ useTourActions({
     </div>
 
     <SelectionBar
-      v-if="isMobile && selecting"
+      v-if="isMobile && selecting && !readOnly"
       :count="pickedIds.length"
       noun="flashsale"
       action-label="Hapus"
       danger
       @action="askDelete(pickedIds)"
     />
-    <FloatingAddButton v-else-if="isMobile" data-tour="flashsale-add" label="Tambah Flashsale" @click="openAdd" />
+    <FloatingAddButton v-else-if="isMobile && !readOnly" data-tour="flashsale-add" label="Tambah Flashsale" @click="openAdd" />
 
     <!-- Name, schedule & discount (1097:39190 / 1097:36127); its tour step replaces the tooltip 1097:40400 -->
     <FlashsaleCampaignModal

@@ -23,6 +23,7 @@ const emit = defineEmits<{
   edit: [user: UserAndVending]
   delete: [user: UserAndVending]
   showVendings: [user: UserAndVending]
+  setReadOnly: [user: UserAndVending, readOnly: boolean]
 }>()
 
 const page = defineModel<number>('page', { required: true })
@@ -34,6 +35,9 @@ const actionUser = ref<UserAndVending | null>(null)
 const actions = computed<SheetAction[]>(() => [
   { key: 'edit', label: 'Ubah User', icon: 'line-pencil' },
   ...(actionUser.value?.totalCount ? ([{ key: 'machines', label: 'Lihat Mesin', icon: 'devices' }] satisfies SheetAction[]) : []),
+  actionUser.value?.readOnly
+    ? { key: 'access', label: 'Beri Akses Penuh', icon: 'manage-accounts' }
+    : { key: 'access', label: 'Jadikan Read-only', icon: 'eye' },
   { key: 'delete', label: 'Hapus User', icon: 'line-trash', danger: true },
 ])
 
@@ -42,6 +46,7 @@ function runAction(key: string) {
   if (!user) return
   if (key === 'edit') emit('edit', user)
   else if (key === 'machines') emit('showVendings', user)
+  else if (key === 'access') emit('setReadOnly', user, !user.readOnly)
   else emit('delete', user)
 }
 </script>
@@ -71,7 +76,7 @@ function runAction(key: string) {
                 {{ user.roleName || '-' }}
               </span>
             </p>
-            <p class="mt-0.5 text-xs text-ink-muted">{{ user.totalCount }} mesin</p>
+            <p class="mt-0.5 text-xs text-ink-muted">{{ user.totalCount }} mesin{{ user.readOnly ? ' · Read-only' : '' }}</p>
           </div>
           <!-- Off while reloading: the form would fill from the old data, and saving it would undo the last save. -->
           <IconButton

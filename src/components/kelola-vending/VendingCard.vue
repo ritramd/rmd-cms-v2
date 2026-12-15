@@ -2,6 +2,7 @@
 // Figma: 5.1-D-Daftar Vending (1097:20872), 5.8-D-Daftar Vending inline edit (1097:16027), 1097:16086
 import { nextTick, ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
 import { machinePhoto } from '@/utils/vending'
 
@@ -14,6 +15,7 @@ const emit = defineEmits<{
   rename: [code: string, newName: string]
 }>()
 
+const readOnly = useReadOnly()
 const isEditing = ref(false)
 const editedName = ref(props.machine.name)
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -123,6 +125,7 @@ function onCardClick() {
             {{ machine.code }}
           </h3>
           <button
+            v-if="!readOnly"
             type="button"
             class="flex size-6 shrink-0 items-center justify-center rounded text-[#64748b] hover:text-primary transition cursor-pointer"
             title="Edit Nama Vending Machine"

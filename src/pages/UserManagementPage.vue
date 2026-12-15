@@ -7,6 +7,7 @@ import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import FilterTabs from '@/components/ui/FilterTabs.vue'
@@ -28,6 +29,7 @@ import {
   fetchListParent,
   fetchUsersAndVendings,
   fetchYourVendings,
+  setUserReadOnly,
   updateUserPackage,
 } from '@/services/user'
 import type { FilterTab } from '@/types/ui'
@@ -39,6 +41,7 @@ import type {
   UserSortField,
   YourVending,
 } from '@/types/user'
+import { isDevRole } from '@/utils/access'
 
 const route = useRoute()
 const router = useRouter()
@@ -339,6 +342,38 @@ async function handleEditUserSubmit(
   }
 }
 
+// Full or read-only access: asks first, and the list changes once it's saved (v1 toggleAccess).
+const accessChange = ref<{ user: UserAndVending; readOnly: boolean } | null>(null)
+const accessBusy = ref(false)
+const accessError = ref<string | null>(null)
+const accessText = computed(() => {
+  const name = accessChange.value?.user.userName || accessChange.value?.user.email || ''
+  return accessChange.value?.readOnly
+    ? { title: 'Jadikan read-only?', message: `${name} hanya bisa melihat data, tidak bisa mengubah planogram atau data lain.` }
+    : { title: 'Beri akses penuh?', message: `${name} akan bisa mengubah data sesuai paket.` }
+})
+
+function askAccess(user: UserAndVending, readOnly: boolean) {
+  accessError.value = null
+  accessChange.value = { user, readOnly }
+}
+
+async function confirmAccess() {
+  const change = accessChange.value
+  if (!change) return
+  accessBusy.value = true
+  accessError.value = null
+  try {
+    await setUserReadOnly(change.user.userId, change.readOnly)
+    users.value = users.value.map((u) => (u.userId === change.user.userId ? { ...u, readOnly: change.readOnly } : u))
+    accessChange.value = null
+  } catch (err) {
+    accessError.value = failMessage(err, 'Gagal mengubah akses user.')
+  } finally {
+    accessBusy.value = false
+  }
+}
+
 // Handle Delete User
 async function handleDeleteUserConfirm(targetUser: UserAndVending) {
   isSubmitting.value = true
@@ -416,6 +451,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
         @edit="onOpenEditUser"
         @delete="onOpenDeleteUser"
         @show-vendings="onShowVendings"
+        @set-read-only="askAccess"
       />
       <FloatingAddButton data-tour="page-action" label="Tambah User" @click="onOpenAddUser" />
     </template>
@@ -441,6 +477,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
         @edit="onOpenEditUser"
         @delete="onOpenDeleteUser"
         @show-vendings="onShowVendings"
+        @set-read-only="askAccess"
         @retry="loadData"
       />
 
@@ -463,6 +500,7 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
       :your-vendings="yourVendings"
       :list-parent="listParent"
       :is-internal-user="isInternalUser"
+      :is-dev="isDevRole(session)"
       @close="showAddUserModal = false"
       @submit="handleCreateUserSubmit"
     />
@@ -484,6 +522,17 @@ async function handleDeleteUserConfirm(targetUser: UserAndVending) {
       :user="userToDelete"
       @close="showDeleteUserModal = false"
       @confirm="handleDeleteUserConfirm"
+    />
+
+    <ConfirmDialog
+      :open="accessChange !== null"
+      :title="accessText.title"
+      :message="accessText.message"
+      confirm-label="Ya, ubah"
+      :busy="accessBusy"
+      :error="accessError"
+      @confirm="confirmAccess"
+      @close="accessChange = null"
     />
 
     <UserVendingListModal

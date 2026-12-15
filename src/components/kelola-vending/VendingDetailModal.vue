@@ -3,6 +3,7 @@
 import { nextTick, ref, watch } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import AppModal from '@/components/ui/AppModal.vue'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
 import { machinePhoto } from '@/utils/vending'
@@ -19,6 +20,7 @@ const emit = defineEmits<{
   livePreview: [machine: KelolaVendingMachine]
 }>()
 
+const readOnly = useReadOnly()
 const isEditingName = ref(false)
 const editedName = ref('')
 const nameInputRef = ref<HTMLInputElement | null>(null)
@@ -117,7 +119,7 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
             <div class="mb-1 flex items-center justify-between">
               <span class="text-xs font-semibold uppercase text-ink-subtle">Nama Mesin</span>
               <button
-                v-if="!isEditingName"
+                v-if="!isEditingName && !readOnly"
                 type="button"
                 class="flex items-center gap-1 text-xs font-semibold text-primary hover:underline max-md:-my-3 max-md:-mr-2 max-md:min-h-11 max-md:px-2 max-md:text-sm"
                 @click="startEdit"

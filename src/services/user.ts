@@ -119,6 +119,11 @@ export async function updateUserPackage(userId: number, payload: UpdateUserPacka
   await apiSendJson<{ data?: unknown }>(`/user/package/management/${userId}`, 'PUT', payload)
 }
 
+/** Full or read-only access of a sub user (PUT /user/:id/access, as v1). Takes effect at once, also while they are signed in. */
+export async function setUserReadOnly(userId: number, readOnly: boolean): Promise<void> {
+  await apiSendJson<unknown>(`/user/${userId}/access`, 'PUT', { readOnly })
+}
+
 /**
  * Deletes a user by their ID.
  * Mirrored from legacy rmd-cms (DELETE /delete/user/:userId).

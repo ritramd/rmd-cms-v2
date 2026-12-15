@@ -2,6 +2,7 @@
 // Figma: 5.7-D-UI Material (1097:16416, 1097:16514) Table
 import { computed } from 'vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import UiMaterialRow from './UiMaterialRow.vue'
 import type { Advertisement } from '@/types/advertisement'
 
@@ -26,6 +27,7 @@ const emit = defineEmits<{
   retry: []
 }>()
 
+const readOnly = useReadOnly()
 const allSelected = computed(() => {
   return props.items.length > 0 && props.selectedIds.length === props.items.length
 })
@@ -52,7 +54,7 @@ const allSelected = computed(() => {
           <th scope="col" class="min-w-[140px] px-[24px] py-[16px] text-right">Dibuat Pada</th>
           <th scope="col" class="min-w-[140px] px-[24px] py-[16px] text-center">Daftar VM</th>
           <th scope="col" class="min-w-[120px] px-[24px] py-[16px] text-right">Jadwal</th>
-          <th scope="col" class="w-[140px] px-[24px] py-[16px] text-right">Action</th>
+          <th v-if="!readOnly" scope="col" class="w-[140px] px-[24px] py-[16px] text-right">Action</th>
         </tr>
       </thead>
 
@@ -68,7 +70,7 @@ const allSelected = computed(() => {
           <td class="px-[24px] py-[16px]"><div class="ml-auto h-4 w-24 rounded bg-[#f1f5f9]" /></td>
           <td class="px-[24px] py-[16px]"><div class="mx-auto h-6 w-20 rounded-full bg-[#f1f5f9]" /></td>
           <td class="px-[24px] py-[16px]"><div class="ml-auto h-4 w-16 rounded bg-[#f1f5f9]" /></td>
-          <td class="px-[24px] py-[16px]"><div class="ml-auto h-8 w-20 rounded-lg bg-[#f1f5f9]" /></td>
+          <td v-if="!readOnly" class="px-[24px] py-[16px]"><div class="ml-auto h-8 w-20 rounded-lg bg-[#f1f5f9]" /></td>
         </tr>
       </tbody>
 
@@ -93,7 +95,7 @@ const allSelected = computed(() => {
             </template>
             <template v-else>
               <p class="text-base font-semibold text-[#0f172a]">Belum ada konten UI Material</p>
-              <p class="mt-1 text-sm text-[#64748b]">Klik Tambah Konten untuk mengunggah gambar atau video iklan pertama.</p>
+              <p v-if="!readOnly" class="mt-1 text-sm text-[#64748b]">Klik Tambah Konten untuk mengunggah gambar atau video iklan pertama.</p>
             </template>
           </td>
         </tr>

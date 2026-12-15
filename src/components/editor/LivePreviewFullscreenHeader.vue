@@ -2,6 +2,7 @@
 // Figma: TopNavBar (1097:12210)
 import ProfileMenu from '@/components/profile/ProfileMenu.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 
 withDefaults(
   defineProps<{
@@ -18,6 +19,8 @@ const emit = defineEmits<{
   exitFullscreen: []
   save: []
 }>()
+
+const readOnly = useReadOnly()
 </script>
 
 <template>
@@ -86,6 +89,7 @@ const emit = defineEmits<{
           Mode Draft
         </span>
         <button
+          v-if="!readOnly"
           type="button"
           class="flex h-9 shrink-0 items-center justify-center rounded-2xl bg-[#5f93ec] px-4 text-sm font-bold text-white shadow-[0_1px_2px_rgba(59,130,246,0.2)] transition hover:bg-[#4d82dc] active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           :disabled="saving || !hasUnsavedChanges"

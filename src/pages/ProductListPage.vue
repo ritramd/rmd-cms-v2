@@ -6,6 +6,7 @@ import AddButton from '@/components/products/AddButton.vue'
 import ProductFormModal from '@/components/products/ProductFormModal.vue'
 import ProductListCard from '@/components/products/ProductListCard.vue'
 import AppToast from '@/components/ui/AppToast.vue'
+import { useReadOnly } from '@/composables/useReadOnly'
 import { useTour } from '@/composables/useTour'
 import { storageUrl } from '@/config/env'
 import { PRODUCT_FLASHSALE_TOUR } from '@/config/tours'
@@ -15,6 +16,7 @@ import { fetchProductCategories, fetchProducts } from '@/services/products'
 import type { CatalogProduct, Pagination, ProductCategory, ProductRecord } from '@/types/product'
 
 const tour = useTour()
+const readOnly = useReadOnly()
 
 const search = ref('')
 const page = ref(1)
@@ -119,7 +121,7 @@ const products = computed<CatalogProduct[]>(() =>
     </template>
 
     <div class="flex flex-col gap-10">
-      <div class="flex justify-end">
+      <div v-if="!readOnly" class="flex justify-end">
         <AddButton data-tour="product-add" @click="openAdd">Tambah Produk</AddButton>
       </div>
 

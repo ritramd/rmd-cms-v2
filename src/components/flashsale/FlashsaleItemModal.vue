@@ -10,6 +10,7 @@ import SheetError from '@/components/ui/SheetError.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import TintedIcon from '@/components/ui/TintedIcon.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
+import { useReadOnly } from '@/composables/useReadOnly'
 import { storageUrl } from '@/config/env'
 import { ApiError } from '@/services/api'
 import { addCampaignItems, fetchCampaignItems, fetchMachineProducts, removeCampaignItems } from '@/services/flashsale'
@@ -32,6 +33,8 @@ const emit = defineEmits<{
 }>()
 
 const { isMobile } = useBreakpoint()
+/** Read-only accounts come here to see what the flashsale holds. */
+const readOnly = useReadOnly()
 
 interface NewItem {
   key: number
@@ -48,7 +51,7 @@ const search = ref('')
 const emptyText = computed(() =>
   search.value.trim()
     ? `Tidak ada item yang cocok dengan "${search.value.trim()}".`
-    : 'Belum ada produk di flashsale ini. Klik Tambah Item Lainnya untuk menambahkan.',
+    : `Belum ada produk di flashsale ini.${readOnly.value ? '' : ' Klik Tambah Item Lainnya untuk menambahkan.'}`,
 )
 let itemsRequest = 0
 
@@ -201,7 +204,8 @@ watch(
     saveError.value = null
     notice.value = null
     void loadItems()
-    void loadProducts()
+    // Only used to fill the new rows.
+    if (!readOnly.value) void loadProducts()
   },
 )
 
@@ -229,6 +233,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
           <AppIcon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-placeholder" />
         </div>
         <button
+          v-if="!readOnly"
           type="button"
           class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#6495ed] px-4 py-2.5 text-sm font-bold max-md:min-h-11 max-md:w-full max-md:justify-center text-white shadow-primary transition-all hover:bg-primary-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="!canAddRow || saving"
@@ -243,7 +248,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
         {{ productsError }}
         <button type="button" class="touch-target ml-2 font-medium text-link hover:underline" @click="loadProducts">Coba lagi</button>
       </p>
-      <p v-else-if="!productsLoading && !products.length" class="text-sm text-ink-soft">
+      <p v-else-if="!readOnly && !productsLoading && !products.length" class="text-sm text-ink-soft">
         Mesin ini belum punya produk. Tambahkan produk ke mesin lewat Planogram dulu.
       </p>
 
@@ -334,6 +339,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
               </p>
             </div>
             <button
+              v-if="!readOnly"
               type="button"
               class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-danger-soft focus-visible:outline-2 focus-visible:outline-danger disabled:opacity-50"
               :aria-label="`Hapus ${item.name} dari flashsale`"
@@ -353,7 +359,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
               <th scope="col" class="w-24 px-4 py-3">Photo</th>
               <th scope="col" class="px-4 py-3">Product Name</th>
               <th scope="col" class="w-48 px-4 py-3">Price</th>
-              <th scope="col" class="w-24 px-4 py-3 text-right">Action</th>
+              <th v-if="!readOnly" scope="col" class="w-24 px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
           <tbody :aria-busy="itemsLoading" class="text-sm">
@@ -363,7 +369,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
                 <td class="px-4 py-4"><div class="size-10 rounded-lg bg-surface-muted" /></td>
                 <td class="px-4 py-4"><div class="h-4 w-56 rounded bg-surface-muted" /></td>
                 <td class="px-4 py-4"><div class="h-4 w-24 rounded bg-surface-muted" /></td>
-                <td class="px-4 py-4" />
+                <td v-if="!readOnly" class="px-4 py-4" />
               </tr>
             </template>
             <tr v-else-if="itemsError">
@@ -391,7 +397,7 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
                   <p class="font-semibold text-ink-heading">{{ formatRupiah(item.flashsale_price) }}</p>
                   <p class="text-xs text-ink-subtle line-through">{{ formatRupiah(item.price) }}</p>
                 </td>
-                <td class="px-4 py-4 text-right">
+                <td v-if="!readOnly" class="px-4 py-4 text-right">
                   <button
                     type="button"
                     class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg bg-[#ef4444] text-white transition-colors hover:bg-red-600 disabled:opacity-50"
@@ -419,9 +425,10 @@ const canAddRow = computed(() => !productsLoading.value && !productsError.value 
           :disabled="saving"
           @click="emit('close')"
         >
-          {{ isMobile ? 'Batal' : 'Cancel' }}
+          {{ readOnly ? 'Tutup' : isMobile ? 'Batal' : 'Cancel' }}
         </button>
         <button
+          v-if="!readOnly"
           type="button"
           class="cursor-pointer rounded-[12px] bg-[#6495ed] px-5 py-2.5 text-sm font-bold text-white shadow-primary transition-all hover:bg-primary-hover active:scale-95 disabled:opacity-50"
           :disabled="saving"
