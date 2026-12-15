@@ -13,11 +13,16 @@ import PlanogramFormModal from '@/components/planogram/PlanogramFormModal.vue'
 import PlanogramInfoBanner from '@/components/planogram/PlanogramInfoBanner.vue'
 import PlanogramMachineChips from '@/components/planogram/PlanogramMachineChips.vue'
 import PlanogramTable from '@/components/planogram/PlanogramTable.vue'
+import ApplyTemplateModal from '@/components/planogram-template/ApplyTemplateModal.vue'
+import SaveTemplateModal from '@/components/planogram-template/SaveTemplateModal.vue'
+import ActionSheet from '@/components/ui/ActionSheet.vue'
 import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
+import AppButton from '@/components/ui/AppButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import FilterTabs from '@/components/ui/FilterTabs.vue'
 import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
+import IconButton from '@/components/ui/IconButton.vue'
 import TintedIcon from '@/components/ui/TintedIcon.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useReadOnly } from '@/composables/useReadOnly'
@@ -39,7 +44,8 @@ import type {
   PlanogramPayload,
   PlanogramProductOption,
 } from '@/types/planogram'
-import type { FilterTab } from '@/types/ui'
+import type { TemplateApplyResult } from '@/types/planogramTemplate'
+import type { FilterTab, SheetAction } from '@/types/ui'
 import { planogramStockLevel } from '@/utils/planogram'
 
 const props = defineProps<{
@@ -79,6 +85,9 @@ const deleteOpen = ref(false)
 const deletingItem = ref<PlanogramItem | null>(null)
 const deleteBusy = ref(false)
 const deleteError = ref<string | null>(null)
+
+const templateModal = ref<'apply' | 'save' | null>(null)
+const templateMenuOpen = ref(false)
 
 // Mirrors legacy components/kelola-vending/planogram.vue VMSFUJ guard (only user id 3 can mutate VMSFUJ).
 const readOnly = useReadOnly()
@@ -206,6 +215,8 @@ watch(
     page.value = 1
     items.value = []
     machineMeta.value = null
+    templateModal.value = null
+    templateMenuOpen.value = false
     void load()
   },
   { immediate: true },
@@ -276,6 +287,24 @@ function openDelete(item: PlanogramItem) {
   deleteOpen.value = true
 }
 
+// Templates (Draft Planogram) work on the planogram as it is on screen, so not before it has loaded.
+const templatesReady = computed(() => !loading.value && !error.value)
+// Phones: behind the ⋮ in the page bar.
+const templateActions = computed<SheetAction[]>(() => [
+  { key: 'apply', label: 'Terapkan Template', icon: 'assignment' },
+  // An empty planogram can't be a template.
+  ...(items.value.length ? [{ key: 'save', label: 'Simpan sebagai Template', icon: 'line-copy' } as const] : []),
+])
+
+function handleTemplateApplied({ diff, planogram }: TemplateApplyResult) {
+  items.value = planogram
+  templateModal.value = null
+  const removed = diff.slots.filter((slot) => slot.status === 'removed' && !slot.hidden).length
+  showSuccess(
+    `Template diterapkan: ${diff.summary.changed} slot berubah, ${diff.summary.added} ditambah, ${removed} dihapus.`,
+  )
+}
+
 async function handleSaveForm(payload: PlanogramPayload) {
   formBusy.value = true
   formError.value = null
@@ -336,6 +365,15 @@ async function handleConfirmDelete(item: PlanogramItem) {
           >
             <TintedIcon :src="downloadIcon" color="bg-primary-hover" class="size-[18px]" />
           </button>
+          <IconButton
+            v-if="canManagePlanogram"
+            label="Aksi planogram"
+            aria-haspopup="dialog"
+            data-tour="planogram-template"
+            class="size-11 shrink-0"
+            :disabled="!templatesReady"
+            @click="templateMenuOpen = true"
+          />
         </template>
         <template #strip>
           <PlanogramMachineChips data-tour="page-info" :meta="machineMeta" />
@@ -386,8 +424,14 @@ async function handleConfirmDelete(item: PlanogramItem) {
     </template>
 
     <div class="flex flex-col gap-4">
-      <div v-if="!isMobile" class="flex items-center justify-between">
+      <div v-if="!isMobile" class="flex flex-wrap items-center justify-between gap-3">
         <AppBreadcrumb :items="breadcrumbItems" />
+        <div v-if="canManagePlanogram" data-tour="planogram-template" class="flex gap-3">
+          <AppButton :disabled="!templatesReady || !items.length" @click="templateModal = 'save'">
+            Simpan sebagai Template
+          </AppButton>
+          <AppButton :disabled="!templatesReady" @click="templateModal = 'apply'">Terapkan Template</AppButton>
+        </div>
       </div>
 
       <PlanogramTable
@@ -435,6 +479,30 @@ async function handleConfirmDelete(item: PlanogramItem) {
       :error="deleteError"
       @close="deleteOpen = false"
       @confirm="handleConfirmDelete"
+    />
+
+    <ActionSheet
+      :open="templateMenuOpen"
+      :title="`Planogram ${machine}`"
+      :actions="templateActions"
+      @close="templateMenuOpen = false"
+      @select="templateModal = $event === 'save' ? 'save' : 'apply'"
+    />
+    <SaveTemplateModal
+      v-if="templateModal === 'save'"
+      :machine="machine"
+      :client-id="machineMeta?.parent_id ?? null"
+      :slot-count="items.length"
+      @close="templateModal = null"
+    />
+    <ApplyTemplateModal
+      v-if="templateModal === 'apply'"
+      :machine="machine"
+      :client-id="machineMeta?.parent_id ?? null"
+      :items="items"
+      :products="products"
+      @close="templateModal = null"
+      @applied="handleTemplateApplied"
     />
 
     <AppToast v-model="toast" :variant="toastVariant" />

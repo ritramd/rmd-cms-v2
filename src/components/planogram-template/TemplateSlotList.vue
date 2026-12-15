@@ -60,7 +60,7 @@ const iconButton =
         />
         <button
           type="button"
-          class="flex min-h-11 min-w-0 items-center gap-3 rounded-lg border border-line bg-surface px-3 py-1 text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary xl:min-h-10"
+          class="flex min-h-11 min-w-0 items-center gap-3 rounded-lg border border-line bg-surface px-3 py-1 text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary max-md:order-1 max-md:col-span-3 xl:min-h-10"
           :aria-label="`Produk ${nameOf(row, i)}: ${productOf(row)?.name ?? 'belum dipilih'}`"
           @click="$emit('pick', row.key)"
         >
@@ -81,7 +81,7 @@ const iconButton =
           </span>
           <AppIcon name="line-chevron-down" class="size-4 shrink-0" />
         </button>
-        <div class="flex justify-end xl:order-last">
+        <div class="flex justify-end max-md:col-span-2 xl:order-last">
           <button type="button" :class="iconButton" :aria-label="`Duplikat ${nameOf(row, i)}`" title="Duplikat" @click="$emit('duplicate', row.key)">
             <AppIcon name="line-copy" />
           </button>
@@ -89,7 +89,7 @@ const iconButton =
             <AppIcon name="line-trash" />
           </button>
         </div>
-        <div class="col-span-3 grid grid-cols-3 items-end gap-3 xl:contents">
+        <div class="col-span-3 grid grid-cols-3 items-end gap-3 max-md:order-2 xl:contents">
           <IntegerField
             label="Kapasitas"
             :model-value="row.capacity"

@@ -73,7 +73,7 @@ const matches = computed(() => {
               />
             </span>
             <span class="min-w-0 flex-1">
-              <span class="block truncate text-sm font-medium text-ink-strong">{{ product.name }}</span>
+              <span class="block text-sm font-medium break-words text-ink-strong">{{ product.name }}</span>
               <span class="block truncate text-xs text-ink-muted">
                 {{ product.sku || 'Tanpa SKU' }}{{ product.outsideCatalogue ? ' · di luar katalog client' : '' }}
               </span>

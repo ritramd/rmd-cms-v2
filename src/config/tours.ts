@@ -346,6 +346,11 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
       'Daftar slot mesin. Klik baris untuk melihat detail, mengubah, atau mengosongkan slot.',
       'Daftar slot mesin. Ketuk tombol titik tiga untuk melihat detail, mengubah, atau mengosongkan slot.',
     ),
+    step(
+      'planogram-template',
+      'Template planogram',
+      'Simpan susunan slot mesin ini sebagai template, atau ganti isinya dengan template yang sudah ada.',
+    ),
   ],
   'draft-planogram': [
     step(
