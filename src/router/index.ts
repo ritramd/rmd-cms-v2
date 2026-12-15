@@ -62,6 +62,20 @@ export const router = createRouter({
       name: 'kelola-vending',
       component: () => import('@/pages/KelolaVendingPage.vue'),
     },
+    // Same paths as v1; sidebar: Kelola Vending → Draft Planogram.
+    {
+      path: '/kelola-vending/draft-planogram',
+      name: 'draft-planogram',
+      component: () => import('@/pages/DraftPlanogramPage.vue'),
+      meta: { blockReadOnly: true },
+    },
+    {
+      path: '/kelola-vending/draft-planogram/:id(\\d+|baru)',
+      name: 'draft-planogram-editor',
+      component: () => import('@/pages/DraftPlanogramEditorPage.vue'),
+      props: true,
+      meta: { blockReadOnly: true },
+    },
     {
       path: '/kelola-vending/:machine',
       redirect: (to) =>

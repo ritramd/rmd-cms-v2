@@ -108,6 +108,8 @@ export type LineIconName =
   // Not in Figma: drawn to match line-pencil for the Kategori Produk delete action.
   | 'line-trash'
   | 'line-trash-active'
+  // Not in Figma: duplicate a slot of a planogram template
+  | 'line-copy'
   // Reset filters on Vending Sales detail (1097:33355)
   | 'line-rotate-ccw'
   // Not in Figma: order of the sales list on phones

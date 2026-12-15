@@ -126,6 +126,8 @@ export const navigation: NavEntry[] = [
       // v1 "Tambah Vending": ops and dev only (the backend allows the super admin only).
       { label: 'Tambah Vending', to: '/tambah-vending', visible: (user) => isOpsOrDev(user) && canWrite(user) },
       { label: 'Planogram', to: '/planogram' },
+      // v1 "Draft Planogram": templates only exist to change machines.
+      { label: 'Draft Planogram', to: '/kelola-vending/draft-planogram', visible: canWrite },
       { label: 'UI Material', to: '/ui-material' },
     ],
   },
