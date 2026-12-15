@@ -239,6 +239,7 @@ function checkInput(): boolean {
 async function save() {
   if (saving.value || !checkInput()) return
   const id = templateId.value
+  const request = requestId
   const input = {
     name: name.value.trim(),
     // checkInput made sure nothing is empty.
@@ -253,7 +254,11 @@ async function save() {
   }
   saving.value = true
   try {
-    show(id === null ? await createTemplate(input, clientId.value) : await updateTemplate(id, input, clientId.value))
+    const saved = await (id === null
+      ? createTemplate(input, clientId.value)
+      : updateTemplate(id, input, clientId.value))
+    if (request !== requestId) return // the user left, or opened another template
+    show(saved)
     notify('Template tersimpan.')
     if (id === null) {
       const params = { id: String(templateId.value) }
@@ -343,7 +348,11 @@ const saveState = computed(() => {
     </StatePanel>
 
     <template v-else>
-      <section class="rounded-2xl border border-line bg-surface p-4 font-inter shadow-card md:p-6">
+      <!-- Closed while saving: the answer replaces what is on screen. -->
+      <fieldset
+        :disabled="saving"
+        class="min-w-0 rounded-2xl border border-line bg-surface p-4 font-inter shadow-card md:p-6"
+      >
         <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <label class="flex w-full flex-col gap-1.5 md:max-w-md" data-tour="template-name">
             <span class="text-sm font-medium text-ink-heading">Nama Template</span>
@@ -402,7 +411,7 @@ const saveState = computed(() => {
         >
           Tambah Slot
         </button>
-      </section>
+      </fieldset>
 
       <!-- Stays in reach below a long list; on wide screens clear of the help button. -->
       <div
