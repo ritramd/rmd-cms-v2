@@ -7,6 +7,7 @@ import { useRoute } from 'vue-router'
 import calendarIcon from '@/assets/sales/calendar.svg'
 import downloadIcon from '@/assets/sales/download.svg'
 import PageHeader from '@/components/layout/PageHeader.vue'
+import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import DateField from '@/components/sales/DateField.vue'
 import DateRangeSheet from '@/components/sales/DateRangeSheet.vue'
 import MachineSalesTable from '@/components/sales/MachineSalesTable.vue'
@@ -21,7 +22,7 @@ import { useBreakpoint } from '@/composables/useBreakpoint'
 import { usePagedList } from '@/composables/usePagedList'
 import { ApiError } from '@/services/api'
 import { downloadMachineSales, fetchSoldProducts, fetchMachineName, fetchMachineSales } from '@/services/sales'
-import type { SalesItemFilterBy, SoldProduct, SaleSortKey } from '@/types/sales'
+import type { SalePaymentType, SalesItemFilterBy, SoldProduct, SaleSortKey } from '@/types/sales'
 import { openDateRange } from '@/utils/format'
 
 const props = defineProps<{
@@ -33,7 +34,13 @@ const props = defineProps<{
 
 const route = useRoute()
 
-// Filters live in the URL like v1 (?productId=&startDate=&endDate=&page=&itemPerPage=), plus the sort and
+const PAYMENT_OPTIONS: { label: string; value: SalePaymentType }[] = [
+  { label: 'Semua', value: '' },
+  { label: 'Tunai', value: 'Tunai' },
+  { label: 'Non-tunai', value: 'Non-tunai' },
+]
+
+// Filters live in the URL like v1 (?productId=&paymentType=&startDate=&endDate=&page=&itemPerPage=), plus the sort and
 // ?sku= / ?slot=. productId holds one or more ids, comma-separated. One item filter at a time.
 const queryText = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : '')
 
@@ -42,6 +49,9 @@ const productIds = ref<number[]>(
     .split(',')
     .map(Number)
     .filter((id) => id > 0),
+)
+const paymentType = ref<SalePaymentType>(
+  PAYMENT_OPTIONS.some((o) => o.value === queryText('paymentType')) ? (queryText('paymentType') as SalePaymentType) : '',
 )
 const filterBy = ref<SalesItemFilterBy>(queryText('slot') ? 'slot' : queryText('sku') ? 'sku' : 'product')
 /** SKU or slot text, per filterBy. */
@@ -63,7 +73,7 @@ const rangeError = computed(() =>
     : null,
 )
 const hasFilters = computed(() =>
-  Boolean(productIds.value.length || sku.value || slot.value || startDate.value || endDate.value),
+  Boolean(productIds.value.length || paymentType.value || sku.value || slot.value || startDate.value || endDate.value),
 )
 
 const {
@@ -80,6 +90,7 @@ const {
       page,
       itemPerPage,
       productIds: productIds.value,
+      paymentType: paymentType.value,
       sku: sku.value,
       slot: slot.value,
       startDate: startDate.value,
@@ -93,6 +104,7 @@ const {
     const sorted = sortBy.value !== 'transaction_time' || sortDir.value !== 'desc'
     return {
       productId: productIds.value.join(','),
+      paymentType: paymentType.value,
       sku: sku.value,
       slot: slot.value,
       startDate: startDate.value,
@@ -102,7 +114,7 @@ const {
     }
   },
   // No "Apply" button in this design: filters apply as soon as they change; typed SKU / slot waits for a pause.
-  filters: [productIds, startDate, endDate, sortBy, sortDir],
+  filters: [productIds, paymentType, startDate, endDate, sortBy, sortDir],
   typed: [sku, slot],
   beforeLoad: () => {
     if (!rangeError.value) return true
@@ -125,6 +137,7 @@ function resetFilters() {
   filterBy.value = 'product'
   filterText.value = ''
   productIds.value = []
+  paymentType.value = ''
   startDate.value = ''
   endDate.value = ''
 }
@@ -159,6 +172,7 @@ async function download() {
   try {
     await downloadMachineSales(props.machine, {
       productIds: productIds.value,
+      paymentType: paymentType.value,
       sku: sku.value,
       slot: slot.value,
       startDate: startDate.value,
@@ -208,6 +222,7 @@ const emptyText = computed(() =>
               v-model:text="filterText"
               :products="products"
             />
+            <LogFilterSelect v-model="paymentType" label="Metode Bayar" :options="PAYMENT_OPTIONS" />
             <div class="flex items-center justify-between gap-3">
               <button
                 type="button"
@@ -229,15 +244,16 @@ const emptyText = computed(() =>
             </div>
           </div>
         </template>
-        <!-- One row on desktop (fields shrink to fit), wrapping on smaller screens. -->
-        <div class="flex flex-wrap items-end gap-6 lg:flex-nowrap">
+        <!-- Wraps neatly on narrower viewports, single row on wide desktops. -->
+        <div class="flex flex-wrap items-end gap-4 xl:flex-nowrap xl:gap-5">
           <SalesItemFilter
             v-model:by="filterBy"
             v-model:product-ids="productIds"
             v-model:text="filterText"
             :products="products"
           />
-          <div class="flex flex-wrap gap-6 sm:flex-nowrap">
+          <LogFilterSelect v-model="paymentType" label="Metode Bayar" :options="PAYMENT_OPTIONS" />
+          <div class="flex flex-wrap gap-4 sm:flex-nowrap xl:gap-5">
             <DateField v-model="startDate" label="Start Date" :max="endDate || undefined" />
             <DateField v-model="endDate" label="End Date" :min="startDate || undefined" />
           </div>

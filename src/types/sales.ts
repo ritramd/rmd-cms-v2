@@ -68,10 +68,15 @@ export interface SalesDateRange {
   endDate?: string
 }
 
+/** Payment method filter accepted by GET /sales/:vmcode and GET /sales/download. */
+export type SalePaymentType = '' | 'Tunai' | 'Non-tunai'
+
 /** Filters of one machine's sales (v1 pages/vending-sales/[machine].vue). */
 export interface SalesFilter extends SalesDateRange {
   /** Sent as productId=12,15 (rmd-api-cms accepts one id or a comma-separated list). */
   productIds?: number[]
+  /** Payment method filter: empty = all, Tunai = cash, Non-tunai = cashless. */
+  paymentType?: SalePaymentType
   /** Part of the product SKU. */
   sku?: string
   /** Slot (physical position) on the machine; exact match. */
