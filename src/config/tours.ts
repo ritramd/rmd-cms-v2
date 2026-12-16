@@ -249,6 +249,11 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
       description: 'Jumlahkan penjualan per hari, bulan, atau tahun.',
     },
     {
+      target: 'recap-chart',
+      title: 'Baca grafik',
+      description: 'Arahkan kursor atau ketuk batang, irisan, atau nama untuk melihat nilainya.',
+    },
+    {
       target: 'recap-table',
       title: 'Hasil rekap',
       description: 'Rincian angka dari semua mesin pada rentang ini.',
@@ -257,7 +262,7 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
     {
       target: 'page-download',
       title: 'Unduh Excel',
-      description: 'Simpan rekap pada tab yang sedang dibuka sebagai file Excel.',
+      description: 'Simpan semua baris tabel ini sebagai Excel, sesuai pencarian dan filternya.',
     },
   ],
   'vending-sales': SALES_MACHINE_STEPS,

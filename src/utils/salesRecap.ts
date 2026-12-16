@@ -1,5 +1,5 @@
 // Helpers of the Rekap Penjualan page, as v1 utils/salesRecap.ts.
-import type { RecapTab, SalesRecapGroupBy } from '@/types/salesRecap'
+import type { RecapRankRow, RecapRankSort, RecapRankSortKey, RecapTab, SalesRecapGroupBy } from '@/types/salesRecap'
 
 export const RECAP_TABS: { id: RecapTab; label: string; description: string }[] = [
   { id: 'period', label: 'Per Periode', description: 'Tren harian, bulanan, tahunan' },
@@ -22,10 +22,10 @@ export function wibDate(offsetDays = 0): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(Date.now() + offsetDays * 86_400_000)
 }
 
-/** v1 defaults: this month by day, this year by month, the last five years by year. */
+/** v1 defaults: the last 30 days by day, this year by month, the last five years by year. */
 export function defaultRecapRange(groupBy: SalesRecapGroupBy): [string, string] {
   const today = new Date()
-  if (groupBy === 'day') return [toYmd(new Date(today.getFullYear(), today.getMonth(), 1)), toYmd(today)]
+  if (groupBy === 'day') return [localDay(-29), localDay(0)]
   if (groupBy === 'month') return [toYmd(new Date(today.getFullYear(), 0, 1)), toYmd(today)]
   return [toYmd(new Date(today.getFullYear() - 4, 0, 1)), toYmd(today)]
 }
@@ -44,8 +44,8 @@ export const RECAP_PRESETS: { key: string; label: string; range: () => [string, 
   { key: 'today', label: 'Hari ini', range: () => [localDay(0), localDay(0)] },
   { key: 'yesterday', label: 'Kemarin', range: () => [localDay(-1), localDay(-1)] },
   { key: '7d', label: '7 hari', range: () => [localDay(-6), localDay(0)] },
-  { key: '30d', label: '30 hari', range: () => [localDay(-29), localDay(0)] },
-  { key: 'thisMonth', label: 'Bulan ini', range: () => defaultRecapRange('day') },
+  { key: '30d', label: '30 hari', range: () => defaultRecapRange('day') },
+  { key: 'thisMonth', label: 'Bulan ini', range: () => [localMonthDay(0, 1), localDay(0)] },
   // Day 0 is the last day of the month before.
   { key: 'lastMonth', label: 'Bulan lalu', range: () => [localMonthDay(-1, 1), localMonthDay(0, 0)] },
   { key: 'thisYear', label: 'Tahun ini', range: () => defaultRecapRange('month') },
@@ -100,3 +100,23 @@ export const recapPercent = (part: number, total: number) => (total ? (part / to
 /** "7,5%" below ten, "75%" above. */
 export const formatRecapPercent = (percent: number) =>
   `${percent.toLocaleString('id-ID', { maximumFractionDigits: percent < 10 ? 1 : 0 })}%`
+
+/** "1 – 30 Nov 2026", "5 Okt – 3 Nov 2026" or "1 Des 2025 – 31 Jan 2026". */
+export function formatRecapRange(startDate: string, endDate: string): string {
+  const format = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  const start = new Date(`${startDate}T00:00:00`)
+  return startDate === endDate
+    ? format.format(start)
+    : format.formatRange(start, new Date(`${endDate}T00:00:00`))
+}
+
+/** When the figures were loaded, for the line above a table and in its Excel file. */
+export const formatLoadedAt = () => new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+
+export function sortRankRows(rows: readonly RecapRankRow[], sort: RecapRankSort): RecapRankRow[] {
+  const [key, order] = sort.split('-') as [RecapRankSortKey, 'asc' | 'desc']
+  const direction = order === 'asc' ? 1 : -1
+  return [...rows].sort((a, b) =>
+    key === 'name' ? a.name.localeCompare(b.name, 'id') * direction : ((a[key] ?? 0) - (b[key] ?? 0)) * direction,
+  )
+}

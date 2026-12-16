@@ -7,12 +7,12 @@ import AppSelect from '@/components/ui/AppSelect.vue'
 import SortHeader from '@/components/ui/SortHeader.vue'
 import StatePanel from '@/components/ui/StatePanel.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
-import type { RecapRankRow, RecapRankSortKey } from '@/types/salesRecap'
+import type { RecapRankRow, RecapRankSort, RecapRankSortKey } from '@/types/salesRecap'
 import { formatRupiah } from '@/utils/format'
 import { formatCount, recapPercent } from '@/utils/salesRecap'
 
 const props = defineProps<{
-  /** Rows to show, already searched and filtered; `rank` is the place among all rows. */
+  /** Rows to show, already searched, filtered and sorted by `sort`; `rank` is the place among all rows. */
   rows: RecapRankRow[]
   /** Rows before searching and filtering. */
   totalRows: number
@@ -20,8 +20,13 @@ const props = defineProps<{
   noun: string
   nameLabel: string
   totalLabel: string
-  /** With `products`, the table gets a "Jenis Produk" column. */
-  totals: { transactions: number; qty: number; gross: number; products?: number }
+  /**
+   * Totals of the rows shown; null where adding rows up would count things twice. With `products`, the table gets
+   * a "Jenis Produk" column.
+   */
+  totals: { transactions: number | null; qty: number; gross: number; products?: number | null }
+  /** Sales of the whole report, which each row's part is of. */
+  reportGross: number
   /** Label of the row action, e.g. "Lihat produk"; rows with `canOpen` get it. */
   openLabel?: string
 }>()
@@ -29,13 +34,12 @@ const props = defineProps<{
 defineEmits<{ open: [row: RecapRankRow] }>()
 
 type SortDirection = 'asc' | 'desc'
-type Sort = `${RecapRankSortKey}-${SortDirection}`
 
 const CARDS_STEP = 30
 
 const { isMobile } = useBreakpoint()
 
-const sort = ref<Sort>('gross-desc')
+const sort = defineModel<RecapRankSort>('sort', { required: true })
 const sortKey = computed(() => sort.value.split('-')[0] as RecapRankSortKey)
 const sortDir = computed(() => sort.value.split('-')[1] as SortDirection)
 
@@ -50,21 +54,13 @@ const columns = computed(() => {
   list.push({ key: 'gross', label: 'Total (Gross)' })
   return list
 })
-const cardSorts = computed<{ value: Sort; label: string }[]>(() => [
+const cardSorts = computed<{ value: RecapRankSort; label: string }[]>(() => [
   { value: 'gross-desc', label: 'Penjualan tertinggi' },
   { value: 'gross-asc', label: 'Penjualan terendah' },
   { value: 'qty-desc', label: 'Qty terbanyak' },
   { value: 'transactions-desc', label: 'Transaksi terbanyak' },
   { value: 'name-asc', label: `${props.nameLabel} (A–Z)` },
 ])
-
-const sorted = computed(() => {
-  const key = sortKey.value
-  const direction = sortDir.value === 'asc' ? 1 : -1
-  return [...props.rows].sort((a, b) =>
-    key === 'name' ? a.name.localeCompare(b.name, 'id') * direction : ((a[key] ?? 0) - (b[key] ?? 0)) * direction,
-  )
-})
 
 /** Same column flips direction; a new one starts high to low (A–Z for the name). */
 function toggleSort(key: RecapRankSortKey) {
@@ -77,11 +73,12 @@ const ariaSort = (key: RecapRankSortKey) =>
 const cardCount = ref(CARDS_STEP)
 watch([() => props.rows, sort], () => (cardCount.value = CARDS_STEP))
 
-const share = (row: RecapRankRow) => recapPercent(row.gross, props.totals.gross)
+const share = (row: RecapRankRow) => recapPercent(row.gross, props.reportGross)
+const formatTotal = (total?: number | null) => (total == null ? '-' : formatCount(total))
 const isTop = (row: RecapRankRow) => row.rank <= 3 && row.gross > 0
 
-const thClass = 'px-4 py-3 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase'
-const tdClass = 'px-4 py-4 whitespace-nowrap'
+const thClass = 'px-3 py-3 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase'
+const tdClass = 'px-3 py-4 whitespace-nowrap'
 const openClass =
   'rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-action-hover hover:underline focus-visible:outline-2 focus-visible:outline-action-hover'
 </script>
@@ -110,7 +107,7 @@ const openClass =
 
     <template v-else-if="isMobile">
       <ul :aria-label="`Rekap per ${noun}`" class="divide-y divide-line overflow-clip rounded-2xl bg-surface shadow-card">
-        <li v-for="row in sorted.slice(0, cardCount)" :key="row.id" class="flex flex-col gap-2 px-4 py-3">
+        <li v-for="row in rows.slice(0, cardCount)" :key="row.id" class="flex flex-col gap-2 px-4 py-3">
           <div class="flex items-start gap-3">
             <span
               class="w-7 shrink-0 text-sm tabular-nums"
@@ -148,16 +145,16 @@ const openClass =
         </li>
       </ul>
       <button
-        v-if="sorted.length > cardCount"
+        v-if="rows.length > cardCount"
         type="button"
         class="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
         @click="cardCount += CARDS_STEP"
       >
-        Tampilkan lebih banyak ({{ formatCount(sorted.length - cardCount) }} lagi)
+        Tampilkan lebih banyak ({{ formatCount(rows.length - cardCount) }} lagi)
       </button>
     </template>
 
-    <section v-else class="rounded-2xl border border-line/50 bg-surface px-6 pt-4 pb-6 shadow-card">
+    <section v-else class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-6 shadow-card">
       <div class="max-h-[600px] overflow-auto">
         <table class="w-full min-w-[860px] text-left">
           <thead class="sticky top-0 z-10 bg-surface">
@@ -182,12 +179,12 @@ const openClass =
           </thead>
           <tbody class="text-sm">
             <tr
-              v-for="row in sorted"
+              v-for="row in rows"
               :key="row.id"
               class="border-t border-line text-ink transition-colors first:border-t-0 hover:bg-canvas"
             >
               <td :class="[tdClass, isTop(row) ? 'font-bold text-ink-black' : 'text-ink']">{{ row.rank }}</td>
-              <td class="min-w-52 px-4 py-3">
+              <td class="min-w-44 px-3 py-3">
                 <span class="block font-medium text-ink-black">{{ row.name }}</span>
                 <span v-if="row.detail" class="block text-xs text-ink">{{ row.detail }}</span>
               </td>
@@ -219,9 +216,9 @@ const openClass =
             <tr class="border-t-2 border-line">
               <td />
               <th scope="row" :class="tdClass" class="text-left">{{ totalLabel }}</th>
-              <td :class="tdClass" class="text-right">{{ formatCount(totals.transactions) }}</td>
+              <td :class="tdClass" class="text-right">{{ formatTotal(totals.transactions) }}</td>
               <td :class="tdClass" class="text-right">{{ formatCount(totals.qty) }}</td>
-              <td v-if="showsProducts" :class="tdClass" class="text-right">{{ formatCount(totals.products ?? 0) }}</td>
+              <td v-if="showsProducts" :class="tdClass" class="text-right">{{ formatTotal(totals.products) }}</td>
               <td :class="tdClass" class="text-right">{{ formatRupiah(totals.gross) }}</td>
               <td :colspan="openLabel ? 2 : 1" />
             </tr>

@@ -1,17 +1,20 @@
 <script setup lang="ts">
 // Per Periode: sales of all machines summed per day, month or year (v1 components/sales-recap/period-tab).
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import RecapDetailHeader from '@/components/sales-recap/RecapDetailHeader.vue'
 import RecapPanel from '@/components/sales-recap/RecapPanel.vue'
 import RecapStatCard from '@/components/sales-recap/RecapStatCard.vue'
 import RecapTrendChart from '@/components/sales-recap/RecapTrendChart.vue'
 import SalesRecapTable from '@/components/sales-recap/SalesRecapTable.vue'
+import AppButton from '@/components/ui/AppButton.vue'
 import AppSwitch from '@/components/ui/AppSwitch.vue'
 import StatePanel from '@/components/ui/StatePanel.vue'
 import { useQueryData } from '@/composables/useQueryData'
 import { fetchSalesRecap } from '@/services/salesRecap'
 import type { SalesRecapGroupBy } from '@/types/salesRecap'
 import { formatRupiah } from '@/utils/format'
-import { formatCount, RECAP_GROUPS } from '@/utils/salesRecap'
+import { downloadRecapXlsx, recapExcelInfo } from '@/utils/recapExcel'
+import { formatCount, formatLoadedAt, formatRecapRange, RECAP_GROUPS } from '@/utils/salesRecap'
 
 const props = defineProps<{
   startDate: string
@@ -30,7 +33,44 @@ const { data, loading, error, reload } = useQueryData(
 const hideEmpty = ref(false)
 const rows = computed(() => data.value?.data ?? [])
 const sellingRows = computed(() => rows.value.filter((row) => row.transactions > 0))
+const visibleRows = computed(() => (hideEmpty.value ? sellingRows.value : rows.value))
 const group = computed(() => RECAP_GROUPS[props.groupBy])
+
+// ── Chart: long ranges by day are shown a window at a time, 0 is the newest; the table has the whole range ──
+const CHART_DAYS = 90
+const chartPage = ref(0)
+const chartPages = computed(() => (props.groupBy === 'day' ? Math.ceil(rows.value.length / CHART_DAYS) : 1))
+const chartRows = computed(() => {
+  if (chartPages.value <= 1) return rows.value
+  const end = rows.value.length - chartPage.value * CHART_DAYS
+  return rows.value.slice(Math.max(0, end - CHART_DAYS), end)
+})
+
+const loadedAt = ref('')
+watch(data, (recap) => {
+  if (recap) loadedAt.value = formatLoadedAt()
+  chartPage.value = 0
+})
+
+async function downloadRows() {
+  if (!data.value) return
+  await downloadRecapXlsx({
+    file: `Rekap_Periode_${props.startDate}_${props.endDate}.xlsx`,
+    info: recapExcelInfo(props.startDate, props.endDate, loadedAt.value, [
+      ['Kelompok', group.value.label],
+      ['Periode kosong', hideEmpty.value ? 'Disembunyikan' : 'Ditampilkan'],
+    ]),
+    columns: [
+      { header: 'Periode', key: 'period', width: 18 },
+      { header: 'Transaksi', key: 'transactions', width: 12 },
+      { header: 'Qty', key: 'qty', width: 10 },
+      { header: 'Total (Gross)', key: 'gross', width: 18, rupiah: true },
+      { header: 'Mesin Bertransaksi', key: 'machines', width: 18 },
+    ],
+    rows: visibleRows.value,
+    total: { ...data.value.summary, period: 'TOTAL' },
+  })
+}
 
 const stats = computed(() => {
   const summary = data.value?.summary
@@ -87,14 +127,38 @@ const stats = computed(() => {
         description="Tidak ada transaksi settlement pada rentang tanggal ini. Coba pilih rentang lain."
       />
       <template v-else>
-        <RecapTrendChart :rows="rows" :group-by="groupBy" />
+        <div v-if="chartPages > 1" class="flex items-center justify-end gap-2 font-inter text-sm text-ink">
+          <AppButton
+            class="min-h-11 justify-center lg:min-h-9"
+            :aria-label="`${CHART_DAYS} hari sebelumnya`"
+            :disabled="chartPage >= chartPages - 1"
+            @click="chartPage++"
+          >
+            ‹
+          </AppButton>
+          <span aria-live="polite">{{ formatRecapRange(chartRows[0].period, chartRows[chartRows.length - 1].period) }}</span>
+          <AppButton
+            class="min-h-11 justify-center lg:min-h-9"
+            :aria-label="`${CHART_DAYS} hari berikutnya`"
+            :disabled="chartPage === 0"
+            @click="chartPage--"
+          >
+            ›
+          </AppButton>
+        </div>
+        <RecapTrendChart :key="chartPage" data-tour="recap-chart" :rows="chartRows" :group-by="groupBy" />
+        <RecapDetailHeader
+          title="Rincian per periode"
+          :subtitle="`${formatRecapRange(startDate, endDate)} · ${formatCount(visibleRows.length)} ${group.unit} · Dimuat ${loadedAt}`"
+          :download="downloadRows"
+        />
         <label class="flex w-fit cursor-pointer items-center gap-3 text-sm text-ink max-lg:min-h-11">
           <AppSwitch v-model="hideEmpty" label="Sembunyikan periode tanpa penjualan" />
           Sembunyikan periode tanpa penjualan
         </label>
         <SalesRecapTable
           data-tour="recap-table"
-          :rows="hideEmpty ? sellingRows : rows"
+          :rows="visibleRows"
           :summary="data?.summary ?? null"
           :group-by="groupBy"
           :group-label="group.label"
