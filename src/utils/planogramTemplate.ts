@@ -1,4 +1,5 @@
-// Helpers of Draft Planogram (v1 pages/kelola-vending/draft-planogram/[id].vue).
+// Helpers of Draft Planogram (v1 pages/kelola-vending/draft-planogram and utils/planogramTemplate.ts).
+import type { KelolaVendingMachine } from '@/types/kelolaVending'
 import type { PlanogramProductOption } from '@/types/planogram'
 import type { TemplateProduct, TemplateSlotRow } from '@/types/planogramTemplate'
 
@@ -15,7 +16,7 @@ export const toTemplateProduct = (product: PlanogramProductOption): TemplateProd
   photo: product.photo,
 })
 
-/** Why each slot can't be saved yet, by row key; a row without an entry is fine. */
+/** Why each slot can't be saved yet, by row key; a row without an entry is fine. Empty slots aren't saved. */
 export function slotErrors(
   rows: readonly TemplateSlotRow[],
   products: ReadonlyMap<number, TemplateProduct>,
@@ -36,12 +37,46 @@ function slotError(
   uses: ReadonlyMap<number, number>,
   products: ReadonlyMap<number, TemplateProduct>,
 ): string | null {
+  if (row.slot && (uses.get(row.slot) ?? 0) > 1) return `Slot ${row.slot} dipakai lebih dari sekali.`
+  if (!row.product_id) return null
   if (!row.slot) return 'Nomor slot wajib diisi.'
   if (row.slot > SLOT_MAX) return 'Nomor slot terlalu besar.'
-  if ((uses.get(row.slot) ?? 0) > 1) return `Slot ${row.slot} dipakai lebih dari sekali.`
-  if (!row.product_id) return 'Produk belum dipilih.'
-  if (products.get(row.product_id)?.deleted) return 'Produk sudah dihapus, pilih produk lain.'
+  const product = products.get(row.product_id)
+  if (product?.deleted) return 'Produk sudah dihapus, pilih produk lain.'
+  if (product?.unavailable) return 'Produk tidak ada di katalog client, pilih produk lain.'
   if (row.capacity === null) return 'Kapasitas wajib diisi.'
   if (row.capacity > CAPACITY_MAX) return 'Kapasitas terlalu besar.'
   return null
+}
+
+// ── Machine types ──
+
+/** Address key of the machines and templates without a type. */
+export const NO_MACHINE_TYPE = 'tanpa-tipe'
+
+export const machineTypeLabel = (type: string | null) => (!type || type === NO_MACHINE_TYPE ? 'Tanpa tipe mesin' : type)
+
+export const machineTypeImage = (type: string | null) => `/img/kelola-vending/${type === 'TCN22' ? 'sv22' : 'sv49'}.png`
+
+/** The machines a template can be for: the client's, when one is chosen, and of its type, when it has one. */
+export const machinesFor = (machines: readonly KelolaVendingMachine[], clientId: number | null, type?: string | null) =>
+  machines.filter((m) => (!clientId || Number(m.parent_id) === clientId) && (!type || m.type_machine === type))
+
+// ── Dragging on the rack ──
+
+/** A product from the list, or the content of a slot. */
+export type RackDrag = { kind: 'product'; id: number } | { kind: 'slot'; key: number }
+
+export function startDrag(event: DragEvent, dragged: RackDrag) {
+  if (!event.dataTransfer) return
+  event.dataTransfer.setData('text/plain', `${dragged.kind}:${dragged.kind === 'product' ? dragged.id : dragged.key}`)
+  event.dataTransfer.effectAllowed = 'copyMove'
+}
+
+/** What was dropped; null for anything that didn't start on this page, such as a file or text. */
+export function readDrag(event: DragEvent): RackDrag | null {
+  const match = event.dataTransfer?.getData('text/plain').match(/^(product|slot):(\d+)$/)
+  if (!match) return null
+  const id = Number(match[2])
+  return match[1] === 'product' ? { kind: 'product', id } : { kind: 'slot', key: id }
 }

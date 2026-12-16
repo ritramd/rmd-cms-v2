@@ -27,7 +27,7 @@ function onInput(event: Event) {
 
 <template>
   <label class="flex min-w-0 flex-col gap-1">
-    <span class="text-xs text-ink xl:sr-only">{{ label }}</span>
+    <span class="text-xs text-ink">{{ label }}</span>
     <input
       :value="text"
       type="text"

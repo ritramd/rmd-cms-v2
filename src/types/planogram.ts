@@ -28,6 +28,8 @@ export interface PlanogramMachineMeta {
   code: string
   name: string
   parent_id: number | null
+  /** e.g. "TCN10"; templates of another type don't fit. */
+  type_machine: string | null
   temperature: string | null
   last_temperature_check: string | null
   last_online: string | null

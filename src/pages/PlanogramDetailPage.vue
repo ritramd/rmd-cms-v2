@@ -174,6 +174,7 @@ async function load() {
           code: props.machine,
           name: props.machine,
           parent_id: null,
+          type_machine: null,
           temperature: null,
           last_temperature_check: null,
           last_online: null,
@@ -501,6 +502,7 @@ async function handleConfirmDelete(item: PlanogramItem) {
       v-if="templateModal === 'apply'"
       :machine="machine"
       :client-id="machineMeta?.parent_id ?? null"
+      :machine-type="machineMeta?.type_machine ?? null"
       :items="items"
       :products="products"
       @close="templateModal = null"

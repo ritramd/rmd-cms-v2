@@ -29,6 +29,7 @@ interface RawMachineResponse {
   code?: string
   name?: string | null
   parent_id?: number | null
+  type_machine?: string | null
   last_online?: string | null
   description?: unknown
 }
@@ -123,6 +124,7 @@ export async function fetchPlanogramMachineMeta(code: string): Promise<Planogram
       code,
       name: code,
       parent_id: null,
+      type_machine: null,
       temperature: null,
       last_temperature_check: null,
       last_online: null,
@@ -133,6 +135,7 @@ export async function fetchPlanogramMachineMeta(code: string): Promise<Planogram
     code: vm.code ?? code,
     name: toNullableString(vm.name) ?? code,
     parent_id: vm.parent_id ?? null,
+    type_machine: toNullableString(vm.type_machine),
     temperature: formatTemperature(desc.currTemperature),
     last_temperature_check: toNullableString(desc.last_temperature_check),
     last_online: toNullableString(vm.last_online),
