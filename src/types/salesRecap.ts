@@ -112,3 +112,4 @@ export interface RecapRankRow {
 }
 
 export type RecapRankSortKey = 'name' | 'transactions' | 'qty' | 'products' | 'gross'
+export type RecapRankSort = `${RecapRankSortKey}-${'asc' | 'desc'}`

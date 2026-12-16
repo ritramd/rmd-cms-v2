@@ -5,25 +5,14 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
-import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
 import RecapMachineTab from '@/components/sales-recap/RecapMachineTab.vue'
 import RecapPeriodTab from '@/components/sales-recap/RecapPeriodTab.vue'
 import RecapProductTab from '@/components/sales-recap/RecapProductTab.vue'
 import RecapRangePicker from '@/components/sales-recap/RecapRangePicker.vue'
 import RecapTabs from '@/components/sales-recap/RecapTabs.vue'
 import AppButton from '@/components/ui/AppButton.vue'
-import AppIcon from '@/components/ui/AppIcon.vue'
-import AppToast from '@/components/ui/AppToast.vue'
-import { useBreakpoint } from '@/composables/useBreakpoint'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
-import { ApiError } from '@/services/api'
-import {
-  downloadMachineRecap,
-  downloadProductRecap,
-  downloadSalesRecap,
-  PRODUCT_RECAP_MAX_RANGE_DAYS,
-  RECAP_MAX_RANGE_DAYS,
-} from '@/services/salesRecap'
+import { PRODUCT_RECAP_MAX_RANGE_DAYS, RECAP_MAX_RANGE_DAYS } from '@/services/salesRecap'
 import type { RecapTab, SalesRecapGroupBy } from '@/types/salesRecap'
 import {
   defaultRecapRange,
@@ -37,7 +26,6 @@ import {
 
 const route = useRoute()
 const router = useRouter()
-const { isMobile } = useBreakpoint()
 
 const queryText = (key: string) => (typeof route.query[key] === 'string' ? (route.query[key] as string) : '')
 
@@ -94,32 +82,15 @@ function changeGroup(value: SalesRecapGroupBy) {
   }
 }
 
+/** A whole year reads best per month; the shorter presets need a bar per day (v1). */
+function groupForPreset(preset: string) {
+  if (tab.value === 'period') groupBy.value = preset === 'thisYear' ? 'month' : 'day'
+}
+
 function showProductsOf(id: number) {
   machineId.value = id
   tab.value = 'product'
   window.scrollTo({ top: 0 })
-}
-
-// ── Download ──
-const downloading = ref(false)
-const toast = ref<string | null>(null)
-
-async function download() {
-  if (rangeProblem.value) {
-    toast.value = rangeProblem.value
-    return
-  }
-  const range = { startDate: startDate.value, endDate: endDate.value }
-  downloading.value = true
-  try {
-    if (tab.value === 'period') await downloadSalesRecap({ ...range, groupBy: groupBy.value })
-    else if (tab.value === 'product') await downloadProductRecap({ ...range, machineId: machineId.value ?? undefined })
-    else await downloadMachineRecap(range)
-  } catch (err) {
-    toast.value = err instanceof ApiError ? err.message : 'Gagal mengunduh rekap penjualan.'
-  } finally {
-    downloading.value = false
-  }
 }
 </script>
 
@@ -127,22 +98,7 @@ async function download() {
   <DashboardLayout title="Rekap Penjualan">
     <template #header>
       <PageHeader title="Rekap Penjualan">
-        <template #actions>
-          <button
-            type="button"
-            aria-label="Download"
-            data-tour="page-download"
-            class="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-action-hover disabled:cursor-wait disabled:opacity-50"
-            :disabled="downloading"
-            @click="download"
-          >
-            <AppIcon name="download" class="size-6" />
-          </button>
-        </template>
-        <div class="flex items-end gap-6">
-          <RecapRangePicker v-model:start-date="startDate" v-model:end-date="endDate" />
-          <LogDownloadButton v-if="!isMobile" :busy="downloading" @click="download" />
-        </div>
+        <RecapRangePicker v-model:start-date="startDate" v-model:end-date="endDate" @preset="groupForPreset" />
       </PageHeader>
     </template>
 
@@ -176,7 +132,5 @@ async function download() {
       />
       <RecapMachineTab v-else :start-date="startDate" :end-date="endDate" @drill="showProductsOf" />
     </KeepAlive>
-
-    <AppToast v-model="toast" variant="error" />
   </DashboardLayout>
 </template>

@@ -7,6 +7,8 @@ import { RECAP_PRESETS } from '@/utils/salesRecap'
 const startDate = defineModel<string>('startDate', { required: true })
 const endDate = defineModel<string>('endDate', { required: true })
 
+const emit = defineEmits<{ preset: [key: string] }>()
+
 const activePreset = computed(
   () =>
     RECAP_PRESETS.find((preset) => {
@@ -17,6 +19,7 @@ const activePreset = computed(
 
 function apply(preset: (typeof RECAP_PRESETS)[number]) {
   ;[startDate.value, endDate.value] = preset.range()
+  emit('preset', preset.key)
 }
 </script>
 

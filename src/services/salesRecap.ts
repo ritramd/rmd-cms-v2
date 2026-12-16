@@ -7,7 +7,7 @@ import type {
   SalesRecapQuery,
   SalesRecapResult,
 } from '@/types/salesRecap'
-import { apiDownload, apiGet } from './api'
+import { apiGet } from './api'
 
 /**
  * Longest range per granularity, in days. Must match MAX_RANGE_DAYS / RANGE_MAX_DAYS in
@@ -34,14 +34,6 @@ export async function fetchSalesRecap(query: SalesRecapQuery): Promise<SalesReca
   return (await apiGet<SalesRecapResult | undefined>(`/sales/recap?${recapParams(query)}`)) ?? null
 }
 
-/** The same recap as .xlsx (GET /sales/recap/download), with v1's file name. */
-export function downloadSalesRecap(query: SalesRecapQuery): Promise<void> {
-  return apiDownload(
-    `/sales/recap/download?${recapParams(query)}`,
-    `rekap_penjualan_${query.groupBy}_${query.startDate}_${query.endDate}.xlsx`,
-  )
-}
-
 /** Settled sales per product, across the account's machines or of one machine (GET /sales/recap/product). */
 export async function fetchProductRecap(query: ProductRecapQuery): Promise<ProductRecapResult | null> {
   return (await apiGet<ProductRecapResult | undefined>(`/sales/recap/product?${rangeParams(query)}`)) ?? null
@@ -50,20 +42,4 @@ export async function fetchProductRecap(query: ProductRecapQuery): Promise<Produ
 /** Settled sales of each machine the account sees (GET /sales/recap/machine). */
 export async function fetchMachineRecap(query: RecapRangeQuery): Promise<MachineRecapResult | null> {
   return (await apiGet<MachineRecapResult | undefined>(`/sales/recap/machine?${rangeParams(query)}`)) ?? null
-}
-
-/** The machine recap as .xlsx (GET /sales/recap/machine/download). */
-export function downloadMachineRecap(query: RecapRangeQuery): Promise<void> {
-  return apiDownload(
-    `/sales/recap/machine/download?${rangeParams(query)}`,
-    `rekap_penjualan_mesin_${query.startDate}_${query.endDate}.xlsx`,
-  )
-}
-
-/** The product recap as .xlsx (GET /sales/recap/product/download). */
-export function downloadProductRecap(query: ProductRecapQuery): Promise<void> {
-  return apiDownload(
-    `/sales/recap/product/download?${rangeParams(query)}`,
-    `rekap_penjualan_produk_${query.machineId ? `mesin${query.machineId}_` : ''}${query.startDate}_${query.endDate}.xlsx`,
-  )
 }

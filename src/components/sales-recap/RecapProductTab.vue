@@ -1,18 +1,28 @@
 <script setup lang="ts">
 // Per Produk: what sold, over all machines or one of them (v1 components/sales-recap/product-tab).
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
+import RecapDetailHeader from '@/components/sales-recap/RecapDetailHeader.vue'
 import RecapPanel from '@/components/sales-recap/RecapPanel.vue'
+import RecapProductDonut from '@/components/sales-recap/RecapProductDonut.vue'
 import RecapRankList from '@/components/sales-recap/RecapRankList.vue'
 import RecapStatCard from '@/components/sales-recap/RecapStatCard.vue'
 import MachineSearchField from '@/components/sales/MachineSearchField.vue'
 import StatePanel from '@/components/ui/StatePanel.vue'
 import { useQueryData } from '@/composables/useQueryData'
 import { fetchMachineRecap, fetchProductRecap } from '@/services/salesRecap'
-import type { RecapRankRow } from '@/types/salesRecap'
+import type { RecapRankRow, RecapRankSort } from '@/types/salesRecap'
 import type { SalesMachine } from '@/types/sales'
 import { formatRupiah } from '@/utils/format'
-import { formatCount, formatRecapPercent, recapPercent } from '@/utils/salesRecap'
+import { downloadRecapXlsx, recapExcelInfo } from '@/utils/recapExcel'
+import {
+  formatCount,
+  formatLoadedAt,
+  formatRecapPercent,
+  formatRecapRange,
+  recapPercent,
+  sortRankRows,
+} from '@/utils/salesRecap'
 
 const props = defineProps<{
   startDate: string
@@ -53,7 +63,11 @@ watch(machineSearch, (text) => {
   if (!text && machine.value) machineId.value = null
 })
 
+const loadedAt = ref('')
+watch(data, (recap) => recap && (loadedAt.value = formatLoadedAt()))
+
 const keyword = ref('')
+const sort = ref<RecapRankSort>('gross-desc')
 const rows = computed<RecapRankRow[]>(() =>
   (data.value?.data ?? []).map((row, i) => ({
     id: `${row.product_id}-${row.product}`,
@@ -67,9 +81,53 @@ const rows = computed<RecapRankRow[]>(() =>
 )
 const visibleRows = computed(() => {
   const q = keyword.value.trim().toLowerCase()
-  if (!q) return rows.value
-  return rows.value.filter((row) => row.name.toLowerCase().includes(q) || row.detail?.toLowerCase().includes(q))
+  const matches = q
+    ? rows.value.filter((row) => row.name.toLowerCase().includes(q) || row.detail?.toLowerCase().includes(q))
+    : rows.value
+  return sortRankRows(matches, sort.value)
 })
+
+/** Totals of the table: the report's, or of the products found while searching. */
+const totals = computed(() => {
+  const summary = data.value?.summary
+  if (!summary) return null
+  if (!keyword.value.trim()) {
+    const { transactions, qty, gross } = summary
+    return { label: `TOTAL (${formatCount(summary.products)} produk)`, transactions: transactions as number | null, qty, gross }
+  }
+  const sum = (key: 'qty' | 'gross') => visibleRows.value.reduce((total, row) => total + row[key], 0)
+  // One transaction can hold several products, so those can't be added up.
+  return { label: 'Total hasil tabel', transactions: null, qty: sum('qty'), gross: sum('gross') }
+})
+
+const machineLabel = computed(() => (machineId.value ? (machine.value?.code ?? `Mesin #${machineId.value}`) : 'Semua mesin'))
+
+async function downloadRows() {
+  if (!totals.value) return
+  const machinePart = machineId.value ? `_${machine.value?.code ?? machineId.value}` : ''
+  await downloadRecapXlsx({
+    file: `Rekap_Produk${machinePart}_${props.startDate}_${props.endDate}.xlsx`,
+    info: recapExcelInfo(props.startDate, props.endDate, loadedAt.value, [
+      ['Mesin', machineLabel.value],
+      ['Pencarian', keyword.value.trim() || '-'],
+    ]),
+    columns: [
+      { header: 'Produk', key: 'name', width: 40 },
+      { header: 'SKU', key: 'detail', width: 20 },
+      { header: 'Transaksi', key: 'transactions', width: 12 },
+      { header: 'Qty', key: 'qty', width: 10 },
+      { header: 'Total (Gross)', key: 'gross', width: 18, rupiah: true },
+    ],
+    rows: visibleRows.value,
+    total: { ...totals.value, name: totals.value.label },
+  })
+}
+
+const detail = useTemplateRef('detail')
+function showAll() {
+  keyword.value = ''
+  ;(detail.value?.$el as HTMLElement | undefined)?.scrollIntoView({ behavior: 'smooth' })
+}
 
 /** How many of the best sellers make up 80% of sales. */
 const paretoCount = computed(() => {
@@ -82,7 +140,8 @@ const paretoCount = computed(() => {
 const stats = computed(() => {
   const summary = data.value?.summary
   if (!summary) return null
-  const top = rows.value[0]?.gross ? rows.value[0] : null
+  // Most units sold, which can be another product than the one with the highest sales.
+  const top = rows.value.reduce<RecapRankRow | null>((best, row) => (row.qty > (best?.qty ?? 0) ? row : best), null)
   return {
     gross: { value: formatRupiah(summary.gross), hint: `${formatCount(summary.transactions)} transaksi` },
     qty: { value: formatCount(summary.qty) },
@@ -96,7 +155,7 @@ const stats = computed(() => {
     top: {
       value: top?.name ?? '-',
       hint: top
-        ? `${formatCount(top.qty)} qty · ${formatRecapPercent(recapPercent(top.gross, summary.gross))} dari total`
+        ? `${formatCount(top.qty)} qty · ${formatRecapPercent(recapPercent(top.qty, summary.qty))} dari total unit`
         : undefined,
     },
   }
@@ -134,7 +193,7 @@ const stats = computed(() => {
         <RecapStatCard class="max-md:col-span-2" label="Total Penjualan (Gross)" v-bind="stats.gross" />
         <RecapStatCard label="Qty Terjual" v-bind="stats.qty" />
         <RecapStatCard label="Jenis Produk Terjual" v-bind="stats.products" />
-        <RecapStatCard class="max-md:col-span-2" label="Produk Terlaris" v-bind="stats.top" />
+        <RecapStatCard class="max-md:col-span-2" label="Terlaris menurut Qty" v-bind="stats.top" />
       </div>
 
       <StatePanel
@@ -146,16 +205,26 @@ const stats = computed(() => {
             : 'Tidak ada transaksi settlement pada rentang tanggal ini.'
         "
       />
-      <template v-else-if="data">
+      <template v-else-if="data && totals">
+        <RecapProductDonut :products="data.data" :gross="data.summary.gross" @show-all="showAll" />
+        <RecapDetailHeader
+          ref="detail"
+          title="Rincian per produk"
+          :subtitle="`${formatRecapRange(startDate, endDate)} · ${machineLabel} · Dimuat ${loadedAt}`"
+          :disabled="!visibleRows.length"
+          :download="downloadRows"
+        />
         <HeaderSearchField v-model="keyword" placeholder="Cari nama produk / SKU" class="md:w-80" />
         <RecapRankList
+          v-model:sort="sort"
           data-tour="recap-table"
           :rows="visibleRows"
           :total-rows="rows.length"
           noun="produk"
           name-label="Produk"
-          :total-label="`TOTAL (${formatCount(data.summary.products)} produk)`"
-          :totals="{ transactions: data.summary.transactions, qty: data.summary.qty, gross: data.summary.gross }"
+          :total-label="totals.label"
+          :totals="totals"
+          :report-gross="data.summary.gross"
         />
       </template>
     </RecapPanel>
