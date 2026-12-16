@@ -6,7 +6,7 @@ function parseDescription(desc: unknown): VendingDescription {
   if (typeof desc === 'object') return desc as VendingDescription
   if (typeof desc === 'string') {
     try {
-      return JSON.parse(desc) as VendingDescription
+      return (JSON.parse(desc) as VendingDescription | null) ?? {}
     } catch {
       return {}
     }
@@ -16,7 +16,8 @@ function parseDescription(desc: unknown): VendingDescription {
 
 function checkIsOnline(lastOnline: string | null | undefined): boolean {
   if (!lastOnline) return false
-  const last = new Date(lastOnline).getTime()
+  // WIB wall-clock text without a zone: read it as such, whatever the device's time zone.
+  const last = new Date(`${lastOnline.replace(' ', 'T').slice(0, 19)}+07:00`).getTime()
   if (Number.isNaN(last)) return false
   const now = Date.now()
   return (now - last) / 1000 / 60 < 15

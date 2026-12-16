@@ -31,6 +31,8 @@ export interface UserAndVending {
   lastUpdate: string
   userName: string
   vendingMachineNames: string[]
+  /** Same machines by id; names alone can't tell two machines with the same name apart. */
+  vendingMachineIds?: number[]
   totalCount: number
   parentId?: number
   /** The account can look but not change anything. */

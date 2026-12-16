@@ -211,8 +211,9 @@ async function loadProducts(candidateParentId?: number | null) {
 
 watch(
   () => props.machine,
-  () => {
-    page.value = 1
+  (_, previous) => {
+    // The first run is the page opening: keep the ?page= of the link.
+    if (previous) page.value = 1
     items.value = []
     machineMeta.value = null
     templateModal.value = null
@@ -229,8 +230,9 @@ watch([search, pageSize, stockTab], () => {
 
 watch(page, syncQuery)
 
-watch(totalPages, (maxPage) => {
-  if (page.value > maxPage) page.value = maxPage
+watch([totalPages, loading], ([maxPage, busy]) => {
+  // While it loads there are no rows to count pages from.
+  if (!busy && !error.value && page.value > maxPage) page.value = maxPage
 })
 
 function searchMachines(query: string) {

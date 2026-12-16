@@ -12,11 +12,14 @@ import { getSession } from '@/services/auth'
 withDefaults(
   defineProps<{
     title: string
+    /** Wide screens: one line under the title. */
+    subtitle?: string
     /** Phones: shorter title for the page bar. */
     mobileTitle?: string
     searchPlaceholder?: string
   }>(),
   {
+    subtitle: undefined,
     mobileTitle: undefined,
     searchPlaceholder: '',
   },
@@ -46,7 +49,10 @@ const { isMobile, isDesktop } = useBreakpoint()
 <template>
   <header v-if="isDesktop" class="flex flex-col gap-6 px-8" :class="$slots.default ? 'pt-6 pb-[25px]' : 'pt-10 pb-10'">
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <h1 class="text-2xl font-bold text-ink-black">{{ title }}</h1>
+      <div class="min-w-0">
+        <h1 class="text-2xl font-bold text-ink-black">{{ title }}</h1>
+        <p v-if="subtitle" class="mt-1 text-sm text-ink">{{ subtitle }}</p>
+      </div>
       <div class="flex items-center gap-4">
         <HeaderSearchField
           v-if="searchPlaceholder"

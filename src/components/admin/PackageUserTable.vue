@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Users with package, sub roles, parent and subscription end (v1 pages/user-package-management). v1 showed a
 // parent/child tree; here sub accounts carry a Parent column. Paging is local.
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
@@ -29,6 +29,10 @@ const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
 const totalPages = computed(() => Math.max(1, Math.ceil(props.users.length / pageSize.value)))
+// Fewer rows than before (one was moved or removed): don't stay on a page that is gone.
+watch(totalPages, (last) => {
+  if (props.users.length && page.value > last) page.value = last
+})
 const visible = computed(() => props.users.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
 
 const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase 2xl:px-6'

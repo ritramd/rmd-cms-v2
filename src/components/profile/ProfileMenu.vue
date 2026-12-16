@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
       :aria-expanded="menuOpen"
       aria-haspopup="true"
       aria-label="Menu profil pengguna"
-      @click.stop="toggleMenu"
+      @click="toggleMenu"
     >
       <UserAvatar :src="src" :name="displayName" :shape="shape" />
     </button>

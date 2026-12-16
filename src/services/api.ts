@@ -3,7 +3,7 @@ import { API_BASE } from '@/config/env'
 import { router } from '@/router'
 import { isReadOnly, isWriteAllowedForReadOnly } from '@/utils/access'
 import { saveFile } from '@/utils/download'
-import { clearSession, getSession, getValidToken, UNREACHABLE } from './auth'
+import { AuthError, clearSession, getSession, getValidToken, UNREACHABLE } from './auth'
 
 /** Failed API call; `message` is safe to show to the user. */
 export class ApiError extends Error {
@@ -48,7 +48,9 @@ async function send(
   if (isReadOnly(getSession()) && !isWriteAllowedForReadOnly(init.method, path)) {
     throw new ApiError(403, READ_ONLY_MESSAGE)
   }
-  const token = await getValidToken()
+  const token = await getValidToken().catch((err: unknown) => {
+    throw err instanceof AuthError ? new ApiError(0, err.message) : err
+  })
   if (!token) {
     sendToLogin()
     throw new ApiError(401, MESSAGES[401])

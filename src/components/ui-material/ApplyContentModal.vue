@@ -10,6 +10,7 @@ import AppSwitch from '@/components/ui/AppSwitch.vue'
 import { updateAdvertisement } from '@/services/advertisements'
 import type { Advertisement } from '@/types/advertisement'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
+import { isVideoAd, scheduleError } from '@/utils/advertisement'
 
 const props = defineProps<{
   open: boolean
@@ -38,11 +39,13 @@ watch(
   ([open, val]) => {
     if (open && val) {
       selectedMachineIds.value = [...(val.vmid || [])]
-      useSchedule.value = Boolean(val.start_date || val.start_hour)
+      // Any part counts: an ad the banner sync has ended carries an end date only, and dropping it would revive it.
+      const scheduled = Boolean(val.start_date || val.end_date || val.start_hour || val.end_hour)
+      useSchedule.value = scheduled
       startDate.value = val.start_date || ''
       endDate.value = val.end_date || ''
-      startHour.value = val.start_hour || '08:00'
-      endHour.value = val.end_hour || '21:00'
+      startHour.value = val.start_hour || (scheduled ? '' : '08:00')
+      endHour.value = val.end_hour || (scheduled ? '' : '21:00')
       search.value = ''
       errorMessage.value = null
     }
@@ -82,8 +85,16 @@ function toggleMachine(id: number) {
 
 async function handleApply() {
   if (!props.ad) return
+  errorMessage.value = useSchedule.value
+    ? scheduleError({
+        startDate: startDate.value,
+        endDate: endDate.value,
+        startHour: startHour.value,
+        endHour: endHour.value,
+      })
+    : null
+  if (errorMessage.value) return
   busy.value = true
-  errorMessage.value = null
 
   try {
     await updateAdvertisement(props.ad.id, {
@@ -126,7 +137,8 @@ async function handleApply() {
       <!-- Content Summary Banner -->
       <div class="flex items-center gap-4 rounded-2xl border border-line bg-canvas p-4">
         <div class="size-16 shrink-0 overflow-hidden rounded-xl border border-line bg-surface">
-          <img :src="ad.file" :alt="ad.description" class="size-full object-cover" />
+          <video v-if="isVideoAd(ad)" :src="ad.file" class="size-full object-cover" muted preload="metadata" />
+          <img v-else :src="ad.file" :alt="ad.description" class="size-full object-cover" />
         </div>
         <div class="min-w-0 flex-1 space-y-1">
           <div class="flex items-center gap-2">
@@ -176,7 +188,9 @@ async function handleApply() {
             @click="toggleMachine(machine.id)"
           >
             <div class="flex min-w-0 items-center gap-3">
+              <!-- The row toggles on click too; without .stop a click on the box itself would do it twice. -->
               <AppCheckbox
+                @click.stop
                 :model-value="selectedMachineIds.includes(machine.id)"
                 :label="`Pilih mesin ${machine.code}`"
                 @update:model-value="toggleMachine(machine.id)"

@@ -9,6 +9,8 @@ import type { Advertisement } from '@/types/advertisement'
 const props = defineProps<{
   items: Advertisement[]
   selectedIds: number[]
+  /** Every item, over all pages: "select all" picks these, and `items` is only the page. */
+  totalItems: number
   loading?: boolean
   /** Load failure, shown in place of the rows with a retry. */
   error?: string | null
@@ -28,9 +30,7 @@ const emit = defineEmits<{
 }>()
 
 const readOnly = useReadOnly()
-const allSelected = computed(() => {
-  return props.items.length > 0 && props.selectedIds.length === props.items.length
-})
+const allSelected = computed(() => props.totalItems > 0 && props.selectedIds.length === props.totalItems)
 </script>
 
 <template>
@@ -41,6 +41,7 @@ const allSelected = computed(() => {
           <th scope="col" class="w-[64px] px-[24px] py-[16px] text-center">
             <AppCheckbox
               :model-value="allSelected"
+              :indeterminate="selectedIds.length > 0 && !allSelected"
               label="Pilih semua konten"
               :disabled="loading || !!error || items.length === 0"
               @update:model-value="emit('toggleSelectAll')"

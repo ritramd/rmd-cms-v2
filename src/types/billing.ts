@@ -60,6 +60,7 @@ export interface BillingMachine {
   id: number
   code: string
   name: string | null
+  subscription_end_date?: string | null
 }
 
 /** GET /billing-payment/self/outstanding: machine whose subscription lapsed before today. */

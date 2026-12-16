@@ -26,7 +26,8 @@ const timeId = useId()
 const deviceId = useId()
 
 const now = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
-const maxTime = now()
+/** Moves along while the form stays open: the bug may have happened after it was opened. */
+const maxTime = ref(now())
 
 const complete = computed(
   () => bug.value.trim() !== '' && description.value.trim() !== '' && time.value !== '' && device.value !== '',
@@ -75,6 +76,7 @@ async function submit() {
           v-model="time"
           type="datetime-local"
           :max="maxTime"
+          @focus="maxTime = now()"
           required
           :class="[fieldClass, fieldStateClass(false), 'h-10 text-sm']"
         />

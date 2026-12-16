@@ -10,7 +10,7 @@ import AppPagination from '@/components/ui/AppPagination.vue'
 import VendingTableRow from '@/components/ui/VendingTableRow.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
-import type { MachineFilterOptions, StockFilterRange, VendingMachine, VendingStatus, VendingType } from '@/types/vending'
+import type { MachineFilterOptions, StockFilterRange, VendingMachine, VendingStatus } from '@/types/vending'
 import { machineActions } from '@/utils/machineActions'
 
 const props = withDefaults(
@@ -35,7 +35,7 @@ defineEmits<{
 }>()
 
 const filters = defineModel<MachineFilterOptions>('filters', {
-  default: () => ({ status: 'all', stockRange: 'all', type: 'all' }),
+  default: () => ({ status: 'all', stockRange: 'all' }),
 })
 const filterOpen = ref(false)
 
@@ -43,33 +43,24 @@ const activeFilterCount = computed(() => {
   let count = 0
   if (filters.value.status !== 'all') count++
   if (filters.value.stockRange !== 'all') count++
-  if (filters.value.type !== 'all') count++
   return count
 })
 
-function statusLabel(s: VendingStatus | 'all') {
+function statusLabel(s: MachineFilterOptions['status']) {
   if (s === 'online') return 'Online'
   if (s === 'offline') return 'Offline'
-  if (s === 'maintenance') return 'Maintenance'
   return 'Semua'
 }
 
 function stockLabel(r: StockFilterRange) {
   if (r === 'critical') return '< 40%'
-  if (r === 'medium') return '40%–70%'
-  if (r === 'safe') return '> 70%'
-  return 'Semua'
-}
-
-function typeLabel(t: VendingType | 'all') {
-  if (t === 'snack') return 'Snack'
-  if (t === 'drink') return 'Minuman'
-  if (t === 'coffee') return 'Kopi'
+  if (r === 'medium') return '40%–69%'
+  if (r === 'safe') return '≥ 70%'
   return 'Semua'
 }
 
 function resetFilters() {
-  filters.value = { status: 'all', stockRange: 'all', type: 'all' }
+  filters.value = { status: 'all', stockRange: 'all' }
 }
 
 type SortKey = 'status' | 'stock'
@@ -202,20 +193,6 @@ function ariaSort(key?: SortKey) {
           class="cursor-pointer text-action-hover hover:text-action-pressed max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
           aria-label="Hapus filter stok"
           @click="filters.stockRange = 'all'"
-        >
-          ✕
-        </button>
-      </span>
-      <span
-        v-if="filters.type !== 'all'"
-        class="inline-flex items-center gap-1.5 rounded-full bg-selected-bg px-3 py-1 text-xs font-semibold text-selected-text"
-      >
-        Tipe: {{ typeLabel(filters.type) }}
-        <button
-          type="button"
-          class="cursor-pointer text-action-hover hover:text-action-pressed max-md:-my-2.5 max-md:-mr-3 max-md:size-11"
-          aria-label="Hapus filter tipe"
-          @click="filters.type = 'all'"
         >
           ✕
         </button>

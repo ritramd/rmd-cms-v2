@@ -26,6 +26,9 @@ export function loadMidtransSnap(clientKey = 'Mid-client-O5Qx9-an8ATS102S'): Pro
     script.onload = () => resolve(true)
     script.onerror = () => {
       console.error('Gagal memuat script Midtrans Snap')
+      // Forget the failure, so paying again after the connection is back downloads it again.
+      snapLoadingPromise = null
+      script.remove()
       resolve(false)
     }
     document.head.appendChild(script)

@@ -219,7 +219,8 @@ const selectedMachine = computed(() => {
   return (
     machines.value.find((m) => m.code === selectedMachineCode.value) ||
     (machineDetail.value?.code === selectedMachineCode.value ? machineDetail.value : null) ||
-    machines.value[0] ||
+    // Only while none is chosen: a code that isn't in the list must not be shown as the first machine.
+    (selectedMachineCode.value ? null : machines.value[0]) ||
     null
   )
 })
@@ -579,11 +580,12 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 onMounted(async () => {
-  await loadMachines()
-  updateAutoFit()
+  // Before the await: leaving while the machines load would otherwise add them after onUnmounted.
   window.addEventListener('resize', updateAutoFit)
   window.addEventListener('beforeunload', handleBeforeUnload)
   window.addEventListener('keydown', handleKeydown)
+  await loadMachines()
+  updateAutoFit()
 })
 
 onUnmounted(() => {

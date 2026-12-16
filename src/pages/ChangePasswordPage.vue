@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Route orchestrator for /ganti-password (parity with rmd-cms/pages/ganti-password/index.vue)
 // Figma: 1097:41893 & 1097:42038
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import ChangePasswordModal from '@/components/profile/ChangePasswordModal.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -12,16 +12,17 @@ const router = useRouter()
 const showModal = ref(true)
 const toastMessage = ref<string | null>(null)
 
+// The modal reports success and then closes: stay long enough to read the message before leaving.
+let leaving: ReturnType<typeof setTimeout> | undefined
 function handleSuccess(message: string) {
   toastMessage.value = message
-  setTimeout(() => {
-    void router.push('/')
-  }, 1200)
+  leaving = setTimeout(() => void router.push('/'), 2000)
 }
+onBeforeUnmount(() => clearTimeout(leaving))
 
 function handleClose() {
   showModal.value = false
-  void router.push('/')
+  if (leaving === undefined) void router.push('/')
 }
 </script>
 

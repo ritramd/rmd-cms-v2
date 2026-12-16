@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Figma: 5.15-D-Tambah Konten (1097:19197) & 5.16-D-Tambah Konten With Jadwal (1097:19663)
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import uploadIcon from '@/assets/form/upload.svg'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
@@ -9,6 +9,7 @@ import SheetError from '@/components/ui/SheetError.vue'
 import AppSwitch from '@/components/ui/AppSwitch.vue'
 import { createAdvertisement } from '@/services/advertisements'
 import type { Advertisement, AdvertisementClient, AdvertisementSpot } from '@/types/advertisement'
+import { scheduleError } from '@/utils/advertisement'
 
 const props = defineProps<{
   open: boolean
@@ -20,13 +21,18 @@ const emit = defineEmits<{
   saved: [ad: Advertisement]
 }>()
 
-const SPOTS: { value: AdvertisementSpot; label: string; desc: string }[] = [
-  { value: 'header', label: 'Header', desc: 'Banner bagian atas layar' },
-  { value: 'idle', label: 'Idle', desc: 'Layar siaga saat tidak ada transaksi' },
-  { value: 'footer', label: 'Footer', desc: 'Banner bagian bawah layar' },
-  { value: 'dispense view', label: 'Dispense view', desc: 'Layar saat produk dikeluarkan' },
-  { value: 'banner promo', label: 'Banner Promo', desc: 'Banner pop-up promosi khusus' },
+/** `size` is the resolution the API accepts for the spot (px). */
+const SPOTS: { value: AdvertisementSpot; label: string; desc: string; size: string }[] = [
+  { value: 'header', label: 'Header', desc: 'Banner bagian atas layar', size: '1080 × 500' },
+  { value: 'idle', label: 'Idle', desc: 'Layar siaga saat tidak ada transaksi', size: '1080 × 1920' },
+  { value: 'footer', label: 'Footer', desc: 'Banner bagian bawah layar', size: '1080 × 160' },
+  { value: 'dispense view', label: 'Dispense view', desc: 'Layar saat produk dikeluarkan', size: '1080 × 1920' },
+  { value: 'banner promo', label: 'Banner Promo', desc: 'Banner pop-up promosi khusus', size: '1040 × 176' },
 ]
+
+/** What POST /advertisements takes; anything else would only fail after the whole upload. */
+const FILE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'video/mp4']
+const MAX_MB = 25
 
 const form = reactive({
   advertiser: '',
@@ -38,6 +44,8 @@ const form = reactive({
   startHour: '08:00',
   endHour: '21:00',
 })
+
+const spotInfo = computed(() => SPOTS.find((s) => s.value === form.spot) ?? SPOTS[0])
 
 const file = ref<File | null>(null)
 const filePreview = ref<string | null>(null)
@@ -83,20 +91,13 @@ function handleFileSelect(selected: File | null) {
 
   // Validate file type
   const type = selected.type
-  const isValidType =
-    type.startsWith('image/') ||
-    type === 'video/mp4' ||
-    type === 'video/webm' ||
-    type === 'video/quicktime'
-
-  if (!isValidType) {
-    errorMessage.value = 'Format file tidak didukung. Harap upload file gambar (JPG, PNG) atau video MP4.'
+  if (!FILE_TYPES.includes(type)) {
+    errorMessage.value = 'Format file tidak didukung. Harap upload gambar (JPG, PNG, GIF) atau video MP4.'
     return
   }
 
-  // Validate size (max 50MB)
-  if (selected.size > 50 * 1024 * 1024) {
-    errorMessage.value = 'Ukuran file melebihi batas maksimal 50MB.'
+  if (selected.size > MAX_MB * 1024 * 1024) {
+    errorMessage.value = `Ukuran file melebihi batas maksimal ${MAX_MB} MB.`
     return
   }
 
@@ -141,8 +142,9 @@ async function handleSubmit() {
     errorMessage.value = 'File media wajib diunggah.'
     return
   }
-  if (form.useSchedule && (!form.startDate || !form.endDate)) {
-    errorMessage.value = 'Tanggal mulai dan berakhir jadwal wajib diisi jika Atur Jadwal diaktifkan.'
+  const badSchedule = form.useSchedule ? scheduleError(form) : null
+  if (badSchedule) {
+    errorMessage.value = badSchedule
     return
   }
 
@@ -297,13 +299,11 @@ async function handleSubmit() {
                   v-model="form.startDate"
                   type="date"
                   class="rounded-xl border border-control-border bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-action-hover"
-                  required
                 />
                 <input
                   v-model="form.startHour"
                   type="time"
                   class="rounded-xl border border-control-border bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-action-hover"
-                  required
                 />
               </div>
             </div>
@@ -316,13 +316,11 @@ async function handleSubmit() {
                   v-model="form.endDate"
                   type="date"
                   class="rounded-xl border border-control-border bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-action-hover"
-                  required
                 />
                 <input
                   v-model="form.endHour"
                   type="time"
                   class="rounded-xl border border-control-border bg-surface p-2 text-xs max-md:h-11 max-md:min-w-0 font-medium text-ink outline-none focus:border-action-hover"
-                  required
                 />
               </div>
             </div>
@@ -386,7 +384,7 @@ async function handleSubmit() {
           <input
             ref="fileInput"
             type="file"
-            accept="image/png,image/jpeg,image/jpg,image/webp,video/mp4"
+            :accept="FILE_TYPES.join(',')"
             class="hidden"
             @change="onFileInputChange"
           />
@@ -400,7 +398,10 @@ async function handleSubmit() {
             Tarik & Lepas file di sini, atau <span class="text-action-hover underline">Jelajahi</span>
           </p>
           <p class="mt-1 text-xs text-ink">
-            Mendukung JPG, JPEG, PNG, MP4 (Maks. 50MB)
+            Mendukung JPG, JPEG, PNG, GIF, MP4 (Maks. {{ MAX_MB }} MB)
+          </p>
+          <p class="mt-1 text-xs text-ink">
+            Ukuran untuk {{ spotInfo.label }}: <span class="font-bold">{{ spotInfo.size }} px</span>
           </p>
         </div>
       </div>

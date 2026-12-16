@@ -331,6 +331,7 @@ onMounted(() => {
           data-tour="page-content"
           :items="paginatedItems"
           :selected-ids="selectedIds"
+          :total-items="items.length"
           :loading="loading"
           :error="error"
           :filtered="loadedWithRange"

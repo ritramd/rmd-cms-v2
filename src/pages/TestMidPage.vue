@@ -52,21 +52,24 @@ async function generate(request: TestMidRequest) {
 }
 
 async function check(silent = false) {
-  if (!qr.value) return
+  const target = qr.value
+  if (!target) return
   if (!silent) checking.value = true
   try {
-    const result = await checkTestSettlement(qr.value)
+    const result = await checkTestSettlement(target)
+    if (qr.value !== target) return // reset, or a new QR since: this is about the old one
     settled.value = result.isSettlement
     status.value = result.transactionStatus ?? 'unknown'
     raw.value = result.details ?? null
     if (settled.value) {
       autoCheck.value = false
       failure.value = null
-      if (!silent) success.value = `Pembayaran ${qr.value.orderId} settled.`
+      if (!silent) success.value = `Pembayaran ${target.orderId} settled.`
     } else if (!silent) {
       toastError.value = `Status ${status.value.toUpperCase()}: belum ada settlement dari gateway.`
     }
   } catch (err) {
+    if (qr.value !== target) return
     const message = fail('Gagal Cek Settlement', err, 'Gagal mengecek status settlement.')
     if (!silent) toastError.value = message
   } finally {

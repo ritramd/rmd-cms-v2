@@ -56,7 +56,8 @@ export function clearSession() {
 
 /**
  * Same flow as v1's fetcher: reuse the token until its JWT `exp` passes, then ask
- * GET /regenerate-token (refresh cookie) for a new one. Returns null when the session is gone.
+ * GET /regenerate-token (refresh cookie) for a new one. Returns null when the session is gone, and throws
+ * an AuthError when the server can't be reached: that says nothing about the session.
  */
 export async function getValidToken(): Promise<string | null> {
   const user = getSession()
@@ -65,16 +66,23 @@ export async function getValidToken(): Promise<string | null> {
   return regenerateToken()
 }
 
-/** GET /regenerate-token (refresh cookie) and store the new token; null when it fails. */
+/** GET /regenerate-token (refresh cookie) and store the new token; null when the server refuses it. */
 async function regenerateToken(): Promise<string | null> {
   const user = getSession()
   if (!user) return null
+  let response: Response
   try {
-    const response = await fetch(`${API_BASE}/regenerate-token`, {
+    response = await fetch(`${API_BASE}/regenerate-token`, {
       credentials: 'include',
       headers: { Accept: 'application/json' },
     })
-    if (!response.ok) return null
+  } catch {
+    throw new AuthError(UNREACHABLE)
+  }
+  // A server hiccup (a restart, a gateway error, too many requests) isn't a refusal either.
+  if (response.status >= 500 || response.status === 429) throw new AuthError(UNREACHABLE)
+  if (!response.ok) return null
+  try {
     const body = (await response.json()) as JsonApi<{ token: string }>
     if (!body.data?.token) return null
     saveSession({ ...user, token: body.data.token })
@@ -89,7 +97,8 @@ async function regenerateToken(): Promise<string | null> {
  * fresh token and store the new subscription end date, so the app stops treating it as expired.
  */
 export async function refreshSessionAfterPayment(subscriptionEndDate: string | null): Promise<void> {
-  await regenerateToken()
+  // The payment is settled either way; the old token keeps working until it expires.
+  await regenerateToken().catch(() => null)
   const user = getSession()
   if (user && subscriptionEndDate) saveSession({ ...user, subscription_end_date: subscriptionEndDate })
 }

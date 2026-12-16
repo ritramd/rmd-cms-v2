@@ -5,9 +5,9 @@ export type VendingType = 'snack' | 'drink' | 'coffee'
 export type StockFilterRange = 'all' | 'critical' | 'medium' | 'safe'
 
 export interface MachineFilterOptions {
-  status: VendingStatus | 'all'
+  /** What /status-vending reports; it has no machine type and no maintenance status. */
+  status: 'online' | 'offline' | 'all'
   stockRange: StockFilterRange
-  type: VendingType | 'all'
 }
 
 export interface VendingMachine {
