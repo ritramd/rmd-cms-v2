@@ -507,6 +507,7 @@ export function buildCardshackModel(): VendingModelInstance {
   // 3. TRANSPARENT GLASS PANE & BLACK FRAME
   const frontZ = D / 2
   const glassMesh = new THREE.Mesh(new THREE.BoxGeometry(glassW, glassH, 0.008), glassMat)
+  glassMesh.name = 'Glass_Door'
   glassMesh.position.set(doorCenterX, glassCenterY, frontZ + 0.01)
   root.add(glassMesh)
 
@@ -740,10 +741,19 @@ export function buildCardshackModel(): VendingModelInstance {
     })
   }
 
+  // Front door glass region inside the full-front sticker wrap (UV sub-rectangle).
+  // Lets the uploaded front sticker continue seamlessly across the glass door.
+  const doorGlass = {
+    mesh: glassMesh as unknown as THREE.Mesh,
+    repeat: [glassW / W, glassH / H] as [number, number],
+    offset: [(glassLeft + W / 2) / W, glassBottomFromBody / H] as [number, number],
+  }
+
   return {
     root,
     stickerMeshes,
     screenMesh,
+    doorGlass,
     updateScreenTexture,
     resetStickerMaterial,
     dispose,

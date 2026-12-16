@@ -82,6 +82,53 @@ export function useVending3D() {
   // Active custom uploaded textures map to dispose cleanly without touching model defaults
   const activeTextures = new Map<StickerSide, THREE.Texture>()
 
+  // Opaque door-glass cover created from the front sticker (restores transparency on remove)
+  let doorStickerMaterial: THREE.MeshStandardMaterial | null = null
+  let doorStickerTexture: THREE.Texture | null = null
+  let doorOriginalMaterial: THREE.Material | THREE.Material[] | null = null
+
+  function clearDoorStickerState() {
+    if (doorStickerTexture) {
+      doorStickerTexture.dispose()
+      doorStickerTexture = null
+    }
+    if (doorStickerMaterial) {
+      doorStickerMaterial.dispose()
+      doorStickerMaterial = null
+    }
+    doorOriginalMaterial = null
+  }
+
+  function restoreDoorGlass() {
+    const target = modelInstance?.doorGlass
+    if (target && doorOriginalMaterial) {
+      target.mesh.material = doorOriginalMaterial
+    }
+    clearDoorStickerState()
+  }
+
+  /**
+   * Covers the transparent front door glass with the matching sub-rectangle of
+   * the uploaded front sticker so the wrap continues seamlessly across the door.
+   */
+  function applyDoorGlassSticker(source: THREE.Texture) {
+    restoreDoorGlass()
+    const target = modelInstance?.doorGlass
+    if (!target) return
+    const clone = source.clone()
+    clone.repeat.set(target.repeat[0], target.repeat[1])
+    clone.offset.set(target.offset[0], target.offset[1])
+    clone.needsUpdate = true
+    doorOriginalMaterial = target.mesh.material
+    doorStickerMaterial = new THREE.MeshStandardMaterial({
+      map: clone,
+      roughness: 0.35,
+      metalness: 0.05,
+    })
+    target.mesh.material = doorStickerMaterial
+    doorStickerTexture = clone
+  }
+
   /**
    * Renders on demand: asks for one frame, which is all a still scene needs. Camera moves arrive
    * through OrbitControls' `change` event; scene edits, resizes and auto-rotate call this directly.
@@ -346,6 +393,8 @@ export function useVending3D() {
       modelInstance = null
     }
 
+    restoreDoorGlass()
+
     modelInstance = buildModelByType(type)
     scene.add(modelInstance.root)
     applyCameraPreset(type)
@@ -365,6 +414,11 @@ export function useVending3D() {
         targetMesh.material.needsUpdate = true
       }
     })
+
+    const frontTex = activeTextures.get('front')
+    if (frontTex) {
+      applyDoorGlassSticker(frontTex)
+    }
     invalidate()
   }
 
@@ -418,6 +472,10 @@ export function useVending3D() {
             targetMesh.material.needsUpdate = true
           }
 
+          if (side === 'front') {
+            applyDoorGlassSticker(texture)
+          }
+
           stickers.value[side] = {
             side,
             url,
@@ -456,6 +514,9 @@ export function useVending3D() {
     }
 
     modelInstance.resetStickerMaterial(side)
+    if (side === 'front') {
+      restoreDoorGlass()
+    }
     stickers.value[side] = null
     invalidate()
   }
@@ -571,6 +632,7 @@ export function useVending3D() {
     activeTextures.forEach((tex) => tex.dispose())
     activeTextures.clear()
 
+    restoreDoorGlass()
     modelInstance?.dispose()
     modelInstance = null
 

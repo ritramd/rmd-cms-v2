@@ -638,7 +638,7 @@ export function buildRectWindowAndBezel(
     bezelColor?: number
     bezelThickness?: number
   },
-) {
+): THREE.Mesh<THREE.BoxGeometry, THREE.MeshPhysicalMaterial> {
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: 0xF0F9FF,
     transmission: 0.94,
@@ -656,6 +656,7 @@ export function buildRectWindowAndBezel(
   })
 
   const glass = new THREE.Mesh(new THREE.BoxGeometry(opts.w, opts.h, 0.008), glassMat)
+  glass.name = 'Glass_Door'
   glass.position.set(opts.cx, opts.cy, opts.z + 0.004)
   parent.add(glass)
 
@@ -677,6 +678,8 @@ export function buildRectWindowAndBezel(
   const right = new THREE.Mesh(new THREE.BoxGeometry(bt, opts.h, bd), bezelMat)
   right.position.set(opts.cx + opts.w / 2 + bt / 2, opts.cy, opts.z)
   parent.add(right)
+
+  return glass
 }
 
 /**

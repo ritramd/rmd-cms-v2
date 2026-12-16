@@ -4,7 +4,7 @@
 // Depth: 75.5 cm (0.755 m) | Body Height: 188 cm (1.88 m) + Casters: 9 cm (0.09 m) = 1.97 m
 // Glass Window: 78.5 x 124 cm (top 6.5, left 5.0, right 5.5)
 // Dispenser Flap: 41 x 18 cm (11.5 cm below glass)
-// 22" Portrait Screen: 29 x 47 cm (top 27.5 cm) | Payment Console: 29 x 34.5 cm (5 cm below screen, 74 cm to bottom)
+// 22" Portrait Screen: 29 x 47 cm (top 27.5 cm)
 
 import * as THREE from 'three'
 import type { StickerSide, VendingModelInstance } from '@/types/editor3d'
@@ -186,84 +186,6 @@ function createScreenTexture(accentColor = '#5F93EC'): THREE.CanvasTexture {
     ctx.fillStyle = '#64748B'
     ctx.font = '16px sans-serif'
     ctx.fillText('Bayar Mudah dengan QRIS & E-Money', 24, 785)
-  }
-
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  return texture
-}
-
-/**
- * Creates payment module texture (29cm x 34.5cm)
- */
-function createPaymentTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = 512
-  canvas.height = 608
-  const ctx = canvas.getContext('2d')
-
-  if (ctx) {
-    ctx.fillStyle = '#0F172A'
-    ctx.fillRect(0, 0, 512, 608)
-
-    ctx.strokeStyle = '#334155'
-    ctx.lineWidth = 8
-    ctx.strokeRect(8, 8, 496, 592)
-
-    // NFC Card Tap Reader
-    ctx.fillStyle = '#1E293B'
-    ctx.beginPath()
-    ctx.roundRect(44, 36, 424, 165, 14)
-    ctx.fill()
-    ctx.strokeStyle = '#3B82F6'
-    ctx.lineWidth = 3
-    ctx.stroke()
-
-    ctx.fillStyle = '#60A5FA'
-    ctx.font = 'bold 24px sans-serif'
-    ctx.textAlign = 'center'
-    ctx.fillText('TEMPEL KARTU / NFC TAP', 256, 108)
-    ctx.fillStyle = '#94A3B8'
-    ctx.font = '16px sans-serif'
-    ctx.fillText('Flazz • e-Money • TapCash • Brizzi', 256, 145)
-
-    // Cash Bill Acceptor Module
-    ctx.fillStyle = '#1E293B'
-    ctx.beginPath()
-    ctx.roundRect(44, 228, 424, 175, 14)
-    ctx.fill()
-    ctx.strokeStyle = '#22C55E'
-    ctx.lineWidth = 3
-    ctx.stroke()
-
-    // Glowing green bill slot opening
-    ctx.fillStyle = '#020617'
-    ctx.beginPath()
-    ctx.roundRect(96, 266, 320, 48, 8)
-    ctx.fill()
-    ctx.strokeStyle = '#4ADE80'
-    ctx.lineWidth = 3
-    ctx.stroke()
-
-    ctx.fillStyle = '#4ADE80'
-    ctx.font = 'bold 18px sans-serif'
-    ctx.fillText('MASUKKAN UANG KERTAS', 256, 355)
-    ctx.fillStyle = '#94A3B8'
-    ctx.font = '15px sans-serif'
-    ctx.fillText('Pecahan Rp 2.000 - Rp 50.000', 256, 382)
-
-    // QRIS Instruction Badge
-    ctx.fillStyle = '#1E293B'
-    ctx.beginPath()
-    ctx.roundRect(44, 430, 424, 136, 14)
-    ctx.fill()
-    ctx.fillStyle = '#F8FAFC'
-    ctx.font = 'bold 20px sans-serif'
-    ctx.fillText('QRIS DINAMIS DI LAYAR', 256, 486)
-    ctx.fillStyle = '#94A3B8'
-    ctx.font = '15px sans-serif'
-    ctx.fillText('GoPay • OVO • DANA • ShopeePay • BCA', 256, 520)
-    ctx.textAlign = 'start'
   }
 
   const texture = new THREE.CanvasTexture(canvas)
@@ -518,6 +440,7 @@ export function buildSV22Model(): SV22ModelInstance {
   // 3. CLOSED 4-SIDED GLASS DOOR FRAME & TRANSPARENT PANE (3.5 cm Door Protrusion per CAD)
   const frontZ = D / 2
   const glassMesh = new THREE.Mesh(new THREE.BoxGeometry(glassW, glassH, 0.008), glassMat)
+  glassMesh.name = 'Glass_Door'
   glassMesh.position.set(glassCenterX, glassCenterY, frontZ + 0.018)
   root.add(glassMesh)
 
@@ -581,7 +504,7 @@ export function buildSV22Model(): SV22ModelInstance {
   flapHandle.position.set(doorCenterX, dispenserY + dispenserH / 2 - 0.025, frontZ + 0.028)
   root.add(flapHandle)
 
-  // 5. RIGHT CONSOLE TOWER HARDWARE (CAD: Screen 29x47 @ top 27.5, Payment 29x34.5 @ 5 below)
+  // 5. RIGHT CONSOLE TOWER HARDWARE (CAD: Screen 29x47 @ top 27.5)
   const screenW = 0.290
   const screenH = 0.470
   const screenY = feetH + (H - 0.275 - screenH / 2) // 0.090 + 1.370 = 1.460m
@@ -605,27 +528,7 @@ export function buildSV22Model(): SV22ModelInstance {
   screenMesh.position.set(towerCenterX, screenY, frontZ + 0.021)
   root.add(screenMesh)
 
-  // Payment Console (CAD: 29 cm x 34.5 cm, 5 cm below screen, 74 cm above bottom)
-  const paymentW = 0.290
-  const paymentH = 0.345
-  const paymentY = feetH + (0.740 + paymentH / 2) // 0.090 + 0.9125 = 1.0025m
-
-  const paymentFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(paymentW + 0.024, paymentH + 0.024, 0.018),
-    darkMetalMat,
-  )
-  paymentFrame.position.set(towerCenterX, paymentY, frontZ + 0.009)
-  root.add(paymentFrame)
-
-  const paymentTexture = createPaymentTexture()
-  const paymentMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(paymentW, paymentH),
-    new THREE.MeshStandardMaterial({ map: paymentTexture, roughness: 0.35, metalness: 0.2 }),
-  )
-  paymentMesh.position.set(towerCenterX, paymentY, frontZ + 0.019)
-  root.add(paymentMesh)
-
-  // T-Handle Door Lock & Keyhole (CAD: 4.0 x 4.5 cm near left edge of tower, between screen & payment)
+  // T-Handle Door Lock & Keyhole (CAD: 4.0 x 4.5 cm near left edge of tower, below screen)
   const lockHousing = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.095, 0.022), darkMetalMat)
   lockHousing.position.set(W / 2 - towerW + 0.028, feetH + 1.18, frontZ + 0.012)
   root.add(lockHousing)
@@ -790,7 +693,6 @@ export function buildSV22Model(): SV22ModelInstance {
     defaultRightTex.dispose()
     defaultBackTex.dispose()
     screenTexture.dispose()
-    paymentTexture.dispose()
     root.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         child.geometry.dispose()
@@ -803,10 +705,19 @@ export function buildSV22Model(): SV22ModelInstance {
     })
   }
 
+  // Front door glass region inside the full-front sticker wrap (UV sub-rectangle).
+  // Lets the uploaded front sticker continue seamlessly across the glass door.
+  const doorGlass = {
+    mesh: glassMesh as unknown as THREE.Mesh,
+    repeat: [glassW / W, glassH / H] as [number, number],
+    offset: [(glassLeft + W / 2) / W, glassBottomFromBody / H] as [number, number],
+  }
+
   return {
     root,
     stickerMeshes,
     screenMesh,
+    doorGlass,
     updateScreenTexture,
     resetStickerMaterial,
     dispose,
