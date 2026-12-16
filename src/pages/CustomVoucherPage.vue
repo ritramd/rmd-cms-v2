@@ -36,7 +36,7 @@ async function load() {
     pagination.value = result.pagination
   } catch (err) {
     if (id !== requestId) return
-    error.value = err instanceof ApiError ? err.message : 'Gagal memuat riwayat tagihan custom.'
+    error.value = err instanceof ApiError ? err.message : 'Gagal memuat daftar voucher.'
   } finally {
     if (id === requestId) loading.value = false
   }
@@ -63,7 +63,7 @@ function onCreated(code: string | null) {
 
 <template>
   <DashboardLayout title="Buat Voucher Subscription" subtitle="Tagihan custom untuk mesin client, dibayar dengan voucher.">
-    <div class="grid items-start gap-6 2xl:grid-cols-[minmax(0,32rem)_1fr]">
+    <div class="flex flex-col gap-6">
       <CustomVoucherForm data-tour="page-action" :clients="clients" @created="onCreated" @failed="failure = $event" />
       <CustomVoucherTable
         data-tour="page-content"

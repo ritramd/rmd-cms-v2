@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // Lightbox modal for previewing ad media files (image or video)
+import { ref, watch } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import type { Advertisement } from '@/types/advertisement'
 import { isVideoAd } from '@/utils/advertisement'
 
-defineProps<{
+const props = defineProps<{
   open: boolean
   ad: Advertisement | null
 }>()
@@ -12,6 +13,14 @@ defineProps<{
 defineEmits<{
   close: []
 }>()
+
+const broken = ref(false)
+watch(
+  () => [props.open, props.ad?.file],
+  () => {
+    broken.value = false
+  },
+)
 </script>
 
 <template>
@@ -23,17 +32,22 @@ defineEmits<{
   >
     <div v-if="ad" class="flex flex-col items-center justify-center gap-4">
       <div class="relative flex max-h-[500px] w-full items-center justify-center overflow-hidden rounded-2xl bg-black/90 p-2">
+        <p v-if="broken || !ad.file" role="alert" class="px-6 py-16 text-center text-sm text-white">
+          File materi tidak bisa dimuat. Coba lagi nanti atau unggah ulang materinya.
+        </p>
         <video
-          v-if="isVideoAd(ad)"
+          v-else-if="isVideoAd(ad)"
           :src="ad.file"
           controls
           autoplay
+          @error="broken = true"
           class="max-h-[480px] max-w-full rounded-xl object-contain"
         />
         <img
           v-else
           :src="ad.file"
           :alt="ad.description"
+          @error="broken = true"
           class="max-h-[480px] max-w-full rounded-xl object-contain"
         />
       </div>

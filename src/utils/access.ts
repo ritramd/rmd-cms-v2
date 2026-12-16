@@ -126,9 +126,18 @@ export function canSeeAdmin(user: User | null): boolean {
   return ['ops_sv', 'dev'].some((role) => hasSubRole(user, role))
 }
 
-/** Announcement Board menu (v1 utils/menuItems.ts): any package; hidden for the offline role. */
+/** Announcement Board menu (v1 utils/menuItems.ts): any package, or whoever writes them; hidden for the offline role. */
 export function canSeeAnnouncement(user: User | null): boolean {
-  return hasAnyPackage(user) && !hasSubRole(user, 'offline')
+  return (hasAnyPackage(user) && !hasSubRole(user, 'offline')) || canManageAnnouncement(user)
+}
+
+/**
+ * Writing announcements, which every client sees: the super admin and the dev, ops and ops_sv sub roles.
+ * Same rule as the backend (announcement.controller canManage); v1 had no screen for it.
+ */
+export function canManageAnnouncement(user: User | null): boolean {
+  if (hasSubRole(user, 'offline')) return false
+  return user?.id === 1 || ['dev', 'ops', 'ops_sv'].some((role) => hasSubRole(user, role))
 }
 
 /**

@@ -8,14 +8,19 @@ import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { BillingMachine, OutstandingMachine } from '@/types/billing'
 
-const props = defineProps<{
-  machines: BillingMachine[]
-  /** Outstanding info by machine id. */
-  outstanding: Map<number, OutstandingMachine>
-  /** Ids of machines that must be paid for. */
-  requiredIds: Set<number>
-  selectedCount: number
-}>()
+const props = withDefaults(
+  defineProps<{
+    machines: BillingMachine[]
+    /** Outstanding info by machine id. Left out where it isn't known: then no status is shown. */
+    outstanding?: Map<number, OutstandingMachine>
+    /** Ids of machines that must be paid for. */
+    requiredIds?: Set<number>
+    selectedCount: number
+    /** Search on wider screens too, for clients with many machines. Phones always have it. */
+    searchable?: boolean
+  }>(),
+  { outstanding: undefined, requiredIds: () => new Set<number>() },
+)
 
 /** Optionally selected machines (the required ones are added by the parent). */
 const selected = defineModel<number[]>({ required: true })
@@ -29,8 +34,9 @@ function toggle(id: number, on: boolean) {
 // Phones: search in the list (Figma mobile 1097:74475). It only changes what is shown, never what is picked.
 const { isMobile } = useBreakpoint()
 const search = ref('')
-watch(isMobile, (mobile) => {
-  if (!mobile) search.value = ''
+const hasSearch = computed(() => isMobile.value || props.searchable)
+watch(hasSearch, (shown) => {
+  if (!shown) search.value = ''
 })
 const shownMachines = computed(() => {
   const query = search.value.trim().toLowerCase()
@@ -66,7 +72,7 @@ function toggleAll(on: boolean) {
       </label>
     </div>
 
-    <HeaderSearchField v-if="isMobile" v-model="search" placeholder="Cari mesin" />
+    <HeaderSearchField v-if="hasSearch" v-model="search" placeholder="Cari mesin" />
     <p v-if="!shownMachines.length" class="rounded-xl border border-line px-4 py-8 text-center text-sm text-ink">
       Tidak ada mesin yang cocok.
     </p>
@@ -92,12 +98,12 @@ function toggleAll(on: boolean) {
             </span>
           </span>
           <span
-            v-if="(outstanding.get(vm.id)?.outstanding_months ?? 0) > 0"
+            v-if="(outstanding?.get(vm.id)?.outstanding_months ?? 0) > 0"
             class="shrink-0 rounded-lg bg-critical-bg px-2 py-0.5 text-xs font-bold text-critical-text"
           >
-            {{ outstanding.get(vm.id)?.outstanding_months }} bln tertunggak
+            {{ outstanding?.get(vm.id)?.outstanding_months }} bln tertunggak
           </span>
-          <span v-else class="shrink-0 rounded-lg bg-online-bg px-2 py-0.5 text-xs font-bold text-online-text">Aktif</span>
+          <span v-else-if="outstanding" class="shrink-0 rounded-lg bg-online-bg px-2 py-0.5 text-xs font-bold text-online-text">Aktif</span>
         </label>
       </li>
     </ul>

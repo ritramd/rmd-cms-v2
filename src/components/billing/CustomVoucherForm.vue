@@ -3,6 +3,7 @@
 // the offer plus PPN and MDR is what the voucher is worth. PPN follows v1: 12% of 11/12 of the offer.
 import { computed, ref, useId, watch } from 'vue'
 import BillingMachinePicker from '@/components/billing/BillingMachinePicker.vue'
+import ClientSearchField from '@/components/billing/ClientSearchField.vue'
 import { fieldClass, fieldLabelClass, fieldStateClass } from '@/components/products/formStyles'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
@@ -58,10 +59,32 @@ const offer = computed(() => parseCurrencyInput(offerText.value))
 const mdr = computed(() => parseCurrencyInput(mdrText.value))
 const ppn = computed(() => Math.floor(((offer.value * 11) / 12) * 0.12))
 const total = computed(() => (offer.value ? offer.value + ppn.value + mdr.value : 0))
-const discount = computed(() =>
-  listPrice.value && total.value ? (100 - (total.value / listPrice.value) * 100).toFixed(2) : '0.00',
+/** How the total compares with the list price, in percent; null until both are known. */
+const discount = computed(() => {
+  if (!listPrice.value || !total.value) return null
+  const percent = 100 - (total.value / listPrice.value) * 100
+  const text = Math.abs(percent).toLocaleString('id-ID', { maximumFractionDigits: 2 })
+  return percent >= 0 ? `Diskon ${text}% dari harga normal` : `${text}% di atas harga normal`
+})
+/** What still has to be filled in before the voucher can be made. */
+const missing = computed(() =>
+  [
+    !clientId.value && 'client',
+    !selected.value.length && 'mesin',
+    !(months.value >= 1) && 'durasi',
+    !total.value && 'penawaran',
+  ].filter((name) => typeof name === 'string'),
 )
-const valid = computed(() => Boolean(clientId.value && selected.value.length && months.value >= 1 && total.value))
+const valid = computed(() => !missing.value.length)
+
+/** Keeps the digits only and writes them back, so the field can't show anything the total doesn't count. */
+function setAmount(field: 'offer' | 'mdr', event: Event) {
+  const target = event.target as HTMLInputElement
+  const text = formatCurrencyInput(target.value)
+  if (field === 'offer') offerText.value = text
+  else mdrText.value = text
+  target.value = text
+}
 
 async function submit() {
   if (!valid.value || sending.value) return
@@ -88,88 +111,124 @@ async function submit() {
 }
 
 const input = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
-const rowClass = 'flex items-center justify-between gap-4 text-sm'
+const cardClass = 'flex min-w-0 flex-col gap-5 rounded-2xl bg-surface p-4 shadow-card md:p-6'
+const rowClass = 'flex items-baseline justify-between gap-4'
 </script>
 
 <template>
-  <form class="flex flex-col gap-5 rounded-2xl bg-surface p-6 shadow-card" @submit.prevent="submit">
-    <h2 class="text-lg font-bold text-ink-black">Buat Voucher Subscription</h2>
+  <form class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" @submit.prevent="submit">
+    <section :class="cardClass">
+      <h2 class="text-lg font-bold text-ink-black">Client dan mesin</h2>
 
-    <label class="flex flex-col gap-1">
-      <span :class="fieldLabelClass">Client *</span>
-      <AppSelect v-model="clientId" :class="input">
-        <option :value="0" disabled>Pilih client</option>
-        <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }}</option>
-      </AppSelect>
-    </label>
-
-    <p v-if="machinesLoading" class="text-sm text-ink">Memuat mesin…</p>
-    <BillingMachinePicker
-      v-else-if="clientId"
-      v-model="selected"
-      :machines="machines"
-      :outstanding="new Map()"
-      :required-ids="new Set()"
-      :selected-count="selected.length"
-    />
-
-    <div class="grid gap-4 sm:grid-cols-2">
-      <label class="flex flex-col gap-1">
-        <span :class="fieldLabelClass">Durasi (Bulan) *</span>
-        <input v-model.number="months" type="number" min="1" max="24" :class="input" />
-      </label>
-      <label class="flex flex-col gap-1">
-        <span :class="fieldLabelClass">Paket *</span>
-        <AppSelect v-model="pkg" :class="input">
-          <option v-for="p in PACKAGES" :key="p.value" :value="p.value">{{ p.label }}</option>
-        </AppSelect>
-      </label>
-    </div>
-
-    <div class="flex flex-col gap-3 rounded-xl bg-surface-muted p-4">
-      <div :class="rowClass">
-        <span class="text-ink">
-          Harga normal: {{ selected.length }} mesin × {{ months }} bulan × {{ formatRupiah(PACKAGE_PRICES[pkg]) }}
-        </span>
-        <span class="font-semibold text-ink-black">{{ formatRupiah(listPrice) }}</span>
+      <div class="flex flex-col gap-2">
+        <span :id="`${id}-client`" :class="fieldLabelClass">Client *</span>
+        <ClientSearchField v-model="clientId" :clients="clients" :labelledby="`${id}-client`" />
       </div>
-      <label :class="rowClass">
-        <span :class="fieldLabelClass" :id="`${id}-offer`">Penawaran *</span>
-        <input
-          :value="offerText"
-          inputmode="numeric"
-          placeholder="Rp 0"
-          :aria-labelledby="`${id}-offer`"
-          :class="[...input, 'max-w-56 text-right']"
-          @input="offerText = formatCurrencyInput(($event.target as HTMLInputElement).value)"
-        />
-      </label>
-      <div :class="rowClass">
-        <span class="text-ink">PPN 12%</span>
-        <span class="font-semibold text-ink-black">{{ formatRupiah(ppn) }}</span>
-      </div>
-      <label :class="rowClass">
-        <span :class="fieldLabelClass" :id="`${id}-mdr`">MDR Fee</span>
-        <input
-          :value="mdrText"
-          inputmode="numeric"
-          placeholder="Rp 0"
-          :aria-labelledby="`${id}-mdr`"
-          :class="[...input, 'max-w-56 text-right']"
-          @input="mdrText = formatCurrencyInput(($event.target as HTMLInputElement).value)"
-        />
-      </label>
-      <div :class="rowClass" class="border-t border-line pt-3">
-        <span class="font-bold text-ink-black">Total Voucher</span>
-        <span class="text-lg font-bold text-ink-black">{{ formatRupiah(total) }}</span>
-      </div>
-      <p class="text-right text-xs text-ink">Diskon dari harga normal: {{ discount }}%</p>
-    </div>
 
-    <div class="flex justify-end">
-      <AppButton variant="primary" type="submit" :disabled="!valid || sending">
-        {{ sending ? 'Membuat…' : 'Buat Voucher' }}
-      </AppButton>
-    </div>
+      <p v-if="!clientId" class="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-ink">
+        Pilih client untuk melihat mesinnya.
+      </p>
+      <div v-else-if="machinesLoading" class="flex flex-col gap-2" aria-busy="true">
+        <span class="sr-only">Memuat mesin…</span>
+        <div v-for="n in 3" :key="n" class="h-14 animate-pulse rounded-xl bg-surface-muted" />
+      </div>
+      <p v-else-if="!machines.length" class="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-ink">
+        Client ini belum punya mesin.
+      </p>
+      <BillingMachinePicker
+        v-else
+        v-model="selected"
+        :machines="machines"
+        :selected-count="selected.length"
+        :searchable="machines.length > 6"
+      />
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="flex flex-col gap-2">
+          <span :class="fieldLabelClass">Paket *</span>
+          <AppSelect v-model="pkg" :class="input">
+            <option v-for="p in PACKAGES" :key="p.value" :value="p.value">
+              {{ p.label }} ({{ formatRupiah(PACKAGE_PRICES[p.value]) }} per bulan)
+            </option>
+          </AppSelect>
+        </label>
+        <label class="flex flex-col gap-2">
+          <span :class="fieldLabelClass">Durasi (bulan) *</span>
+          <input v-model.number="months" type="number" min="1" max="24" required :class="input" />
+        </label>
+      </div>
+    </section>
+
+    <section :class="cardClass" class="xl:sticky xl:top-6">
+      <h2 class="text-lg font-bold text-ink-black">Harga voucher</h2>
+
+      <div class="rounded-xl bg-surface-muted p-4 text-sm">
+        <div :class="rowClass">
+          <span class="text-ink">Harga normal</span>
+          <span class="font-semibold whitespace-nowrap text-ink-black tabular-nums">{{ formatRupiah(listPrice) }}</span>
+        </div>
+        <p class="mt-1 text-xs text-ink">
+          {{ selected.length }} mesin × {{ months || 0 }} bulan × {{ formatRupiah(PACKAGE_PRICES[pkg]) }}
+        </p>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="flex flex-col gap-2">
+          <span :class="fieldLabelClass">Penawaran *</span>
+          <span class="relative block">
+            <span class="pointer-events-none absolute inset-y-0 left-[13px] flex items-center font-inter text-sm text-ink" aria-hidden="true">Rp</span>
+            <input
+              :value="offerText"
+              inputmode="numeric"
+              placeholder="0"
+              autocomplete="off"
+              :class="[...input, 'pl-10 text-right tabular-nums']"
+              @input="setAmount('offer', $event)"
+            />
+          </span>
+        </label>
+        <label class="flex flex-col gap-2">
+          <span :class="fieldLabelClass">MDR fee</span>
+          <span class="relative block">
+            <span class="pointer-events-none absolute inset-y-0 left-[13px] flex items-center font-inter text-sm text-ink" aria-hidden="true">Rp</span>
+            <input
+              :value="mdrText"
+              inputmode="numeric"
+              placeholder="0"
+              autocomplete="off"
+              :class="[...input, 'pl-10 text-right tabular-nums']"
+              @input="setAmount('mdr', $event)"
+            />
+          </span>
+        </label>
+      </div>
+
+      <dl class="flex flex-col gap-3 text-sm tabular-nums">
+        <div :class="rowClass">
+          <dt class="text-ink">Penawaran</dt>
+          <dd class="whitespace-nowrap text-ink-black">{{ formatRupiah(offer) }}</dd>
+        </div>
+        <div :class="rowClass">
+          <dt class="text-ink">PPN 12%</dt>
+          <dd class="whitespace-nowrap text-ink-black">+ {{ formatRupiah(ppn) }}</dd>
+        </div>
+        <div :class="rowClass">
+          <dt class="text-ink">MDR fee</dt>
+          <dd class="whitespace-nowrap text-ink-black">+ {{ formatRupiah(mdr) }}</dd>
+        </div>
+        <div :class="rowClass" class="border-t border-line pt-3">
+          <dt class="font-bold text-ink-black">Total voucher</dt>
+          <dd class="text-xl font-bold whitespace-nowrap text-action-hover">{{ formatRupiah(total) }}</dd>
+        </div>
+      </dl>
+      <p v-if="discount" class="-mt-3 text-right text-xs text-ink">{{ discount }}</p>
+
+      <div class="flex flex-col gap-2">
+        <AppButton variant="primary" type="submit" class="w-full justify-center" :disabled="!valid || sending">
+          {{ sending ? 'Membuat…' : 'Buat Voucher' }}
+        </AppButton>
+        <p v-if="missing.length" class="text-center text-xs text-ink">Belum diisi: {{ missing.join(', ') }}.</p>
+      </div>
+    </section>
   </form>
 </template>

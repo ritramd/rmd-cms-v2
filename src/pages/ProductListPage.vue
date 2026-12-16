@@ -96,6 +96,12 @@ function openEdit(product: CatalogProduct) {
 function onSaved(message: string) {
   formOpen.value = false
   toast.value = message || 'Anda berhasil menambahkan item'
+  // A new product is first in the whole list (newest first); a filter or a later page would hide it.
+  if (!editing.value) {
+    search.value = ''
+    categoryId.value = null
+    page.value = 1
+  }
   void load()
   // First product saved: show where it goes next and how to put it on a flashsale (once).
   void tour.offer(PRODUCT_FLASHSALE_TOUR)

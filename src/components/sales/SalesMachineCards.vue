@@ -7,14 +7,18 @@ import downloadIcon from '@/assets/sales/download.svg'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import EntriesMore from '@/components/ui/EntriesMore.vue'
 import TintedIcon from '@/components/ui/TintedIcon.vue'
-import type { SalesMachine } from '@/types/sales'
+import type { MachineSalesSummary, SalesMachine } from '@/types/sales'
+import { formatRupiah } from '@/utils/format'
+import { formatCount } from '@/utils/salesRecap'
 
-defineProps<{
+const props = defineProps<{
   machines: SalesMachine[]
   total: number
   totalPages: number
   /** Where a row goes for a machine code. */
   detailPath: (code: string) => string
+  /** Adds the period's transactions and sales to each machine. */
+  salesSummary?: MachineSalesSummary
   /** Machine id whose single download is running. */
   downloadingId?: number | null
   loading?: boolean
@@ -35,6 +39,16 @@ defineEmits<{
 
 const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
+
+/** "12 transaksi · Rp 120.000" in the chosen period. */
+function soldText(id: number): string | null {
+  const summary = props.salesSummary
+  if (!summary) return null
+  if (summary.loading) return 'Memuat penjualan…'
+  if (!summary.byMachine) return null
+  const sold = summary.byMachine.get(id)
+  return sold ? `${formatCount(sold.transactions)} transaksi · ${formatRupiah(sold.gross)}` : 'Belum ada penjualan'
+}
 
 const rowClass =
   'flex min-h-[72px] min-w-0 flex-1 items-center gap-3 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover'
@@ -83,6 +97,7 @@ const rowClass =
           <span class="min-w-0 flex-1">
             <span class="block truncate text-sm font-bold text-ink-black">{{ machine.code }}</span>
             <span class="block truncate text-xs text-ink">{{ machine.name || '-' }}</span>
+            <span v-if="soldText(machine.id)" class="mt-0.5 block truncate text-xs font-semibold text-ink tabular-nums">{{ soldText(machine.id) }}</span>
           </span>
         </component>
         <template v-if="!selecting">

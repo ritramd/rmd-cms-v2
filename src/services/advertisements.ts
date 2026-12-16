@@ -6,6 +6,7 @@ import type {
   UpdateAdvertisementPayload,
   VendingAdvertisement,
 } from '@/types/advertisement'
+import { storageUrl } from '@/config/env'
 import { apiDelete, apiGet, apiSendForm, apiSendJson } from './api'
 
 interface AdsResponse {
@@ -14,6 +15,9 @@ interface AdsResponse {
     vendingAssignment: VendingAdvertisement[]
   }
 }
+
+/** The API sends the file as a path in storage ("advertisement/images/…"); the screens need its address. */
+const withFileUrl = <T extends { file: string }>(ad: T): T => ({ ...ad, file: storageUrl(ad.file) ?? '' })
 
 /** Ads with the machines each one runs on. 204 (no ads yet) is an empty list. */
 export async function fetchAdvertisements(
@@ -38,7 +42,7 @@ export async function fetchAdvertisements(
   const data = details.map((ad) => {
     const adAssignments = assignments.filter((a) => a.advertisement_id === ad.id)
     return {
-      ...ad,
+      ...withFileUrl(ad),
       vmcode: adAssignments.map((a) => a.code),
       vmid: adAssignments.map((a) => a.vending_machine_id),
     }
@@ -53,7 +57,7 @@ export async function fetchClients(): Promise<AdvertisementClient[]> {
 
 export async function createAdvertisement(formData: FormData): Promise<Advertisement> {
   const resp = await apiSendForm<{ data: Advertisement }>('/advertisements', 'POST', formData)
-  return { ...resp.data, vmcode: resp.data.vmcode ?? [], vmid: resp.data.vmid ?? [] }
+  return { ...withFileUrl(resp.data), vmcode: resp.data.vmcode ?? [], vmid: resp.data.vmid ?? [] }
 }
 
 export async function updateAdvertisement(id: number, payload: UpdateAdvertisementPayload): Promise<void> {

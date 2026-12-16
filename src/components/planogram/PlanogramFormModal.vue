@@ -7,7 +7,8 @@ import SheetError from '@/components/ui/SheetError.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { storageUrl } from '@/config/env'
 import type { PlanogramItem, PlanogramPayload, PlanogramProductOption } from '@/types/planogram'
-import { formatCurrencyInput, parseCurrencyInput } from '@/utils/format'
+import { formatCurrencyInput, formatRupiah, parseCurrencyInput } from '@/utils/format'
+import { machinePrice } from '@/utils/planogram'
 
 const props = withDefaults(
   defineProps<{
@@ -84,6 +85,17 @@ const filteredProducts = computed(() => {
 })
 
 const promoValue = computed(() => parseCurrencyInput(promoText.value))
+
+/** The price now on the machine in this slot, and the one this form would give it. */
+const currentPrice = computed(() => (props.item ? machinePrice(props.item) : null))
+const nextPrice = computed(() =>
+  selectedProduct.value ? machinePrice({ price: selectedProduct.value.price, promo_price: promoValue.value }) : null,
+)
+const prices = computed(() => [
+  ...(props.item ? [{ label: 'Harga saat ini di mesin', value: currentPrice.value }] : []),
+  { label: 'Harga normal produk', value: selectedProduct.value?.price ?? null },
+  { label: props.item ? 'Harga setelah disimpan' : 'Harga di mesin', value: nextPrice.value },
+])
 
 watch(
   () => [props.open, props.item] as const,
@@ -345,10 +357,22 @@ function requestClose() {
                 <span class="block truncate text-sm font-medium text-ink-black">{{ option.display_name }}</span>
                 <span class="block truncate text-xs text-ink">{{ option.sku }} · {{ option.name }}</span>
               </span>
+              <span class="shrink-0 text-sm font-semibold text-ink-black tabular-nums">{{ formatRupiah(option.price) }}</span>
             </button>
           </div>
         </div>
       </div>
+
+      <!-- Not in Figma: what the buyer pays, next to the promo that changes it. -->
+      <dl
+        class="grid gap-px overflow-hidden rounded-lg border border-line bg-line tabular-nums max-md:grid-cols-1"
+        :class="prices.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'"
+      >
+        <div v-for="row in prices" :key="row.label" class="bg-canvas px-4 py-3 max-md:flex max-md:items-center max-md:justify-between max-md:gap-3">
+          <dt class="text-xs font-medium text-ink">{{ row.label }}</dt>
+          <dd class="text-base font-bold text-ink-black md:mt-1">{{ row.value === null ? '-' : formatRupiah(row.value) }}</dd>
+        </div>
+      </dl>
 
       <!-- Numeric stepper inputs grid (Figma 1097:25733, 1097:25776) -->
       <div class="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">

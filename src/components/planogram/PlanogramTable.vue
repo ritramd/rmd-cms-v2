@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Figma: 6.1 Planogram table card (1097:24685) with EntriesSelect, 10-column table, and EntriesFooter.
+// Figma: 6.1 Planogram table card (1097:24685) with EntriesSelect, 11-column table, and EntriesFooter.
+// Below 2xl the SKU moves under the product name, so every column fits without scrolling.
 // On phones the same rows as cards (1097:58953).
 import { computed } from 'vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
@@ -40,7 +41,7 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 const { isMobile } = useBreakpoint()
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
-const thClass = 'px-4 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase'
+const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase'
 </script>
 
 <template>
@@ -64,37 +65,39 @@ const thClass = 'px-4 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
-      <table class="w-full min-w-[920px] table-fixed text-left">
+      <table class="w-full min-w-[980px] 2xl:min-w-[1120px] table-fixed text-left">
         <colgroup>
-          <col class="w-14" />
-          <col class="w-20" />
-          <col class="w-[18%]" />
-          <col class="w-[13%]" />
-          <col class="w-20" />
-          <col class="w-16" />
-          <col class="w-24" />
-          <col class="w-[12%]" />
-          <col class="w-[12%]" />
-          <col class="w-36" />
+          <col class="w-12" />
+          <col class="w-[76px]" />
+          <col />
+          <col class="hidden w-[132px] 2xl:table-column" />
+          <col class="w-[72px]" />
+          <col class="w-[60px]" />
+          <col class="w-[100px]" />
+          <col class="w-[102px]" />
+          <col class="w-[102px]" />
+          <col class="w-[136px]" />
+          <col class="w-[148px]" />
         </colgroup>
         <thead>
           <tr class="border-b border-line">
             <th scope="col" :class="thClass">No</th>
             <th scope="col" :class="thClass" class="text-center">Foto</th>
             <th scope="col" :class="thClass">Nama Produk</th>
-            <th scope="col" :class="thClass">No SKU</th>
+            <th scope="col" :class="thClass" class="max-2xl:hidden">No SKU</th>
             <th scope="col" :class="thClass" class="text-center">Stok</th>
             <th scope="col" :class="thClass" class="text-center">Slot</th>
             <th scope="col" :class="thClass" class="text-center">Kapasitas</th>
             <th scope="col" :class="thClass">Harga</th>
             <th scope="col" :class="thClass">Promo</th>
+            <th scope="col" :class="thClass" title="Promo bila ada, selain itu harga produk">Harga di mesin</th>
             <th scope="col" :class="thClass" class="text-right">Aksi</th>
           </tr>
         </thead>
         <tbody :aria-busy="loading">
-          <TableSkeletonRows v-if="loading" :columns="10" />
+          <TableSkeletonRows v-if="loading" :columns="11" />
           <tr v-else-if="error">
-            <td colspan="10" class="py-16 text-center text-sm text-ink">
+            <td colspan="11" class="py-16 text-center text-sm text-ink">
               {{ error }}
               <button
                 type="button"
@@ -106,7 +109,7 @@ const thClass = 'px-4 py-4 text-xs font-semibold tracking-[0.6px] whitespace-now
             </td>
           </tr>
           <tr v-else-if="!items.length">
-            <td colspan="10" class="py-16 text-center text-sm text-ink">{{ emptyText }}</td>
+            <td colspan="11" class="py-16 text-center text-sm text-ink">{{ emptyText }}</td>
           </tr>
           <PlanogramTableRow
             v-for="(item, i) in items"

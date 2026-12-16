@@ -6,6 +6,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import { storageUrl } from '@/config/env'
 import type { PlanogramItem } from '@/types/planogram'
 import { formatRupiah } from '@/utils/format'
+import { machinePrice } from '@/utils/planogram'
 
 const props = defineProps<{
   open: boolean
@@ -110,20 +111,22 @@ const expiredLabel = computed(() => {
             </table>
           </div>
 
-          <!-- Bottom summary table: Harga, Promo (Rp), Stok -->
+          <!-- Bottom summary table: Harga, Promo, Harga di mesin, Stok -->
           <div class="overflow-x-auto rounded-lg border border-line">
             <table class="w-full text-center text-sm">
               <thead class="bg-surface-muted/40 text-xs font-semibold tracking-[0.5px] text-ink uppercase">
                 <tr class="border-b border-line">
                   <th scope="col" class="px-4 py-3 max-md:px-2">Harga</th>
-                  <th scope="col" class="px-4 py-3 max-md:px-2">Promo (Rp)</th>
+                  <th scope="col" class="px-4 py-3 max-md:px-2">Promo</th>
+                  <th scope="col" class="px-4 py-3 max-md:px-2">Harga di mesin</th>
                   <th scope="col" class="px-4 py-3 max-md:px-2">Stok</th>
                 </tr>
               </thead>
               <tbody>
                 <tr class="font-medium text-ink-black tabular-nums">
                   <td class="px-4 py-3.5 max-md:px-2">{{ formatRupiah(item.price) }}</td>
-                  <td class="px-4 py-3.5 max-md:px-2">{{ formatRupiah(item.promo_price) }}</td>
+                  <td class="px-4 py-3.5 max-md:px-2">{{ item.promo_price > 0 ? formatRupiah(item.promo_price) : '-' }}</td>
+                  <td class="px-4 py-3.5 font-bold max-md:px-2">{{ formatRupiah(machinePrice(item)) }}</td>
                   <td class="px-4 py-3.5 max-md:px-2">{{ item.stock }}</td>
                 </tr>
               </tbody>

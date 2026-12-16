@@ -9,7 +9,9 @@ import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
-import type { SalesMachine } from '@/types/sales'
+import type { MachineSalesSummary, SalesMachine } from '@/types/sales'
+import { formatRupiah } from '@/utils/format'
+import { formatCount } from '@/utils/salesRecap'
 
 const props = withDefaults(
   defineProps<{
@@ -18,6 +20,8 @@ const props = withDefaults(
     totalPages: number
     /** Where "Lihat Detail" goes for a machine code. */
     detailPath: (code: string) => string
+    /** Adds the period's transactions and sales to each machine. */
+    salesSummary?: MachineSalesSummary
     /** Machine id whose single download is running. */
     downloadingId?: number | null
     loading?: boolean
@@ -45,7 +49,7 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 const selected = defineModel<SalesMachine[]>('selected', { default: () => [] })
 
 const { isMobile } = useBreakpoint()
-const columnCount = computed(() => 4 + Number(props.selectable) + Number(props.downloadable))
+const columnCount = computed(() => 4 + Number(props.selectable) + Number(props.downloadable) + (props.salesSummary ? 2 : 0))
 
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
@@ -62,7 +66,11 @@ function toggleAll(on: boolean) {
   selected.value = on ? [...others, ...props.machines] : others
 }
 
-const thClass = 'px-6 py-4 text-xs font-semibold tracking-[0.6px] text-ink uppercase'
+function soldIn(summary: MachineSalesSummary, id: number) {
+  return summary.byMachine ? (summary.byMachine.get(id) ?? { transactions: 0, gross: 0 }) : null
+}
+
+const thClass = 'px-(--cell-x) py-4 text-xs font-semibold tracking-[0.6px] text-ink uppercase'
 const linkClass =
   'text-sm font-medium text-action-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-wait disabled:opacity-60'
 </script>
@@ -76,6 +84,7 @@ const linkClass =
     :total="total"
     :total-pages="totalPages"
     :detail-path="detailPath"
+    :sales-summary="salesSummary"
     :downloading-id="downloadingId"
     :loading="loading"
     :error="error"
@@ -91,8 +100,19 @@ const linkClass =
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">
-      <table class="w-full min-w-[878px] table-fixed text-left">
-        <colgroup>
+      <table class="w-full table-fixed text-left" :class="salesSummary ? 'min-w-[900px] [--cell-x:--spacing(4)]' : 'min-w-[878px] [--cell-x:--spacing(6)]'">
+        <!-- With the period's sales there are two more columns: tighter cells, so "Lihat Detail" stays in view. -->
+        <colgroup v-if="salesSummary">
+          <col v-if="selectable" class="w-12" />
+          <col class="w-14" />
+          <col class="w-[18%]" />
+          <col />
+          <col class="w-[116px]" />
+          <col class="w-[15%]" />
+          <col v-if="downloadable" class="w-[116px]" />
+          <col class="w-[116px]" />
+        </colgroup>
+        <colgroup v-else>
           <col v-if="selectable" class="w-16" />
           <col class="w-[8.5%]" />
           <col class="w-[18.5%]" />
@@ -114,6 +134,10 @@ const linkClass =
             <th scope="col" :class="thClass">No</th>
             <th scope="col" :class="thClass">Vending Code</th>
             <th scope="col" :class="thClass">Location</th>
+            <template v-if="salesSummary">
+              <th scope="col" :class="thClass" class="text-right">Transaksi</th>
+              <th scope="col" :class="thClass" class="text-right">Penjualan</th>
+            </template>
             <th v-if="downloadable" scope="col" :class="thClass" class="text-right">Download</th>
             <th scope="col" :class="thClass" class="text-right">Action</th>
           </tr>
@@ -136,7 +160,7 @@ const linkClass =
             class="border-t border-line transition-colors first:border-t-0 hover:bg-canvas"
             :class="selectedIds.has(machine.id) && 'row-selected'"
           >
-            <td v-if="selectable" class="px-6 py-4 align-top">
+            <td v-if="selectable" class="px-(--cell-x) py-4 align-top">
               <AppCheckbox
                 :model-value="selectedIds.has(machine.id)"
                 :label="`Pilih ${machine.code}`"
@@ -144,10 +168,23 @@ const linkClass =
                 @update:model-value="toggle(machine, $event)"
               />
             </td>
-            <td class="px-6 py-4 text-ink">{{ firstIndex + i }}</td>
-            <td class="truncate px-6 py-4 font-semibold text-ink-black">{{ machine.code }}</td>
-            <td class="truncate px-6 py-4 text-ink" :title="machine.name ?? undefined">{{ machine.name || '-' }}</td>
-            <td v-if="downloadable" class="px-6 py-4 text-right">
+            <td class="px-(--cell-x) py-4 text-ink">{{ firstIndex + i }}</td>
+            <td class="truncate px-(--cell-x) py-4 font-semibold text-ink-black">{{ machine.code }}</td>
+            <td class="truncate px-(--cell-x) py-4 text-ink" :title="machine.name ?? undefined">{{ machine.name || '-' }}</td>
+            <template v-if="salesSummary">
+              <template v-if="salesSummary.loading">
+                <td v-for="n in 2" :key="n" class="px-(--cell-x) py-4"><div class="ml-auto h-4 w-2/3 animate-pulse rounded bg-surface-muted" /></td>
+              </template>
+              <template v-else>
+                <td class="px-(--cell-x) py-4 text-right text-ink tabular-nums">
+                  {{ soldIn(salesSummary, machine.id) ? formatCount(soldIn(salesSummary, machine.id)!.transactions) : '-' }}
+                </td>
+                <td class="px-(--cell-x) py-4 text-right font-semibold text-ink-black tabular-nums">
+                  {{ soldIn(salesSummary, machine.id) ? formatRupiah(soldIn(salesSummary, machine.id)!.gross) : '-' }}
+                </td>
+              </template>
+            </template>
+            <td v-if="downloadable" class="px-(--cell-x) py-4 text-right">
               <button
                 type="button"
                 :class="linkClass"
@@ -157,7 +194,7 @@ const linkClass =
                 {{ downloadingId === machine.id ? 'Mengunduh…' : 'Download' }}
               </button>
             </td>
-            <td class="px-6 py-4 text-right">
+            <td class="px-(--cell-x) py-4 text-right">
               <RouterLink :to="detailPath(machine.code)" :class="linkClass">Lihat Detail</RouterLink>
             </td>
           </tr>

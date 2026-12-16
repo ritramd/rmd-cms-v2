@@ -6,7 +6,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import { storageUrl } from '@/config/env'
 import type { PlanogramItem } from '@/types/planogram'
 import { formatRupiah } from '@/utils/format'
-import { planogramStockLevel } from '@/utils/planogram'
+import { machinePrice, planogramStockLevel } from '@/utils/planogram'
 
 const props = withDefaults(
   defineProps<{
@@ -44,9 +44,9 @@ const stockPillClass = computed(() => STOCK_PILL[planogramStockLevel(props.item)
 
 <template>
   <tr class="border-t border-line font-inter text-sm transition-colors first:border-t-0 hover:bg-canvas">
-    <td class="px-4 py-4 align-middle text-ink tabular-nums">{{ index }}</td>
+    <td class="px-3 py-4 align-middle text-ink tabular-nums">{{ index }}</td>
 
-    <td class="px-4 py-4 align-middle">
+    <td class="px-3 py-4 align-middle">
       <button
         type="button"
         class="mx-auto flex size-[52px] items-center justify-center overflow-hidden rounded-lg border border-line bg-surface-muted p-1 shadow-xs transition-transform hover:scale-105 cursor-pointer"
@@ -65,17 +65,18 @@ const stockPillClass = computed(() => STOCK_PILL[planogramStockLevel(props.item)
       </button>
     </td>
 
-    <td class="max-w-0 px-4 py-4 align-middle">
+    <td class="max-w-0 px-3 py-4 align-middle">
       <span class="block line-clamp-2 font-medium text-ink-black" :title="item.product">
         {{ item.product }}
       </span>
+      <span class="mt-0.5 block truncate font-mono text-xs text-ink 2xl:hidden" :title="item.sku">{{ item.sku }}</span>
     </td>
 
-    <td class="max-w-0 px-4 py-4 align-middle font-mono text-ink">
+    <td class="max-w-0 px-3 py-4 align-middle max-2xl:hidden font-mono text-ink">
       <span class="block truncate" :title="item.sku">{{ item.sku }}</span>
     </td>
 
-    <td class="px-4 py-4 align-middle text-center">
+    <td class="px-3 py-4 align-middle text-center">
       <span
         class="inline-flex min-w-[44px] items-center justify-center rounded-full px-3 py-1 text-xs font-semibold tabular-nums"
         :class="stockPillClass"
@@ -84,12 +85,13 @@ const stockPillClass = computed(() => STOCK_PILL[planogramStockLevel(props.item)
       </span>
     </td>
 
-    <td class="px-4 py-4 align-middle text-center text-ink-black tabular-nums">{{ item.slot }}</td>
-    <td class="px-4 py-4 align-middle text-center text-ink-black tabular-nums">{{ item.capacity }}</td>
-    <td class="px-4 py-4 align-middle whitespace-nowrap text-ink-black tabular-nums">{{ formatRupiah(item.price) }}</td>
-    <td class="px-4 py-4 align-middle whitespace-nowrap text-ink-black tabular-nums">{{ formatRupiah(item.promo_price) }}</td>
+    <td class="px-3 py-4 align-middle text-center text-ink-black tabular-nums">{{ item.slot }}</td>
+    <td class="px-3 py-4 align-middle text-center text-ink-black tabular-nums">{{ item.capacity }}</td>
+    <td class="px-3 py-4 align-middle whitespace-nowrap text-ink-black tabular-nums">{{ formatRupiah(item.price) }}</td>
+    <td class="px-3 py-4 align-middle whitespace-nowrap text-ink-black tabular-nums">{{ item.promo_price > 0 ? formatRupiah(item.promo_price) : '-' }}</td>
+    <td class="px-3 py-4 align-middle font-bold whitespace-nowrap text-ink-black tabular-nums">{{ formatRupiah(machinePrice(item)) }}</td>
 
-    <td class="px-4 py-4 align-middle">
+    <td class="px-3 py-4 align-middle">
       <div class="flex items-center justify-end gap-2">
         <button
           type="button"
