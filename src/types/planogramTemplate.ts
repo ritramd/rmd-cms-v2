@@ -8,6 +8,10 @@ export interface PlanogramTemplateSummary {
   slotCount: number
   /** Machine type it was saved from; null fits any machine. */
   machineType: string | null
+  /** Code of the machine whose layout it started from. */
+  referenceMachine: string | null
+  /** Goes up with every save. */
+  version: number
   /** WIB wall-clock time. */
   updatedAt: string | null
 }
@@ -35,6 +39,8 @@ export interface TemplateProduct {
   outsideCatalogue?: boolean
   /** Deleted product: the slot needs another one before saving or applying. */
   deleted?: boolean
+  /** On the reference machine only: the API refuses it in a template of this client. */
+  unavailable?: boolean
 }
 
 export interface PlanogramTemplate extends PlanogramTemplateSummary {
@@ -45,6 +51,8 @@ export interface PlanogramTemplate extends PlanogramTemplateSummary {
 
 export interface PlanogramTemplateInput {
   name: string
+  machine_type: string | null
+  ref_vmcode: string | null
   slots: TemplateSlot[]
 }
 
@@ -56,6 +64,19 @@ export interface TemplateSlotRow {
   product_id: number | null
   capacity: number | null
   promo_price: number | null
+}
+
+/** A slot on the digital rack (SlotRack). */
+export interface RackTile {
+  key: number
+  slot: number | null
+  /** Product name; left out for an empty slot. */
+  name?: string
+  photo?: string | null
+  capacity: number | null
+  /** Differs from the reference machine. */
+  changed?: boolean
+  error?: string
 }
 
 /** What an Excel file holds: the rows that can be used, and why the others can't. */
@@ -93,6 +114,8 @@ export interface TemplatePreview extends TemplateDiff {
   fingerprint: string
   /** Slots whose product was deleted; the API refuses to apply while there are any. */
   invalidSlots: number[]
+  /** The template last applied to this machine from the CMS. */
+  lastApplied?: { template_name: string; version: number } | null
 }
 
 export interface TemplateApplyResult {

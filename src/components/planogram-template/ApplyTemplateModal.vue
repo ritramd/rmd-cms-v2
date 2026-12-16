@@ -19,6 +19,8 @@ const props = defineProps<{
   machine: string
   /** The machine's client: only its templates fit. */
   clientId: number | null
+  /** Only templates of this type fit, and those without a type. */
+  machineType: string | null
   /** The machine's planogram and the client's catalogue, for product names. */
   items: PlanogramItem[]
   products: PlanogramProductOption[]
@@ -36,12 +38,22 @@ const STATUS: Record<SlotDiffStatus, { label: string; pill: string }> = {
   same: { label: 'Sama', pill: 'bg-canvas text-ink' },
 }
 
+/** What the operator checks at the machine before its planogram is replaced (v1). */
+const CHECKS = [
+  'Susunan fisik mesin sudah sesuai template.',
+  'Sisa produk lama sudah dicatat dan dipindahkan.',
+  'SKU dan jumlah isi aktual sudah diperiksa.',
+]
+
 const {
-  data: templates,
+  data: allTemplates,
   loading: loadingTemplates,
   error: templatesError,
   reload: reloadTemplates,
 } = useQueryData(() => props.clientId, fetchTemplates, 'Gagal memuat template.')
+const templates = computed(() =>
+  allTemplates.value?.filter((t) => !t.machineType || !props.machineType || t.machineType === props.machineType),
+)
 
 const selectedId = ref<number | null>(null)
 const {
@@ -111,6 +123,11 @@ function describe({ status, changes, before, after }: SlotDiff): string {
 
 const confirming = ref(false)
 const understood = ref(false)
+const checked = ref<string[]>([])
+const confirmed = computed(() => checked.value.length === CHECKS.length && (!slotsDiffer.value || understood.value))
+function toggleCheck(check: string, on: boolean) {
+  checked.value = on ? [...checked.value, check] : checked.value.filter((item) => item !== check)
+}
 const busy = ref(false)
 const applyError = ref<string | null>(null)
 
@@ -122,6 +139,7 @@ watch(selectedId, () => {
 function toConfirm() {
   applyError.value = null
   understood.value = false
+  checked.value = []
   confirming.value = true
 }
 
@@ -163,6 +181,13 @@ const linkClass = 'font-semibold text-action-hover hover:underline'
         <p class="rounded-xl bg-warning-bg p-3 text-warning-text">
           <b>Stok semua slot menjadi 0</b> dan baru terisi lagi dari data mesin.
         </p>
+        <fieldset class="rounded-xl border border-line p-3">
+          <legend class="px-1 font-semibold text-ink-black">Konfirmasi operator di lokasi</legend>
+          <label v-for="check in CHECKS" :key="check" class="flex min-h-9 cursor-pointer items-center gap-3 max-lg:min-h-11">
+            <AppCheckbox :model-value="checked.includes(check)" :label="check" @update:model-value="toggleCheck(check, $event)" />
+            {{ check }}
+          </label>
+        </fieldset>
         <label
           v-if="slotsDiffer"
           class="flex cursor-pointer items-start gap-3 rounded-xl border border-critical-accent/40 p-3 text-ink-black"
@@ -177,7 +202,7 @@ const linkClass = 'font-semibold text-action-hover hover:underline'
         </label>
         <div class="sheet-footer flex justify-end gap-3 border-t border-line pt-4">
           <AppButton :disabled="busy" @click="confirming = false">Kembali</AppButton>
-          <AppButton variant="danger" :disabled="busy || (slotsDiffer && !understood)" @click="apply">
+          <AppButton variant="danger" :disabled="busy || !confirmed" @click="apply">
             {{ busy ? 'Menerapkan…' : 'Ya, terapkan' }}
           </AppButton>
         </div>
@@ -194,7 +219,7 @@ const linkClass = 'font-semibold text-action-hover hover:underline'
           >
             <option :value="null" disabled>{{ loadingTemplates ? 'Memuat template…' : 'Pilih template' }}</option>
             <option v-for="template in templates" :key="template.id" :value="template.id">
-              {{ template.name }} ({{ template.slotCount }} slot)
+              {{ template.name }} · v{{ template.version }} ({{ template.slotCount }} slot)
             </option>
           </AppSelect>
           <p v-if="templatesError" role="alert" class="text-offline-text">
@@ -202,7 +227,7 @@ const linkClass = 'font-semibold text-action-hover hover:underline'
             <button type="button" class="min-h-11 px-2" :class="linkClass" @click="reloadTemplates">Coba lagi</button>
           </p>
           <p v-else-if="templates && !templates.length">
-            Belum ada template.
+            {{ allTemplates?.length ? `Belum ada template untuk mesin tipe ${machineType}.` : 'Belum ada template.' }}
             <RouterLink :to="templateListLink" :class="linkClass">Buat di Draft Planogram</RouterLink>
           </p>
         </div>
@@ -219,6 +244,12 @@ const linkClass = 'font-semibold text-action-hover hover:underline'
             <button type="button" class="min-h-11 px-2 font-semibold underline" @click="compareAgain">Coba lagi</button>
           </p>
           <template v-else-if="diff">
+            <p>
+              Terakhir diterapkan:
+              <b class="break-words text-ink-black">{{
+                diff.lastApplied ? `${diff.lastApplied.template_name} · v${diff.lastApplied.version}` : 'belum ada catatan'
+              }}</b>
+            </p>
             <ul aria-label="Ringkasan" class="flex flex-wrap gap-2 text-xs">
               <li v-for="fact in facts" :key="fact.label" class="rounded-lg px-2.5 py-1" :class="fact.pill">
                 {{ fact.label }}: <b>{{ fact.value }}</b>

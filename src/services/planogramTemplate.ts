@@ -16,6 +16,8 @@ interface RawTemplate {
   name: string
   slot_count?: number | string
   machine_type?: string | null
+  ref_vmcode?: string | null
+  version?: number | string
   updated_at?: string | null
 }
 
@@ -47,6 +49,8 @@ function toSummary(raw: RawTemplate, slotCount: number): PlanogramTemplateSummar
     name: raw.name,
     slotCount,
     machineType: raw.machine_type || null,
+    referenceMachine: raw.ref_vmcode || null,
+    version: Number(raw.version) || 1,
     updatedAt: raw.updated_at ?? null,
   }
 }
@@ -94,7 +98,7 @@ export async function createTemplate(
   return toTemplate((await apiSendJson<{ data: RawTemplateDetail }>(templatePath('', clientId), 'POST', input)).data)
 }
 
-/** Replaces the name and all slots. */
+/** Replaces the name, the machine type, the reference machine and all slots. */
 export async function updateTemplate(
   id: number,
   input: PlanogramTemplateInput,

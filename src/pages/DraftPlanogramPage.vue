@@ -1,14 +1,14 @@
 <script setup lang="ts">
 // Draft Planogram: saved slot layouts ("template"), to apply to machines from their planogram page
 // (v1 pages/kelola-vending/draft-planogram/index.vue, same path). Not in Figma.
-import { computed, ref } from 'vue'
+// First the machine types; ?type=<type> lists the templates of one, and ?draft=<id> is the one shown beside them.
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
+import SlotRack from '@/components/planogram-template/SlotRack.vue'
 import TemplateExcelUpload from '@/components/planogram-template/TemplateExcelUpload.vue'
-import DeleteButton from '@/components/products/DeleteButton.vue'
-import EditButton from '@/components/products/EditButton.vue'
 import ActionSheet from '@/components/ui/ActionSheet.vue'
-import AppIcon from '@/components/ui/AppIcon.vue'
+import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import IconButton from '@/components/ui/IconButton.vue'
@@ -18,29 +18,94 @@ import { useQueryData } from '@/composables/useQueryData'
 import { useTemplateUpload } from '@/composables/useTemplateUpload'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
-import { fetchPlanogramProducts } from '@/services/planogram'
+import { fetchKelolaVendingMachines } from '@/services/kelolaVending'
+import { fetchPlanogram, fetchPlanogramProducts } from '@/services/planogram'
 import { deleteTemplate, fetchTemplate, fetchTemplates } from '@/services/planogramTemplate'
-import type { PlanogramTemplateSummary, TemplateUpload } from '@/types/planogramTemplate'
+import type { PlanogramTemplate, PlanogramTemplateSummary, RackTile, TemplateUpload } from '@/types/planogramTemplate'
 import type { SheetAction } from '@/types/ui'
 import { formatWibDateTime } from '@/utils/format'
 import { downloadPlanogramXlsx } from '@/utils/planogramExcel'
-import { toTemplateProduct } from '@/utils/planogramTemplate'
+import {
+  machinesFor,
+  machineTypeImage,
+  machineTypeLabel,
+  NO_MACHINE_TYPE,
+  toTemplateProduct,
+} from '@/utils/planogramTemplate'
+import { downloadPlanogramWorksheet } from '@/utils/planogramWorksheet'
 
 const route = useRoute()
 const router = useRouter()
-const { isMobile } = useBreakpoint()
+const { isWide } = useBreakpoint()
 const uploads = useTemplateUpload()
 
 /** Another client's templates, for staff who come from one of its machines; empty is the account's own client. */
 const clientId = computed(() => Number(route.query.clientId) || null)
-const editorLink = (id: number | 'baru') => ({
+const clientQuery = computed(() => (clientId.value ? { clientId: clientId.value } : {}))
+const editorLink = (id: number) => ({ name: 'draft-planogram-editor', params: { id }, query: clientQuery.value })
+const newLink = (type: string) => ({
   name: 'draft-planogram-editor',
-  params: { id },
-  query: clientId.value ? { clientId: clientId.value } : {},
+  params: { id: 'baru' },
+  query: { ...clientQuery.value, type },
 })
+const listLink = (type?: string, draft?: number) => ({ query: { ...clientQuery.value, type, draft } })
 
-const { data, loading, error, reload } = useQueryData(() => clientId.value, fetchTemplates, 'Gagal memuat template.')
-const templates = computed(() => data.value ?? [])
+const { data, loading, error, reload } = useQueryData(
+  () => clientId.value,
+  async (client) => {
+    const [templates, machines] = await Promise.all([fetchTemplates(client), fetchKelolaVendingMachines()])
+    return { templates, machines: machinesFor(machines, client) }
+  },
+  'Gagal memuat template.',
+)
+
+// ── Machine types ──
+interface TypeGroup {
+  type: string
+  machines: number
+  templates: PlanogramTemplateSummary[]
+}
+const groups = computed<TypeGroup[]>(() => {
+  const map = new Map<string, TypeGroup>()
+  const group = (machineType?: string | null) => {
+    const type = machineType || NO_MACHINE_TYPE
+    if (!map.has(type)) map.set(type, { type, machines: 0, templates: [] })
+    return map.get(type)!
+  }
+  for (const machine of data.value?.machines ?? []) group(machine.type_machine).machines++
+  for (const template of data.value?.templates ?? []) group(template.machineType).templates.push(template)
+  return [...map.values()].sort((a, b) => b.machines - a.machines)
+})
+const type = computed(() => (typeof route.query.type === 'string' ? route.query.type : null))
+const templates = computed(() => groups.value.find((group) => group.type === type.value)?.templates ?? [])
+
+// ── The template shown beside the list, on wide screens ──
+const shown = computed(
+  () => templates.value.find((template) => template.id === Number(route.query.draft)) ?? templates.value[0] ?? null,
+)
+const {
+  data: detail,
+  error: detailError,
+  reload: reloadDetail,
+} = useQueryData(
+  () => (isWide.value ? (shown.value?.id ?? null) : null),
+  async (id): Promise<PlanogramTemplate | null> => (id ? fetchTemplate(id, clientId.value) : null),
+  'Gagal memuat template.',
+)
+const tiles = computed<RackTile[]>(() => {
+  const products = new Map(detail.value?.products.map((product) => [product.id, product]))
+  return (detail.value?.slots ?? []).map(({ slot, product_id, capacity }) => {
+    const product = products.get(product_id)
+    return {
+      key: slot,
+      slot,
+      capacity,
+      name: product?.name,
+      photo: product?.photo,
+      error: product?.deleted ? 'Produk sudah dihapus.' : undefined,
+    }
+  })
+})
 
 const toast = ref<string | null>(null)
 const toastVariant = ref<'success' | 'error'>('success')
@@ -53,7 +118,7 @@ const loadProducts = async () => (await fetchPlanogramProducts(clientId.value)).
 
 function openUpload(upload: TemplateUpload) {
   uploads.hand(upload)
-  void router.push(editorLink('baru'))
+  void router.push(newLink(type.value ?? NO_MACHINE_TYPE))
 }
 
 const downloadingId = ref<number | null>(null)
@@ -66,6 +131,24 @@ async function download(template: PlanogramTemplateSummary) {
     notify(err instanceof ApiError ? err.message : 'Gagal mengunduh template.', 'error')
   } finally {
     downloadingId.value = null
+  }
+}
+
+const worksheetBusy = ref(false)
+async function downloadWorksheet(template: PlanogramTemplateSummary) {
+  worksheetBusy.value = true
+  try {
+    // The reference machine may not be the account's any more; the sheet then leaves out what changes.
+    const reference = data.value?.machines.find((machine) => machine.code === template.referenceMachine)
+    const [full, planogram] = await Promise.all([
+      fetchTemplate(template.id, clientId.value),
+      reference ? fetchPlanogram(reference.code) : null,
+    ])
+    await downloadPlanogramWorksheet(full, planogram)
+  } catch (err) {
+    notify(err instanceof ApiError ? err.message : 'Gagal membuat lembar kerja.', 'error')
+  } finally {
+    worksheetBusy.value = false
   }
 }
 
@@ -93,10 +176,11 @@ async function confirmDelete() {
   }
 }
 
-// Phones: the actions behind a card's ⋮.
+// Without the details beside the list: the actions behind a template's ⋮.
 const ACTIONS: SheetAction[] = [
   { key: 'edit', label: 'Ubah Template', icon: 'line-pencil' },
   { key: 'download', label: 'Download Excel', icon: 'download' },
+  { key: 'worksheet', label: 'Unduh Lembar Kerja (PDF)', icon: 'assignment' },
   { key: 'delete', label: 'Hapus Template', icon: 'line-trash', danger: true },
 ]
 const actionTemplate = ref<PlanogramTemplateSummary | null>(null)
@@ -105,12 +189,19 @@ function runAction(key: string) {
   if (!template) return
   if (key === 'edit') void router.push(editorLink(template.id))
   else if (key === 'download') void download(template)
+  else if (key === 'worksheet') void downloadWorksheet(template)
   else askDelete(template)
 }
 
 const newLinkClass =
   'inline-flex items-center justify-center rounded-xl bg-action px-5 py-[11px] text-sm font-bold whitespace-nowrap text-white shadow-primary transition-colors hover:bg-action-hover active:bg-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover max-lg:min-h-11'
-const thClass = 'px-6 py-4 text-xs font-semibold text-ink'
+const actionLinkClass =
+  'inline-flex items-center rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink shadow-hairline hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover'
+
+// A type that isn't there any more, such as after its last template was deleted, goes back to the types.
+watch([groups, type], () => {
+  if (type.value && data.value && !groups.value.some((group) => group.type === type.value)) void router.replace(listLink())
+})
 </script>
 
 <template>
@@ -118,12 +209,18 @@ const thClass = 'px-6 py-4 text-xs font-semibold text-ink'
     <template #header><PageHeader title="Draft Planogram" /></template>
 
     <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <p class="max-w-2xl text-sm text-ink">
-        Simpan susunan slot sebagai template, lalu terapkan ke mesin dari halaman Planogram mesin itu.
+      <div v-if="type" class="flex min-w-0 flex-col">
+        <RouterLink :to="listLink()" class="inline-flex min-h-11 items-center self-start text-sm font-semibold text-action-hover hover:underline">
+          ← Semua tipe mesin
+        </RouterLink>
+        <h2 class="text-lg font-bold text-ink-black">{{ machineTypeLabel(type) }}</h2>
+      </div>
+      <p v-else class="max-w-2xl text-sm text-ink">
+        Susun rak sebagai template, lalu terapkan ke mesin dari halaman Planogram mesin itu. Pilih tipe mesinnya dulu.
       </p>
-      <div class="flex shrink-0 gap-3 max-md:*:flex-1" data-tour="page-action">
+      <div v-if="type" class="flex shrink-0 gap-3 max-md:*:flex-1" data-tour="page-action">
         <TemplateExcelUpload :load-products="loadProducts" @upload="openUpload" @error="notify($event, 'error')" />
-        <RouterLink :to="editorLink('baru')" :class="newLinkClass">Template Baru</RouterLink>
+        <RouterLink :to="newLink(type)" :class="newLinkClass">Template Baru</RouterLink>
       </div>
     </div>
 
@@ -141,82 +238,92 @@ const thClass = 'px-6 py-4 text-xs font-semibold text-ink'
         :description="error"
         @retry="reload"
       />
+
       <StatePanel
-        v-else-if="!templates.length"
-        title="Belum ada template"
-        description="Buat template baru, upload Excel, atau simpan planogram mesin dari halaman Planogram."
-      />
-      <ul
-        v-else-if="isMobile"
-        aria-label="Template planogram"
-        class="divide-y divide-line overflow-clip rounded-2xl bg-surface font-inter shadow-card"
+        v-else-if="!groups.length"
+        title="Belum ada mesin dan template"
+        description="Template biasanya dimulai dari susunan slot sebuah mesin, tapi bisa juga dari rak kosong."
       >
-        <li v-for="template in templates" :key="template.id" class="flex items-center gap-2 pr-1">
+        <RouterLink :to="newLink(NO_MACHINE_TYPE)" class="mt-4" :class="newLinkClass">Template Baru</RouterLink>
+      </StatePanel>
+      <ul
+        v-else-if="!type"
+        aria-label="Tipe mesin"
+        class="grid grid-cols-2 gap-3 font-inter md:grid-cols-3 md:gap-4 xl:grid-cols-4 2xl:grid-cols-5"
+      >
+        <li v-for="group in groups" :key="group.type">
           <RouterLink
-            :to="editorLink(template.id)"
-            class="min-w-0 flex-1 py-3 pl-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover"
+            :to="group.templates.length ? listLink(group.type) : newLink(group.type)"
+            class="flex h-full flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-center shadow-card transition-colors hover:border-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
           >
-            <span class="block text-sm font-semibold break-words text-ink-black">{{ template.name }}</span>
-            <span class="mt-0.5 block text-xs text-ink">
-              {{ template.slotCount }} slot · {{ formatWibDateTime(template.updatedAt) }}
+            <img :src="machineTypeImage(group.type)" alt="" class="h-32 w-full object-contain md:h-40" />
+            <span>
+              <span class="block font-bold break-words text-ink-black">{{ machineTypeLabel(group.type) }}</span>
+              <span class="mt-0.5 block text-sm text-ink">{{ group.machines }} mesin</span>
+              <span class="mt-0.5 block text-sm" :class="group.templates.length ? 'text-ink' : 'font-semibold text-action-hover'">
+                {{ group.templates.length ? `${group.templates.length} template` : 'Buat template' }}
+              </span>
             </span>
           </RouterLink>
-          <IconButton
-            :label="`Aksi untuk ${template.name}`"
-            aria-haspopup="dialog"
-            class="size-11 shrink-0"
-            @click="actionTemplate = template"
-          />
         </li>
       </ul>
-      <section v-else class="overflow-x-auto rounded-2xl border border-line bg-surface font-inter shadow-card">
-        <table class="w-full min-w-[720px] text-left text-sm">
-          <thead>
-            <tr class="border-b border-line">
-              <th scope="col" :class="thClass">Nama Template</th>
-              <th scope="col" :class="thClass">Jumlah Slot</th>
-              <th scope="col" :class="thClass">Tipe Mesin</th>
-              <th scope="col" :class="thClass">Terakhir Diubah</th>
-              <th scope="col" :class="thClass" class="text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="template in templates"
-              :key="template.id"
-              class="border-t border-line text-ink first:border-t-0 hover:bg-surface-muted/50"
+
+      <div v-else class="grid items-start gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">
+        <ul
+          aria-label="Template planogram"
+          class="divide-y divide-line overflow-clip rounded-2xl border border-line bg-surface font-inter shadow-card"
+        >
+          <li
+            v-for="template in templates"
+            :key="template.id"
+            class="flex items-center gap-2"
+            :class="isWide ? template.id === shown?.id && 'bg-selected-bg' : 'pr-1'"
+          >
+            <RouterLink
+              :to="isWide ? listLink(type, template.id) : editorLink(template.id)"
+              :replace="isWide"
+              :aria-current="isWide && template.id === shown?.id ? 'true' : undefined"
+              class="min-w-0 flex-1 px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover"
             >
-              <td class="px-6 py-3">
-                <RouterLink
-                  :to="editorLink(template.id)"
-                  class="font-semibold text-ink-black hover:text-action-hover hover:underline"
-                >
-                  {{ template.name }}
-                </RouterLink>
-              </td>
-              <td class="px-6 py-3">{{ template.slotCount }}</td>
-              <td class="px-6 py-3">{{ template.machineType ?? 'Semua tipe' }}</td>
-              <td class="px-6 py-3 whitespace-nowrap">{{ formatWibDateTime(template.updatedAt) }}</td>
-              <td class="px-6 py-3">
-                <div class="flex justify-end gap-2">
-                  <EditButton :label="`Ubah ${template.name}`" @click="router.push(editorLink(template.id))" />
-                  <button
-                    type="button"
-                    :aria-label="`Download ${template.name}`"
-                    :title="`Download ${template.name}`"
-                    :disabled="downloadingId === template.id"
-                    class="rounded-xl bg-surface-muted p-2.5 shadow-hairline transition-colors hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover disabled:cursor-wait disabled:opacity-50"
-                    @click="download(template)"
-                  >
-                    <AppIcon name="download" class="size-4" />
-                  </button>
-                  <DeleteButton :label="`Hapus ${template.name}`" @click="askDelete(template)" />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
+              <span class="block text-sm font-semibold break-words text-ink-black">{{ template.name }}</span>
+              <span class="mt-0.5 block text-xs text-ink">
+                {{ template.slotCount }} slot · v{{ template.version }} · {{ formatWibDateTime(template.updatedAt) }}
+              </span>
+              <span v-if="template.referenceMachine" class="block text-xs text-ink">Acuan {{ template.referenceMachine }}</span>
+            </RouterLink>
+            <IconButton
+              v-if="!isWide"
+              :label="`Aksi untuk ${template.name}`"
+              aria-haspopup="dialog"
+              class="size-11 shrink-0"
+              @click="actionTemplate = template"
+            />
+          </li>
+        </ul>
+
+        <section
+          v-if="isWide && shown"
+          class="rounded-2xl border border-line bg-surface p-4 font-inter shadow-card"
+          :aria-label="`Susunan ${shown.name}`"
+        >
+          <div class="mb-4 flex items-center gap-2">
+            <h3 class="mr-auto min-w-0 text-base font-bold break-words text-ink-black">{{ shown.name }}</h3>
+            <AppButton @click="askDelete(shown)">Hapus</AppButton>
+            <AppButton :disabled="downloadingId === shown.id" @click="download(shown)">Download Excel</AppButton>
+            <AppButton :disabled="worksheetBusy" @click="downloadWorksheet(shown)">Lembar Kerja PDF</AppButton>
+            <RouterLink :to="editorLink(shown.id)" :class="actionLinkClass">Ubah</RouterLink>
+          </div>
+          <StatePanel
+            v-if="detailError"
+            variant="error"
+            title="Susunan slot tidak bisa dimuat"
+            :description="detailError"
+            @retry="reloadDetail"
+          />
+          <SlotRack v-else-if="detail" :tiles="tiles" locked />
+          <div v-else class="h-96 animate-pulse rounded-xl bg-surface-muted" role="status" aria-label="Memuat susunan slot" />
+        </section>
+      </div>
     </div>
 
     <ActionSheet
