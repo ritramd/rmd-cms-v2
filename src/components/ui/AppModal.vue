@@ -33,9 +33,14 @@ function requestClose() {
   if (!props.busy) emit('close')
 }
 
-// Clicks on the ::backdrop land on the <dialog> element itself; the panel carries all padding.
+// Clicks on the ::backdrop land on the <dialog> element itself; the panel carries all padding. So does the click
+// that ends a drag begun inside the panel (selecting text in a field): only a press on the backdrop counts.
+let pressedBackdrop = false
+function onDialogPointerDown(event: PointerEvent) {
+  pressedBackdrop = event.target === dialog.value
+}
 function onDialogClick(event: MouseEvent) {
-  if (event.target === dialog.value) requestClose()
+  if (event.target === dialog.value && pressedBackdrop) requestClose()
 }
 
 function onDialogCancel(event: Event) {
@@ -89,6 +94,7 @@ onMounted(() => {
     class="m-auto max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-visible rounded-2xl bg-transparent p-0 backdrop:bg-black/60 focus:outline-none max-md:mx-0 max-md:mb-0 max-md:max-h-none max-md:w-full max-md:max-w-none"
     :class="width"
     :aria-labelledby="titleId"
+    @pointerdown="onDialogPointerDown"
     @click="onDialogClick"
     @cancel="onDialogCancel"
   >

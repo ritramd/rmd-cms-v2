@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 import { getSession } from '@/services/auth'
 import { isReadOnly } from '@/utils/access'
 import { isSubscriptionExpired } from '@/utils/subscription'
@@ -359,4 +359,33 @@ router.beforeEach((to) => {
     return { name: 'subscription-end' }
   }
   if (to.meta.blockReadOnly && isReadOnly(session)) return { name: 'forbidden' }
+})
+
+/** The other page being opened, while its code downloads; the current page stays up until then. */
+let opening: RouteLocationNormalized | null = null
+router.beforeEach((to, from) => {
+  opening = to.path === from.path ? null : to
+})
+router.afterEach((to) => {
+  if (opening === to) opening = null
+})
+
+// Lists keep their filters in the URL, often after a pause in typing or an answer from the API. Starting that
+// update while another page is opening would cancel going there: the click on the menu seemed to do nothing.
+const replace = router.replace
+router.replace = (to) => {
+  const filtersOnly = typeof to === 'object' && !('path' in to) && !('name' in to)
+  return opening && filtersOnly ? Promise.resolve() : replace(to)
+}
+
+// After a new version is deployed, a tab opened before it asks for page files that no longer exist, and clicking a
+// menu did nothing. Load the page afresh instead; once per half minute, so a page that really is broken can't loop.
+const RELOADED_AT = 'smartven.reloaded-at'
+router.onError((error: unknown, to) => {
+  if (opening === to) opening = null
+  const missingFile = /dynamically imported module|importing a module script|preload CSS/i.test(String(error))
+  if (!missingFile || !navigator.onLine) return
+  if (Date.now() - Number(sessionStorage.getItem(RELOADED_AT) ?? 0) < 30_000) return
+  sessionStorage.setItem(RELOADED_AT, String(Date.now()))
+  window.location.assign(to.fullPath)
 })

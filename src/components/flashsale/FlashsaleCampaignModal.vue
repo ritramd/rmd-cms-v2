@@ -64,6 +64,8 @@ watch(
   (isOpen) => {
     if (isOpen) reset()
   },
+  // Immediate: opened through a link (?action=add) it's mounted already open.
+  { immediate: true },
 )
 
 function validate(): string | null {

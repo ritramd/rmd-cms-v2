@@ -40,6 +40,15 @@ export async function saveMachineOwner(vendingId: number, ownerId: number | null
   await apiSendJson<unknown>('/machine/ownership/management', 'PUT', { vendingId, parent_id: ownerId, user_id: ownerId })
 }
 
+/** A later onboarding step failed: say what exists already, since sending the form again would stop at the email. */
+async function explainFailure(done: string, step: Promise<unknown>): Promise<void> {
+  try {
+    await step
+  } catch (err) {
+    throw err instanceof ApiError ? new ApiError(err.status, `${done} Penyebab: ${err.message}`, err.body) : err
+  }
+}
+
 /**
  * Client Onboarding (v1 pages/client-onboarding): creates the main-client user, then the machine for it, then
  * its hardware row and kiosk config. POST /add/user answers { data: true } without the new id (v1 read
@@ -59,28 +68,35 @@ export async function onboardClient(input: {
     crossUser: 1,
     newSubRole: 'main-client',
   })
-  const client = (await fetchClientOptions()).find((c) => c.email?.toLowerCase() === email)
+  const client = (await fetchClientOptions().catch(() => [])).find((c) => c.email?.toLowerCase() === email)
   if (!client) throw new ApiError(500, 'User dibuat, tetapi ID-nya tidak ditemukan. Lanjutkan lewat Tambah Vending.')
 
   const code = input.machine.code.trim().toUpperCase()
-  await addVendingMachine({
-    vendingCode: code,
-    vendingName: input.machine.name.trim(),
-    candidateUserId: client.id,
-    vendingLocation: input.machine.location.trim(),
-    vendingDescription: input.machine.description.trim(),
-    tipeMesin: input.machine.type,
-  })
-  await initNewMachine({
-    code,
-    name: input.machine.name.trim().toUpperCase(),
-    description: input.machine.description.trim(),
-    address: input.machine.location.trim(),
-    type: input.machine.type,
-    ownerId: client.id,
-    hardware: input.hardware,
-  })
-  await saveVmConfig(code, input.vmConfig)
+  await explainFailure(
+    'User sudah dibuat, tetapi mesinnya belum. Lanjutkan lewat Tambah Vending, jangan kirim ulang form ini.',
+    addVendingMachine({
+      vendingCode: code,
+      vendingName: input.machine.name.trim(),
+      candidateUserId: client.id,
+      vendingLocation: input.machine.location.trim(),
+      vendingDescription: input.machine.description.trim(),
+      tipeMesin: input.machine.type,
+    }),
+  )
+  const configMissing = `User dan mesin ${code} sudah dibuat, tetapi konfigurasinya belum tersimpan. Lengkapi lewat Konfigurasi Mesin, jangan kirim ulang form ini.`
+  await explainFailure(
+    configMissing,
+    initNewMachine({
+      code,
+      name: input.machine.name.trim().toUpperCase(),
+      description: input.machine.description.trim(),
+      address: input.machine.location.trim(),
+      type: input.machine.type,
+      ownerId: client.id,
+      hardware: input.hardware,
+    }),
+  )
+  await explainFailure(configMissing, saveVmConfig(code, input.vmConfig))
   return { userId: client.id }
 }
 

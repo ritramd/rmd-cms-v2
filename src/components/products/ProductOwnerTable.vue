@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Products with their owner (v1 pages/product/owner-management table). Products without an owner say so in
 // orange; v1 tinted the whole row, which on an all-unowned list (dev's own) colored every row. Paging is local.
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { storageUrl } from '@/config/env'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
@@ -29,6 +29,10 @@ const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
 const totalPages = computed(() => Math.max(1, Math.ceil(props.products.length / pageSize.value)))
+// Fewer rows than before (one was moved or removed): don't stay on a page that is gone.
+watch(totalPages, (last) => {
+  if (props.products.length && page.value > last) page.value = last
+})
 const visible = computed(() => props.products.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
 const hasOwner = (p: ProductRecord) => p.ownership !== null && String(p.ownership).trim() !== ''
 

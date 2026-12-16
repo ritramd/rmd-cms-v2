@@ -19,18 +19,19 @@ import { fetchRecapSales, fetchRevenueTarget, saveRevenueTarget } from '@/servic
 import { fetchVendingMachines, fetchVendingStatus } from '@/services/vending'
 import type { AttentionItem } from '@/types/dashboard'
 import type { RevenueTargetProgress } from '@/types/sales'
-import type { MachineFilterOptions } from '@/types/vending'
+import type { MachineFilterOptions, StockFilterRange } from '@/types/vending'
 import { canEditRevenueTarget } from '@/utils/access'
 import { buildAttentionItems } from '@/utils/attention'
 import { downloadCsv } from '@/utils/csv'
 import { formatDateRange, formatRupiah } from '@/utils/format'
 import { currentWibPeriod, defaultRevenueTarget } from '@/utils/revenueTarget'
+import { wibDate } from '@/utils/salesRecap'
+import { stockBand } from '@/utils/stock'
 
 const search = ref('')
 const filters = ref<MachineFilterOptions>({
   status: 'all',
   stockRange: 'all',
-  type: 'all',
 })
 const userName = getSession()?.name
 const greeting = userName ? `Selamat datang kembali, ${userName}.` : 'Selamat datang kembali.'
@@ -137,6 +138,8 @@ const vendingSummary = computed(() => {
   return { total, online, offline }
 })
 
+const STOCK_RANGE = { low: 'critical', mid: 'medium', high: 'safe' } as const satisfies Record<string, StockFilterRange>
+
 const filteredMachines = computed(() => {
   const q = search.value.trim().toLowerCase()
   return machines.value.filter((m) => {
@@ -150,14 +153,8 @@ const filteredMachines = computed(() => {
     }
 
     if (filters.value.stockRange !== 'all') {
-      const stock = m.stock ?? 0
-      if (filters.value.stockRange === 'critical' && stock >= 40) return false
-      if (filters.value.stockRange === 'medium' && (stock < 40 || stock > 70)) return false
-      if (filters.value.stockRange === 'safe' && stock <= 70) return false
-    }
-
-    if (filters.value.type !== 'all' && m.type !== filters.value.type) {
-      return false
+      // Unknown stock is in no band, as in "Perlu Perhatian" and on the stock bar.
+      if (m.stock === null || STOCK_RANGE[stockBand(m.stock)] !== filters.value.stockRange) return false
     }
 
     return true
@@ -194,7 +191,7 @@ function onSelectAttention(item: AttentionItem) {
 
 function exportMachines() {
   downloadCsv(
-    `daftar-mesin-${new Date().toISOString().slice(0, 10)}.csv`,
+    `daftar-mesin-${wibDate()}.csv`,
     ['Kode Mesin', 'Nama Mesin', 'Status', 'Kapasitas Stok (%)', 'Penjualan Hari Ini'],
     filteredMachines.value.map((m) => [m.id, m.name, m.status, m.stock ?? '', m.revenue ?? '']),
   )

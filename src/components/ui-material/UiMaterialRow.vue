@@ -4,7 +4,7 @@ import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { useReadOnly } from '@/composables/useReadOnly'
 import type { Advertisement } from '@/types/advertisement'
-import { adSchedule, isVideoAd } from '@/utils/advertisement'
+import { adCreatedOn, adSchedule, isVideoAd } from '@/utils/advertisement'
 
 defineProps<{
   ad: Advertisement
@@ -86,7 +86,7 @@ const readOnly = useReadOnly()
 
     <!-- Dibuat Pada -->
     <td class="min-w-[140px] px-[24px] py-[16px] text-right font-inter text-[14px] text-ink-black">
-      {{ ad.created_at ? ad.created_at.split(' ')[0] : '-' }}
+      {{ adCreatedOn(ad) }}
     </td>
 
     <!-- Daftar VM -->

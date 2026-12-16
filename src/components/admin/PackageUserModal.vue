@@ -28,7 +28,8 @@ const emit = defineEmits<{
 
 const pkg = ref<PackageName | ''>('')
 const roles = ref<string[]>([])
-const parentId = ref(1)
+/** 0: the account has no parent on record. It's then left out of the save, not turned into account 1's. */
+const parentId = ref(0)
 const endDate = ref('')
 const category = ref('perorangan')
 const roleSearch = ref('')
@@ -39,7 +40,7 @@ watch(
     if (!u) return
     pkg.value = u.package in PACKAGE_ROLE_IDS ? (u.package as PackageName) : ''
     roles.value = parseSubRoles(u.sub_role)
-    parentId.value = u.parent_id ?? 1
+    parentId.value = u.parent_id ?? 0
     endDate.value = u.subscription_end_date?.slice(0, 10) ?? ''
     category.value = u.category || 'perorangan'
     roleSearch.value = ''
@@ -84,6 +85,7 @@ const input = [fieldClass, fieldStateClass(false), 'h-10 text-sm']
         <label class="flex flex-col gap-1">
           <span :class="fieldLabelClass">Parent</span>
           <AppSelect v-model="parentId" :class="input">
+            <option v-if="!user?.parent_id" :value="0">Belum diatur</option>
             <option :value="1">Tanpa parent (main)</option>
             <option v-for="p in parents.filter((x) => x.id !== user?.id)" :key="p.id" :value="p.id">
               {{ p.name }} ({{ p.email }})

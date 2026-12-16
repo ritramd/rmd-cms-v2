@@ -43,14 +43,16 @@ const id = useId()
 watch(clientId, async (client) => {
   selected.value = []
   machines.value = []
+  machinesLoading.value = client !== 0
   if (!client) return
-  machinesLoading.value = true
+  // An answer for a client that isn't picked any more is ignored: its machines would go under the new one.
   try {
-    machines.value = await fetchBillingMachines(client)
+    const list = await fetchBillingMachines(client)
+    if (client === clientId.value) machines.value = list
   } catch (err) {
-    emit('failed', err instanceof ApiError ? err.message : 'Gagal memuat mesin client.')
+    if (client === clientId.value) emit('failed', err instanceof ApiError ? err.message : 'Gagal memuat mesin client.')
   } finally {
-    machinesLoading.value = false
+    if (client === clientId.value) machinesLoading.value = false
   }
 })
 

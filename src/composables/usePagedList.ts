@@ -58,7 +58,11 @@ export function usePagedList<T, P extends Pagination | null = Pagination>(option
 
   let requestId = 0
   async function load() {
-    if (options.beforeLoad && !options.beforeLoad()) return
+    if (options.beforeLoad && !options.beforeLoad()) {
+      // Nothing is on its way: without this a page that skips its first load would show the skeleton forever.
+      if (requestId === 0) loading.value = false
+      return
+    }
     const id = ++requestId
     loading.value = true
     error.value = null
@@ -66,6 +70,12 @@ export function usePagedList<T, P extends Pagination | null = Pagination>(option
     try {
       const result = await options.fetch(page.value, pageSize.value)
       if (id !== requestId) return // a newer request superseded this one
+      // Past the end (the last row of the last page was deleted, or an old link): show the last page instead.
+      const lastPage = Math.max(1, Number(result.pagination?.totalPage) || 1)
+      if (!result.data.length && page.value > lastPage) {
+        page.value = lastPage
+        return
+      }
       rows.value = result.data
       pagination.value = result.pagination
     } catch (err) {

@@ -16,8 +16,19 @@ interface AdsResponse {
   }
 }
 
-/** The API sends the file as a path in storage ("advertisement/images/…"); the screens need its address. */
-const withFileUrl = <T extends { file: string }>(ad: T): T => ({ ...ad, file: storageUrl(ad.file) ?? '' })
+/**
+ * An ad as the screens need it: the file's address instead of its path in storage ("advertisement/images/…"), and
+ * dates and hours as the date and time inputs write them. The API sends "2026-12-01T00:00:00.000Z" for a date
+ * column, WIB wall-clock time despite the Z, and "08:00:00" for an hour.
+ */
+const toScreen = <T extends Pick<Advertisement, 'file' | 'start_date' | 'end_date' | 'start_hour' | 'end_hour'>>(ad: T): T => ({
+  ...ad,
+  file: storageUrl(ad.file) ?? '',
+  start_date: ad.start_date?.slice(0, 10) || null,
+  end_date: ad.end_date?.slice(0, 10) || null,
+  start_hour: ad.start_hour?.slice(0, 5) || null,
+  end_hour: ad.end_hour?.slice(0, 5) || null,
+})
 
 /** Ads with the machines each one runs on. 204 (no ads yet) is an empty list. */
 export async function fetchAdvertisements(
@@ -42,7 +53,7 @@ export async function fetchAdvertisements(
   const data = details.map((ad) => {
     const adAssignments = assignments.filter((a) => a.advertisement_id === ad.id)
     return {
-      ...withFileUrl(ad),
+      ...toScreen(ad),
       vmcode: adAssignments.map((a) => a.code),
       vmid: adAssignments.map((a) => a.vending_machine_id),
     }
@@ -57,7 +68,7 @@ export async function fetchClients(): Promise<AdvertisementClient[]> {
 
 export async function createAdvertisement(formData: FormData): Promise<Advertisement> {
   const resp = await apiSendForm<{ data: Advertisement }>('/advertisements', 'POST', formData)
-  return { ...withFileUrl(resp.data), vmcode: resp.data.vmcode ?? [], vmid: resp.data.vmid ?? [] }
+  return { ...toScreen(resp.data), vmcode: resp.data.vmcode ?? [], vmid: resp.data.vmid ?? [] }
 }
 
 export async function updateAdvertisement(id: number, payload: UpdateAdvertisementPayload): Promise<void> {

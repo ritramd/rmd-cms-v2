@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Figma: 5.1-D-Daftar Vending (1097:20872), 5.2-D-Popup Edit (1097:20943), 5.8-D-Daftar Vending inline edit (1097:16027),
 // mobile 1097:63416
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import VendingCard from '@/components/kelola-vending/VendingCard.vue'
@@ -63,6 +63,8 @@ watch(search, () => {
     syncUrl()
   }, 300)
 })
+// Firing after the page closed would rewrite the next page's URL.
+onBeforeUnmount(() => clearTimeout(searchDebounce))
 
 function syncUrl() {
   const query: Record<string, string> = {}

@@ -174,19 +174,24 @@ async function upload(file: File, ownerId: number) {
 const detail = ref<SalesVoucher | null>(null)
 const detailLoading = ref(false)
 const detailError = ref<string | null>(null)
+let detailRequest = 0
 async function showDetail(row: SalesVoucher) {
+  const id = ++detailRequest
   detail.value = null
   detailError.value = null
   detailLoading.value = true
   try {
-    detail.value = (await fetchVoucher(row.id)) ?? row
+    const voucher = (await fetchVoucher(row.id)) ?? row
+    if (id === detailRequest) detail.value = voucher
   } catch (err) {
-    detailError.value = err instanceof ApiError ? err.message : 'Gagal memuat detail voucher.'
+    if (id === detailRequest) detailError.value = err instanceof ApiError ? err.message : 'Gagal memuat detail voucher.'
   } finally {
-    detailLoading.value = false
+    if (id === detailRequest) detailLoading.value = false
   }
 }
 function closeDetail() {
+  detailRequest++ // closed while loading: the answer must not open it again
+  detailLoading.value = false
   detail.value = null
   detailError.value = null
 }

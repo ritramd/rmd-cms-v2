@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Figma: "Alert" toaster (1097:13225 error, 1097:14012 success). Annotation: disappears after a few seconds.
-import { onBeforeUnmount, watch } from 'vue'
+// A popover, so it sits in the browser's top layer: otherwise an open dialog and its backdrop cover it.
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import closeIcon from '@/assets/toast/close.svg'
 import errorIcon from '@/assets/toast/error.svg'
 import successIcon from '@/assets/toast/success.svg'
@@ -27,7 +28,37 @@ watch(
   { immediate: true },
 )
 
-onBeforeUnmount(() => clearTimeout(timer))
+const toast = ref<HTMLElement | null>(null)
+// Post flush: the element is there. A new message also comes back on top of a dialog opened since the last one.
+watch(
+  [message, toast],
+  ([value, element]) => {
+    if (!value || !element?.showPopover) return
+    if (element.matches(':popover-open')) element.hidePopover()
+    element.showPopover()
+  },
+  { flush: 'post' },
+)
+
+// A modal dialog makes everything outside it unclickable: the click goes through to the backdrop, which would
+// close the dialog. Take it here and close the toast instead.
+function onDocumentClick(event: MouseEvent) {
+  const element = toast.value
+  if (!message.value || !element || element.contains(event.target as Node) || !document.querySelector('dialog:modal')) return
+  const box = element.getBoundingClientRect()
+  const inside =
+    event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
+  if (!inside) return
+  event.stopPropagation()
+  event.preventDefault()
+  message.value = null
+}
+
+onMounted(() => document.addEventListener('click', onDocumentClick, true))
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  document.removeEventListener('click', onDocumentClick, true)
+})
 </script>
 
 <template>
@@ -39,8 +70,10 @@ onBeforeUnmount(() => clearTimeout(timer))
   >
     <div
       v-if="message"
+      ref="toast"
+      popover="manual"
       :role="variant === 'error' ? 'alert' : 'status'"
-      class="fixed top-6 right-4 left-4 z-50 flex gap-3 overflow-clip rounded-2xl bg-ink-black p-6 font-inter shadow-toast sm:left-auto sm:w-[360px] lg:top-[104px] lg:right-10"
+      class="fixed top-6 right-4 bottom-auto left-4 z-50 flex w-auto gap-3 overflow-clip rounded-2xl bg-ink-black p-6 font-inter shadow-toast sm:left-auto sm:w-[360px] lg:top-[104px] lg:right-10"
     >
       <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-white/10">
         <img :src="variant === 'success' ? successIcon : errorIcon" alt="" />

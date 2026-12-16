@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // Filter Popover for Dashboard Machine Table
-// Legacy parity: filters by status (online/offline), stock levels (critical <40%, medium 40-70%, safe >70%), and machine type
+// Filters by status (online/offline) and stock level, in the same bands as the stock bars (utils/stock.ts)
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
-import type { MachineFilterOptions, StockFilterRange, VendingStatus, VendingType } from '@/types/vending'
+import type { MachineFilterOptions, StockFilterRange } from '@/types/vending'
 
 const props = defineProps<{
   modelValue: MachineFilterOptions
@@ -21,16 +21,12 @@ const emit = defineEmits<{
 const { isMobile } = useBreakpoint()
 const rootRef = ref<HTMLElement | null>(null)
 
-function setStatus(status: VendingStatus | 'all') {
+function setStatus(status: MachineFilterOptions['status']) {
   emit('update:modelValue', { ...props.modelValue, status })
 }
 
 function setStockRange(stockRange: StockFilterRange) {
   emit('update:modelValue', { ...props.modelValue, stockRange })
-}
-
-function setType(type: VendingType | 'all') {
-  emit('update:modelValue', { ...props.modelValue, type })
 }
 
 function resetFilters() {
@@ -63,25 +59,17 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleKeydown)
 })
 
-const statusOptions: { label: string; value: VendingStatus | 'all'; dot?: string }[] = [
+const statusOptions: { label: string; value: MachineFilterOptions['status']; dot?: string }[] = [
   { label: 'Semua', value: 'all' },
   { label: 'Online', value: 'online', dot: 'mark-online' },
   { label: 'Offline', value: 'offline', dot: 'mark-offline' },
-  { label: 'Maintenance', value: 'maintenance', dot: 'mark-warning' },
 ]
 
 const stockOptions: { label: string; value: StockFilterRange; tag?: string; tagColor?: string }[] = [
   { label: 'Semua Stok', value: 'all' },
   { label: 'Kritis (< 40%)', value: 'critical', tag: 'Menipis', tagColor: 'bg-critical-bg text-critical-text' },
-  { label: 'Sedang (40% - 70%)', value: 'medium', tag: 'Normal', tagColor: 'bg-warning-bg text-warning-text' },
-  { label: 'Aman (> 70%)', value: 'safe', tag: 'Penuh', tagColor: 'bg-online-bg text-online-text' },
-]
-
-const typeOptions: { label: string; value: VendingType | 'all' }[] = [
-  { label: 'Semua', value: 'all' },
-  { label: 'Snack', value: 'snack' },
-  { label: 'Minuman', value: 'drink' },
-  { label: 'Kopi', value: 'coffee' },
+  { label: 'Sedang (40% - 69%)', value: 'medium', tag: 'Sedang', tagColor: 'bg-warning-bg text-warning-text' },
+  { label: 'Aman (≥ 70%)', value: 'safe', tag: 'Aman', tagColor: 'bg-online-bg text-online-text' },
 ]
 </script>
 
@@ -122,7 +110,7 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
           <!-- Section 1: Status -->
           <div class="flex flex-col gap-2">
             <span class="text-xs font-semibold tracking-wider text-ink uppercase">Status Mesin</span>
-            <div class="grid grid-cols-2 gap-1.5">
+            <div class="grid grid-cols-3 gap-1.5">
               <button
                 v-for="opt in statusOptions"
                 :key="opt.value"
@@ -165,27 +153,6 @@ const typeOptions: { label: string; value: VendingType | 'all' }[] = [
                 >
                   {{ opt.tag }}
                 </span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Section 3: Tipe Mesin -->
-          <div class="flex flex-col gap-2">
-            <span class="text-xs font-semibold tracking-wider text-ink uppercase">Tipe Mesin</span>
-            <div class="grid grid-cols-4 gap-1.5">
-              <button
-                v-for="opt in typeOptions"
-                :key="opt.value"
-                type="button"
-                class="flex items-center justify-center rounded-xl px-2 py-2 text-xs transition-colors cursor-pointer max-md:min-h-11 max-md:text-sm text-center"
-                :class="
-                  modelValue.type === opt.value
-                    ? 'bg-action font-bold text-white shadow-xs'
-                    : 'bg-surface-muted font-medium text-ink hover:bg-canvas'
-                "
-                @click="setType(opt.value)"
-              >
-                {{ opt.label }}
               </button>
             </div>
           </div>

@@ -52,7 +52,8 @@ export async function fetchMachineConfig(code: string): Promise<MachineConfigFor
   return {
     categories: body?.data?.categories ?? '',
     isDropSensor: isOn(body?.data?.isDropSensor),
-    type_machine: body?.data?.type_machine || 'TCN22',
+    // Left out when the machine has none: a save must not make one up.
+    ...(body?.data?.type_machine ? { type_machine: body.data.type_machine } : {}),
   }
 }
 

@@ -79,7 +79,11 @@ async function loadNotifications(more = false) {
   try {
     const page = more ? notifPage.value + 1 : 1
     const result = await fetchNotifications(page, NOTIFICATIONS_PER_PAGE)
-    notifications.value = more ? [...notifications.value, ...result.notifications] : result.notifications
+    // New alerts push the pages down, so the next page can start with ones already shown.
+    const shown = new Set(more ? notifications.value.map((n) => n.id) : [])
+    notifications.value = more
+      ? [...notifications.value, ...result.notifications.filter((n) => !shown.has(n.id))]
+      : result.notifications
     notifPage.value = page
     notifTotalPage.value = result.pagination.totalPage
   } catch (err) {

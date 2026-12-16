@@ -44,6 +44,13 @@ watch(
     fileError.value = null
   },
 )
+// The clients can arrive while the form is open: the owner has to be picked then, not silently the account itself.
+watch(
+  () => props.clients,
+  (clients) => {
+    if (props.open && clients.length && !clients.some((c) => c.id === ownerId.value)) ownerId.value = 0
+  },
+)
 // Once a file is processed, drop it so "Unggah" can't send the same rows twice.
 watch(
   () => props.result,

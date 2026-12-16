@@ -15,7 +15,7 @@ import AppToast from '@/components/ui/AppToast.vue'
 import { useSelfBillingPayment } from '@/composables/useSelfBillingPayment'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
-import { getSession } from '@/services/auth'
+import { getSession, refreshSessionAfterPayment } from '@/services/auth'
 import {
   confirmPayment,
   fetchBillingMachines,
@@ -158,6 +158,21 @@ async function handleRedeemVoucher(code: string) {
   }
 }
 
+/**
+ * The account's new end date after a voucher payment; null when it can't be read. The answer to the confirmation
+ * doesn't carry it, so it's worked out as the backend does: the first of the month in which the voucher's machines,
+ * which the payment has just extended, end.
+ */
+async function voucherEndDate(voucher: VoucherData): Promise<string | null> {
+  const paidIds = new Set(String(voucher.vmId).split(',').map(Number))
+  const dates = (await fetchBillingMachines(payerId).catch((): BillingMachine[] => []))
+    .filter((machine) => paidIds.has(machine.id))
+    .map((machine) => machine.subscription_end_date?.slice(0, 10) ?? '')
+    .sort()
+  const last = dates.at(-1)
+  return last ? `${last.slice(0, 7)}-01` : null
+}
+
 // ─── 2. Payment Initiation & Snap Flow ──────────────────────────────────────
 async function handleConfirmPayment() {
   if (!validatedVoucher.value) return
@@ -195,6 +210,12 @@ async function handleConfirmPayment() {
             await confirmPayment({ order_id: result.order_id })
           } catch {
             // Webhook may handle confirmation automatically
+          }
+          // Without this an account that had expired stays locked out of every page until the next login.
+          const endDate = await voucherEndDate(voucher)
+          if (endDate && endDate > (getSession()?.subscription_end_date ?? '')) {
+            await refreshSessionAfterPayment(endDate)
+            successActiveUntil.value = endDate
           }
           paidAmount.value = parseInt(result.gross_amount, 10) || amountNumeric
           showSuccessModal.value = true

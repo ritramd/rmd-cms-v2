@@ -3,7 +3,7 @@
 import { ref, watch } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import type { Advertisement } from '@/types/advertisement'
-import { isVideoAd } from '@/utils/advertisement'
+import { adCreatedOn, isVideoAd } from '@/utils/advertisement'
 
 const props = defineProps<{
   open: boolean
@@ -55,7 +55,7 @@ watch(
       <div class="w-full rounded-xl border border-line bg-canvas p-4 text-xs text-ink">
         <p class="font-bold text-ink">{{ ad.description }}</p>
         <p class="mt-1 text-ink">
-          Posisi: <span class="capitalize font-semibold text-ink">{{ ad.spot }}</span> • Dibuat: {{ ad.created_at }}
+          Posisi: <span class="capitalize font-semibold text-ink">{{ ad.spot }}</span> • Dibuat: {{ adCreatedOn(ad) }}
         </p>
       </div>
     </div>

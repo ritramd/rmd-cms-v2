@@ -119,7 +119,7 @@ const typeStyles: Record<VendingType, { icon: IconName; tile: string }> = {
           :label="`Aksi untuk ${machine.name}`"
           :aria-expanded="menuOpen"
           aria-haspopup="true"
-          @click.stop="toggleMenu"
+          @click="toggleMenu"
         />
 
         <Transition

@@ -51,6 +51,13 @@ watch(
     tried.value = false
   },
 )
+// The clients can arrive while the form is open: the owner has to be picked then, not silently the account itself.
+watch(
+  () => props.clients,
+  (clients) => {
+    if (props.open && clients.length && !clients.some((c) => c.id === ownerId.value)) ownerId.value = 0
+  },
+)
 
 const errors = computed(() => ({
   owner: !ownerId.value ? 'Pilih client pemilik voucher.' : '',

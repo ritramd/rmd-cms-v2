@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Figma: Atur Produk content area (1097:22027)
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AddButton from '@/components/products/AddButton.vue'
 import ProductFormModal from '@/components/products/ProductFormModal.vue'
@@ -61,6 +61,7 @@ watch(search, () => {
     else page.value = 1
   }, 300)
 })
+onBeforeUnmount(() => clearTimeout(searchTimer))
 watch([pageSize, categoryId], () => {
   if (page.value === 1) void load()
   else page.value = 1

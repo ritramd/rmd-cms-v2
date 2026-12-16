@@ -8,7 +8,7 @@ import IconButton from '@/components/ui/IconButton.vue'
 import { useReadOnly } from '@/composables/useReadOnly'
 import type { Advertisement } from '@/types/advertisement'
 import type { SheetAction } from '@/types/ui'
-import { adSchedule, isVideoAd } from '@/utils/advertisement'
+import { adCreatedOn, adSchedule, isVideoAd } from '@/utils/advertisement'
 
 const props = defineProps<{
   items: Advertisement[]
@@ -36,9 +36,6 @@ const SPOT_STYLES: Record<string, string> = {
   footer: 'bg-info-bg text-info-text',
   'banner promo': 'bg-neutral-bg text-neutral-text',
 }
-
-/** "2026-08-08 10:00:00" → "08-08-2026" */
-const createdOn = (ad: Advertisement) => ad.created_at?.split(/[ T]/)[0].split('-').reverse().join('-') || '-'
 
 const brokenFiles = ref(new Set<string>())
 const cards = computed(() =>
@@ -119,7 +116,7 @@ function runAction(key: string) {
               <span>{{ ad.vmcode.length }} mesin</span>
               <span v-if="schedule !== '-'">{{ schedule }}</span>
             </p>
-            <p class="mt-1 text-xs text-ink">Dibuat {{ createdOn(ad) }}</p>
+            <p class="mt-1 text-xs text-ink">Dibuat {{ adCreatedOn(ad) }}</p>
           </div>
           <!-- Off while reloading: the form would fill from the old data, and saving it would undo the last save. -->
           <IconButton

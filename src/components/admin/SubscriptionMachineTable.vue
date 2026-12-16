@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Machines with subscription end and owner (v1 pages/subscription-management table). Paging is local: the
 // endpoint returns every machine at once.
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
@@ -29,6 +29,10 @@ const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
 const totalPages = computed(() => Math.max(1, Math.ceil(props.machines.length / pageSize.value)))
+// Fewer rows than before (one was moved or removed): don't stay on a page that is gone.
+watch(totalPages, (last) => {
+  if (props.machines.length && page.value > last) page.value = last
+})
 const visible = computed(() => props.machines.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
 
 const PILL: Record<MachineSubscriptionStatus, string> = {

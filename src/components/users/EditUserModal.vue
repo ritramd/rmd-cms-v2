@@ -72,9 +72,10 @@ watch(
       machineSearch.value = ''
 
       // Pre-check machines currently assigned to this user
+      const assignedIds = u.vendingMachineIds && new Set(u.vendingMachineIds)
       const assignedNames = new Set(u.vendingMachineNames ?? [])
       selectedMachineIds.value = props.yourVendings
-        .filter((v) => assignedNames.has(v.name))
+        .filter((v) => (assignedIds ? assignedIds.has(v.vendingId) : assignedNames.has(v.name)))
         .map((v) => v.vendingId)
     }
   },
