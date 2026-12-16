@@ -1,24 +1,24 @@
 <script setup lang="ts">
 // Digital rack of a template (v1 components/kelola-vending/rack.vue): a tile per slot, ten slot numbers per
 // shelf. Products from ProductPalette and other slots can be dropped on a tile; tapping does the same without a
-// mouse. `locked` only shows the layout.
+// mouse. `locked` only shows the layout; `viewOnly` lets filled slots be picked, but nothing moves.
 import { computed, ref } from 'vue'
 import { storageUrl } from '@/config/env'
 import type { RackTile } from '@/types/planogramTemplate'
+import { planogramStockLevel, SHELF_SLOTS as SHELF, STOCK_PILL } from '@/utils/planogram'
 import { readDrag, startDrag, type RackDrag } from '@/utils/planogramTemplate'
 
 const props = defineProps<{
   tiles: RackTile[]
   selectedKey?: number | null
   locked?: boolean
+  viewOnly?: boolean
 }>()
 
 const emit = defineEmits<{
   pick: [key: number]
   drop: [key: number, dragged: RackDrag]
 }>()
-
-const SHELF = 10
 
 const shelves = computed(() => {
   const map = new Map<number, RackTile[]>()
@@ -30,10 +30,12 @@ const shelves = computed(() => {
   }
   return [...map].map(([shelf, tiles]) => ({
     shelf,
-    label: shelf === Infinity ? 'Tanpa nomor' : `Slot ${shelf * SHELF + 1}–${(shelf + 1) * SHELF}`,
+    label: shelf === Infinity ? 'Tanpa nomor' : `Rak ${shelf + 1} (Slot ${shelf * SHELF + 1}–${(shelf + 1) * SHELF})`,
     tiles,
   }))
 })
+
+const pickable = (tile: RackTile) => !props.locked && (!props.viewOnly || !!tile.name)
 
 const overKey = ref<number | null>(null)
 const draggedKey = ref<number | null>(null)
@@ -43,7 +45,7 @@ function onDragStart(event: DragEvent, tile: RackTile) {
   startDrag(event, { kind: 'slot', key: tile.key })
 }
 function onDragOver(event: DragEvent, tile: RackTile) {
-  if (props.locked) return
+  if (props.locked || props.viewOnly) return
   event.preventDefault() // makes the tile accept the drop
   overKey.value = tile.key
 }
@@ -53,7 +55,7 @@ function onDragLeave(tile: RackTile) {
 function onDrop(event: DragEvent, tile: RackTile) {
   overKey.value = null
   draggedKey.value = null
-  if (props.locked) return
+  if (props.locked || props.viewOnly) return
   event.preventDefault()
   const dragged = readDrag(event)
   if (dragged) emit('drop', tile.key, dragged)
@@ -64,7 +66,7 @@ function onDragEnd() {
 }
 
 function pick(tile: RackTile) {
-  if (!props.locked) emit('pick', tile.key)
+  if (pickable(tile)) emit('pick', tile.key)
 }
 
 function tileClass(tile: RackTile): string {
@@ -79,6 +81,7 @@ function tileClass(tile: RackTile): string {
 const describe = (tile: RackTile) =>
   [
     `Slot ${tile.slot ?? 'tanpa nomor'}: ${tile.name ?? 'kosong'}`,
+    tile.stock !== undefined ? `stok ${tile.stock}` : null,
     tile.name && tile.capacity !== null ? `kapasitas ${tile.capacity}` : null,
     tile.changed ? 'beda dari mesin acuan' : null,
     tile.error,
@@ -95,16 +98,17 @@ const describe = (tile: RackTile) =>
         <li v-for="tile in shelfTiles" :key="tile.key" :data-slot="tile.slot">
           <!-- Not a <button>: Firefox doesn't start a drag on one. -->
           <div
-            :role="locked ? undefined : 'button'"
-            :tabindex="locked ? undefined : 0"
-            :aria-label="locked ? undefined : describe(tile)"
-            :aria-pressed="locked ? undefined : selectedKey === tile.key"
+            :role="pickable(tile) ? 'button' : undefined"
+            :tabindex="pickable(tile) ? 0 : undefined"
+            :aria-label="pickable(tile) ? describe(tile) : undefined"
+            :aria-pressed="locked || viewOnly ? undefined : selectedKey === tile.key"
             :data-invalid-slot="tile.error ? '' : undefined"
-            :draggable="!locked && !!tile.name"
+            :draggable="!locked && !viewOnly && !!tile.name"
             class="flex h-30 flex-col items-center rounded-lg border p-1.5 text-center transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
             :class="[
               tileClass(tile),
-              !locked && (tile.name ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'),
+              pickable(tile) && (tile.name && !viewOnly ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'),
+              viewOnly && tile.name && 'hover:border-action',
               draggedKey === tile.key && 'opacity-40',
             ]"
             @click="pick(tile)"
@@ -118,13 +122,20 @@ const describe = (tile: RackTile) =>
           >
             <span class="pointer-events-none flex w-full items-baseline justify-between text-[11px] text-ink tabular-nums">
               <b class="text-ink-black">{{ tile.slot ?? '?' }}</b>
-              <span v-if="tile.name">{{ tile.capacity ?? '?' }} pcs</span>
+              <span
+                v-if="tile.stock !== undefined"
+                class="rounded-full px-1.5 font-semibold"
+                :class="STOCK_PILL[planogramStockLevel({ stock: tile.stock, capacity: tile.capacity ?? 0 })]"
+              >
+                {{ tile.stock }}/{{ tile.capacity ?? '?' }}
+              </span>
+              <span v-else-if="tile.name">{{ tile.capacity ?? '?' }} pcs</span>
             </span>
             <template v-if="tile.name">
               <img v-if="tile.photo" :src="storageUrl(tile.photo) ?? ''" alt="" loading="lazy" class="pointer-events-none h-12 max-w-full object-contain" />
               <span class="pointer-events-none my-auto line-clamp-2 w-full text-[11px] leading-tight break-words text-ink-black">{{ tile.name }}</span>
             </template>
-            <span v-else class="pointer-events-none my-auto text-sm text-ink">{{ locked ? 'Kosong' : '+' }}</span>
+            <span v-else class="pointer-events-none my-auto text-sm text-ink">{{ locked || viewOnly ? 'Kosong' : '+' }}</span>
           </div>
         </li>
       </ul>

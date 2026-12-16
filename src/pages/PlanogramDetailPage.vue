@@ -12,6 +12,7 @@ import PlanogramDetailModal from '@/components/planogram/PlanogramDetailModal.vu
 import PlanogramFormModal from '@/components/planogram/PlanogramFormModal.vue'
 import PlanogramInfoBanner from '@/components/planogram/PlanogramInfoBanner.vue'
 import PlanogramMachineChips from '@/components/planogram/PlanogramMachineChips.vue'
+import PlanogramRack from '@/components/planogram/PlanogramRack.vue'
 import PlanogramTable from '@/components/planogram/PlanogramTable.vue'
 import ApplyTemplateModal from '@/components/planogram-template/ApplyTemplateModal.vue'
 import SaveTemplateModal from '@/components/planogram-template/SaveTemplateModal.vue'
@@ -98,6 +99,12 @@ const canManagePlanogram = computed(() => {
   }
   return true
 })
+
+const view = ref('rack')
+const viewTabs: FilterTab[] = [
+  { id: 'rack', label: 'Rak' },
+  { id: 'table', label: 'Daftar' },
+]
 
 const foundItems = computed(() => {
   const q = search.value.trim().toLowerCase()
@@ -437,7 +444,24 @@ async function handleConfirmDelete(item: PlanogramItem) {
         </div>
       </div>
 
+      <FilterTabs v-model="view" label="Tampilan planogram" :items="viewTabs" />
+
+      <PlanogramRack
+        v-if="view === 'rack'"
+        data-tour="page-content"
+        :items="filteredItems"
+        :filtered="filteredItems.length !== items.length"
+        :loading="loading"
+        :error="error"
+        :empty-text="emptyText"
+        :editable="canManagePlanogram"
+        @retry="load"
+        @detail="openDetail"
+        @edit="openEdit"
+        @delete="openDelete"
+      />
       <PlanogramTable
+        v-else
         data-tour="page-content"
         v-model:page="page"
         v-model:page-size="pageSize"

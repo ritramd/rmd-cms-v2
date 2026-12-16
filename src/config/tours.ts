@@ -348,8 +348,8 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
     step('page-action', 'Tambah produk', 'Pasang produk ke slot mesin, lengkap dengan harga dan kapasitasnya.'),
     content(
       'Isi slot',
-      'Daftar slot mesin. Klik baris untuk melihat detail, mengubah, atau mengosongkan slot.',
-      'Daftar slot mesin. Ketuk tombol titik tiga untuk melihat detail, mengubah, atau mengosongkan slot.',
+      'Susunan slot seperti di dalam mesin. Klik slot untuk melihat detail, mengubah, atau menghapus isinya.',
+      'Susunan slot seperti di dalam mesin. Ketuk slot untuk melihat detail, mengubah, atau menghapus isinya.',
     ),
     step(
       'planogram-template',
