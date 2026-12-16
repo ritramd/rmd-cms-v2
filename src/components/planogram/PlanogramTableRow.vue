@@ -6,7 +6,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import { storageUrl } from '@/config/env'
 import type { PlanogramItem } from '@/types/planogram'
 import { formatRupiah } from '@/utils/format'
-import { machinePrice, planogramStockLevel } from '@/utils/planogram'
+import { machinePrice, planogramStockLevel, STOCK_PILL } from '@/utils/planogram'
 
 const props = withDefaults(
   defineProps<{
@@ -33,12 +33,6 @@ watch(
 
 const photoUrl = computed(() => (imageError.value ? null : storageUrl(props.item.photo)))
 
-const STOCK_PILL = {
-  empty: 'bg-critical-accent text-white',
-  low: 'bg-critical-bg text-critical-text',
-  mid: 'bg-warning-bg text-warning-text',
-  high: 'bg-online-bg text-online-text',
-}
 const stockPillClass = computed(() => STOCK_PILL[planogramStockLevel(props.item)])
 </script>
 

@@ -74,6 +74,8 @@ export interface RackTile {
   name?: string
   photo?: string | null
   capacity: number | null
+  /** Pieces in the machine now; left out in a template. */
+  stock?: number
   /** Differs from the reference machine. */
   changed?: boolean
   error?: string

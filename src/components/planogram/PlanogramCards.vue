@@ -1,15 +1,14 @@
 <script setup lang="ts">
-// Figma mobile: the products in a machine (1097:58953) and the sheet behind ⋮ (1097:66183).
+// Figma mobile: the products in a machine (1097:58953).
 import { computed, ref } from 'vue'
-import ActionSheet from '@/components/ui/ActionSheet.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import EntriesMore from '@/components/ui/EntriesMore.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import { storageUrl } from '@/config/env'
 import type { PlanogramItem } from '@/types/planogram'
-import type { SheetAction } from '@/types/ui'
 import { formatRupiah } from '@/utils/format'
 import { machinePrice, planogramStockLevel } from '@/utils/planogram'
+import PlanogramActionSheet from './PlanogramActionSheet.vue'
 
 const props = defineProps<{
   items: PlanogramItem[]
@@ -21,7 +20,7 @@ const props = defineProps<{
   editable?: boolean
 }>()
 
-const emit = defineEmits<{
+defineEmits<{
   retry: []
   detail: [item: PlanogramItem]
   edit: [item: PlanogramItem]
@@ -48,24 +47,7 @@ const rows = computed(() =>
   })),
 )
 
-const actions = computed<SheetAction[]>(() => [
-  { key: 'detail', label: 'Lihat Detail', icon: 'eye' },
-  ...(props.editable
-    ? ([
-        { key: 'edit', label: 'Ubah', icon: 'line-pencil' },
-        { key: 'delete', label: 'Hapus', icon: 'line-trash', danger: true },
-      ] satisfies SheetAction[])
-    : []),
-])
 const actionItem = ref<PlanogramItem | null>(null)
-
-function runAction(key: string) {
-  const item = actionItem.value
-  if (!item) return
-  if (key === 'detail') emit('detail', item)
-  else if (key === 'edit') emit('edit', item)
-  else emit('delete', item)
-}
 </script>
 
 <template>
@@ -136,13 +118,12 @@ function runAction(key: string) {
       />
     </template>
 
-    <ActionSheet
-      :open="actionItem !== null"
-      :title="actionItem?.product ?? ''"
-      :subtitle="actionItem ? `Slot ${actionItem.slot} · ${actionItem.sku}` : undefined"
-      :actions="actions"
-      @close="actionItem = null"
-      @select="runAction"
+    <PlanogramActionSheet
+      v-model:item="actionItem"
+      :editable="editable"
+      @detail="$emit('detail', $event)"
+      @edit="$emit('edit', $event)"
+      @delete="$emit('delete', $event)"
     />
   </div>
 </template>
