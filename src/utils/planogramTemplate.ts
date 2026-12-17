@@ -114,7 +114,6 @@ const RACK_LAYOUTS: Record<string, Partial<RackLayout>> = {
   'SV49C Spiral Elevator': { slots: 8 },
   'SV7C Elevator': { slots: 6 },
   'Wall Mounted Spiral': { slots: 3, shelves: 4, step: 3 },
-  TCN49: { slots: 8 },
 }
 const rackLayout = (type?: string | null): RackLayout => ({
   slots: 10,
@@ -146,6 +145,15 @@ export function nextSlot(type: string | null, slot: number): number {
 /** The slots of the shelf below the one `slot` is on. */
 export const nextShelf = (type: string | null, slot: number): number[] =>
   shelfSlots(type, slot < 1 ? 0 : shelfOf(slot, rackLayout(type).step) + 1)
+
+/** Numbers that can be added to a rack: the unused ones of its shelves, and the one after the last. */
+export function missingSlots(type: string | null, used: readonly number[]): number[] {
+  const { shelves, step } = rackLayout(type)
+  const last = Math.max(0, ...used)
+  const count = Math.max(shelves, last ? shelfOf(last, step) + 1 : 0)
+  const all = Array.from({ length: count }, (_, shelf) => shelfSlots(type, shelf)).flat()
+  return [...new Set([...all, nextSlot(type, last)])].filter((slot) => !used.includes(slot)).sort((a, b) => a - b)
+}
 
 export interface RackShelf<T> {
   shelf: number

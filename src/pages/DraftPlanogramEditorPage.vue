@@ -47,6 +47,7 @@ import {
   machinesFor,
   emptyRack,
   machineTypeLabel,
+  missingSlots,
   nextShelf,
   nextSlot,
   NO_MACHINE_TYPE,
@@ -422,13 +423,35 @@ const slotEditorProps = computed(() => ({
   reference: selectedReference.value,
   removable: !selectedOnMachine.value,
 }))
+function removeSelected() {
+  if (!selected.value) return
+  const { key, slot } = selected.value
+  rack.remove(key)
+  notify(`Slot ${slot ?? ''} dihapus. Kembalikan lewat Urungkan atau Tambah Slot.`)
+}
+
+const addableSlots = computed(() =>
+  missingSlots(
+    machineType.value,
+    rows.value.map((row) => row.slot ?? 0),
+  ),
+)
+function addSlot(event: Event) {
+  const select = event.target as HTMLSelectElement
+  const slot = Number(select.value)
+  select.value = '' // back to its label, ready for the next one
+  if (!slot) return
+  rack.addSlots([slot])
+  notify(`Slot ${slot} ditambahkan.`)
+}
+
 const slotEditorEvents = {
   update: (change: Partial<TemplateSlotRow>) => selected.value && rack.update(selected.value.key, change),
   pickProduct: () => (pickingKey.value = selectedKey.value),
   move: moveSelected,
   duplicate: () => selected.value && rack.duplicate(selected.value.key),
   clear: () => selected.value && rack.place(selected.value.key, null),
-  remove: () => selected.value && rack.remove(selected.value.key),
+  remove: removeSelected,
 }
 
 const pickingKey = ref<number | null>(null)
@@ -691,7 +714,14 @@ const saveState = computed(() => {
             />
 
             <div class="mt-3 flex gap-3 *:flex-1 *:justify-center *:max-lg:min-h-11">
-              <AppButton @click="rack.addSlots()">Tambah Slot</AppButton>
+              <select
+                aria-label="Tambah slot"
+                class="min-w-0 cursor-pointer rounded-xl border border-line bg-surface px-4 text-center text-sm font-medium text-ink shadow-hairline hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
+                @change="addSlot"
+              >
+                <option value="">Tambah Slot</option>
+                <option v-for="slot in addableSlots" :key="slot" :value="slot">Slot {{ slot }}</option>
+              </select>
               <AppButton @click="rack.addSlots(nextShelf(machineType, rack.lastSlot()))">Tambah Rak</AppButton>
             </div>
           </section>
