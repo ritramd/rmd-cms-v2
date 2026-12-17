@@ -62,7 +62,7 @@ const body = computed(() => (props.open ? sanitizeHtml(props.announcement.conten
     <div
       v-if="open"
       :id="bodyId"
-      class="mt-2 mr-11 ml-[42px] text-sm text-black/85 [&_a]:text-action-hover [&_a]:underline [&_img]:mt-2 [&_img]:h-auto [&_img]:w-full [&_img]:rounded-lg [&_li]:ml-5 [&_ol]:list-decimal [&_p+p]:mt-2 [&_ul]:list-disc"
+      class="mt-2 mr-11 ml-[42px] text-sm rich-text text-black/85"
       v-html="body"
     />
     <div v-if="open && $slots.actions" class="mt-4 mr-11 ml-[42px] flex flex-wrap gap-3"><slot name="actions" /></div>

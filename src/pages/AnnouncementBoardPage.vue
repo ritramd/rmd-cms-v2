@@ -3,9 +3,8 @@
 // category; /announcement/:permalink opens that one. Not in Figma; rows reuse the Pengumuman panel item
 // (1097:21887 / 1097:21936). Opening an unread announcement marks it read, as in the bell panel.
 // Staff (canManageAnnouncement) also write, edit and delete them here, and see the drafts.
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import AnnouncementFormModal from '@/components/announcement/AnnouncementFormModal.vue'
 import AnnouncementItem from '@/components/announcement/AnnouncementItem.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
@@ -27,6 +26,9 @@ import { getSession } from '@/services/auth'
 import type { Announcement, AnnouncementCategory, AnnouncementPayload, ManagedAnnouncement } from '@/types/announcement'
 import { canManageAnnouncement } from '@/utils/access'
 import { formatWibDateTime } from '@/utils/format'
+
+// Staff only and heavy (the editor): clients don't download it.
+const AnnouncementFormModal = defineAsyncComponent(() => import('@/components/announcement/AnnouncementFormModal.vue'))
 
 const props = defineProps<{
   permalink?: string
