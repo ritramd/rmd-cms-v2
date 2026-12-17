@@ -106,7 +106,7 @@ export function useRackEditor(
     Object.assign(row, change)
   }
 
-  function addSlots(slots = [nextSlot(lastSlot())]) {
+  function addSlots(slots: number[]) {
     remember()
     addEmpty(slots)
   }
