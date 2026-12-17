@@ -9,9 +9,13 @@ export type PendingPlacement = { kind: 'product'; id: number } | { kind: 'slot';
 /**
  * Arranging the slots of a template on the rack: placing, swapping, clearing and undoing. Dragging and clicking
  * both end here.
- * `defaultCapacity` fills in the capacity of a slot that had none when a product is put in it.
+ * `defaultCapacity` fills in the capacity of a slot that had none when a product is put in it; `nextSlot` gives
+ * the number of a slot added after another.
  */
-export function useRackEditor(defaultCapacity: (row: TemplateSlotRow) => number | null) {
+export function useRackEditor(
+  defaultCapacity: (row: TemplateSlotRow) => number | null,
+  nextSlot: (slot: number) => number,
+) {
   const rows: Ref<TemplateSlotRow[]> = ref([])
   const selectedKey = ref<number | null>(null)
   const pending = ref<PendingPlacement | null>(null)
@@ -102,10 +106,9 @@ export function useRackEditor(defaultCapacity: (row: TemplateSlotRow) => number 
     Object.assign(row, change)
   }
 
-  function addSlots(count: number) {
+  function addSlots(slots = [nextSlot(lastSlot())]) {
     remember()
-    const from = lastSlot()
-    for (let i = 1; i <= count; i++) rows.value.push(toRow({ slot: from + i }))
+    addEmpty(slots)
   }
 
   /** A copy in the first empty slot, or in a new one after the last. */
@@ -118,7 +121,7 @@ export function useRackEditor(defaultCapacity: (row: TemplateSlotRow) => number 
       .filter((row) => row.slot && !row.product_id)
       .sort((a, b) => Number(a.slot) - Number(b.slot))[0]
     if (empty) Object.assign(empty, { product_id, capacity, promo_price })
-    else rows.value.push({ ...source, key: nextKey++, slot: lastSlot() + 1 })
+    else rows.value.push({ ...source, key: nextKey++, slot: nextSlot(lastSlot()) })
     selectedKey.value = empty?.key ?? nextKey - 1
   }
 
@@ -138,6 +141,7 @@ export function useRackEditor(defaultCapacity: (row: TemplateSlotRow) => number 
     replace,
     addEmpty,
     undo,
+    lastSlot,
     place,
     put,
     update,

@@ -56,11 +56,134 @@ export const NO_MACHINE_TYPE = 'tanpa-tipe'
 
 export const machineTypeLabel = (type: string | null) => (!type || type === NO_MACHINE_TYPE ? 'Tanpa tipe mesin' : type)
 
-export const machineTypeImage = (type: string | null) => `/img/kelola-vending/${type === 'TCN22' ? 'sv22' : 'sv49'}.png`
+/** Pictures of smartven-interactive-catalogue.vercel.app, in public/img/kelola-vending/tipe. */
+const TYPE_IMAGES: Record<string, string> = {
+  'SV 49F Conveyor Elevator': 'sv49c-spiral-elevator', // closest one, the catalogue has no own picture
+  'SV 55C Spiral': 'sv49c-spiral', // closest one, the catalogue has no own picture
+  'SV10C Big Spiral': 'sv10c-big',
+  'SV10C Slim Spiral': 'sv10c-slim',
+  'SV22C Conveyor Elevator': 'sv22c-conveyor-elevator',
+  'SV22C Spiral': 'sv22c-spiral',
+  'SV22C Spiral Elevator': 'sv22c-spiral-elevator',
+  'SV22F Spiral Elevator': 'sv22f-conveyor-elevator', // closest one, the catalogue has no own picture
+  'SV22NC Pusher': 'sv22nc-pusher',
+  'SV22NC Pusher Arm': 'sv22nc-pusher-arm',
+  'SV22NC Spiral': 'sv22nc-spiral',
+  'SV49C Spiral': 'sv49c-spiral',
+  'SV49C Spiral Elevator': 'sv49c-spiral-elevator',
+  'SV7C Elevator': 'sv7c-elevator',
+  'SV7C Spiral': 'sv7c-elevator', // closest one, the catalogue has no own picture
+  'Wall Mounted Spiral': 'sv22nc-wall',
+}
+
+/** The type's picture; other types get the old one of a full-door screen (49 and 55 inch) or a glass door. */
+export function machineTypeImage(type?: string | null): string {
+  const image = TYPE_IMAGES[type ?? '']
+  if (image) return `/img/kelola-vending/tipe/${image}.webp`
+  return `/img/kelola-vending/${/49|55/.test(type ?? '') ? 'sv49' : 'sv22'}.png`
+}
 
 /** The machines a template can be for: the client's, when one is chosen, and of its type, when it has one. */
 export const machinesFor = (machines: readonly KelolaVendingMachine[], clientId: number | null, type?: string | null) =>
   machines.filter((m) => (!clientId || Number(m.parent_id) === clientId) && (!type || m.type_machine === type))
+
+// ── Shelves of the machine ──
+
+interface RackLayout {
+  /** Slots side by side on a shelf. */
+  slots: number
+  /** Shelves a new template starts with. */
+  shelves: number
+  /** From a shelf's first slot number to the next one's. */
+  step: number
+}
+
+/** Types whose shelves differ from 10 slots; from the planograms of the machines in use, December 2026. */
+const RACK_LAYOUTS: Record<string, Partial<RackLayout>> = {
+  'Claw Machine': { slots: 1, shelves: 1 },
+  'Custom/Non Standard': { slots: 8, shelves: 3 },
+  'SV 49F Conveyor Elevator': { slots: 7, shelves: 6 },
+  'SV 55C Spiral': { slots: 9 },
+  'SV10C Slim Spiral': { slots: 6 },
+  'SV22C Conveyor Elevator': { slots: 9, shelves: 6 },
+  'SV22C Spiral': { shelves: 6 },
+  'SV22C Spiral Elevator': { slots: 8 },
+  'SV22F Spiral Elevator': { slots: 8, shelves: 4 },
+  'SV22NC Pusher Arm': { slots: 12, shelves: 6, step: 100 },
+  'SV49C Spiral': { slots: 8 },
+  'SV49C Spiral Elevator': { slots: 8 },
+  'SV7C Elevator': { slots: 6 },
+  'Wall Mounted Spiral': { slots: 3, shelves: 4, step: 3 },
+  TCN49: { slots: 8 },
+}
+const rackLayout = (type?: string | null): RackLayout => ({
+  slots: 10,
+  shelves: 5,
+  step: 10,
+  ...RACK_LAYOUTS[type ?? ''],
+})
+
+const shelfOf = (slot: number, step: number) => Math.floor((slot - 1) / step)
+
+/** Slot numbers of one shelf, the first being 0. */
+function shelfSlots(type: string | null, shelf: number): number[] {
+  const { slots, step } = rackLayout(type)
+  return Array.from({ length: slots }, (_, i) => shelf * step + i + 1)
+}
+
+/** The slots of an empty machine of this type. */
+export const emptyRack = (type: string | null): number[] =>
+  Array.from({ length: rackLayout(type).shelves }, (_, shelf) => shelfSlots(type, shelf)).flat()
+
+/** The number after `slot`, on the next shelf when this one is full. */
+export function nextSlot(type: string | null, slot: number): number {
+  const { slots, step } = rackLayout(type)
+  if (slot < 1) return 1
+  const shelf = shelfOf(slot, step)
+  return slot - shelf * step < slots ? slot + 1 : (shelf + 1) * step + 1
+}
+
+/** The slots of the shelf below the one `slot` is on. */
+export const nextShelf = (type: string | null, slot: number): number[] =>
+  shelfSlots(type, slot < 1 ? 0 : shelfOf(slot, rackLayout(type).step) + 1)
+
+export interface RackShelf<T> {
+  shelf: number
+  label: string
+  places: { tile: T; column?: number; span?: number }[]
+}
+
+/**
+ * The tiles per shelf, each where it is in the machine. A slot whose next number isn't used is two places wide,
+ * as a double spiral is. A machine with more slots on a shelf than its type has makes all shelves wider.
+ */
+export function rackShelves<T extends { slot: number | null }>(
+  tiles: readonly T[],
+  type: string | null,
+): { columns: number; shelves: RackShelf<T>[] } {
+  const { slots, step } = rackLayout(type)
+  const numbered = tiles.filter((tile) => tile.slot).sort((a, b) => Number(a.slot) - Number(b.slot))
+  const columnOf = (slot: number) => slot - shelfOf(slot, step) * step
+  const columns = Math.max(slots, ...numbered.map((tile) => columnOf(Number(tile.slot))))
+  const used = new Set(numbered.map((tile) => Number(tile.slot)))
+
+  const map = new Map<number, RackShelf<T>>()
+  for (const tile of numbered) {
+    const slot = Number(tile.slot)
+    const shelf = shelfOf(slot, step)
+    const first = shelf * step + 1
+    if (!map.has(shelf)) {
+      map.set(shelf, { shelf, label: `Rak ${shelf + 1} (Slot ${first}–${first + columns - 1})`, places: [] })
+    }
+    const column = columnOf(slot)
+    map.get(shelf)!.places.push({ tile, column, span: column < columns && !used.has(slot + 1) ? 2 : 1 })
+  }
+  const shelves = [...map.values()]
+  // Slots still without a number stand on a shelf of their own, at the end.
+  const loose = tiles.filter((tile) => !tile.slot)
+  if (loose.length) shelves.push({ shelf: Infinity, label: 'Tanpa nomor', places: loose.map((tile) => ({ tile })) })
+  return { columns, shelves }
+}
 
 // ── Dragging on the rack ──
 

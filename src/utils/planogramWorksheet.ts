@@ -4,12 +4,11 @@
 import type { UserOptions } from 'jspdf-autotable'
 import type { PlanogramItem } from '@/types/planogram'
 import type { PlanogramTemplate } from '@/types/planogramTemplate'
-import { machineTypeLabel } from '@/utils/planogramTemplate'
+import { machineTypeLabel, rackShelves } from '@/utils/planogramTemplate'
 
 const MARGIN = 14
 /** A4 is 297 mm high; a title below this would be left alone at the foot of the page. */
 const LAST_TITLE_Y = 250
-const PER_SHELF = 10
 
 interface SlotContent {
   product: string
@@ -80,18 +79,17 @@ export async function downloadPlanogramWorksheet(template: PlanogramTemplate, ma
   y += 10
 
   // The map has a line per shelf of the rack on screen; shelves without slots are left out.
-  const bySlot = new Map(slots.map((slot) => [slot.slot, slot]))
-  const shelves = [...new Set(slots.map((slot) => Math.floor((slot.slot - 1) / PER_SHELF)))]
+  const { columns, shelves } = rackShelves(slots, template.machineType)
   table(
     'Peta slot',
-    Array<string>(PER_SHELF).fill(''),
-    shelves.map((shelf) =>
-      Array.from({ length: PER_SHELF }, (_, i) => {
-        const slot = bySlot.get(shelf * PER_SHELF + i + 1)
+    Array<string>(columns).fill(''),
+    shelves.map(({ places }) =>
+      Array.from({ length: columns }, (_, i) => {
+        const slot = places.find((place) => place.column === i + 1)?.tile
         return slot ? `${slot.slot}\n${(products.get(slot.product_id)?.name ?? '').slice(0, 28)}` : ''
       }),
     ),
-    { showHead: false, theme: 'grid', styles: { fontSize: 6, cellWidth: 18.2, minCellHeight: 14 } },
+    { showHead: false, theme: 'grid', styles: { fontSize: 6, cellWidth: 182 / columns, minCellHeight: 14 } },
   )
 
   table(
