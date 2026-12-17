@@ -17,6 +17,7 @@ export type ScreenPreset = 'chiller' | 'frozen' | 'big55' | 'fuji' | 'slim10' | 
 
 export type DispenserStyle =
   | 'push_flap'
+  | 'blue_elevator'
   | 'yellow_frozen'
   | 'green_arrows_55'
   | 'green_tcn'
@@ -25,7 +26,7 @@ export type DispenserStyle =
   | 'fuji_pickup'
   | 'wall_chute'
 
-export type InteriorProductKind = 'drinks' | 'frozen_boxes' | 'cosmetics' | 'snacks'
+export type InteriorProductKind = 'claw' | 'drinks' | 'frozen_boxes' | 'cosmetics' | 'snacks'
 
 /**
  * Normalizes a 2D ShapeGeometry UVs onto [0..1] across full width W and height H (y: 0..H)
@@ -557,6 +558,45 @@ export function buildDisplayInterior(
         ? [0x38BDF8, 0xF43F5E, 0xFBBF24, 0x22C55E, 0x818CF8, 0xEC4899]
         : [0xDC2626, 0x2563EB, 0xEA580C, 0x16A34A, 0x7C3AED, 0xEAB308, 0x0EA5E9]
 
+  if (opts.productKind === 'claw') {
+    const toys = new THREE.SphereGeometry(0.062, 16, 12)
+    const floorY = opts.centerY - opts.height / 2
+    const places = Math.floor((opts.width - 0.08) / 0.11)
+    for (let layer = 0; layer < 2; layer++) {
+      for (let x = 0; x < places - layer; x++) {
+        for (let z = 0; z < places - layer; z++) {
+          const color = palette[(x * 3 + z * 5 + layer) % palette.length]
+          const toy = new THREE.Mesh(toys, new THREE.MeshStandardMaterial({ color, roughness: 0.85 }))
+          toy.position.set(
+            opts.centerX + (x - (places - layer - 1) / 2) * 0.112,
+            floorY + 0.07 + layer * 0.085,
+            opts.centerZ + (z - (places - layer - 1) / 2) * 0.112,
+          )
+          parent.add(toy)
+        }
+      }
+    }
+    const top = opts.centerY + opts.height / 2
+    const gantry = new THREE.Mesh(new THREE.BoxGeometry(opts.width - 0.04, 0.03, 0.05), steelMat)
+    gantry.position.set(opts.centerX, top - 0.06, opts.centerZ)
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.28, 8), steelMat)
+    cable.position.set(opts.centerX, top - 0.2, opts.centerZ)
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.06, 16), steelMat)
+    hub.position.set(opts.centerX, top - 0.36, opts.centerZ)
+    parent.add(gantry, cable, hub)
+    for (let i = 0; i < 3; i++) {
+      const arm = new THREE.Group()
+      const finger = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.15, 0.02), steelMat)
+      finger.position.set(0.05, -0.07, 0)
+      finger.rotation.z = 0.45
+      arm.add(finger)
+      arm.position.copy(hub.position)
+      arm.rotation.y = (i * Math.PI * 2) / 3 + 0.5
+      parent.add(arm)
+    }
+    return
+  }
+
   const spacingY = opts.height / (opts.shelfCount + 1)
   const shelfDepth = Math.max(0.2, opts.depth - 0.08)
 
@@ -702,6 +742,7 @@ export function buildDispenserHatch(
 
   const colorMap: Record<DispenserStyle, { frame: number; flap: number }> = {
     push_flap: { frame: 0x1E293B, flap: 0x94A3B8 },
+    blue_elevator: { frame: 0x1E293B, flap: 0x1E3A8A },
     yellow_frozen: { frame: 0xEAB308, flap: 0x334155 }, // Heated insulated frozen elevator door
     green_arrows_55: { frame: 0x22C55E, flap: 0x0F172A },
     green_tcn: { frame: 0x1E293B, flap: 0x4CAF50 },

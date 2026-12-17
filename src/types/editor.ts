@@ -10,7 +10,6 @@ export interface UiEditorConfig {
 }
 
 export interface PhysicalConfig {
-  machineType: 'TCN22' | 'TCN49'
   targetTemperature: number
   ledLightEnabled: boolean
   dropSensorEnabled: boolean
@@ -34,7 +33,6 @@ export const DEFAULT_UI_CONFIG: UiEditorConfig = {
 }
 
 export const DEFAULT_PHYSICAL_CONFIG: PhysicalConfig = {
-  machineType: 'TCN22',
   targetTemperature: 19,
   ledLightEnabled: true,
   dropSensorEnabled: true,

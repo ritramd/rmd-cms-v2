@@ -282,17 +282,6 @@ const model3dType = computed<Vending3DModelType>(() =>
 
 const active3DModelMeta = computed(() => getVending3DModelMeta(model3dType.value))
 
-watch(
-  model3dType,
-  (type) => {
-    const derived: PhysicalConfig['machineType'] =
-      type === 'SV49_TCN' || type === 'SV49_FROZEN' ? 'TCN49' : 'TCN22'
-    physicalConfig.value.machineType = derived
-    savedPhysicalConfig.value.machineType = derived
-  },
-  { immediate: true },
-)
-
 const loadingMachines = ref(true)
 async function loadMachines() {
   loadingMachines.value = true
@@ -329,7 +318,6 @@ async function loadMachineConfig(code: string) {
   const nextUi: UiEditorConfig = { ...DEFAULT_UI_CONFIG }
   const nextPhysical: PhysicalConfig = {
     ...DEFAULT_PHYSICAL_CONFIG,
-    machineType: physicalConfig.value.machineType,
   }
   const nextPayment: PaymentConfig = { ...DEFAULT_PAYMENT_CONFIG }
 
@@ -370,9 +358,6 @@ async function loadMachineConfig(code: string) {
 
     if (detailRes.status === 'fulfilled' && detailRes.value) {
       machineDetail.value = detailRes.value
-      const resolvedType = resolveVending3DModelType(detailRes.value.type_machine ?? '')
-      nextPhysical.machineType =
-        resolvedType === 'SV49_TCN' || resolvedType === 'SV49_FROZEN' ? 'TCN49' : 'TCN22'
       if (detailRes.value.isDropSensor !== undefined && detailRes.value.isDropSensor !== null) {
         nextPhysical.dropSensorEnabled = toBoolean(detailRes.value.isDropSensor)
       }
@@ -497,7 +482,6 @@ function handleReset() {
   uiConfig.value = { ...DEFAULT_UI_CONFIG }
   physicalConfig.value = {
     ...DEFAULT_PHYSICAL_CONFIG,
-    machineType: savedPhysicalConfig.value.machineType,
   }
   paymentConfig.value = { ...DEFAULT_PAYMENT_CONFIG }
   scale.value = 1
