@@ -176,13 +176,7 @@ onBeforeUnmount(() => {
       v-else-if="!embedded"
       class="flex h-20 shrink-0 items-center gap-3 border-b border-line px-8"
     >
-      <span
-        class="flex size-8 items-center justify-center rounded-lg bg-action text-lg font-bold text-white drop-shadow-[0_0_10px_rgb(39_117_255/0.3)]"
-        aria-hidden="true"
-      >
-        S
-      </span>
-      <span class="text-xl font-bold text-ink-black">Smartven</span>
+      <img src="/img/logo-icon.svg" alt="Smartven" class="h-12 w-auto" />
     </div>
 
     <nav ref="navRef" class="flex flex-1 flex-col gap-1 overflow-y-auto px-4 pt-6 pb-6" :class="embedded && 'overscroll-contain'" aria-label="Menu utama" @scroll="handleNavScroll">
