@@ -1,5 +1,6 @@
 import type { Announcement, AnnouncementCategory, AnnouncementPayload, ManagedAnnouncement } from '@/types/announcement'
-import { apiDelete, apiGet, ApiError, apiSendJson } from './api'
+import { API_BASE } from '@/config/env'
+import { apiDelete, apiGet, ApiError, apiSendForm, apiSendJson } from './api'
 
 /** Published announcements for the logged-in user, unread first (GET /announcements). */
 export async function fetchAnnouncements(): Promise<{ announcements: Announcement[]; categories: AnnouncementCategory[] }> {
@@ -34,6 +35,14 @@ export async function fetchManagedAnnouncements(): Promise<ManagedAnnouncement[]
 export async function fetchAnnouncementCategories(): Promise<AnnouncementCategory[]> {
   const body = await apiGet<{ data?: AnnouncementCategory[] } | undefined>('/announcement-categories')
   return body?.data ?? []
+}
+
+/** Stores an image for the content and returns its URL. The API serves its own uploads (POST /announcements/images). */
+export async function uploadAnnouncementImage(image: Blob): Promise<string> {
+  const form = new FormData()
+  form.append('file', image, 'gambar')
+  const body = await apiSendForm<{ data: { path: string } }>('/announcements/images', 'POST', form)
+  return `${API_BASE.replace(/\/+$/, '')}/storage/${body.data.path}`
 }
 
 export async function createAnnouncement(payload: AnnouncementPayload): Promise<void> {
