@@ -45,7 +45,10 @@ import { formatRupiah } from '@/utils/format'
 import { downloadPlanogramXlsx } from '@/utils/planogramExcel'
 import {
   machinesFor,
+  emptyRack,
   machineTypeLabel,
+  nextShelf,
+  nextSlot,
   NO_MACHINE_TYPE,
   slotErrors,
   toTemplateProduct,
@@ -58,8 +61,6 @@ const props = defineProps<{
 }>()
 
 const NAME_MAX = 100
-/** Empty slots a new template starts with when there is no machine to start from. */
-const FIRST_SLOTS = 10
 
 const route = useRoute()
 const router = useRouter()
@@ -151,7 +152,7 @@ function defaultCapacity(row: TemplateSlotRow): number | null {
   const filled = rack.rows.value.filter((other) => other.product_id && other.capacity !== null)
   return filled.sort((a, b) => distance(a) - distance(b))[0]?.capacity ?? null
 }
-const rack = useRackEditor(defaultCapacity)
+const rack = useRackEditor(defaultCapacity, (slot) => nextSlot(machineType.value, slot))
 const { rows, selected, selectedKey, pending, canUndo } = rack
 
 /** What gets saved: empty slots are only there to drop something on. */
@@ -195,7 +196,7 @@ function startNew() {
   held.value = []
   name.value = upload?.name.slice(0, NAME_MAX) ?? ''
   void loadReference(null)
-  rack.reset(upload?.slots ?? Array.from({ length: FIRST_SLOTS }, (_, i) => ({ slot: i + 1 })))
+  rack.reset(upload?.slots ?? emptyRack(machineType.value).map((slot) => ({ slot })))
   // An uploaded file isn't saved yet, so leaving warns about it.
   saved.value = { name: '', layout: upload ? '' : layout.value, reference: null }
   void useOnlyMachine()
@@ -650,7 +651,7 @@ const saveState = computed(() => {
             @retry="retryCatalogue"
           />
 
-          <section class="min-w-0 rounded-2xl border border-line bg-surface p-3 shadow-card md:p-4" data-tour="page-content">
+          <section class="min-w-0 rounded-2xl border border-line bg-surface p-2 shadow-card md:p-4" data-tour="page-content">
             <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink">
               <p>
                 <strong class="font-semibold text-ink-black">{{ filledRows.length }}</strong> dari {{ rows.length }} slot terisi
@@ -680,11 +681,18 @@ const saveState = computed(() => {
               </button>
             </div>
 
-            <SlotRack :tiles="tiles" :selected-key="selectedKey" :locked="saving" @pick="pickSlot" @drop="drop" />
+            <SlotRack
+              :tiles="tiles"
+              :machine-type="machineType"
+              :selected-key="selectedKey"
+              :locked="saving"
+              @pick="pickSlot"
+              @drop="drop"
+            />
 
             <div class="mt-3 flex gap-3 *:flex-1 *:justify-center *:max-lg:min-h-11">
-              <AppButton @click="rack.addSlots(1)">Tambah Slot</AppButton>
-              <AppButton @click="rack.addSlots(10)">Tambah 10 Slot</AppButton>
+              <AppButton @click="rack.addSlots()">Tambah Slot</AppButton>
+              <AppButton @click="rack.addSlots(nextShelf(machineType, rack.lastSlot()))">Tambah Rak</AppButton>
             </div>
           </section>
 

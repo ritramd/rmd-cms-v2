@@ -320,7 +320,7 @@ watch([groups, type], () => {
             :description="detailError"
             @retry="reloadDetail"
           />
-          <SlotRack v-else-if="detail" :tiles="tiles" locked />
+          <SlotRack v-else-if="detail" :tiles="tiles" :machine-type="detail.machineType" locked />
           <div v-else class="h-96 animate-pulse rounded-xl bg-surface-muted" role="status" aria-label="Memuat susunan slot" />
         </section>
       </div>

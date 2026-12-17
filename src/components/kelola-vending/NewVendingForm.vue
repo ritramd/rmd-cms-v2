@@ -4,7 +4,7 @@
 import ConfigField from '@/components/configs/ConfigField.vue'
 import { fieldClass, fieldStateClass } from '@/components/products/formStyles'
 import AppSelect from '@/components/ui/AppSelect.vue'
-import type { NewVendingType, NewVendingValues, OwnerOption } from '@/types/kelolaVending'
+import { NEW_VENDING_TYPES, type NewVendingValues, type OwnerOption } from '@/types/kelolaVending'
 
 withDefaults(
   defineProps<{
@@ -18,7 +18,6 @@ withDefaults(
 
 const form = defineModel<NewVendingValues>({ required: true })
 
-const TYPES: NewVendingType[] = ['TCN22', 'TCN49', 'TCN10']
 const field = (invalid: boolean) => [fieldClass, fieldStateClass(invalid), 'h-10 text-sm']
 </script>
 
@@ -39,7 +38,7 @@ const field = (invalid: boolean) => [fieldClass, fieldStateClass(invalid), 'h-10
       <ConfigField label="Tipe Mesin *" :error="errors.tipeMesin">
         <AppSelect v-model="form.tipeMesin" :class="field(!!errors.tipeMesin)">
           <option value="" disabled>Pilih tipe mesin</option>
-          <option v-for="t in TYPES" :key="t" :value="t">{{ t }}</option>
+          <option v-for="t in NEW_VENDING_TYPES" :key="t" :value="t">{{ t }}</option>
         </AppSelect>
       </ConfigField>
       <ConfigField v-if="!hideOwner" label="Pemilik (User) *" :error="errors.candidateUserId">

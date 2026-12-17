@@ -1,18 +1,20 @@
 <script setup lang="ts">
-// Digital rack of a template (v1 components/kelola-vending/rack.vue): a tile per slot, ten slot numbers per
-// shelf. Products from ProductPalette and other slots can be dropped on a tile; tapping does the same without a
+// Digital rack of a template (v1 components/kelola-vending/rack.vue): a tile per slot. With `machineType` the
+// shelves are as wide as that machine's; without it they hold ten slot numbers and wrap. Products from ProductPalette and other slots can be dropped on a tile; tapping does the same without a
 // mouse. `locked` only shows the layout; `viewOnly` lets filled slots be picked, but nothing moves.
 import { computed, ref } from 'vue'
 import { storageUrl } from '@/config/env'
 import type { RackTile } from '@/types/planogramTemplate'
 import { planogramStockLevel, SHELF_SLOTS as SHELF, STOCK_PILL } from '@/utils/planogram'
-import { readDrag, startDrag, type RackDrag } from '@/utils/planogramTemplate'
+import { rackShelves, readDrag, startDrag, type RackDrag, type RackShelf } from '@/utils/planogramTemplate'
 
 const props = defineProps<{
   tiles: RackTile[]
   selectedKey?: number | null
   locked?: boolean
   viewOnly?: boolean
+  /** null for a template without a type. */
+  machineType?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -20,7 +22,9 @@ const emit = defineEmits<{
   drop: [key: number, dragged: RackDrag]
 }>()
 
-const shelves = computed(() => {
+const layout = computed(() => (props.machineType === undefined ? null : rackShelves(props.tiles, props.machineType)))
+const shelves = computed<RackShelf<RackTile>[]>(() => {
+  if (layout.value) return layout.value.shelves
   const map = new Map<number, RackTile[]>()
   const sorted = [...props.tiles].sort((a, b) => (a.slot ?? Infinity) - (b.slot ?? Infinity))
   for (const tile of sorted) {
@@ -31,7 +35,7 @@ const shelves = computed(() => {
   return [...map].map(([shelf, tiles]) => ({
     shelf,
     label: shelf === Infinity ? 'Tanpa nomor' : `Rak ${shelf + 1} (Slot ${shelf * SHELF + 1}–${(shelf + 1) * SHELF})`,
-    tiles,
+    places: tiles.map((tile) => ({ tile })),
   }))
 })
 
@@ -91,12 +95,31 @@ const describe = (tile: RackTile) =>
 </script>
 
 <template>
-  <div class="@container flex flex-col gap-3 font-inter">
-    <section v-for="{ shelf, label, tiles: shelfTiles } in shelves" :key="shelf" class="rounded-xl border border-line bg-canvas p-2" :aria-label="label">
+  <div
+    class="@container flex flex-col font-inter"
+    :class="layout ? 'gap-2 md:gap-3' : 'gap-3'"
+    :style="layout && { maxWidth: `${layout.columns * 10}rem` }"
+  >
+    <section v-for="{ shelf, label, places } in shelves" :key="shelf" class="rounded-xl border border-line bg-canvas"
+      :class="layout ? 'p-1 md:p-2' : 'p-2'"
+      :aria-label="label"
+    >
       <p class="mb-1.5 px-1 text-xs font-semibold text-ink">{{ label }}</p>
-      <ul class="grid grid-cols-3 gap-1.5 @md:grid-cols-5 @4xl:grid-cols-10">
-        <li v-for="tile in shelfTiles" :key="tile.key" :data-slot="tile.slot">
-          <!-- Not a <button>: Firefox doesn't start a drag on one. -->
+      <ul
+        class="grid"
+        :class="layout ? 'grid-flow-dense gap-0.5 md:gap-1' : 'grid-cols-3 gap-1.5 @md:grid-cols-5 @4xl:grid-cols-10'"
+        :style="layout && { gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))` }"
+      >
+        <li
+          v-for="{ tile, column, span } in places"
+          :key="tile.key"
+          :data-slot="tile.slot"
+          class="min-w-0"
+          :class="layout && '@container'"
+          :style="column ? { gridColumn: `${column} / span ${span}` } : undefined"
+        >
+          <!-- A narrow tile shows number, photo and capacity; the name is one tap away.
+               Not a <button>: Firefox doesn't start a drag on one. -->
           <div
             :role="pickable(tile) ? 'button' : undefined"
             :tabindex="pickable(tile) ? 0 : undefined"
@@ -104,7 +127,7 @@ const describe = (tile: RackTile) =>
             :aria-pressed="locked || viewOnly ? undefined : selectedKey === tile.key"
             :data-invalid-slot="tile.error ? '' : undefined"
             :draggable="!locked && !viewOnly && !!tile.name"
-            class="flex h-30 flex-col items-center rounded-lg border p-1.5 text-center transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
+            class="flex h-full min-h-18 flex-col items-center overflow-hidden rounded-md border p-0.5 text-center @min-[4.5rem]:min-h-30 @min-[4.5rem]:rounded-lg @min-[4.5rem]:p-1.5 transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover"
             :class="[
               tileClass(tile),
               pickable(tile) && (tile.name && !viewOnly ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'),
@@ -120,7 +143,7 @@ const describe = (tile: RackTile) =>
             @drop="onDrop($event, tile)"
             @dragend="onDragEnd"
           >
-            <span class="pointer-events-none flex w-full items-baseline justify-between text-[11px] text-ink tabular-nums">
+            <span class="pointer-events-none flex w-full items-baseline justify-center text-[11px] @min-[4.5rem]:justify-between text-ink tabular-nums">
               <b class="text-ink-black">{{ tile.slot ?? '?' }}</b>
               <span
                 v-if="tile.stock !== undefined"
@@ -129,13 +152,16 @@ const describe = (tile: RackTile) =>
               >
                 {{ tile.stock }}/{{ tile.capacity ?? '?' }}
               </span>
-              <span v-else-if="tile.name">{{ tile.capacity ?? '?' }} pcs</span>
+              <span v-else-if="tile.name" class="hidden @min-[4.5rem]:inline">{{ tile.capacity ?? '?' }} pcs</span>
             </span>
             <template v-if="tile.name">
-              <img v-if="tile.photo" :src="storageUrl(tile.photo) ?? ''" alt="" loading="lazy" class="pointer-events-none h-12 max-w-full object-contain" />
-              <span class="pointer-events-none my-auto line-clamp-2 w-full text-[11px] leading-tight break-words text-ink-black">{{ tile.name }}</span>
+              <img v-if="tile.photo" :src="storageUrl(tile.photo) ?? ''" alt="" loading="lazy" class="pointer-events-none my-auto h-8 max-w-full object-contain @min-[4.5rem]:my-0 @min-[4.5rem]:h-12" />
+              <span class="pointer-events-none my-auto line-clamp-2 w-full text-[9px] leading-tight wrap-anywhere text-ink-black @min-[4.5rem]:text-[11px]"
+                :class="tile.photo && 'hidden @min-[4.5rem]:[display:-webkit-box]'"
+              >{{ tile.name }}</span>
+              <span class="pointer-events-none text-[10px] leading-none text-ink tabular-nums @min-[4.5rem]:hidden">{{ tile.capacity ?? '?' }}</span>
             </template>
-            <span v-else class="pointer-events-none my-auto text-sm text-ink">{{ locked || viewOnly ? 'Kosong' : '+' }}</span>
+            <span v-else class="pointer-events-none my-auto text-sm text-ink"><template v-if="locked || viewOnly"><span class="hidden @min-[4.5rem]:inline">Kosong</span></template><template v-else>+</template></span>
           </div>
         </li>
       </ul>

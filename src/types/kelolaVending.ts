@@ -33,8 +33,28 @@ export interface KelolaVendingQuery {
   search?: string
 }
 
-/** Machine types offered by v1's Tambah Vending form. */
-export type NewVendingType = 'TCN22' | 'TCN49' | 'TCN10'
+/** Machine types of sheet "Daftar Mesin Smartven"; templates match `type_machine` by this exact name. */
+export const NEW_VENDING_TYPES = [
+  'Claw Machine',
+  'Custom/Non Standard',
+  'SV 49F Conveyor Elevator',
+  'SV 55C Spiral',
+  'SV10C Big Spiral',
+  'SV10C Slim Spiral',
+  'SV22C Conveyor Elevator',
+  'SV22C Spiral',
+  'SV22C Spiral Elevator',
+  'SV22F Spiral Elevator',
+  'SV22NC Pusher',
+  'SV22NC Pusher Arm',
+  'SV22NC Spiral',
+  'SV49C Spiral',
+  'SV49C Spiral Elevator',
+  'SV7C Elevator',
+  'SV7C Spiral',
+  'Wall Mounted Spiral',
+] as const
+export type NewVendingType = (typeof NEW_VENDING_TYPES)[number]
 
 /** POST /add/vending (rmd-api-cms kelolaVending controller addVending); codes are upper-cased by the backend. */
 export interface NewVendingPayload {
