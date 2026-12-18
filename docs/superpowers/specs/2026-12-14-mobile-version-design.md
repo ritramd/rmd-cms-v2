@@ -13,6 +13,8 @@ on, and wide tables have to be dragged sideways. The design team has handed off 
 - The pages with a mobile design follow its **layout**: cards instead of tables, bottom sheets instead of
   centred modals, a floating add button.
 - Desktop (≥ 1024px) looks and behaves exactly as today.
+- Update 2026-12-18 (part 4): tablets (768–1023px) get the phone layout too (`isMobile` < 1024px), since the
+  tables scrolled sideways there; every signed-in page has a card layout or a form that fits a phone.
 
 ## Non-goals
 - Card layouts for pages without a mobile design (Daftar Produk, Rekap Penjualan, Log, Voucher, Membership,
