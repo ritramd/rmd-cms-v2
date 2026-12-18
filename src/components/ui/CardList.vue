@@ -61,7 +61,8 @@ const pageSize = defineModel<number>('pageSize')
         :total-pages="totalPages"
         :loading="loading"
       />
-      <slot name="footer" />
     </template>
+    <!-- Also under the empty state: a pager there must still lead back to page 1. -->
+    <slot v-if="!error && !(loading && !items.length)" name="footer" />
   </div>
 </template>

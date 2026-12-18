@@ -61,7 +61,7 @@ const columnCount = 7
 </script>
 
 <template>
-  <template v-if="isMobile">
+  <div v-if="isMobile">
     <CardList
       v-model:page="page"
       v-model:page-size="pageSize"
@@ -106,7 +106,7 @@ const columnCount = 7
       @close="actionProduct = null"
       @select="runAction"
     />
-  </template>
+  </div>
   <section v-else class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
