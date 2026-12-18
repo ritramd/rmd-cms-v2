@@ -4,6 +4,8 @@
 import { computed, onMounted, ref } from 'vue'
 import FaqAccordionList from '@/components/support/FaqAccordionList.vue'
 import FaqFormModal from '@/components/support/FaqFormModal.vue'
+import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -138,6 +140,8 @@ async function executeDelete() {
 }
 
 onMounted(loadData)
+
+const { isMobile } = useBreakpoint()
 </script>
 
 <template>
@@ -148,7 +152,7 @@ onMounted(loadData)
     subtitle="Temukan berbagai topik dan pertanyaan seputar pengoperasian CMS Smartven."
   >
     <div data-tour="page-content" class="flex flex-col gap-6">
-      <div v-if="isAdmin" class="flex justify-end">
+      <div v-if="isAdmin && !isMobile" class="flex justify-end">
         <AppButton data-tour="page-action" variant="primary" icon="add" @click="onOpenAddModal">
           Tambah FAQ
         </AppButton>
@@ -207,5 +211,6 @@ onMounted(loadData)
     />
 
     <AppToast v-model="toastMessage" :variant="toastVariant" />
+    <FloatingAddButton v-if="isAdmin && isMobile" data-tour="page-action" label="Tambah FAQ" @click="onOpenAddModal" />
   </DashboardLayout>
 </template>
