@@ -7,7 +7,13 @@ import AddButton from '@/components/products/AddButton.vue'
 import CategoryFormModal from '@/components/products/CategoryFormModal.vue'
 import DeleteButton from '@/components/products/DeleteButton.vue'
 import EditButton from '@/components/products/EditButton.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import ActionSheet from '@/components/ui/ActionSheet.vue'
 import AppToast from '@/components/ui/AppToast.vue'
+import CardList from '@/components/ui/CardList.vue'
+import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
+import IconButton from '@/components/ui/IconButton.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import { useReadOnly } from '@/composables/useReadOnly'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
@@ -21,9 +27,23 @@ import {
   isSystemCategory,
 } from '@/services/productCategories'
 import type { ProductCategory } from '@/types/product'
+import type { SheetAction } from '@/types/ui'
 
 const subUser = isSubUser()
 const readOnly = useReadOnly()
+const { isDesktop, isMobile } = useBreakpoint()
+
+// Below lg: the category behind the ⋮ sheet.
+const actionCategory = ref<ProductCategory | null>(null)
+const categoryActions: SheetAction[] = [
+  { key: 'edit', label: 'Ubah Kategori', icon: 'line-pencil' },
+  { key: 'delete', label: 'Hapus Kategori', icon: 'line-trash', danger: true },
+]
+function runCategoryAction(key: string) {
+  if (!actionCategory.value) return
+  if (key === 'edit') openEdit(actionCategory.value)
+  else askDelete(actionCategory.value)
+}
 
 const categories = ref<ProductCategory[]>([])
 const loading = ref(true)
@@ -117,7 +137,7 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
       <PageHeader v-model:search="search" title="Kategori Produk" search-placeholder="Cari nama kategori..." />
     </template>
 
-    <div class="flex flex-col gap-10">
+    <div class="flex flex-col gap-10 max-lg:gap-4">
       <p v-if="subUser && !readOnly" class="rounded-2xl border border-warning-accent/20 bg-warning-bg px-5 py-4 text-sm text-warning-text">
         Anda masuk sebagai <strong>sub-user</strong>. Anda dapat melihat kategori umum sistem dan kategori milik akun
         utama, namun penambahan dan pengubahan kategori hanya dapat dilakukan oleh akun utama.
@@ -131,10 +151,56 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
             Kustom Anda: {{ customCount }}
           </span>
         </div>
-        <AddButton data-tour="page-action" v-if="!subUser && !readOnly" @click="openAdd">Tambah Kategori</AddButton>
+        <AddButton data-tour="page-action" v-if="!subUser && !readOnly && !isMobile" @click="openAdd">Tambah Kategori</AddButton>
+        <button
+          v-if="!isDesktop"
+          type="button"
+          class="flex min-h-11 items-center gap-1.5 px-1 font-inter text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
+          @click="sortDir = sortDir === 'asc' ? 'desc' : 'asc'"
+        >
+          <AppIcon name="line-sort" class="size-5" />
+          {{ sortDir === 'asc' ? 'A–Z' : 'Z–A' }}
+        </button>
       </div>
 
-      <section data-tour="page-content" class="overflow-clip rounded-3xl border border-line bg-surface font-inter shadow-[0_2px_4px_rgb(0_0_0/0.02),0_1px_2px_rgb(0_0_0/0.03)]">
+      <CardList
+        v-if="!isDesktop"
+        data-tour="page-content"
+        :items="rows"
+        :item-key="(category) => category.id"
+        label="Kategori produk"
+        :loading="loading"
+        :error="error"
+        :empty-text="search ? 'Tidak ada kategori yang cocok.' : 'Belum ada kategori.'"
+        @retry="load"
+      >
+        <template #default="{ item: category }">
+          <div class="flex items-center gap-3 py-3 pr-1 pl-4">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold break-words text-ink-black">{{ category.category }}</p>
+              <p class="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink">
+                <span
+                  class="rounded-lg px-2 py-0.5 font-bold"
+                  :class="isSystemCategory(category) ? 'bg-canvas text-ink' : 'bg-selected-bg text-selected-text'"
+                >
+                  {{ isSystemCategory(category) ? 'Umum (Sistem)' : 'Kustom Anda' }}
+                </span>
+                {{ formatDate(category.created_at) }}
+              </p>
+            </div>
+            <IconButton
+              v-if="!readOnly && canModifyCategory(category)"
+              :label="`Aksi untuk ${category.category}`"
+              aria-haspopup="dialog"
+              class="size-11 shrink-0"
+              @click="actionCategory = category"
+            />
+            <span v-else-if="!readOnly" class="shrink-0 pr-3 text-xs text-ink italic">Terkunci</span>
+          </div>
+        </template>
+      </CardList>
+
+      <section v-else data-tour="page-content" class="overflow-clip rounded-3xl border border-line bg-surface font-inter shadow-[0_2px_4px_rgb(0_0_0/0.02),0_1px_2px_rgb(0_0_0/0.03)]">
         <div class="overflow-x-auto">
           <table class="w-full min-w-[760px] table-fixed text-left text-sm">
             <colgroup>
@@ -213,6 +279,14 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
       </section>
     </div>
 
+    <FloatingAddButton v-if="!subUser && !readOnly && isMobile" data-tour="page-action" label="Tambah Kategori" @click="openAdd" />
+    <ActionSheet
+      :open="actionCategory !== null"
+      :title="actionCategory?.category ?? ''"
+      :actions="categoryActions"
+      @close="actionCategory = null"
+      @select="runCategoryAction"
+    />
     <CategoryFormModal :open="formOpen" :category="editing" @close="formOpen = false" @saved="onSaved" />
     <ConfirmDialog
       :open="deleting !== null"

@@ -6,6 +6,8 @@ import AddButton from '@/components/products/AddButton.vue'
 import ProductFormModal from '@/components/products/ProductFormModal.vue'
 import ProductListCard from '@/components/products/ProductListCard.vue'
 import AppToast from '@/components/ui/AppToast.vue'
+import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useReadOnly } from '@/composables/useReadOnly'
 import { useTour } from '@/composables/useTour'
 import { storageUrl } from '@/config/env'
@@ -17,6 +19,7 @@ import type { CatalogProduct, Pagination, ProductCategory, ProductRecord } from 
 
 const tour = useTour()
 const readOnly = useReadOnly()
+const { isMobile } = useBreakpoint()
 
 const search = ref('')
 const page = ref(1)
@@ -127,8 +130,8 @@ const products = computed<CatalogProduct[]>(() =>
       <PageHeader v-model:search="search" title="Daftar Produk" search-placeholder="Cari Produk..." />
     </template>
 
-    <div class="flex flex-col gap-10">
-      <div v-if="!readOnly" class="flex justify-end">
+    <div class="flex flex-col gap-10 max-lg:gap-4">
+      <div v-if="!readOnly && !isMobile" class="flex justify-end">
         <AddButton data-tour="product-add" @click="openAdd">Tambah Produk</AddButton>
       </div>
 
@@ -148,6 +151,8 @@ const products = computed<CatalogProduct[]>(() =>
         @edit="openEdit"
       />
     </div>
+
+    <FloatingAddButton v-if="!readOnly && isMobile" data-tour="product-add" label="Tambah Produk" @click="openAdd" />
 
     <ProductFormModal
       :open="formOpen"
