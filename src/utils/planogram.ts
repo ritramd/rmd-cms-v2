@@ -1,6 +1,6 @@
 import type { PlanogramItem } from '@/types/planogram'
 import type { RackTile } from '@/types/planogramTemplate'
-import { shelfSlotsOf } from '@/utils/planogramTemplate'
+import { shelfGaps } from '@/utils/planogramTemplate'
 
 export type PlanogramStockLevel = 'empty' | 'low' | 'mid' | 'high'
 
@@ -47,8 +47,7 @@ export function planogramRackTiles(
     stock: item.stock,
   }))
   if (!fillGaps) return tiles
-  const used = new Set(items.map((item) => item.slot))
-  const gaps = new Set(items.filter((item) => item.slot > 0).flatMap((item) => shelfSlotsOf(machineType, item.slot)))
-  for (const slot of gaps) if (!used.has(slot)) tiles.push({ key: -slot, slot, capacity: null })
+  const used = items.map((item) => item.slot).filter((slot) => slot > 0)
+  for (const slot of shelfGaps(machineType, used)) tiles.push({ key: -slot, slot, capacity: null })
   return tiles
 }
