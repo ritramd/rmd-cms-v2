@@ -1,11 +1,13 @@
 <script setup lang="ts">
 // Unsettled transactions of one machine (v1 pages/log-transaksi/[machine].vue), in the table style of
-// Vending Sales detail (MachineSalesTable, Figma 1097:33488).
+// Vending Sales detail (MachineSalesTable, Figma 1097:33488). Below lg (phones, tablets) cards like its transactions (1097:61085).
 import { computed } from 'vue'
 import TransactionStatusBadge from '@/components/log/TransactionStatusBadge.vue'
+import CardList from '@/components/ui/CardList.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { TransactionLogRecord } from '@/types/logs'
 import { formatRupiah } from '@/utils/format'
 
@@ -23,6 +25,7 @@ defineEmits<{ retry: [] }>()
 const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
+const { isDesktop } = useBreakpoint()
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
 /** v1: actions.quantity, or 1. */
@@ -48,7 +51,38 @@ const columnCount = 9
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <CardList
+    v-if="!isDesktop"
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    :items="rows"
+    :item-key="(row) => row.order_id ?? row.id"
+    label="Log transaksi"
+    :total="total"
+    :total-pages="totalPages"
+    :loading="loading"
+    :error="error"
+    :empty-text="emptyText"
+    @retry="$emit('retry')"
+  >
+    <template #default="{ item: row }">
+      <div class="flex items-start gap-3 p-4">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-bold break-words text-ink-black">{{ row.product || '-' }}</p>
+          <p class="mt-1 text-xs break-all text-ink">ID: {{ row.transaction_id || '-' }}</p>
+          <p class="mt-1 text-xs text-ink">
+            Slot {{ row.slot ?? '-' }} · {{ quantity(row) }}x · {{ formatTime(row.transaction_time).join(' ') }}
+          </p>
+        </div>
+        <div class="flex max-w-[45%] shrink-0 flex-col items-end gap-1 text-right">
+          <span class="text-sm font-bold text-ink-black">{{ price(row) }}</span>
+          <TransactionStatusBadge :status="row.transaction_status" />
+          <span class="text-xs break-words text-ink">{{ row.payment_type || '-' }}</span>
+        </div>
+      </div>
+    </template>
+  </CardList>
+  <section v-else class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">

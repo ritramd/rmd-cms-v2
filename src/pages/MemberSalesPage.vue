@@ -3,11 +3,13 @@
 // paid with a member card. Not in Figma; filters follow Vending Sales detail and apply as they change.
 import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
+import BarDownloadButton from '@/components/layout/BarDownloadButton.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
 import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import MemberSalesTable from '@/components/membership/MemberSalesTable.vue'
 import DateField from '@/components/sales/DateField.vue'
+import DateRangeButton from '@/components/sales/DateRangeButton.vue'
 import ProductSearchField from '@/components/sales/ProductSearchField.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
@@ -125,6 +127,17 @@ const emptyText = computed(() =>
   <DashboardLayout :title="`Vending Sales Membership ${machine}`">
     <template #header>
       <PageHeader :title="`Sales Membership ${machine}`">
+        <template #actions><BarDownloadButton :busy="downloading" @click="download" /></template>
+        <template #mobile>
+          <div data-tour="page-filters" class="flex flex-col gap-3">
+            <ProductSearchField v-model="productIds" :products="products" />
+            <LogFilterSelect v-model="paymentType" label="Metode Bayar" :options="PAYMENT_OPTIONS" />
+            <div class="flex items-center justify-between gap-3">
+              <DateRangeButton v-model:start-date="startDate" v-model:end-date="endDate" />
+              <button v-if="hasFilters" type="button" class="min-h-11 shrink-0 px-1 text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover" @click="resetFilters">Hapus Semua</button>
+            </div>
+          </div>
+        </template>
         <div class="flex flex-wrap items-end gap-6 lg:flex-nowrap">
           <ProductSearchField v-model="productIds" :products="products" />
           <LogFilterSelect v-model="paymentType" label="Metode Bayar" :options="PAYMENT_OPTIONS" />

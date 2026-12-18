@@ -5,11 +5,13 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
+import BarDownloadButton from '@/components/layout/BarDownloadButton.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
 import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import LogNotice from '@/components/log/LogNotice.vue'
 import TransactionLogTable from '@/components/log/TransactionLogTable.vue'
 import DateField from '@/components/sales/DateField.vue'
+import DateRangeButton from '@/components/sales/DateRangeButton.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
@@ -131,6 +133,16 @@ const emptyText = computed(() =>
   <DashboardLayout :title="`Log Transaksi ${machine}`">
     <template #header>
       <PageHeader :title="title">
+        <template v-if="hasAccess" #actions><BarDownloadButton :busy="downloading" @click="download" /></template>
+        <template v-if="hasAccess" #mobile>
+          <div data-tour="page-filters" class="flex flex-col gap-3">
+            <LogFilterSelect v-model="status" label="Status" :options="STATUS_OPTIONS" />
+            <div class="flex items-center justify-between gap-3">
+              <DateRangeButton v-model:start-date="startDate" v-model:end-date="endDate" />
+              <button v-if="hasFilters" type="button" class="min-h-11 shrink-0 px-1 text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover" @click="resetFilters">Hapus Semua</button>
+            </div>
+          </div>
+        </template>
         <div v-if="hasAccess" class="flex flex-wrap items-end gap-6 lg:flex-nowrap">
           <LogFilterSelect v-model="status" label="Status" :options="STATUS_OPTIONS" />
           <div class="flex flex-wrap gap-6 sm:flex-nowrap">
