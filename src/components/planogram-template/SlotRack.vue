@@ -3,6 +3,7 @@
 // shelves are as wide as that machine's; without it they hold ten slot numbers and wrap. Products from ProductPalette and other slots can be dropped on a tile; tapping does the same without a
 // mouse. `locked` only shows the layout; `viewOnly` lets filled slots be picked, but nothing moves.
 import { computed, ref } from 'vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { storageUrl } from '@/config/env'
 import type { RackTile } from '@/types/planogramTemplate'
 import { planogramStockLevel, SHELF_SLOTS as SHELF, STOCK_PILL } from '@/utils/planogram'
@@ -38,6 +39,22 @@ const shelves = computed<RackShelf<RackTile>[]>(() => {
     places: tiles.map((tile) => ({ tile })),
   }))
 })
+
+// Phones and tablets: a shelf of more than 6 slots stands in two even rows (8 → 4 + 4, 10 → 5 + 5, 12 → 6 + 6).
+const MOBILE_ROW_MAX = 6
+const { isMobile } = useBreakpoint()
+const rowWidth = computed(() => {
+  if (!layout.value) return 0
+  const { columns } = layout.value
+  return isMobile.value && columns > MOBILE_ROW_MAX ? Math.ceil(columns / 2) : columns
+})
+function placeStyle(column?: number, span = 1) {
+  if (!column) return undefined
+  const width = rowWidth.value
+  const col = ((column - 1) % width) + 1
+  // A double tile at the end of a row doesn't run into the next one.
+  return { gridRow: `${Math.floor((column - 1) / width) + 1}`, gridColumn: `${col} / span ${Math.min(span, width - col + 1)}` }
+}
 
 const pickable = (tile: RackTile) => !props.locked && (!props.viewOnly || !!tile.name)
 
@@ -98,7 +115,7 @@ const describe = (tile: RackTile) =>
   <div
     class="@container flex flex-col font-inter"
     :class="layout ? 'gap-2 md:gap-3' : 'gap-3'"
-    :style="layout && { maxWidth: `${layout.columns * 10}rem` }"
+    :style="layout && { maxWidth: `${rowWidth * 10}rem` }"
   >
     <section v-for="{ shelf, label, places } in shelves" :key="shelf" class="rounded-xl border border-line bg-canvas"
       :class="layout ? 'p-1 md:p-2' : 'p-2'"
@@ -108,7 +125,7 @@ const describe = (tile: RackTile) =>
       <ul
         class="grid"
         :class="layout ? 'grid-flow-dense gap-0.5 md:gap-1' : 'grid-cols-3 gap-1.5 @md:grid-cols-5 @4xl:grid-cols-10'"
-        :style="layout && { gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))` }"
+        :style="layout && { gridTemplateColumns: `repeat(${rowWidth}, minmax(0, 1fr))` }"
       >
         <li
           v-for="{ tile, column, span } in places"
@@ -116,7 +133,7 @@ const describe = (tile: RackTile) =>
           :data-slot="tile.slot"
           class="min-w-0"
           :class="layout && '@container'"
-          :style="column ? { gridColumn: `${column} / span ${span}` } : undefined"
+          :style="placeStyle(column, span)"
         >
           <!-- A narrow tile shows number, photo and capacity; the name is one tap away.
                Not a <button>: Firefox doesn't start a drag on one. -->
@@ -143,7 +160,7 @@ const describe = (tile: RackTile) =>
             @drop="onDrop($event, tile)"
             @dragend="onDragEnd"
           >
-            <span class="pointer-events-none flex w-full items-baseline justify-center text-[11px] @min-[4.5rem]:justify-between text-ink tabular-nums">
+            <span class="pointer-events-none flex w-full flex-wrap items-baseline justify-center text-[11px] @min-[4.5rem]:flex-nowrap @min-[4.5rem]:justify-between text-ink tabular-nums">
               <b class="text-ink-black">{{ tile.slot ?? '?' }}</b>
               <span
                 v-if="tile.stock !== undefined"
