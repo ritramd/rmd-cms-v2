@@ -1,10 +1,13 @@
 <script setup lang="ts">
 // Machines with subscription end and owner (v1 pages/subscription-management table). Paging is local: the
-// endpoint returns every machine at once.
+// endpoint returns every machine at once. Below lg (phones, tablets) one card per machine.
 import { computed, watch } from 'vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import CardList from '@/components/ui/CardList.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { MachineSubscriptionStatus, SubscriptionMachine } from '@/types/admin'
 import {
   MACHINE_SUBSCRIPTION_LABELS,
@@ -35,6 +38,8 @@ watch(totalPages, (last) => {
 })
 const visible = computed(() => props.machines.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
 
+const { isMobile } = useBreakpoint()
+
 const PILL: Record<MachineSubscriptionStatus, string> = {
   active: 'bg-online-bg text-online-text',
   soon_to_expire: 'bg-warning-bg text-warning-text',
@@ -48,7 +53,50 @@ const columnCount = 6
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <CardList
+    v-if="isMobile"
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    :items="visible"
+    :item-key="(m) => m.id"
+    label="Langganan mesin"
+    :total="machines.length"
+    :total-pages="totalPages"
+    :loading="loading"
+    :error="error"
+    :empty-text="emptyText"
+    @retry="$emit('retry')"
+  >
+    <template #default="{ item: m }">
+      <button
+        type="button"
+        class="flex w-full items-start gap-3 p-4 text-left text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover"
+        :aria-label="`Ubah langganan ${m.code}`"
+        @click="$emit('edit', m)"
+      >
+        <span class="min-w-0 flex-1">
+          <span class="flex flex-wrap items-center gap-2">
+            <span class="rounded-lg border border-selected-text/20 bg-selected-bg px-2.5 py-0.5 font-mono text-xs font-bold text-action-hover">{{ m.code }}</span>
+            <span :class="[pillClass, PILL[machineSubscriptionStatus(m.subscription_end_date)]]">
+              {{ MACHINE_SUBSCRIPTION_LABELS[machineSubscriptionStatus(m.subscription_end_date)] }}
+            </span>
+          </span>
+          <span class="mt-1.5 block font-bold break-words text-ink-black">{{ m.name }}</span>
+          <span class="mt-0.5 block text-xs">
+            <span v-if="m.parent_id" class="text-ink">Owner: <span class="font-semibold text-ink-black">{{ ownerNames.get(m.parent_id) ?? `User #${m.parent_id}` }}</span></span>
+            <span v-else class="font-semibold text-warning-text">Tanpa owner</span>
+          </span>
+          <span class="mt-0.5 block text-xs text-ink">
+            Berakhir {{ m.subscription_end_date?.slice(0, 10) ?? '-' }} · {{ machineSubscriptionRemaining(m.subscription_end_date) }}
+          </span>
+        </span>
+        <span class="flex min-h-11 shrink-0 items-center gap-1 text-sm font-bold text-action-hover">
+          Ubah <AppIcon name="line-chevron-right" class="size-4" />
+        </span>
+      </button>
+    </template>
+  </CardList>
+  <section v-else class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">

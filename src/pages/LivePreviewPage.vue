@@ -716,7 +716,7 @@ onUnmounted(() => {
           class="relative flex flex-1 overflow-hidden bg-selected-bg"
           :class="[
             isFullscreen ? 'flex-col items-center justify-between' : 'items-center justify-center select-none',
-            pane !== 'preview' && 'max-md:hidden',
+            pane !== 'preview' && 'max-lg:hidden',
           ]"
           :style="
             isFullscreen
@@ -910,7 +910,7 @@ onUnmounted(() => {
         <LivePreviewEditorSidebar
           :data-tour="isMobile ? undefined : 'live-editor'"
           v-if="!isFullscreen"
-          :class="pane !== 'settings' && 'max-md:hidden'"
+          :class="pane !== 'settings' && 'max-lg:hidden'"
           v-model:active-tab="activeTab"
           v-model:config="uiConfig"
           v-model:physical-config="physicalConfig"

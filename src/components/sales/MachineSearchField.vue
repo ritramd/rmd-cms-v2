@@ -79,7 +79,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="containerRef" class="relative w-full min-w-56 sm:w-auto sm:flex-[0_1_480px]">
+  <div ref="containerRef" class="relative w-full min-w-56 lg:w-auto lg:flex-[0_1_480px]">
     <div
       class="flex min-h-[46px] cursor-text items-center gap-2 rounded-lg border border-control-border bg-surface py-[7px] pr-[13px] pl-[37px] focus-within:border-action-hover focus-within:ring-2 focus-within:ring-action-hover/20"
       @mousedown.self.prevent="input?.focus()"

@@ -6,6 +6,8 @@
 import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AnnouncementItem from '@/components/announcement/AnnouncementItem.vue'
+import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -171,13 +173,15 @@ async function confirmDelete() {
   success.value = 'Pengumuman dihapus.'
   void Promise.all([reload(), loadDrafts()])
 }
+
+const { isMobile } = useBreakpoint()
 </script>
 
 <template>
   <DashboardLayout title="Pengumuman" subtitle="Informasi dan kabar terbaru dari Smartven">
     <div class="flex flex-col gap-6">
-      <div v-if="canManage" class="flex justify-end">
-        <AppButton data-tour="page-action" variant="primary" icon="add" class="max-md:w-full max-md:justify-center" @click="openForm(null)">
+      <div v-if="canManage && !isMobile" class="flex justify-end">
+        <AppButton data-tour="page-action" variant="primary" icon="add" @click="openForm(null)">
           Buat Pengumuman
         </AppButton>
       </div>
@@ -275,5 +279,6 @@ async function confirmDelete() {
       />
       <AppToast v-model="success" variant="success" />
     </template>
+    <FloatingAddButton v-if="canManage && isMobile" data-tour="page-action" label="Buat Pengumuman" @click="openForm(null)" />
   </DashboardLayout>
 </template>

@@ -1,12 +1,18 @@
 <script setup lang="ts">
 // Member cards (v1 pages/membership table): NFC, name, limit, remaining, created, and edit / deactivate.
-import { computed } from 'vue'
+// Below lg (phones, tablets) one card per member, edit and deactivate behind ⋮.
+import { computed, ref } from 'vue'
+import ActionSheet from '@/components/ui/ActionSheet.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import CardList from '@/components/ui/CardList.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
+import IconButton from '@/components/ui/IconButton.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useReadOnly } from '@/composables/useReadOnly'
 import type { Member } from '@/types/membership'
+import type { SheetAction } from '@/types/ui'
 import { memberCard } from '@/utils/membership'
 import { formatWibDateTime } from '@/utils/format'
 
@@ -19,7 +25,7 @@ defineProps<{
   emptyText: string
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   retry: []
   edit: [member: Member]
   deactivate: [member: Member]
@@ -36,10 +42,76 @@ const actionClass =
   'flex size-8 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-action-hover'
 const readOnly = useReadOnly()
 const columnCount = computed(() => (readOnly.value ? 6 : 7))
+
+const { isMobile } = useBreakpoint()
+const actionMember = ref<Member | null>(null)
+const actions: SheetAction[] = [
+  { key: 'edit', label: 'Ubah Member', icon: 'line-pencil' },
+  { key: 'deactivate', label: 'Nonaktifkan Kartu', icon: 'line-trash', danger: true },
+]
+function runAction(key: string) {
+  if (!actionMember.value) return
+  if (key === 'edit') emit('edit', actionMember.value)
+  else emit('deactivate', actionMember.value)
+}
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <div v-if="isMobile">
+    <CardList
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      :items="rows"
+      :item-key="(row) => row.id"
+      label="Member"
+      :total="total"
+      :total-pages="totalPages"
+      :loading="loading"
+      :error="error"
+      :empty-text="emptyText"
+      @retry="$emit('retry')"
+    >
+      <template #default="{ item: row }">
+        <div class="flex items-center gap-3 py-3 pr-1 pl-4 text-sm">
+          <div class="min-w-0 flex-1">
+            <p class="flex flex-wrap items-center gap-2">
+              <span class="font-mono font-bold break-all" :class="memberCard(row.nomor_nfc).deactivatedAt ? 'text-ink' : 'text-ink-black'">
+                {{ memberCard(row.nomor_nfc).number }}
+              </span>
+              <span v-if="memberCard(row.nomor_nfc).deactivatedAt" class="rounded-md bg-surface-muted px-1.5 py-0.5 text-[11px] font-bold text-ink">
+                Nonaktif
+              </span>
+            </p>
+            <p class="mt-0.5 break-words text-ink-black">{{ row.nama || '-' }}</p>
+            <p class="mt-0.5 text-xs text-ink">
+              <template v-if="row.nik">NIK {{ row.nik }} · </template>{{ formatWibDateTime(row.created_at) }}
+            </p>
+          </div>
+          <span class="shrink-0 text-right">
+            <span class="block text-base font-bold text-ink-black">{{ row.sisa ?? '-' }}<span class="text-xs font-normal text-ink"> / {{ row.limit ?? '-' }}</span></span>
+            <span class="block text-xs text-ink">sisa / limit</span>
+          </span>
+          <IconButton
+            v-if="!readOnly && !memberCard(row.nomor_nfc).deactivatedAt"
+            :label="`Aksi untuk ${row.nomor_nfc}`"
+            aria-haspopup="dialog"
+            class="size-11 shrink-0"
+            @click="actionMember = row"
+          />
+          <span v-else-if="!readOnly" class="w-11 shrink-0" aria-hidden="true" />
+        </div>
+      </template>
+    </CardList>
+    <ActionSheet
+      :open="actionMember !== null"
+      :title="actionMember ? memberCard(actionMember.nomor_nfc).number : ''"
+      :subtitle="actionMember?.nama || undefined"
+      :actions="actions"
+      @close="actionMember = null"
+      @select="runAction"
+    />
+  </div>
+  <section v-else class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">

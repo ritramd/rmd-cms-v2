@@ -17,7 +17,7 @@ const emit = defineEmits<{
 }>()
 
 const actionClass =
-  'flex size-8 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-action-hover'
+  'flex size-8 max-md:size-11 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-action-hover'
 </script>
 
 <template>
@@ -27,10 +27,11 @@ const actionClass =
       :key="item.id"
       class="rounded-2xl border border-line bg-surface shadow-card transition"
     >
-      <div class="flex items-center justify-between gap-4 p-5">
+      <!-- Phones: the question gets the full width, the admin actions go under it. -->
+      <div class="flex items-center justify-between gap-4 p-5 max-md:flex-wrap max-md:gap-2 max-md:p-4">
         <button
           type="button"
-          class="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-action-hover rounded-lg"
+          class="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer max-md:basis-full focus-visible:outline-2 focus-visible:outline-action-hover rounded-lg"
           :aria-expanded="openIds.has(item.id)"
           @click="emit('toggle', item.id)"
         >
@@ -54,7 +55,7 @@ const actionClass =
           </span>
         </button>
 
-        <div v-if="isAdmin" class="flex shrink-0 items-center gap-1 border-l border-line pl-3">
+        <div v-if="isAdmin" class="flex shrink-0 items-center gap-1 border-l border-line pl-3 max-md:ml-auto max-md:border-l-0 max-md:pl-0">
           <button
             type="button"
             :class="actionClass"

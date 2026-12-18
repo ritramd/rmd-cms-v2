@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // OTP numbers issued to Instax buyers and the transactions they were used for (v1 pages/instax-otp-number),
-// in the v2 table style (ChangeLogTable).
+// in the v2 table style (ChangeLogTable). Below lg (phones, tablets) one card per number.
 import { computed } from 'vue'
+import CardList from '@/components/ui/CardList.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { InstaxOtp, InstaxTransactionStatus } from '@/types/instax'
 
 defineProps<{
@@ -21,6 +23,7 @@ defineEmits<{ retry: [] }>()
 const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
+const { isMobile } = useBreakpoint()
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
 const STATUS_PILL: Record<InstaxTransactionStatus, string> = {
@@ -36,7 +39,42 @@ const columnCount = 6
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <CardList
+    v-if="isMobile"
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    :items="rows"
+    :item-key="(row) => row.id"
+    label="Nomor OTP"
+    :total="total"
+    :total-pages="totalPages"
+    :loading="loading"
+    :error="error"
+    :empty-text="emptyText"
+    @retry="$emit('retry')"
+  >
+    <template #default="{ item: row }">
+      <div class="flex flex-col gap-2 p-4 text-sm">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-bold break-all text-ink-black">{{ row.phone_number ?? '-' }}</p>
+            <p class="mt-0.5 text-xs text-ink">OTP <span class="font-mono font-semibold text-ink-black">{{ row.otp }}</span> · {{ row.created_at ?? '-' }}</p>
+          </div>
+          <span :class="[pillClass, Number(row.redeemed) === 1 ? 'bg-online-bg text-online-text' : 'bg-surface-muted text-ink']">
+            {{ Number(row.redeemed) === 1 ? 'Sudah dipakai' : 'Belum dipakai' }}
+          </span>
+        </div>
+        <ul v-if="row.transactions.length" class="flex flex-col gap-2 rounded-xl bg-surface-muted p-3">
+          <li v-for="trx in row.transactions" :key="trx.transactionId" class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-medium break-all text-ink-black">{{ trx.transactionId }}</span>
+            <span :class="[pillClass, STATUS_PILL[trx.status] ?? STATUS_PILL.pending]">{{ trx.status }}</span>
+            <span class="text-ink">{{ trx.transactionTime ?? '-' }}</span>
+          </li>
+        </ul>
+      </div>
+    </template>
+  </CardList>
+  <section v-else class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">

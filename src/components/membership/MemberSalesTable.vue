@@ -1,9 +1,12 @@
 <script setup lang="ts">
 // Member-card sales of one machine (v1 pages/vending-sales-membership/[machine].vue), in the MachineSalesTable style.
+// Below lg (phones, tablets) cards like the Vending Sales detail transactions (1097:61085).
 import { computed } from 'vue'
+import CardList from '@/components/ui/CardList.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { MemberSale } from '@/types/membership'
 import { formatRupiah } from '@/utils/format'
 
@@ -21,6 +24,7 @@ defineEmits<{ retry: [] }>()
 const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
+const { isMobile } = useBreakpoint()
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
 const money = (value: number | string | null) =>
@@ -32,7 +36,40 @@ const columnCount = 9
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <CardList
+    v-if="isMobile"
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    :items="sales"
+    :item-key="(sale) => sale.id"
+    label="Daftar transaksi"
+    :total="total"
+    :total-pages="totalPages"
+    :loading="loading"
+    :error="error"
+    :empty-text="emptyText"
+    @retry="$emit('retry')"
+  >
+    <template #default="{ item: sale }">
+      <div class="flex items-start gap-3 p-4">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-bold break-words text-ink-black">{{ sale.product || '-' }}</p>
+          <p class="mt-1 text-xs break-all text-ink">ID: {{ sale.transaction_id || '-' }}</p>
+          <p class="mt-1 text-xs break-all text-ink">Member: <span class="font-mono">{{ sale.nomor_nfc || '-' }}</span></p>
+          <p class="mt-1 text-xs text-ink">
+            Slot {{ sale.slot ?? '-' }} · {{ sale.actions?.quantity ?? 1 }}x · {{ sale.transaction_time || '-' }}
+          </p>
+        </div>
+        <div class="flex max-w-[45%] shrink-0 flex-col items-end gap-1 text-right">
+          <span class="text-sm font-bold text-ink-black">{{ money(sale.price) }}</span>
+          <span class="rounded-full bg-selected-bg px-2.5 py-0.5 text-xs font-medium break-words text-selected-text">
+            {{ sale.payment_type || '-' }}
+          </span>
+        </div>
+      </div>
+    </template>
+  </CardList>
+  <section v-else class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">

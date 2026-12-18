@@ -1,13 +1,19 @@
 <script setup lang="ts">
 // Products with their owner (v1 pages/product/owner-management table). Products without an owner say so in
 // orange; v1 tinted the whole row, which on an all-unowned list (dev's own) colored every row. Paging is local.
-import { computed, watch } from 'vue'
+// Below lg (phones, tablets) one card per product with its actions behind ⋮.
+import { computed, ref, watch } from 'vue'
 import { storageUrl } from '@/config/env'
+import ActionSheet from '@/components/ui/ActionSheet.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import CardList from '@/components/ui/CardList.vue'
+import IconButton from '@/components/ui/IconButton.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
 import type { ProductRecord } from '@/types/product'
+import type { SheetAction } from '@/types/ui'
 import { formatRupiah, formatWibDateTime } from '@/utils/format'
 
 const props = defineProps<{
@@ -19,7 +25,7 @@ const props = defineProps<{
   emptyText: string
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   retry: []
   edit: [product: ProductRecord]
   remove: [product: ProductRecord]
@@ -34,6 +40,18 @@ watch(totalPages, (last) => {
   if (props.products.length && page.value > last) page.value = last
 })
 const visible = computed(() => props.products.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
+const { isMobile } = useBreakpoint()
+const productName = (p: ProductRecord) => p.display_name ?? p.name ?? '-'
+const actionProduct = ref<ProductRecord | null>(null)
+const actions: SheetAction[] = [
+  { key: 'edit', label: 'Ubah Owner', icon: 'line-pencil' },
+  { key: 'remove', label: 'Hapus Produk', icon: 'line-trash', danger: true },
+]
+function runAction(key: string) {
+  if (!actionProduct.value) return
+  if (key === 'edit') emit('edit', actionProduct.value)
+  else emit('remove', actionProduct.value)
+}
 const hasOwner = (p: ProductRecord) => p.ownership !== null && String(p.ownership).trim() !== ''
 
 const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase 2xl:px-6'
@@ -43,7 +61,53 @@ const columnCount = 7
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <div v-if="isMobile">
+    <CardList
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      :items="visible"
+      :item-key="(p) => p.id"
+      label="Produk dan owner"
+      :total="products.length"
+      :total-pages="totalPages"
+      :loading="loading"
+      :error="error"
+      :empty-text="emptyText"
+      @retry="$emit('retry')"
+    >
+      <template #default="{ item: p }">
+        <div class="flex items-center gap-3 py-3 pr-1 pl-4">
+          <span class="flex size-12 shrink-0 items-center justify-center overflow-clip rounded-lg border border-line bg-surface">
+            <img v-if="storageUrl(p.photo)" :src="storageUrl(p.photo) ?? undefined" alt="" class="size-full object-cover" loading="lazy" />
+            <AppIcon v-else name="package" class="size-5 opacity-40" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-bold break-words text-ink-black">{{ productName(p) }}</p>
+            <p class="mt-0.5 text-xs break-all text-ink">{{ p.sku ?? '-' }} · {{ formatRupiah(p.price) }}</p>
+            <p class="mt-0.5 text-xs">
+              <span v-if="hasOwner(p)" class="text-ink">Owner: <span class="font-semibold text-ink-black">{{ ownerNames.get(String(p.ownership)) ?? `User #${p.ownership}` }}</span></span>
+              <span v-else class="font-semibold text-warning-text">Tanpa owner</span>
+            </p>
+          </div>
+          <IconButton
+            :label="`Aksi untuk ${productName(p)}`"
+            aria-haspopup="dialog"
+            class="size-11 shrink-0"
+            @click="actionProduct = p"
+          />
+        </div>
+      </template>
+    </CardList>
+    <ActionSheet
+      :open="actionProduct !== null"
+      :title="actionProduct ? productName(actionProduct) : ''"
+      :subtitle="actionProduct?.sku ?? undefined"
+      :actions="actions"
+      @close="actionProduct = null"
+      @select="runAction"
+    />
+  </div>
+  <section v-else class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">

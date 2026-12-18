@@ -8,15 +8,17 @@ function mediaQuery(query: string) {
   return readonly(matches)
 }
 
-// Same widths as Tailwind's `md` (48rem), `lg` (64rem) and `xl` (80rem) prefixes.
-const isMobile = mediaQuery('(width < 48rem)')
+// Same widths as Tailwind's `lg` (64rem) and `xl` (80rem) prefixes. Tablets get the phone layout: the tables
+// are wider than a tablet, and the cards never scroll sideways.
+const isMobile = mediaQuery('(width < 64rem)')
 const isDesktop = mediaQuery('(width >= 64rem)')
 const isWide = mediaQuery('(width >= 80rem)')
 
 /**
  * Screen size for markup that differs per screen, so only one version is in the DOM. For spacing use
  * Tailwind prefixes instead.
- * - isMobile (< 768px): cards and bottom sheets instead of tables and centred modals
+ * - isMobile (< 1024px, phones and tablets): cards, sheets and the add button instead of tables and page buttons.
+ *   Pair it with `lg:` / `max-lg:` in CSS, not `md:`
  * - isDesktop (≥ 1024px): the sidebar is shown; below it the menu opens from the top bar
  * - isWide (≥ 1280px): room for a panel on both sides of the content
  */

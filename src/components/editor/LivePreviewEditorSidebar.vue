@@ -106,7 +106,7 @@ function isVideoFile(url: string, type?: string): boolean {
 
 <template>
   <div
-    class="flex h-full w-[440px] max-w-[440px] shrink-0 flex-col bg-surface shadow-card overflow-hidden z-20 max-md:h-auto max-md:min-h-0 max-md:w-full max-md:max-w-none max-md:flex-1 max-md:border-0"
+    class="flex h-full w-[440px] max-w-[440px] shrink-0 flex-col bg-surface shadow-card overflow-hidden z-20 max-lg:h-auto max-lg:min-h-0 max-lg:w-full max-lg:max-w-none max-lg:flex-1 max-lg:border-0"
     :class="fullscreen ? 'border-r border-line' : 'border-l border-line'"
   >
     <!-- Header: Status & Version (Figma: Header Text 1097:21545 / 1097:12232) -->
@@ -142,7 +142,7 @@ function isVideoFile(url: string, type?: string): boolean {
       </div>
     </div>
     <!-- Not on phones: the draft banner below says the same. -->
-    <div v-else class="flex items-center justify-between border-b border-line px-8 py-5 max-md:hidden">
+    <div v-else class="flex items-center justify-between border-b border-line px-8 py-5 max-lg:hidden">
       <div class="flex items-center gap-3">
         <span class="inline-flex items-center rounded-lg bg-online-bg px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-online-text">
           Online

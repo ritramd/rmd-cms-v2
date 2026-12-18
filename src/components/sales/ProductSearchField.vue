@@ -63,7 +63,7 @@ function onKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="relative w-full min-w-0 sm:w-auto sm:flex-[0_1_480px] md:min-w-56">
+  <div class="relative w-full min-w-0 lg:w-auto lg:flex-[0_1_480px] md:min-w-56">
     <!-- Clicking anywhere in the box (outside a chip's ×) focuses the text input. -->
     <div
       class="flex min-h-[46px] cursor-text items-center gap-1 rounded-lg border border-control-border bg-surface py-[7px] pr-[13px] pl-[37px] focus-within:border-action-hover focus-within:ring-2 focus-within:ring-action-hover/20"

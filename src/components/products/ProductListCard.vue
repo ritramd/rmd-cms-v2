@@ -1,8 +1,13 @@
 <script setup lang="ts">
 // Figma: Table Container on Atur Produk (1097:22044) — entries + category filter, table, pagination footer.
+// Below lg (phones, tablets): the category filter and one card per product; tapping a card edits it.
 import { computed } from 'vue'
+import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import CardList from '@/components/ui/CardList.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useReadOnly } from '@/composables/useReadOnly'
+import { formatRupiah } from '@/utils/format'
 import type { CatalogProduct, ProductCategory } from '@/types/product'
 import ProductPagination from './ProductPagination.vue'
 import ProductTableRow from './ProductTableRow.vue'
@@ -28,6 +33,16 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 const categoryId = defineModel<number | null>('categoryId', { default: null })
 
 const readOnly = useReadOnly()
+const { isMobile } = useBreakpoint()
+/** LogFilterSelect works on strings; '' is every category. */
+const categoryFilter = computed({
+  get: () => (categoryId.value === null ? '' : String(categoryId.value)),
+  set: (value: string) => (categoryId.value = value ? Number(value) : null),
+})
+const categoryOptions = computed(() => [
+  { label: 'Semua kategori', value: '' },
+  ...props.categories.map((c) => ({ label: c.category, value: String(c.id) })),
+])
 const pageSizes = [10, 25, 50, 100]
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 const summary = computed(() => {
@@ -55,7 +70,53 @@ const emptyText = computed(() => {
 </script>
 
 <template>
-  <section class="overflow-clip rounded-3xl border border-line bg-surface font-inter shadow-[0_2px_4px_rgb(0_0_0/0.02),0_1px_2px_rgb(0_0_0/0.03)]">
+  <div v-if="isMobile" class="flex flex-col gap-4">
+    <!-- Wrapped: LogFilterSelect sizes itself for a filter row, not a column. -->
+    <div v-if="categories.length" class="flex"><LogFilterSelect v-model="categoryFilter" label="Kategori" :options="categoryOptions" /></div>
+    <CardList
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      :items="products"
+      :item-key="(product, i) => `${product.code}-${i}`"
+      label="Daftar produk"
+      :total="total"
+      :total-pages="totalPages"
+      :loading="loading"
+      :error="error"
+      :empty-text="emptyText"
+      @retry="$emit('retry')"
+    >
+      <template #default="{ item: product }">
+        <component
+          :is="readOnly ? 'div' : 'button'"
+          :type="readOnly ? undefined : 'button'"
+          class="flex w-full items-center gap-3 p-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action-hover"
+          :aria-label="readOnly ? undefined : `Ubah ${product.name}`"
+          @click="!readOnly && $emit('edit', product)"
+        >
+          <span class="flex size-14 shrink-0 items-center justify-center overflow-clip rounded-lg border border-line bg-surface p-[5px]">
+            <img v-if="product.image" :src="product.image" alt="" class="size-full object-cover" loading="lazy" />
+            <AppIcon v-else name="package" class="size-6 opacity-40" />
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-bold break-words text-ink-black">{{ product.name }}</span>
+            <span class="mt-0.5 block truncate text-xs text-ink">{{ product.description }}</span>
+            <span class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="font-mono break-all text-ink">{{ product.code }}</span>
+              <span v-if="product.variant && product.variant !== '-'" class="rounded-full bg-selected-bg px-2 py-0.5 font-medium text-selected-text">
+                {{ product.variant }}
+              </span>
+            </span>
+          </span>
+          <span class="flex shrink-0 flex-col items-end gap-1">
+            <span class="text-sm font-bold text-ink-black">{{ formatRupiah(product.price) }}</span>
+            <AppIcon v-if="!readOnly" name="line-pencil" class="size-4 opacity-60" />
+          </span>
+        </component>
+      </template>
+    </CardList>
+  </div>
+  <section v-else class="overflow-clip rounded-3xl border border-line bg-surface font-inter shadow-[0_2px_4px_rgb(0_0_0/0.02),0_1px_2px_rgb(0_0_0/0.03)]">
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-surface-muted px-4 md:px-8 pt-6 pb-6">
       <label class="flex items-center gap-4 text-sm text-ink">
         Show

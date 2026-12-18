@@ -1,9 +1,12 @@
 <script setup lang="ts">
 // Price, product and planogram changes with who made them (v1 pages/log-perubahan/index.vue), in the v2 table style.
+// Below lg (phones, tablets) one card per change.
 import { computed } from 'vue'
+import CardList from '@/components/ui/CardList.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { ChangeAction, ChangeEntityType, ChangeLogRecord } from '@/types/logs'
 
 defineProps<{
@@ -20,6 +23,7 @@ defineEmits<{ retry: [] }>()
 const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
+const { isMobile } = useBreakpoint()
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
 const ENTITY: Record<ChangeEntityType, { label: string; pill: string }> = {
@@ -47,7 +51,50 @@ const columnCount = 7
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <CardList
+    v-if="isMobile"
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    :items="rows"
+    :item-key="(row) => row.id"
+    label="Log perubahan"
+    :total="total"
+    :total-pages="totalPages"
+    :loading="loading"
+    :error="error"
+    :empty-text="emptyText"
+    @retry="$emit('retry')"
+  >
+    <template #default="{ item: row }">
+      <div class="flex flex-col gap-2 p-4 text-sm">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span :class="[pillClass, ENTITY[row.entity_type]?.pill]">{{ ENTITY[row.entity_type]?.label ?? row.entity_type }}</span>
+          <span :class="[pillClass, ACTION[row.action]?.pill]">{{ ACTION[row.action]?.label ?? row.action }}</span>
+          <span class="ml-auto text-xs text-ink">{{ row.created_at }}</span>
+        </div>
+        <p class="font-bold break-words text-ink-black">
+          {{ row.product_name ?? '-' }}
+          <span v-if="row.sku" class="block text-xs font-normal break-all text-ink">{{ row.sku }}</span>
+        </p>
+        <p class="text-xs text-ink">
+          <span class="font-semibold text-ink-black">{{ row.vending_machine_code ?? '-' }}</span>
+          <template v-if="row.slot"> · Slot {{ row.slot }}</template>
+        </p>
+        <div v-if="row.changed_fields.length" class="rounded-xl bg-surface-muted p-3 text-xs">
+          <p v-for="change in row.changed_fields" :key="change.field" class="leading-5 break-words">
+            <span class="font-semibold text-ink-black">{{ change.label }}:&nbsp;</span>
+            <span class="text-ink line-through">{{ formatValue(change.field, change.before) }}</span>
+            <span class="text-ink" aria-label="menjadi">&nbsp;→&nbsp;</span>
+            <span class="text-ink-black">{{ formatValue(change.field, change.after) }}</span>
+          </p>
+        </div>
+        <p v-if="row.user_name || row.user_email" class="text-xs break-all text-ink">
+          Oleh {{ [row.user_name, row.user_email].filter(Boolean).join(' · ') }}
+        </p>
+      </div>
+    </template>
+  </CardList>
+  <section v-else class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">

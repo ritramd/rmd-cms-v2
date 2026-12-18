@@ -13,7 +13,7 @@ const id = useId()
 </script>
 
 <template>
-  <div class="flex w-full flex-col gap-1.5 font-inter sm:w-auto sm:min-w-36 sm:flex-[0_1_200px]">
+  <div class="flex w-full flex-col gap-1.5 font-inter lg:w-auto lg:min-w-36 lg:flex-[0_1_200px]">
     <label :for="id" class="text-xs font-medium tracking-[0.3px] text-ink uppercase">{{ label }}</label>
     <AppSelect
       :id="id"
