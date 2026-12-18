@@ -7,11 +7,13 @@ import PackageUserTable from '@/components/admin/PackageUserTable.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import FilterTabs from '@/components/ui/FilterTabs.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { fetchPackageUsers } from '@/services/admin'
 import { ApiError } from '@/services/api'
 import { deleteUserById, updateUserPackage } from '@/services/user'
 import type { PackageUser } from '@/types/admin'
+import type { FilterTab } from '@/types/ui'
 import type { UpdateUserPackagePayload } from '@/types/user'
 import { parseSubRoles } from '@/utils/userPackage'
 
@@ -89,6 +91,13 @@ const FILTERS: { value: RoleFilter; label: string }[] = [
   { value: 'defined', label: 'Role sudah diatur' },
 ]
 
+// Phones: the same filters as FilterTabs pills.
+const roleTabs = computed<FilterTab[]>(() => FILTERS.map((f) => ({ id: f.value, label: f.label, count: counts.value[f.value] })))
+const roleTab = computed({
+  get: (): string => roleFilter.value,
+  set: (id: string) => (roleFilter.value = FILTERS.find((f) => f.value === id)?.value ?? ''),
+})
+
 // Edit
 const editing = ref<PackageUser | null>(null)
 const editBusy = ref(false)
@@ -147,7 +156,10 @@ const emptyText = computed(() =>
 <template>
   <DashboardLayout title="User Package Management">
     <template #header>
-      <PageHeader v-model:search="search" title="User Package Management" search-placeholder="Cari nama, email, paket, role…">
+      <PageHeader v-model:search="search" title="User Package Management" mobile-title="User Package" search-placeholder="Cari nama, email, paket, role…">
+        <template #mobile>
+          <FilterTabs v-model="roleTab" data-tour="page-filters" label="Filter sub role" :items="roleTabs" />
+        </template>
         <div role="group" aria-label="Sub role" class="flex flex-wrap gap-2">
           <button
             v-for="f in FILTERS"

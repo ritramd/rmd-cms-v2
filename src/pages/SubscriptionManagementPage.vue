@@ -7,11 +7,13 @@ import SubscriptionMachineTable from '@/components/admin/SubscriptionMachineTabl
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import AppToast from '@/components/ui/AppToast.vue'
+import FilterTabs from '@/components/ui/FilterTabs.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { fetchSubscriptionMachines, saveMachineOwner, saveMachineSubscriptionEnd } from '@/services/admin'
 import { ApiError } from '@/services/api'
 import { fetchListParent } from '@/services/user'
 import type { MachineSubscriptionStatus, SubscriptionMachine } from '@/types/admin'
+import type { FilterTab } from '@/types/ui'
 import type { ListParent } from '@/types/user'
 import { MACHINE_SUBSCRIPTION_LABELS, machineSubscriptionStatus } from '@/utils/machineSubscription'
 
@@ -78,6 +80,14 @@ const STATUS_CHIPS: { value: StatusFilter; label: string }[] = [
   { value: 'expired', label: MACHINE_SUBSCRIPTION_LABELS.expired },
 ]
 const chipCount = (value: StatusFilter) => (value ? counts.value[value] : machines.value.length)
+// Phones: the same chips as FilterTabs pills.
+const statusTabs = computed<FilterTab[]>(() =>
+  STATUS_CHIPS.map((chip) => ({ id: chip.value, label: chip.label, count: chipCount(chip.value) })),
+)
+const statusTab = computed({
+  get: (): string => status.value,
+  set: (id: string) => (status.value = STATUS_CHIPS.find((chip) => chip.value === id)?.value ?? ''),
+})
 
 // Edit
 const editing = ref<SubscriptionMachine | null>(null)
@@ -125,7 +135,13 @@ const emptyText = computed(() =>
 <template>
   <DashboardLayout title="Vending Subs + Ownership">
     <template #header>
-      <PageHeader v-model:search="search" title="Vending Subs + Ownership" search-placeholder="Cari kode atau nama mesin…">
+      <PageHeader v-model:search="search" title="Vending Subs + Ownership" mobile-title="Subs + Ownership" search-placeholder="Cari kode atau nama mesin…">
+        <template #mobile>
+          <div data-tour="page-filters" class="flex flex-col gap-3">
+            <FilterTabs v-model="statusTab" label="Filter status" :items="statusTabs" />
+            <LogFilterSelect v-model="ownerText" label="Owner" :options="ownerOptions" />
+          </div>
+        </template>
         <div class="flex flex-wrap items-end gap-6">
           <div role="group" aria-label="Status" class="flex flex-wrap gap-2">
             <button
