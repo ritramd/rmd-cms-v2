@@ -48,10 +48,10 @@ on, and wide tables have to be dragged sideways. The design team has handed off 
 | Width | Navigation | Lists and modals |
 |---|---|---|
 | < 768 (`md`) | hamburger drawer | cards, bottom sheets, floating add button |
-| 768–1023 | hamburger drawer | desktop tables and modals |
+| 768–1023 | hamburger drawer | cards, sheets, floating add button (since part 4; before: desktop tables and modals) |
 | ≥ 1024 (`lg`) | sidebar, as today | as today |
 
-`useIsMobile()` (matchMedia, < 768px, reactive) decides card vs. table, so only one of them is in the DOM.
+`useBreakpoint().isMobile` (matchMedia, < 1024px since part 4, reactive) decides card vs. table, so only one of them is in the DOM.
 Pure spacing changes use Tailwind prefixes; base classes become the phone value and the current value moves to `md:`.
 
 ## Shared pieces
