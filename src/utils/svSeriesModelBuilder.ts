@@ -796,8 +796,61 @@ function buildSVWMModel(): VendingModelInstance {
   })
 }
 
+/** Closed polygon `points` with corners rounded by `radius` (clamped to half of each edge). */
+function roundedPolygonShape(points: Array<[number, number]>, radius: number): THREE.Shape {
+  const shape = new THREE.Shape()
+  const n = points.length
+  const cut = (from: [number, number], to: [number, number]): [number, number] => {
+    const len = Math.hypot(to[0] - from[0], to[1] - from[1])
+    const r = Math.min(radius, len / 2) / len
+    return [from[0] + (to[0] - from[0]) * r, from[1] + (to[1] - from[1]) * r]
+  }
+  for (let i = 0; i < n; i++) {
+    const prev = points[(i - 1 + n) % n]
+    const curr = points[i]
+    const next = points[(i + 1) % n]
+    const a = cut(curr, prev)
+    const b = cut(curr, next)
+    if (i === 0) shape.moveTo(a[0], a[1])
+    else shape.lineTo(a[0], a[1])
+    shape.quadraticCurveTo(curr[0], curr[1], b[0], b[1])
+  }
+  shape.closePath()
+  return shape
+}
+
+/** Convex polygon grown outwards by `t` on every edge. */
+function growConvexPolygon(points: Array<[number, number]>, t: number): Array<[number, number]> {
+  const n = points.length
+  const cx = points.reduce((sum, p) => sum + p[0], 0) / n
+  const cy = points.reduce((sum, p) => sum + p[1], 0) / n
+  // Each edge as a line moved outwards: point + direction.
+  const lines = points.map((p, i) => {
+    const q = points[(i + 1) % n]
+    const dx = q[0] - p[0]
+    const dy = q[1] - p[1]
+    const len = Math.hypot(dx, dy)
+    let nx = -dy / len
+    let ny = dx / len
+    if (nx * ((p[0] + q[0]) / 2 - cx) + ny * ((p[1] + q[1]) / 2 - cy) < 0) {
+      nx = -nx
+      ny = -ny
+    }
+    return { px: p[0] + nx * t, py: p[1] + ny * t, dx, dy }
+  })
+  return lines.map((l2, i) => {
+    const l1 = lines[(i - 1 + n) % n]
+    const det = l1.dx * l2.dy - l1.dy * l2.dx
+    const u = ((l2.px - l1.px) * l2.dy - (l2.py - l1.py) * l2.dx) / det
+    return [l1.px + l1.dx * u, l1.py + l1.dy * u]
+  })
+}
+
 /**
- * VM FUJI PINK: Signature 45-degree Chamfered Corner Window & Asymmetric Silver Console (140 x 92.5 x 200 cm)
+ * VM FUJI PINK (SV22NC Pusher Arm), after the design drawing "3D MODEL PORTRAIT A4 Fuji Pink" (May 2026):
+ * white cabinet 140 x 92.5 x 192 cm; left door 99 cm with a 77 x 160 cm window whose bottom-right corner is cut
+ * off, inside a raised rounded frame; right console 36 cm wide with speakers, a 31.5 x 51.5 cm screen, QR and card
+ * reader, a pickup band with a `<` wing over the door and a wing round the right side, and a `^` notch at the foot.
  */
 function buildVMFujiPinkModel(): VendingModelInstance {
   const root = new THREE.Group()
@@ -805,82 +858,74 @@ function buildVMFujiPinkModel(): VendingModelInstance {
   const H = 1.920
   const D = 0.925
   const feetH = 0.080
-  const doorW = 0.990
   const bodyCenterY = feetH + H / 2
   const frontZ = D / 2
+  // Drawing x (cm from the left edge) and y (cm from the cabinet's foot) to model metres.
+  const X = (cm: number) => -W / 2 + cm / 100
+  const Y = (cm: number) => cm / 100
 
-  // Chamfered Display Window polygon hole inside left door (W 77cm x H 160cm, top 8cm + grille 8cm -> top 16cm? Note 192 - 160 - 8 bottom = 24 -> top grille 16cm + bottom 16cm -> check PDF: bottom 8cm below bezel, glass H 160cm, top vent 16cm)
-  const gxLeft = -W / 2 + 0.105 // -0.595
-  const gw = 0.770
-  const gh = 1.560
-  const gyBottom = 0.160
-  const gyTop = gyBottom + gh // 1.720
-  const gxRight = gxLeft + gw // +0.175
-  const chamfer = 0.240 // 45-degree diagonal bottom-right chamfer!
-
-  // CW polygon winding for hole inside CCW outer rect
+  // Window, bottom-right corner cut from 34.5 cm up on the right to 52 cm across at the bottom.
   const polyHole: Array<[number, number]> = [
-    [gxLeft, gyBottom],
-    [gxLeft, gyTop],
-    [gxRight, gyTop],
-    [gxRight, gyBottom + chamfer],
-    [gxRight - chamfer, gyBottom],
+    [X(5.5), Y(16)],
+    [X(5.5), Y(176)],
+    [X(82.5), Y(176)],
+    [X(82.5), Y(34.5)],
+    [X(52), Y(16)],
   ]
 
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, metalness: 0.55, roughness: 0.35 })
-  const silverMat = new THREE.MeshStandardMaterial({ color: 0xB8C0C8, metalness: 0.72, roughness: 0.28 })
-  const pinkMat = new THREE.MeshStandardMaterial({ color: 0xE5737A, metalness: 0.15, roughness: 0.4 })
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xF8F8F6, metalness: 0.05, roughness: 0.45 })
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0xECEDEB, metalness: 0.05, roughness: 0.4 })
+  const consoleMat = new THREE.MeshStandardMaterial({ color: 0xD3D6DA, metalness: 0.3, roughness: 0.38 })
+  const wingMat = new THREE.MeshStandardMaterial({ color: 0xC5C9CE, metalness: 0.3, roughness: 0.38 })
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, metalness: 0.4, roughness: 0.4 })
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0xF2A7B0, metalness: 0.1, roughness: 0.45 })
 
-  // 1. Hollow cabinet shell
-  const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.04), pinkMat)
-  back.position.set(0, bodyCenterY, -D / 2 + 0.02)
-  back.castShadow = true
-  root.add(back)
+  const addBox = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat)
+    mesh.position.set(x, y, z)
+    mesh.castShadow = true
+    root.add(mesh)
+    return mesh
+  }
+  /** A flat shape on the front, `depth` thick, its back at `z`. */
+  const addPlate = (shape: THREE.Shape, depth: number, mat: THREE.Material, z: number) => {
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 10 }), mat)
+    mesh.position.set(0, feetH, z)
+    mesh.castShadow = true
+    root.add(mesh)
+    return mesh
+  }
 
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(W, 0.04, D), pinkMat)
-  roof.position.set(0, feetH + H - 0.02, 0)
-  roof.castShadow = true
-  root.add(roof)
+  // 1. Hollow white cabinet
+  addBox(W, H, 0.04, whiteMat, 0, bodyCenterY, -D / 2 + 0.02)
+  addBox(W, 0.04, D, whiteMat, 0, feetH + H - 0.02, 0)
+  addBox(W, 0.04, D, whiteMat, 0, feetH + 0.02, 0).receiveShadow = true
+  addBox(0.04, H, D, whiteMat, -W / 2 + 0.02, bodyCenterY, 0)
+  addBox(0.04, H, D, whiteMat, W / 2 - 0.02, bodyCenterY, 0)
+  // Front panel round the window (the front wrap lies on it)
+  const frontPanel = new THREE.Shape()
+  frontPanel.moveTo(-W / 2, 0)
+  frontPanel.lineTo(W / 2, 0)
+  frontPanel.lineTo(W / 2, H)
+  frontPanel.lineTo(-W / 2, H)
+  frontPanel.closePath()
+  frontPanel.holes.push(new THREE.Path(polyHole.map(([x, y]) => new THREE.Vector2(x, y))))
+  addPlate(frontPanel, 0.03, whiteMat, frontZ - 0.03)
 
-  const base = new THREE.Mesh(new THREE.BoxGeometry(W, 0.04, D), pinkMat)
-  base.position.set(0, feetH + 0.02, 0)
-  base.receiveShadow = true
-  root.add(base)
-
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.04, H, D), pinkMat)
-  leftWall.position.set(-W / 2 + 0.02, bodyCenterY, 0)
-  leftWall.castShadow = true
-  root.add(leftWall)
-
-  const towerW = W - doorW // 0.410
-  const towerCore = new THREE.Mesh(new THREE.BoxGeometry(towerW, H, D), pinkMat)
-  towerCore.position.set(W / 2 - towerW / 2, bodyCenterY, 0)
-  towerCore.castShadow = true
-  root.add(towerCore)
-
-  // Top/Bottom door plates around chamfered glass cavity
-  const lowDoorPlate = new THREE.Mesh(new THREE.BoxGeometry(doorW, gyBottom, 0.04), pinkMat)
-  lowDoorPlate.position.set(-W / 2 + doorW / 2, feetH + gyBottom / 2, frontZ - 0.02)
-  root.add(lowDoorPlate)
-
-  const topDoorPlate = new THREE.Mesh(new THREE.BoxGeometry(doorW, H - gyTop, 0.04), pinkMat)
-  topDoorPlate.position.set(-W / 2 + doorW / 2, feetH + gyTop + (H - gyTop) / 2, frontZ - 0.02)
-  root.add(topDoorPlate)
-
-  // 2. Interior display (Cosmetics / Lifestyle / Pink aesthetic)
+  // 2. Interior display behind the window
   buildDisplayInterior(root, {
-    centerX: gxLeft + gw / 2,
-    centerY: feetH + gyBottom + gh / 2,
+    centerX: X(44),
+    centerY: feetH + Y(96),
     centerZ: 0.02,
-    width: gw + 0.02,
-    height: gh,
+    width: 0.79,
+    height: 1.6,
     depth: D - 0.12,
     shelfCount: 6,
     lanes: 6,
     productKind: 'cosmetics',
   })
 
-  // 3. Custom chamfered polygonal glass pane + bezel segments
+  // 3. Window glass and its raised rounded frame (about 7 cm wide, door edge at 90 cm)
   const glassShape = new THREE.Shape()
   glassShape.moveTo(polyHole[0][0], polyHole[0][1])
   for (let i = 1; i < polyHole.length; i++) glassShape.lineTo(polyHole[i][0], polyHole[i][1])
@@ -888,9 +933,9 @@ function buildVMFujiPinkModel(): VendingModelInstance {
   const glassMesh = new THREE.Mesh(
     new THREE.ShapeGeometry(glassShape),
     new THREE.MeshPhysicalMaterial({
-      color: 0xFFF1F2,
+      color: 0xF1F5F9,
       transmission: 0.92,
-      opacity: 0.22,
+      opacity: 0.2,
       transparent: true,
       roughness: 0.05,
       ior: 1.5,
@@ -899,94 +944,113 @@ function buildVMFujiPinkModel(): VendingModelInstance {
   glassMesh.position.set(0, feetH, frontZ + 0.012)
   root.add(glassMesh)
 
-  // Matching 5-edge outer dark window frame + diagonal chamfer bar
-  const bt = 0.024
-  const bz = frontZ + 0.014
-  const bd = 0.024
+  const doorFrame = roundedPolygonShape(growConvexPolygon(polyHole, 0.075), 0.09)
+  doorFrame.holes.push(roundedPolygonShape(polyHole, 0.035))
+  addPlate(doorFrame, 0.022, frameMat, frontZ + 0.004)
+  // Thin dark seal round the glass
+  const seal = roundedPolygonShape(growConvexPolygon(polyHole, 0.006), 0.04)
+  seal.holes.push(roundedPolygonShape(polyHole, 0.035))
+  addPlate(seal, 0.024, darkMat, frontZ + 0.004)
 
-  const leftFrameBar = new THREE.Mesh(new THREE.BoxGeometry(bt, gh + bt, bd), darkMat)
-  leftFrameBar.position.set(gxLeft - bt / 2, feetH + gyBottom + gh / 2, bz)
-  root.add(leftFrameBar)
-
-  const topFrameBar = new THREE.Mesh(new THREE.BoxGeometry(gw + bt * 2, bt, bd), darkMat)
-  topFrameBar.position.set(gxLeft + gw / 2, feetH + gyTop + bt / 2, bz)
-  root.add(topFrameBar)
-
-  const rightBarH = gh - chamfer
-  const rightFrameBar = new THREE.Mesh(new THREE.BoxGeometry(bt, rightBarH + bt, bd), darkMat)
-  rightFrameBar.position.set(gxRight + bt / 2, feetH + gyBottom + chamfer + rightBarH / 2, bz)
-  root.add(rightFrameBar)
-
-  const botBarW = gw - chamfer
-  const botFrameBar = new THREE.Mesh(new THREE.BoxGeometry(botBarW + bt, bt, bd), darkMat)
-  botFrameBar.position.set(gxLeft + botBarW / 2, feetH + gyBottom - bt / 2, bz)
-  root.add(botFrameBar)
-
-  const diagLen = Math.hypot(chamfer, chamfer)
-  const diagBar = new THREE.Mesh(new THREE.BoxGeometry(diagLen + bt * 0.7, bt, bd), darkMat)
-  diagBar.position.set(gxRight - chamfer / 2 + bt * 0.25, feetH + gyBottom + chamfer / 2 - bt * 0.25, bz)
-  diagBar.rotation.z = Math.PI / 4
-  root.add(diagBar)
-
-  // Top slotted cooling grilles above Fuji Pink window
-  for (let i = 0; i < 11; i++) {
-    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.06, 0.014), darkMat)
-    slot.position.set(-W / 2 + 0.16 + i * 0.034, feetH + H - 0.11, frontZ + 0.01)
-    root.add(slot)
+  // Cooling grille above the door, 15–63 cm
+  for (let i = 0; i < 14; i++) {
+    addBox(0.016, 0.065, 0.012, darkMat, X(16.5 + i * 3.4), feetH + Y(186.5), frontZ + 0.008)
   }
 
-  // 4. Right Silver Metallic Console Column (signature proud brushed titanium panel)
-  const towerCX = W / 2 - 0.205
-  const silverTowerOverlay = new THREE.Mesh(new THREE.BoxGeometry(0.355, H - 0.04, 0.018), silverMat)
-  silverTowerOverlay.position.set(towerCX, bodyCenterY, frontZ + 0.01)
-  root.add(silverTowerOverlay)
+  // 4. Console 99–135 cm, from 9 cm to 2 cm above the cabinet, with a `^` notch at its foot
+  const consoleL = X(99)
+  const consoleR = X(135)
+  const consoleCX = (consoleL + consoleR) / 2
+  const consoleShape = new THREE.Shape()
+  consoleShape.moveTo(consoleL, Y(9))
+  consoleShape.lineTo(consoleCX, Y(21))
+  consoleShape.lineTo(consoleR, Y(9))
+  consoleShape.lineTo(consoleR, Y(194))
+  consoleShape.lineTo(consoleL, Y(194))
+  consoleShape.closePath()
+  const consoleFront = frontZ + 0.03
+  addPlate(consoleShape, 0.03, consoleMat, frontZ)
+  // Cap on top, reaching back over the cabinet
+  addBox(0.36, 0.03, 0.12, whiteMat, consoleCX, feetH + Y(192.5), frontZ - 0.04)
 
-  // 22" Screen (Fuji Pink theme)
-  const sw = 0.255
-  const sh = 0.515
-  const sy = feetH + H - 0.315 - sh / 2
-  const screenBezel = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.026, sh + 0.026, 0.022), darkMat)
-  screenBezel.position.set(towerCX, sy, frontZ + 0.022)
-  root.add(screenBezel)
+  // Top: accent slot, two speakers and the camera between them
+  addBox(0.3, 0.012, 0.006, accentMat, consoleCX, feetH + Y(183), consoleFront + 0.003)
+  for (const dx of [-0.085, 0.085]) {
+    const speaker = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.008, 24), darkMat)
+    speaker.rotation.x = Math.PI / 2
+    speaker.scale.set(1.25, 1, 0.8)
+    speaker.position.set(consoleCX + dx, feetH + Y(171), consoleFront + 0.004)
+    root.add(speaker)
+  }
+  addBox(0.045, 0.012, 0.006, darkMat, consoleCX, feetH + Y(171), consoleFront + 0.003)
 
+  // Screen 31.5 x 51.5 cm (bezel), 108–159.5 cm
+  const screenCY = feetH + Y(133.75)
+  addBox(0.315, 0.515, 0.012, darkMat, consoleCX, screenCY, consoleFront + 0.006)
   const screenTex = createInteractiveScreenTexture('fuji')
   const screenMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(sw, sh),
+    new THREE.PlaneGeometry(0.285, 0.485),
     new THREE.MeshStandardMaterial({ map: screenTex, roughness: 0.16, emissive: 0x2E1025, emissiveIntensity: 0.22 }),
   ) as unknown as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
-  screenMesh.position.set(towerCX, sy, frontZ + 0.034)
+  screenMesh.position.set(consoleCX, screenCY, consoleFront + 0.0125)
   root.add(screenMesh)
 
-  // Signature keypad + QR card reader squares below screen (7cm below screen)
-  const qrSquare = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.065, 0.016), darkMat)
-  qrSquare.position.set(towerCX - 0.075, sy - sh / 2 - 0.075, frontZ + 0.02)
-  root.add(qrSquare)
+  // Payment strip 79–97.5 cm: QR scanner window and card reader
+  const payCY = feetH + Y(88.25)
+  addBox(0.36, 0.185, 0.02, whiteMat, consoleCX, payCY, consoleFront + 0.01)
+  addBox(0.06, 0.065, 0.006, darkMat, X(108), payCY, consoleFront + 0.023)
+  addBox(0.048, 0.053, 0.007, whiteMat, X(108), payCY, consoleFront + 0.025)
+  addBox(0.1, 0.125, 0.012, frameMat, X(124), payCY, consoleFront + 0.026)
+  addBox(0.07, 0.008, 0.004, darkMat, X(124), payCY + 0.035, consoleFront + 0.033)
 
-  const cardReader = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.105, 0.018), darkMat)
-  cardReader.position.set(towerCX + 0.065, sy - sh / 2 - 0.075, frontZ + 0.02)
-  root.add(cardReader)
+  // Pickup band 48–77.5 cm: `<` wing over the door from 78 cm, past the right side to 141 cm
+  const bandLo = Y(48)
+  const bandHi = Y(77.5)
+  const bandMid = (bandLo + bandHi) / 2
+  const band = new THREE.Shape()
+  band.moveTo(X(84.5), bandLo)
+  band.lineTo(X(141), bandLo)
+  band.lineTo(X(141), bandHi)
+  band.lineTo(X(84.5), bandHi)
+  band.lineTo(X(78), bandMid)
+  band.closePath()
+  const bandFront = consoleFront + 0.03
+  addPlate(band, bandFront - frontZ, wingMat, frontZ)
+  // `<` groove on the wing
+  for (const sign of [1, -1]) {
+    const groove = addBox(0.085, 0.01, 0.004, darkMat, X(85.5), feetH + bandMid + sign * 0.03, bandFront + 0.002)
+    groove.rotation.z = sign * 0.95
+  }
+  // Wing round the right side, with a lock
+  addBox(0.012, bandHi - bandLo, 0.2, wingMat, W / 2 + 0.006, feetH + bandMid, frontZ - 0.1 + (bandFront - frontZ))
+  addBox(0.006, 0.05, 0.025, darkMat, W / 2 + 0.014, feetH + bandMid, frontZ - 0.09)
 
-  // Signature middle yellow-rimmed pickup chute + overhanging chevron wings!
-  buildDispenserHatch(root, {
-    cx: towerCX,
-    cy: feetH + 0.52,
-    z: frontZ + 0.018,
-    w: 0.195,
-    h: 0.205,
-    style: 'fuji_pickup',
-    protrusion: 0.018,
-  })
+  // Pickup door 26 x 25.5 cm: yellow rounded rim round a window
+  const doorW = 0.26
+  const doorH = 0.255
+  const doorCY = Y(63)
+  const rimOuter: Array<[number, number]> = [
+    [consoleCX - doorW / 2, doorCY - doorH / 2],
+    [consoleCX - doorW / 2, doorCY + doorH / 2],
+    [consoleCX + doorW / 2, doorCY + doorH / 2],
+    [consoleCX + doorW / 2, doorCY - doorH / 2],
+  ]
+  const rimInner = growConvexPolygon(rimOuter, -0.025)
+  const rim = roundedPolygonShape(rimOuter, 0.04)
+  rim.holes.push(roundedPolygonShape(rimInner, 0.025))
+  addPlate(rim, 0.012, new THREE.MeshStandardMaterial({ color: 0xE4DC4C, metalness: 0.2, roughness: 0.4 }), bandFront)
+  const pane = new THREE.Mesh(
+    new THREE.ShapeGeometry(roundedPolygonShape(rimInner, 0.025)),
+    new THREE.MeshStandardMaterial({ color: 0xE9C9CB, metalness: 0.1, roughness: 0.2, transparent: true, opacity: 0.85 }),
+  )
+  pane.position.set(0, feetH, bandFront + 0.002)
+  root.add(pane)
 
-  // Left chevron pointer trim overlapping chamfer boundary (`<`)
-  const chevronWing = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.026), silverMat)
-  chevronWing.position.set(towerCX - 0.21, feetH + 0.52, frontZ + 0.018)
-  chevronWing.rotation.z = Math.PI / 4
-  root.add(chevronWing)
-
-  // Side latch protrusion
-  const sideLatch = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.08), darkMat)
-  sideLatch.position.set(W / 2 + 0.01, feetH + 0.52, frontZ - 0.04)
-  root.add(sideLatch)
+  // `^` stripe above the notch
+  for (const sign of [1, -1]) {
+    const stripe = addBox(0.17, 0.012, 0.004, accentMat, consoleCX + sign * 0.075, feetH + Y(26), consoleFront + 0.002)
+    stripe.rotation.z = -sign * Math.atan2(0.12, 0.18)
+  }
 
   buildBaseFeet(root, { W, D, feetH, style: 'casters' })
 
@@ -997,9 +1061,9 @@ function buildVMFujiPinkModel(): VendingModelInstance {
     feetH,
     frontGeom: createFrontWrapGeometry(W, H, polyHole),
     skinTheme: {
-      topColor: '#F17A82',
-      midColor: '#E56770',
-      bottomColor: '#D6565F',
+      topColor: '#FFFFFF',
+      midColor: '#F8F8F6',
+      bottomColor: '#EFEFEC',
       brandTitle: 'FUJI PINK',
       accentHex: '#F472B6',
       doorSplitRatio: 99 / 140,
