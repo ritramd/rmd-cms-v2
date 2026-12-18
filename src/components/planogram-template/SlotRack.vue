@@ -22,7 +22,7 @@ const emit = defineEmits<{
   drop: [key: number, dragged: RackDrag]
 }>()
 
-const layout = computed(() => (props.machineType === undefined ? null : rackShelves(props.tiles, props.machineType)))
+const layout = computed(() => (props.machineType === undefined ? null : rackShelves(props.tiles, props.machineType, !props.viewOnly)))
 const shelves = computed<RackShelf<RackTile>[]>(() => {
   if (layout.value) return layout.value.shelves
   const map = new Map<number, RackTile[]>()

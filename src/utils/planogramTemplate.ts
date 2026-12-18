@@ -130,6 +130,23 @@ function shelfSlots(type: string | null, shelf: number): number[] {
   return Array.from({ length: slots }, (_, i) => shelf * step + i + 1)
 }
 
+/** Places on every shelf: the type's, or more when a machine numbers past them. */
+function rackColumns(type: string | null, slots: readonly number[]): number {
+  const { slots: width, step } = rackLayout(type)
+  return Math.max(width, ...slots.map((slot) => slot - shelfOf(slot, step) * step))
+}
+
+/** The unused numbers of the shelves that have a slot in use, as wide as `rackShelves` draws them. */
+export function shelfGaps(type: string | null, used: readonly number[]): number[] {
+  const { step } = rackLayout(type)
+  const columns = rackColumns(type, used)
+  const taken = new Set(used)
+  const shelves = new Set(used.map((slot) => shelfOf(slot, step)))
+  return [...shelves].flatMap((shelf) =>
+    Array.from({ length: columns }, (_, i) => shelf * step + i + 1).filter((slot) => !taken.has(slot)),
+  )
+}
+
 /** The slots of an empty machine of this type. */
 export const emptyRack = (type: string | null): number[] =>
   Array.from({ length: rackLayout(type).shelves }, (_, shelf) => shelfSlots(type, shelf)).flat()
@@ -168,26 +185,36 @@ export interface RackShelf<T> {
 export function rackShelves<T extends { slot: number | null }>(
   tiles: readonly T[],
   type: string | null,
+  doubles = true,
 ): { columns: number; shelves: RackShelf<T>[] } {
-  const { slots, step } = rackLayout(type)
+  const { step } = rackLayout(type)
   const numbered = tiles.filter((tile) => tile.slot).sort((a, b) => Number(a.slot) - Number(b.slot))
+  const columns = rackColumns(type, numbered.map((tile) => Number(tile.slot)))
   const columnOf = (slot: number) => slot - shelfOf(slot, step) * step
-  const columns = Math.max(slots, ...numbered.map((tile) => columnOf(Number(tile.slot))))
   const used = new Set(numbered.map((tile) => Number(tile.slot)))
+  const taken = new Set<number>()
+  const doubled: T[] = []
 
   const map = new Map<number, RackShelf<T>>()
   for (const tile of numbered) {
     const slot = Number(tile.slot)
+    // A second tile with the same number would sit on top of the first: it goes to a shelf of its own.
+    if (taken.has(slot)) {
+      doubled.push(tile)
+      continue
+    }
+    taken.add(slot)
     const shelf = shelfOf(slot, step)
     const first = shelf * step + 1
     if (!map.has(shelf)) {
       map.set(shelf, { shelf, label: `Rak ${shelf + 1} (Slot ${first}–${first + columns - 1})`, places: [] })
     }
     const column = columnOf(slot)
-    map.get(shelf)!.places.push({ tile, column, span: column < columns && !used.has(slot + 1) ? 2 : 1 })
+    map.get(shelf)!.places.push({ tile, column, span: doubles && column < columns && !used.has(slot + 1) ? 2 : 1 })
   }
   const shelves = [...map.values()]
   // Slots still without a number stand on a shelf of their own, at the end.
+  if (doubled.length) shelves.push({ shelf: Infinity, label: 'Nomor slot ganda', places: doubled.map((tile) => ({ tile })) })
   const loose = tiles.filter((tile) => !tile.slot)
   if (loose.length) shelves.push({ shelf: Infinity, label: 'Tanpa nomor', places: loose.map((tile) => ({ tile })) })
   return { columns, shelves }
