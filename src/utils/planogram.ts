@@ -1,5 +1,6 @@
 import type { PlanogramItem } from '@/types/planogram'
 import type { RackTile } from '@/types/planogramTemplate'
+import { shelfSlotsOf } from '@/utils/planogramTemplate'
 
 export type PlanogramStockLevel = 'empty' | 'low' | 'mid' | 'high'
 
@@ -24,14 +25,19 @@ export const STOCK_PILL: Record<PlanogramStockLevel, string> = {
   high: 'bg-online-bg text-online-text',
 }
 
-/** Slot numbers per shelf of a machine. */
+/** Slot numbers per shelf of a machine whose type isn't known yet. */
 export const SHELF_SLOTS = 10
 
 /**
  * The rack's tiles, keyed by item id. `fillGaps` adds an empty tile (negative key) for every unused number on a
- * shelf that has products, so each product stands where it does in the machine.
+ * shelf that has products, so each product stands where it does in the machine. The shelves are those of the
+ * machine's type (e.g. SV22NC Pusher Arm: 1–12, 101–112, ...).
  */
-export function planogramRackTiles(items: readonly PlanogramItem[], fillGaps: boolean): RackTile[] {
+export function planogramRackTiles(
+  items: readonly PlanogramItem[],
+  fillGaps: boolean,
+  machineType: string | null,
+): RackTile[] {
   const tiles: RackTile[] = items.map((item) => ({
     key: item.id,
     slot: item.slot || null,
@@ -42,9 +48,7 @@ export function planogramRackTiles(items: readonly PlanogramItem[], fillGaps: bo
   }))
   if (!fillGaps) return tiles
   const used = new Set(items.map((item) => item.slot))
-  const shelves = new Set(items.filter((item) => item.slot > 0).map((item) => Math.floor((item.slot - 1) / SHELF_SLOTS)))
-  for (const shelf of shelves)
-    for (let slot = shelf * SHELF_SLOTS + 1; slot <= (shelf + 1) * SHELF_SLOTS; slot++)
-      if (!used.has(slot)) tiles.push({ key: -slot, slot, capacity: null })
+  const gaps = new Set(items.filter((item) => item.slot > 0).flatMap((item) => shelfSlotsOf(machineType, item.slot)))
+  for (const slot of gaps) if (!used.has(slot)) tiles.push({ key: -slot, slot, capacity: null })
   return tiles
 }

@@ -15,6 +15,8 @@ const props = defineProps<{
   error?: string | null
   emptyText: string
   editable?: boolean
+  /** Shelves of this type (null: 10 slots a shelf). */
+  machineType: string | null
 }>()
 
 defineEmits<{
@@ -24,7 +26,7 @@ defineEmits<{
   delete: [item: PlanogramItem]
 }>()
 
-const tiles = computed<RackTile[]>(() => planogramRackTiles(props.items, !props.filtered))
+const tiles = computed<RackTile[]>(() => planogramRackTiles(props.items, !props.filtered, props.machineType))
 
 const actionItem = ref<PlanogramItem | null>(null)
 function pick(key: number) {
@@ -44,7 +46,7 @@ function pick(key: number) {
       <div v-for="i in 4" :key="i" class="h-40 animate-pulse rounded-xl bg-surface-muted" />
     </div>
     <p v-else-if="!items.length" class="py-12 text-center text-sm text-ink">{{ emptyText }}</p>
-    <SlotRack v-else :tiles="tiles" view-only @pick="pick" />
+    <SlotRack v-else :tiles="tiles" :machine-type="machineType" view-only @pick="pick" />
 
     <PlanogramActionSheet
       v-model:item="actionItem"

@@ -130,6 +130,10 @@ function shelfSlots(type: string | null, shelf: number): number[] {
   return Array.from({ length: slots }, (_, i) => shelf * step + i + 1)
 }
 
+/** All slot numbers of the shelf `slot` is on. */
+export const shelfSlotsOf = (type: string | null, slot: number): number[] =>
+  shelfSlots(type, shelfOf(slot, rackLayout(type).step))
+
 /** The slots of an empty machine of this type. */
 export const emptyRack = (type: string | null): number[] =>
   Array.from({ length: rackLayout(type).shelves }, (_, shelf) => shelfSlots(type, shelf)).flat()

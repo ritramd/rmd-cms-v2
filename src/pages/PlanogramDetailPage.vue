@@ -455,6 +455,7 @@ async function handleConfirmDelete(item: PlanogramItem) {
         :error="error"
         :empty-text="emptyText"
         :editable="canManagePlanogram"
+        :machine-type="machineMeta?.type_machine ?? null"
         @retry="load"
         @detail="openDetail"
         @edit="openEdit"
