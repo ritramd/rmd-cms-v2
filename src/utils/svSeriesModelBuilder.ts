@@ -925,7 +925,11 @@ function buildVMFujiPinkModel(): VendingModelInstance {
     productKind: 'cosmetics',
   })
 
-  // 3. Window glass and its raised rounded frame (about 7 cm wide, door edge at 90 cm)
+  // Wall between the display and the console, or the cabinet looks hollow through the window
+  addBox(0.04, H - 0.08, D - 0.07, whiteMat, X(86), bodyCenterY, 0.005)
+
+  // 3. Window glass and its raised rounded frame (about 7 cm wide, up to the cabinet's edge on the left, door edge
+  // at 90 cm)
   const glassShape = new THREE.Shape()
   glassShape.moveTo(polyHole[0][0], polyHole[0][1])
   for (let i = 1; i < polyHole.length; i++) glassShape.lineTo(polyHole[i][0], polyHole[i][1])
@@ -944,8 +948,10 @@ function buildVMFujiPinkModel(): VendingModelInstance {
   glassMesh.position.set(0, feetH, frontZ + 0.012)
   root.add(glassMesh)
 
-  const doorFrame = roundedPolygonShape(growConvexPolygon(polyHole, 0.075), 0.09)
-  doorFrame.holes.push(roundedPolygonShape(polyHole, 0.035))
+  const frameOuter = growConvexPolygon(polyHole, 0.075).map(([x, y]): [number, number] => [Math.max(x, X(0)), y])
+  const doorFrame = roundedPolygonShape(frameOuter, 0.09)
+  // Its hole ends inside the seal: two walls on the same surface flicker
+  doorFrame.holes.push(roundedPolygonShape(growConvexPolygon(polyHole, 0.003), 0.0375))
   addPlate(doorFrame, 0.022, frameMat, frontZ + 0.004)
   // Thin dark seal round the glass
   const seal = roundedPolygonShape(growConvexPolygon(polyHole, 0.006), 0.04)
@@ -970,8 +976,8 @@ function buildVMFujiPinkModel(): VendingModelInstance {
   consoleShape.closePath()
   const consoleFront = frontZ + 0.03
   addPlate(consoleShape, 0.03, consoleMat, frontZ)
-  // Cap on top, reaching back over the cabinet
-  addBox(0.36, 0.03, 0.12, whiteMat, consoleCX, feetH + Y(192.5), frontZ - 0.04)
+  // Cap on top, from the console's back over the cabinet
+  addBox(0.36, 0.03, 0.1, whiteMat, consoleCX, feetH + Y(192.5), frontZ - 0.05)
 
   // Top: accent slot, two speakers and the camera between them
   addBox(0.3, 0.012, 0.006, accentMat, consoleCX, feetH + Y(183), consoleFront + 0.003)
