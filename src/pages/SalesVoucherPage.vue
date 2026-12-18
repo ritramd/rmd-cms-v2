@@ -4,12 +4,14 @@
 // are modals here, like the other v2 list pages.
 import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
+import BarDownloadButton from '@/components/layout/BarDownloadButton.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import LogDownloadButton from '@/components/log/LogDownloadButton.vue'
 import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
 import VoucherBulkModal from '@/components/voucher/VoucherBulkModal.vue'
 import VoucherDetailModal from '@/components/voucher/VoucherDetailModal.vue'
 import VoucherFormModal from '@/components/voucher/VoucherFormModal.vue'
@@ -249,7 +251,17 @@ const emptyText = computed(() =>
 <template>
   <DashboardLayout title="Voucher Promo Mesin">
     <template #header>
-      <PageHeader v-model:search="search" title="Voucher Promo Mesin" search-placeholder="Cari kode atau nama owner…">
+      <PageHeader v-model:search="search" title="Voucher Promo Mesin" mobile-title="Voucher Promo" search-placeholder="Cari kode atau nama owner…">
+        <template #actions><BarDownloadButton :busy="downloading" @click="download" /></template>
+        <template #mobile>
+          <div data-tour="page-filters" class="flex flex-col gap-3">
+            <div class="grid gap-3" :class="clients.length ? 'grid-cols-2' : ''">
+              <LogFilterSelect v-model="isActive" label="Status" :options="STATUS_OPTIONS" />
+              <LogFilterSelect v-if="clients.length" v-model="ownerText" label="Owner" :options="ownerOptions" />
+            </div>
+            <AppButton v-if="!readOnly" class="min-h-11 justify-center" @click="openBulk">Upload Massal</AppButton>
+          </div>
+        </template>
         <div class="flex flex-wrap items-end gap-6">
           <LogFilterSelect v-model="isActive" label="Status" :options="STATUS_OPTIONS" />
           <LogFilterSelect v-if="clients.length" v-model="ownerText" label="Owner" :options="ownerOptions" />
@@ -277,6 +289,8 @@ const emptyText = computed(() =>
       @toggle="ask('toggle', $event)"
       @remove="ask('delete', $event)"
     />
+
+    <FloatingAddButton v-if="!readOnly" data-tour="page-action" label="Buat Voucher" @click="createOpen = true" />
 
     <VoucherFormModal
       :open="createOpen"

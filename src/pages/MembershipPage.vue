@@ -13,6 +13,7 @@ import LogFilterSelect from '@/components/log/LogFilterSelect.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import FloatingAddButton from '@/components/ui/FloatingAddButton.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { useReadOnly } from '@/composables/useReadOnly'
@@ -203,6 +204,15 @@ const emptyText = computed(() =>
   <DashboardLayout title="Data Membership">
     <template #header>
       <PageHeader v-model:search="search" title="Data Membership" search-placeholder="Cari nomor NFC…">
+        <template #mobile>
+          <div data-tour="page-filters" class="flex flex-col gap-3">
+            <LogFilterSelect v-if="clients.length" v-model="clientText" label="Client" :options="clientOptions" />
+            <div v-if="!readOnly" class="grid grid-cols-2 gap-3">
+              <AppButton icon="download" class="min-h-11 justify-center" @click="downloadTemplate">Template</AppButton>
+              <AppButton class="min-h-11 justify-center" @click="uploadOpen = true">Mass Insert</AppButton>
+            </div>
+          </div>
+        </template>
         <div class="flex flex-wrap items-end gap-4">
           <LogFilterSelect v-if="clients.length" v-model="clientText" label="Client" :options="clientOptions" />
           <div v-if="!readOnly" class="ml-auto flex flex-wrap items-center gap-3">
@@ -228,6 +238,8 @@ const emptyText = computed(() =>
       @edit="openEdit"
       @deactivate="askDeactivate"
     />
+
+    <FloatingAddButton v-if="!readOnly" data-tour="page-action" label="Tambah Member" @click="openAdd" />
 
     <MemberFormModal
       :open="formOpen"

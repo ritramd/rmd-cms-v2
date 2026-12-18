@@ -1,8 +1,11 @@
 <script setup lang="ts">
 // Voucher uses at the machines (v1 pages/sales-voucher-usages): code, transaction, machine, amounts and status.
+// Below lg (phones, tablets) one card per use, with the amounts side by side.
+import CardList from '@/components/ui/CardList.vue'
 import EntriesFooter from '@/components/ui/EntriesFooter.vue'
 import EntriesSelect from '@/components/ui/EntriesSelect.vue'
 import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import type { VoucherUsage } from '@/types/salesVoucher'
 import { formatRupiah, formatWibDateTime } from '@/utils/format'
 
@@ -20,6 +23,7 @@ defineEmits<{ retry: [] }>()
 const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
+const { isDesktop } = useBreakpoint()
 const money = (value: number | string | null) => formatRupiah(Number(value ?? 0))
 
 const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase 2xl:px-6'
@@ -36,7 +40,58 @@ const columnCount = 8
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
+  <CardList
+    v-if="!isDesktop"
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    :items="rows"
+    :item-key="(row) => row.id"
+    label="Penggunaan voucher"
+    :total="total"
+    :total-pages="totalPages"
+    :loading="loading"
+    :error="error"
+    :empty-text="emptyText"
+    @retry="$emit('retry')"
+  >
+    <template #default="{ item: row }">
+      <div class="flex flex-col gap-3 p-4 text-sm">
+        <div class="flex items-center gap-2">
+          <span class="min-w-0 truncate rounded-lg border border-selected-text/20 bg-selected-bg px-2.5 py-0.5 font-mono text-xs font-bold text-action-hover">
+            {{ row.voucher_code }}
+          </span>
+          <span :class="[pillClass, row.status === 'applied' ? 'bg-online-bg text-online-text' : 'bg-offline-bg text-offline-text']">
+            {{ row.status === 'applied' ? 'Terpakai' : 'Dibatalkan' }}
+          </span>
+        </div>
+        <div class="min-w-0">
+          <p class="font-bold break-words text-ink-black">
+            {{ row.machine_code_snapshot ?? '-' }}<template v-if="row.machine_name_snapshot"> · {{ row.machine_name_snapshot }}</template>
+          </p>
+          <p v-if="row.machine_location_snapshot" class="mt-0.5 text-xs break-words text-ink">{{ row.machine_location_snapshot }}</p>
+          <p class="mt-0.5 font-mono text-xs break-all text-ink">{{ row.transaction_id ?? '-' }}</p>
+        </div>
+        <dl class="grid grid-cols-3 gap-2 rounded-xl bg-surface-muted p-3">
+          <div class="min-w-0">
+            <dt class="text-xs text-ink">Harga</dt>
+            <dd class="text-ink line-through">{{ money(row.original_amount) }}</dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="text-xs text-ink">Diskon</dt>
+            <dd class="font-semibold text-ink-black">-{{ money(row.discount_amount) }}</dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="text-xs text-ink">Dibayar</dt>
+            <dd class="font-bold text-ink-black">{{ money(row.final_amount) }}</dd>
+          </div>
+        </dl>
+        <p class="text-xs text-ink">
+          {{ formatWibDateTime(row.created_at) }}<template v-if="row.owner_name"> · {{ row.owner_name }}</template>
+        </p>
+      </div>
+    </template>
+  </CardList>
+  <section v-else class="rounded-2xl border border-line/50 bg-surface px-4 pt-4 pb-5 md:px-8 md:pt-[29px] md:pb-6 font-inter shadow-card">
     <EntriesSelect v-model="pageSize" />
 
     <div class="mt-6 overflow-x-auto">

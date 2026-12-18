@@ -13,9 +13,9 @@ defineProps<{
   emptyText: string
   total?: number
   totalPages?: number
+  /** `@retry`; without it a failed load offers no "Coba lagi". */
+  onRetry?: () => void
 }>()
-
-defineEmits<{ retry: [] }>()
 
 defineSlots<{
   default: (props: { item: T; index: number }) => unknown
@@ -31,7 +31,7 @@ const pageSize = defineModel<number>('pageSize')
   <div class="flex flex-col gap-4 font-inter">
     <div v-if="error" role="alert" class="rounded-2xl bg-surface px-4 py-12 text-center text-sm text-ink shadow-card">
       {{ error }}
-      <button type="button" class="min-h-11 px-3 font-bold text-action-hover hover:underline" @click="$emit('retry')">
+      <button v-if="onRetry" type="button" class="min-h-11 px-3 font-bold text-action-hover hover:underline" @click="onRetry">
         Coba lagi
       </button>
     </div>
