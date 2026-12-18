@@ -38,7 +38,7 @@ const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
 const readOnly = useReadOnly()
-const { isDesktop } = useBreakpoint()
+const { isMobile } = useBreakpoint()
 const actionVoucher = ref<SalesVoucher | null>(null)
 const sheetActions = (): SheetAction[] => [
   { key: 'detail', label: 'Lihat Detail', icon: 'eye' },
@@ -58,7 +58,7 @@ const columnCount = 7
 </script>
 
 <template>
-  <template v-if="!isDesktop">
+  <template v-if="isMobile">
     <CardList
       v-model:page="page"
       v-model:page-size="pageSize"

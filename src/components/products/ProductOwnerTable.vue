@@ -40,7 +40,7 @@ watch(totalPages, (last) => {
   if (props.products.length && page.value > last) page.value = last
 })
 const visible = computed(() => props.products.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
-const { isDesktop } = useBreakpoint()
+const { isMobile } = useBreakpoint()
 const productName = (p: ProductRecord) => p.display_name ?? p.name ?? '-'
 const actionProduct = ref<ProductRecord | null>(null)
 const actions: SheetAction[] = [
@@ -61,7 +61,7 @@ const columnCount = 7
 </script>
 
 <template>
-  <template v-if="!isDesktop">
+  <template v-if="isMobile">
     <CardList
       v-model:page="page"
       v-model:page-size="pageSize"

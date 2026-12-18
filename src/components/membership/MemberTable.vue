@@ -43,7 +43,7 @@ const actionClass =
 const readOnly = useReadOnly()
 const columnCount = computed(() => (readOnly.value ? 6 : 7))
 
-const { isDesktop } = useBreakpoint()
+const { isMobile } = useBreakpoint()
 const actionMember = ref<Member | null>(null)
 const actions: SheetAction[] = [
   { key: 'edit', label: 'Ubah Member', icon: 'line-pencil' },
@@ -57,7 +57,7 @@ function runAction(key: string) {
 </script>
 
 <template>
-  <template v-if="!isDesktop">
+  <template v-if="isMobile">
     <CardList
       v-model:page="page"
       v-model:page-size="pageSize"

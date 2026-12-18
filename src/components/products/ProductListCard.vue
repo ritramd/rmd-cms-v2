@@ -33,7 +33,7 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 const categoryId = defineModel<number | null>('categoryId', { default: null })
 
 const readOnly = useReadOnly()
-const { isDesktop } = useBreakpoint()
+const { isMobile } = useBreakpoint()
 /** LogFilterSelect works on strings; '' is every category. */
 const categoryFilter = computed({
   get: () => (categoryId.value === null ? '' : String(categoryId.value)),
@@ -70,7 +70,7 @@ const emptyText = computed(() => {
 </script>
 
 <template>
-  <div v-if="!isDesktop" class="flex flex-col gap-4">
+  <div v-if="isMobile" class="flex flex-col gap-4">
     <!-- Wrapped: LogFilterSelect sizes itself for a filter row, not a column. -->
     <div v-if="categories.length" class="flex"><LogFilterSelect v-model="categoryFilter" label="Kategori" :options="categoryOptions" /></div>
     <CardList

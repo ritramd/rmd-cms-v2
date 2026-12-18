@@ -23,7 +23,7 @@ defineEmits<{ retry: [] }>()
 const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
-const { isDesktop } = useBreakpoint()
+const { isMobile } = useBreakpoint()
 const money = (value: number | string | null) => formatRupiah(Number(value ?? 0))
 
 const thClass = 'px-3 py-4 text-xs font-semibold tracking-[0.6px] whitespace-nowrap text-ink uppercase 2xl:px-6'
@@ -41,7 +41,7 @@ const columnCount = 8
 
 <template>
   <CardList
-    v-if="!isDesktop"
+    v-if="isMobile"
     v-model:page="page"
     v-model:page-size="pageSize"
     :items="rows"

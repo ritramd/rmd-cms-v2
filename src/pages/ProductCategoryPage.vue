@@ -31,7 +31,7 @@ import type { SheetAction } from '@/types/ui'
 
 const subUser = isSubUser()
 const readOnly = useReadOnly()
-const { isDesktop, isMobile } = useBreakpoint()
+const { isMobile } = useBreakpoint()
 
 // Below lg: the category behind the ⋮ sheet.
 const actionCategory = ref<ProductCategory | null>(null)
@@ -153,7 +153,7 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
         </div>
         <AddButton data-tour="page-action" v-if="!subUser && !readOnly && !isMobile" @click="openAdd">Tambah Kategori</AddButton>
         <button
-          v-if="!isDesktop"
+          v-if="isMobile"
           type="button"
           class="flex min-h-11 items-center gap-1.5 px-1 font-inter text-sm font-bold text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
           @click="sortDir = sortDir === 'asc' ? 'desc' : 'asc'"
@@ -164,7 +164,7 @@ const thClass = 'px-8 pt-5 pb-5 text-[11px] font-normal tracking-[1.1px] text-in
       </div>
 
       <CardList
-        v-if="!isDesktop"
+        v-if="isMobile"
         data-tour="page-content"
         :items="rows"
         :item-key="(category) => category.id"

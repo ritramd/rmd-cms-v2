@@ -38,7 +38,7 @@ watch(totalPages, (last) => {
 })
 const visible = computed(() => props.machines.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
 
-const { isDesktop } = useBreakpoint()
+const { isMobile } = useBreakpoint()
 
 const PILL: Record<MachineSubscriptionStatus, string> = {
   active: 'bg-online-bg text-online-text',
@@ -54,7 +54,7 @@ const columnCount = 6
 
 <template>
   <CardList
-    v-if="!isDesktop"
+    v-if="isMobile"
     v-model:page="page"
     v-model:page-size="pageSize"
     :items="visible"

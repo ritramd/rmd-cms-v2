@@ -40,7 +40,7 @@ function onTextInput(event: Event) {
 </script>
 
 <template>
-  <div class="flex w-full min-w-0 items-start gap-2 sm:w-auto sm:flex-[0_1_600px]">
+  <div class="flex w-full min-w-0 items-start gap-2 lg:w-auto lg:flex-[0_1_600px]">
     <label :for="selectId" class="sr-only">Filter berdasarkan</label>
     <div class="relative shrink-0">
       <select

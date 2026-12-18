@@ -17,7 +17,7 @@ const props = defineProps<{
   emptyText: string
 }>()
 
-const { isDesktop } = useBreakpoint()
+const { isMobile } = useBreakpoint()
 const page = ref(1)
 const pageSize = ref(10)
 watch([() => props.rows, pageSize], () => (page.value = 1))
@@ -32,7 +32,7 @@ const tdClass = 'px-3 py-4 2xl:px-6'
 
 <template>
   <CardList
-    v-if="!isDesktop"
+    v-if="isMobile"
     v-model:page="page"
     v-model:page-size="pageSize"
     :items="visible"

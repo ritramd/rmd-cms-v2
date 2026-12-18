@@ -24,7 +24,7 @@ defineEmits<{ retry: [] }>()
 const page = defineModel<number>('page', { required: true })
 const pageSize = defineModel<number>('pageSize', { required: true })
 
-const { isDesktop } = useBreakpoint()
+const { isMobile } = useBreakpoint()
 const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 
 const money = (value: number | string | null) =>
@@ -37,7 +37,7 @@ const columnCount = 9
 
 <template>
   <CardList
-    v-if="!isDesktop"
+    v-if="isMobile"
     v-model:page="page"
     v-model:page-size="pageSize"
     :items="sales"

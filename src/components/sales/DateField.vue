@@ -22,7 +22,7 @@ function openPicker(event: MouseEvent) {
 </script>
 
 <template>
-  <div class="flex w-full flex-col gap-1.5 font-inter sm:w-auto sm:min-w-40 sm:flex-[0_1_268px]">
+  <div class="flex w-full flex-col gap-1.5 font-inter lg:w-auto lg:min-w-40 lg:flex-[0_1_268px]">
     <!-- 268px in Figma; may shrink a little when it shares a row with other filters. -->
     <label :for="id" class="text-xs font-medium tracking-[0.3px] text-ink uppercase">{{ label }}</label>
     <div class="relative">

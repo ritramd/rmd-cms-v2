@@ -41,7 +41,7 @@ watch(totalPages, (last) => {
 })
 const visible = computed(() => props.users.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
 
-const { isDesktop } = useBreakpoint()
+const { isMobile } = useBreakpoint()
 const parentName = (u: PackageUser) => (u.parent_id && u.parent_id !== 1 ? (props.names.get(u.parent_id) ?? `#${u.parent_id}`) : null)
 const actionUser = ref<PackageUser | null>(null)
 const actions: SheetAction[] = [
@@ -61,7 +61,7 @@ const columnCount = 6
 </script>
 
 <template>
-  <template v-if="!isDesktop">
+  <template v-if="isMobile">
     <CardList
       v-model:page="page"
       v-model:page-size="pageSize"
