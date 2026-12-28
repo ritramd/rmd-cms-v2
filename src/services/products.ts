@@ -90,11 +90,11 @@ export async function fetchProducts(query: ProductQuery): Promise<{ data: Produc
 /** Owner of the master catalogue products. */
 const MASTER_OWNERSHIP_ID = 1
 
-/** The whole master catalogue, by name (itemPerPage=0 = no paging). */
+/** The whole master catalogue, by display name (itemPerPage=0 = no paging). */
 export async function fetchMasterProducts(): Promise<ProductRecord[]> {
   const params = new URLSearchParams({ candidate_parent_id: String(MASTER_OWNERSHIP_ID), itemPerPage: '0' })
   const body = await apiGet<{ data?: ProductRecord[] } | undefined>(`/products/list-product?${params}`)
-  return (body?.data ?? []).sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
+  return (body?.data ?? []).sort((a, b) => (a.display_name || a.name || '').localeCompare(b.display_name || b.name || ''))
 }
 
 /** GET /product-categories */
