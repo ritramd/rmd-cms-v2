@@ -12,12 +12,14 @@ export function canEditInternalName(): boolean {
 
 /**
  * POST /products (create) or PUT /products (update), multipart with the same fields v1 sends.
+ * `masterId` copies a master catalogue product: the backend takes its photo unless a new one is sent.
  * Returns the backend's success message.
  */
 export async function saveProduct(
   values: ProductFormValues,
   categories: ProductCategory[],
   existing: ProductRecord | null,
+  masterId?: number,
 ): Promise<string> {
   const user = getSession()
   const form = new FormData()
@@ -43,6 +45,7 @@ export async function saveProduct(
     form.append('description', JSON.stringify({ ownership }))
     form.append('created_by', String(user?.id ?? 0))
     form.append('parent_id', ownership)
+    if (masterId) form.append('master_id', String(masterId))
   }
 
   const body = await apiSendForm<{ message?: string } | undefined>('/products', existing ? 'PUT' : 'POST', form)
@@ -82,6 +85,16 @@ export async function fetchProducts(query: ProductQuery): Promise<{ data: Produc
       totalPage: Number(p.totalPage ?? 1),
     },
   }
+}
+
+/** Owner of the master catalogue products. */
+const MASTER_OWNERSHIP_ID = 1
+
+/** The whole master catalogue, by name (itemPerPage=0 = no paging). */
+export async function fetchMasterProducts(): Promise<ProductRecord[]> {
+  const params = new URLSearchParams({ candidate_parent_id: String(MASTER_OWNERSHIP_ID), itemPerPage: '0' })
+  const body = await apiGet<{ data?: ProductRecord[] } | undefined>(`/products/list-product?${params}`)
+  return (body?.data ?? []).sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
 }
 
 /** GET /product-categories */
