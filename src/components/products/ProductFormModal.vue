@@ -43,7 +43,8 @@ const submitError = ref<string | null>(null)
 const dragging = ref(false)
 const previewUrl = ref<string | null>(null)
 
-// Tambah Produk only: copy a master catalogue product, then change its price or names.
+// Tambah Produk first asks: copy a master catalogue product (then change its price or names) or start empty.
+const choosing = ref(false)
 const master = ref<ProductRecord | null>(null)
 const masters = shallowRef<ProductRecord[]>([])
 const pickerOpen = ref(false)
@@ -52,7 +53,7 @@ const mastersError = ref<string | null>(null)
 const masterOptions = computed(() =>
   masters.value.map((p) => ({
     id: p.id,
-    name: p.name ?? p.display_name ?? '-',
+    name: p.display_name || p.name || '-',
     sku: p.sku ?? '',
     price: Number(p.price ?? 0),
     photo: p.photo,
@@ -80,6 +81,7 @@ function pickMaster(id: number) {
   const p = masters.value.find((m) => m.id === id)
   if (!p) return
   pickerOpen.value = false
+  choosing.value = false
   master.value = p
   // A category this account can't see would leave the select blank but valid.
   form.categoryId = props.categories.some((c) => c.id === p.category_id) ? p.category_id : null
@@ -103,6 +105,7 @@ function reset() {
   form.price = p?.price === null || p?.price === undefined ? null : Number(p.price)
   form.file = null
   master.value = null
+  choosing.value = !isEdit.value
   pickerOpen.value = false
   touched.value = false
   submitError.value = null
@@ -188,16 +191,28 @@ onBeforeUnmount(() => setPreview(null))
 
 const fieldState = fieldStateClass
 const labelClass = fieldLabelClass
+const choiceClass =
+  'flex min-h-32 flex-col justify-center gap-2 rounded-2xl border-2 border-control-border bg-surface-muted p-5 text-left font-inter transition-colors hover:border-action-hover hover:bg-selected-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-hover'
 </script>
 
 <template>
   <AppModal :open="open" :title="title" :busy="submitting" @close="close">
-    <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
+    <div v-if="choosing" class="grid gap-4 sm:grid-cols-2">
+      <button type="button" :class="choiceClass" @click="openPicker">
+        <span class="text-base font-bold text-ink-black">Pilih dari Katalog Produk</span>
+        <span class="text-sm text-ink">Foto, SKU, dan nama sudah terisi. Tinggal atur harga atau nama display.</span>
+      </button>
+      <button type="button" :class="choiceClass" @click="choosing = false">
+        <span class="text-base font-bold text-ink-black">Buat Sendiri</span>
+        <span class="text-sm text-ink">Isi data produk dan upload foto sendiri.</span>
+      </button>
+    </div>
+    <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <div class="flex flex-col gap-6">
-        <div v-if="!isEdit" class="flex flex-wrap items-center gap-3">
-          <AppButton :disabled="submitting" @click="openPicker">Pilih dari Katalog Master</AppButton>
+        <div v-if="master" class="flex flex-wrap items-center gap-3">
+          <AppButton :disabled="submitting" @click="openPicker">Ganti Produk</AppButton>
           <span class="min-w-0 flex-1 font-inter text-xs text-ink">
-            {{ master ? `Disalin dari ${master.name}. Ubah harga atau nama bila perlu.` : 'Atau isi sendiri di bawah.' }}
+            Disalin dari katalog: {{ master.display_name || master.name }}. Ubah harga atau nama bila perlu.
           </span>
         </div>
 
