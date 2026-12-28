@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // Figma: Tambah / Edit Produk modal (1097:23067). One form for both; the title and submit label follow the mode.
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import uploadIcon from '@/assets/form/upload.svg'
+import ProductPickerModal from '@/components/planogram-template/ProductPickerModal.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import SheetError from '@/components/ui/SheetError.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import { storageUrl } from '@/config/env'
 import { ApiError } from '@/services/api'
-import { canEditInternalName, saveProduct } from '@/services/products'
+import { canEditInternalName, fetchMasterProducts, saveProduct } from '@/services/products'
 import type { ProductCategory, ProductFormValues, ProductRecord } from '@/types/product'
 import { formatCurrencyInput, parseCurrencyInput } from '@/utils/format'
 import { fieldClass, fieldLabelClass, fieldStateClass } from './formStyles'
@@ -42,6 +43,57 @@ const submitError = ref<string | null>(null)
 const dragging = ref(false)
 const previewUrl = ref<string | null>(null)
 
+// Tambah Produk only: copy a master catalogue product, then change its price or names.
+const master = ref<ProductRecord | null>(null)
+const masters = shallowRef<ProductRecord[]>([])
+const pickerOpen = ref(false)
+const mastersLoading = ref(false)
+const mastersError = ref<string | null>(null)
+const masterOptions = computed(() =>
+  masters.value.map((p) => ({
+    id: p.id,
+    name: p.name ?? p.display_name ?? '-',
+    sku: p.sku ?? '',
+    price: Number(p.price ?? 0),
+    photo: p.photo,
+  })),
+)
+
+async function loadMasters() {
+  mastersLoading.value = true
+  mastersError.value = null
+  try {
+    masters.value = await fetchMasterProducts()
+  } catch (err) {
+    mastersError.value = err instanceof ApiError ? err.message : 'Gagal memuat katalog master.'
+  } finally {
+    mastersLoading.value = false
+  }
+}
+
+function openPicker() {
+  pickerOpen.value = true
+  if (!masters.value.length && !mastersLoading.value) void loadMasters()
+}
+
+function pickMaster(id: number) {
+  const p = masters.value.find((m) => m.id === id)
+  if (!p) return
+  pickerOpen.value = false
+  master.value = p
+  // A category this account can't see would leave the select blank but valid.
+  form.categoryId = props.categories.some((c) => c.id === p.category_id) ? p.category_id : null
+  form.sku = p.sku ?? ''
+  form.displayName = p.display_name ?? ''
+  // Hidden for clients: left empty, it follows the display name they save.
+  form.name = showInternalName ? form.displayName : ''
+  form.price = Number(p.price) || null
+  form.file = null
+  setPreview(null)
+  touched.value = false
+  submitError.value = null
+}
+
 function reset() {
   const p = props.product
   form.categoryId = p?.category_id ?? null
@@ -50,6 +102,8 @@ function reset() {
   form.name = p?.name ?? ''
   form.price = p?.price === null || p?.price === undefined ? null : Number(p.price)
   form.file = null
+  master.value = null
+  pickerOpen.value = false
   touched.value = false
   submitError.value = null
   setPreview(null)
@@ -60,7 +114,7 @@ function setPreview(file: File | null) {
   previewUrl.value = file ? URL.createObjectURL(file) : null
 }
 
-const currentPhoto = computed(() => previewUrl.value ?? storageUrl(props.product?.photo))
+const currentPhoto = computed(() => previewUrl.value ?? storageUrl((props.product ?? master.value)?.photo))
 
 const displayPrice = computed({
   get: () => formatCurrencyInput(form.price),
@@ -77,11 +131,11 @@ const errors = computed(() => ({
   sku: !form.sku.trim(),
   // Older products may already exceed the limit (v1 only capped typing), so only block a changed name.
   displayName:
-    !form.displayName.trim() || (displayNameTooLong.value && form.displayName !== props.product?.display_name),
+    !form.displayName.trim() || (displayNameTooLong.value && form.displayName !== (props.product ?? master.value)?.display_name),
   name: showInternalName && !form.name.trim(),
   price: !form.price || form.price <= 0,
-  // A photo is required to create a product (backend rejects it otherwise); optional when editing.
-  file: !isEdit.value && !form.file,
+  // A photo is required to create a product (backend rejects it otherwise); optional when editing or copying a master.
+  file: !isEdit.value && !master.value && !form.file,
 }))
 const invalid = (field: keyof ProductFormValues) => touched.value && errors.value[field]
 
@@ -110,7 +164,7 @@ async function submit() {
   }
   submitting.value = true
   try {
-    const message = await saveProduct(form, props.categories, props.product)
+    const message = await saveProduct(form, props.categories, props.product, master.value?.id)
     emit('saved', message, { ...form })
   } catch (err) {
     submitError.value = err instanceof ApiError ? err.message : 'Gagal menyimpan produk.'
@@ -140,6 +194,13 @@ const labelClass = fieldLabelClass
   <AppModal :open="open" :title="title" :busy="submitting" @close="close">
     <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <div class="flex flex-col gap-6">
+        <div v-if="!isEdit" class="flex flex-wrap items-center gap-3">
+          <AppButton :disabled="submitting" @click="openPicker">Pilih dari Katalog Master</AppButton>
+          <span class="min-w-0 flex-1 font-inter text-xs text-ink">
+            {{ master ? `Disalin dari ${master.name}. Ubah harga atau nama bila perlu.` : 'Atau isi sendiri di bawah.' }}
+          </span>
+        </div>
+
         <label class="flex flex-col gap-1">
           <span :class="labelClass">Pilih Kategori</span>
           <AppSelect
@@ -247,4 +308,14 @@ const labelClass = fieldLabelClass
       </div>
     </form>
   </AppModal>
+  <ProductPickerModal
+    :open="pickerOpen"
+    :products="masterOptions"
+    :selected-id="master?.id ?? null"
+    :loading="mastersLoading"
+    :error="mastersError"
+    @close="pickerOpen = false"
+    @retry="loadMasters"
+    @select="pickMaster"
+  />
 </template>
