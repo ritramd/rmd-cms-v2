@@ -64,7 +64,7 @@ const { isMobile, isDesktop } = useBreakpoint()
           @submit="$emit('submit', $event)"
         />
         <SyncCode />
-        <NotificationMenu trigger="round" data-tour="notifications" />
+        <NotificationMenu data-tour="notifications" />
         <!-- User avatar with profile dropdown (Figma 1097:12648) -->
         <ProfileMenu :name="userName" shape="round" />
       </div>

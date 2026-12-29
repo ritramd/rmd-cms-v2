@@ -48,6 +48,6 @@ const buttonClass =
     <!-- No room for both on a phone. -->
     <SyncCode v-if="!$slots.actions" compact />
     <slot name="actions" />
-    <NotificationMenu trigger="round" data-tour="notifications" />
+    <NotificationMenu data-tour="notifications" />
   </div>
 </template>

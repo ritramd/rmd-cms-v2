@@ -131,9 +131,13 @@ const PREVIEW_MODES = [
   { id: '3d', label: 'Model 3D' },
   { id: 'screen', label: 'Layar Kiosk' },
 ] as const
-const previewMode = ref<(typeof PREVIEW_MODES)[number]['id']>(
-  route.query.from === 'ui-material' ? 'screen' : '3d',
-)
+// The page opens on the Antarmuka tab, so on the kiosk screen.
+const previewMode = ref<(typeof PREVIEW_MODES)[number]['id']>('screen')
+// The editor tab picks the matching view (user, 2026-12-29); the switch still changes it by hand.
+watch(activeTab, (tab) => {
+  if (tab === 'fisik') previewMode.value = '3d'
+  else if (tab === 'antarmuka') previewMode.value = 'screen'
+})
 // Mount the kiosk iframe lazily on first visit to 'screen' and keep it alive via v-show across 3D <-> Screen switches
 const hasOpenedScreen = ref(previewMode.value === 'screen')
 watch(previewMode, (mode) => {
