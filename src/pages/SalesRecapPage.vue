@@ -2,12 +2,13 @@
 // Rekap Penjualan: settled sales of the account's machines per period, per product or per machine, over one
 // shared date range (v1 pages/sales-recap/index.vue, same path and query). Not in Figma; header and filters
 // follow Vending Sales (1097:20239).
-import { computed, ref, watch } from 'vue'
+import { computed, provide, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import RecapMachineTab from '@/components/sales-recap/RecapMachineTab.vue'
 import RecapPeriodTab from '@/components/sales-recap/RecapPeriodTab.vue'
 import RecapProductTab from '@/components/sales-recap/RecapProductTab.vue'
+import { RECAP_DOWNLOAD_SLOT } from '@/components/sales-recap/downloadSlot'
 import RecapRangePicker from '@/components/sales-recap/RecapRangePicker.vue'
 import RecapTabs from '@/components/sales-recap/RecapTabs.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -23,6 +24,8 @@ import {
   recapRangeDays,
   shiftRecapDate,
 } from '@/utils/salesRecap'
+
+provide(RECAP_DOWNLOAD_SLOT, useTemplateRef<HTMLElement>('downloadSlot'))
 
 const route = useRoute()
 const router = useRouter()
@@ -98,7 +101,9 @@ function showProductsOf(id: number) {
   <DashboardLayout title="Rekap Penjualan">
     <template #header>
       <PageHeader title="Rekap Penjualan">
-        <RecapRangePicker v-model:start-date="startDate" v-model:end-date="endDate" @preset="groupForPreset" />
+        <RecapRangePicker v-model:start-date="startDate" v-model:end-date="endDate" @preset="groupForPreset">
+          <div ref="downloadSlot" class="shrink-0 max-md:col-span-2" />
+        </RecapRangePicker>
       </PageHeader>
     </template>
 
