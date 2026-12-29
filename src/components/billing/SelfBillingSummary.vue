@@ -3,7 +3,7 @@
 import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import { formatRupiah } from '@/utils/format'
-import { PPN_LABEL, type SelfBillingInvoice } from '@/utils/selfBilling'
+import { DPP_LABEL, dppNilaiLain, PPH_LABEL, PPN_LABEL, PPN_NOTE, type SelfBillingInvoice } from '@/utils/selfBilling'
 
 defineProps<{
   invoice: SelfBillingInvoice
@@ -35,15 +35,19 @@ const includePPH = defineModel<boolean>('includePph', { required: true })
         <dd class="whitespace-nowrap text-ink-black">{{ formatRupiah(invoice.newSubscriptionBase) }}</dd>
       </div>
       <div class="flex justify-between gap-4 border-t border-line pt-2">
-        <dt class="text-ink">Biaya dasar</dt>
+        <dt class="text-ink">Harga sebelum pajak</dt>
         <dd class="whitespace-nowrap text-ink-black">{{ formatRupiah(invoice.totalBase) }}</dd>
+      </div>
+      <div class="flex justify-between gap-4">
+        <dt class="text-ink">{{ DPP_LABEL }}</dt>
+        <dd class="whitespace-nowrap text-ink">{{ formatRupiah(dppNilaiLain(invoice.totalBase)) }}</dd>
       </div>
       <div class="flex justify-between gap-4">
         <dt class="text-ink">{{ PPN_LABEL }}</dt>
         <dd class="whitespace-nowrap text-ink-black">+ {{ formatRupiah(invoice.ppn) }}</dd>
       </div>
       <div v-if="invoice.pph > 0" class="flex justify-between gap-4">
-        <dt class="text-ink">Potongan PPh 2%</dt>
+        <dt class="text-ink">{{ PPH_LABEL }}</dt>
         <dd class="whitespace-nowrap text-ink-black">− {{ formatRupiah(invoice.pph) }}</dd>
       </div>
       <div class="flex justify-between gap-4">
@@ -55,14 +59,16 @@ const includePPH = defineModel<boolean>('includePph', { required: true })
         <dd class="text-xl font-bold whitespace-nowrap text-action-hover">{{ formatRupiah(invoice.total) }}</dd>
       </div>
     </dl>
+    <p class="text-xs text-ink">{{ PPN_NOTE }}</p>
 
     <template v-if="canUsePph">
       <label class="flex items-center gap-2 text-sm text-ink max-md:min-h-11">
-        <AppCheckbox v-model="includePPH" label="Bayar dengan potongan PPh" />
-        Bayar dengan potongan PPh
+        <AppCheckbox v-model="includePPH" label="Potong PPh Pasal 23 (2%)" />
+        Potong PPh Pasal 23 (2%)
       </label>
       <p v-if="includePPH" class="rounded-lg border border-info-accent/50 bg-info-bg p-3 text-xs text-info-text">
-        Dengan potongan PPh, bukti potong wajib dikirim ke Smartven melalui email
+        PPh Pasal 23 sebesar 2% dari harga sebelum pajak dipotong, disetor, dan dilaporkan oleh perusahaan kamu. Bukti potong wajib dikirim
+        ke Smartven melalui email
         <span class="font-bold">accountingtax@ritramd.id</span> paling lambat <span class="font-bold">20 hari</span>
         setelah transaksi berhasil.
       </p>
