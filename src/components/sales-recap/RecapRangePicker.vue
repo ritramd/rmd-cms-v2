@@ -47,9 +47,10 @@ function apply(preset: (typeof RECAP_PRESETS)[number]) {
         {{ preset.label }}
       </button>
     </div>
-    <div class="grid grid-cols-2 gap-3 sm:flex sm:gap-6">
+    <div class="grid grid-cols-2 gap-3 md:flex md:items-end md:gap-6">
       <DateField v-model="startDate" label="Tanggal Awal" :max="endDate || undefined" />
       <DateField v-model="endDate" label="Tanggal Akhir" :min="startDate || undefined" />
+      <slot />
     </div>
   </div>
 </template>
