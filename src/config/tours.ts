@@ -177,7 +177,7 @@ const machineDetailSteps = (filters: string, table: string): TourStep[] => [
 /** Live Preview (also /editor-visual). */
 const LIVE_PREVIEW_STEPS: TourStep[] = [
   step('live-machine', 'Pilih mesin', 'Ganti mesin yang tampilannya ingin dilihat.'),
-  step('live-preview-area', 'Pratinjau', 'Tampilan layar mesin dan model 3D-nya, sesuai pengaturan di editor.', 'right'),
+  step('live-preview-area', 'Pratinjau', 'Tampilan layar mesin sesuai pengaturan di editor. Buka tab Fisik untuk melihat model 3D-nya.', 'right'),
   step('live-editor', 'Editor', 'Atur tampilan fisik mesin, antarmuka layar, dan metode pembayaran. Hasilnya langsung terlihat di pratinjau, lalu Simpan Perubahan.', 'left',
     'Buka tab ini untuk mengatur tampilan fisik mesin, antarmuka layar, dan metode pembayaran. Lihat hasilnya di tab Pratinjau, lalu Simpan Perubahan.'),
 ]
