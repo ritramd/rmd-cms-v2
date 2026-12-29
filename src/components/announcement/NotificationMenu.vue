@@ -8,7 +8,6 @@ import AnnouncementItem from '@/components/announcement/AnnouncementItem.vue'
 import NotificationItem from '@/components/announcement/NotificationItem.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
-import NotificationButton from '@/components/ui/NotificationButton.vue'
 import TintedIcon from '@/components/ui/TintedIcon.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { ApiError } from '@/services/api'
@@ -20,14 +19,6 @@ import type { AppNotification } from '@/types/notification'
 type Tab = 'notifications' | 'announcements'
 
 const NOTIFICATIONS_PER_PAGE = 10
-
-withDefaults(
-  defineProps<{
-    /** "card": dashboard header (1097:12400); "round": compact page header (1097:22037). */
-    trigger?: 'card' | 'round'
-  }>(),
-  { trigger: 'card' },
-)
 
 const { isMobile } = useBreakpoint()
 const root = ref<HTMLElement | null>(null)
@@ -183,17 +174,8 @@ const tabs: { id: Tab; label: string; icon: string }[] = [
 </script>
 
 <template>
-  <div ref="root" class="relative">
-    <NotificationButton
-      v-if="trigger === 'card'"
-      :has-unread="unreadCount > 0"
-      :label="unreadCount > 0 ? `Notifikasi, ${unreadCount} belum dibaca` : 'Notifikasi'"
-      :aria-expanded="open"
-      :aria-controls="panelId"
-      @click="toggleOpen"
-    />
+  <div ref="root" class="relative shrink-0">
     <button
-      v-else
       type="button"
       :aria-label="unreadCount > 0 ? `Notifikasi, ${unreadCount} belum dibaca` : 'Notifikasi'"
       :aria-expanded="open"
