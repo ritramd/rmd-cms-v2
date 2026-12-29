@@ -4,7 +4,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import type { OutstandingMachine } from '@/types/billing'
 import { formatRupiah } from '@/utils/format'
-import { PPN_LABEL, type SelfBillingInvoice } from '@/utils/selfBilling'
+import { DPP_LABEL, dppNilaiLain, PPH_LABEL, PPN_LABEL, PPN_NOTE, type SelfBillingInvoice } from '@/utils/selfBilling'
 
 defineProps<{
   open: boolean
@@ -44,10 +44,11 @@ const rowClass = 'flex justify-between gap-4 border-b border-line py-2'
       </template>
 
       <div :class="rowClass"><dt class="text-ink">Langganan baru</dt><dd>{{ formatRupiah(invoice.newSubscriptionBase) }}</dd></div>
-      <div :class="rowClass"><dt class="text-ink">Biaya dasar total</dt><dd>{{ formatRupiah(invoice.totalBase) }}</dd></div>
+      <div :class="rowClass"><dt class="text-ink">Harga sebelum pajak</dt><dd>{{ formatRupiah(invoice.totalBase) }}</dd></div>
+      <div :class="rowClass"><dt class="text-ink">{{ DPP_LABEL }}</dt><dd class="text-ink">{{ formatRupiah(dppNilaiLain(invoice.totalBase)) }}</dd></div>
       <div :class="rowClass"><dt class="text-ink">{{ PPN_LABEL }}</dt><dd class="text-ink-black">+ {{ formatRupiah(invoice.ppn) }}</dd></div>
       <div v-if="invoice.pph > 0" :class="rowClass">
-        <dt class="text-ink">Potongan PPh 2%</dt><dd class="text-ink-black">− {{ formatRupiah(invoice.pph) }}</dd>
+        <dt class="text-ink">{{ PPH_LABEL }}</dt><dd class="text-ink-black">− {{ formatRupiah(invoice.pph) }}</dd>
       </div>
       <div :class="rowClass"><dt class="text-ink">Biaya transaksi (MDR)</dt><dd>+ {{ formatRupiah(invoice.mdr) }}</dd></div>
       <div class="mt-2 flex items-baseline justify-between gap-4 rounded-lg bg-selected-bg px-3 py-3">
@@ -56,7 +57,7 @@ const rowClass = 'flex justify-between gap-4 border-b border-line py-2'
       </div>
     </dl>
     <p class="text-xs text-ink">
-      Total = (biaya dasar × {{ invoice.pph > 0 ? '1,09' : '1,11' }}) + MDR. Pembayaran diproses melalui Midtrans; langganan
+      {{ PPN_NOTE }} Pembayaran diproses melalui Midtrans; langganan
       aktif setelah transaksi berhasil.
     </p>
     <div class="sheet-footer flex justify-end gap-3 max-md:mt-4">

@@ -12,7 +12,14 @@ export const PACKAGE_PRICES: Record<SubscriptionPackage, number> = {
 
 /** 12% of 11/12 of the price (PMK 131/2024, non-luxury), so 11% in effect. */
 export const PPN_RATE = 0.11
-export const PPN_LABEL = 'PPN 12% × 11/12 (efektif 11%)'
+
+// Tax lines worded as on the tax invoice: 12% PPN on a "DPP nilai lain", PPh by its article.
+export const DPP_LABEL = 'DPP nilai lain (11/12)'
+export const PPN_LABEL = 'PPN 12% dari DPP nilai lain'
+export const PPH_LABEL = 'PPh Pasal 23 dipotong (2%)'
+export const PPN_NOTE = 'PPN 12% dihitung dari DPP nilai lain, yaitu 11/12 harga sebelum pajak (efektif 11%), sesuai PMK 131/2024.'
+
+export const dppNilaiLain = (price: number) => Math.round((price * 11) / 12)
 export const PPH_RATE = 0.02
 /** Flat Midtrans fee per transaction. */
 export const MDR_AMOUNT = 4400

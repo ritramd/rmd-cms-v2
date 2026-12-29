@@ -6,7 +6,7 @@ import AppModal from '@/components/ui/AppModal.vue'
 import SheetError from '@/components/ui/SheetError.vue'
 import type { VoucherData } from '@/types/billing'
 import { formatRupiah } from '@/utils/format'
-import { PPN_LABEL } from '@/utils/selfBilling'
+import { DPP_LABEL, dppNilaiLain, PPN_LABEL, PPN_NOTE } from '@/utils/selfBilling'
 
 const props = withDefaults(
   defineProps<{
@@ -76,7 +76,15 @@ const ppnAmount = computed(() => subtotalWithoutMdr.value - baseAmount.value)
       <!-- Horizontal Divider -->
       <hr class="my-1 border-t border-line" />
 
-      <!-- PPN -->
+      <!-- Price before tax, DPP and PPN -->
+      <div class="flex items-center justify-between text-sm text-ink">
+        <span>Harga sebelum pajak</span>
+        <span>{{ formatRupiah(baseAmount) }}</span>
+      </div>
+      <div class="flex items-center justify-between text-sm text-ink">
+        <span>{{ DPP_LABEL }}</span>
+        <span>{{ formatRupiah(dppNilaiLain(baseAmount)) }}</span>
+      </div>
       <div class="flex items-center justify-between text-sm text-ink">
         <span>+ {{ PPN_LABEL }}</span>
         <span>{{ formatRupiah(ppnAmount) }}</span>
@@ -94,6 +102,7 @@ const ppnAmount = computed(() => subtotalWithoutMdr.value - baseAmount.value)
         <span class="text-lg font-bold">{{ formatRupiah(totalInvestasi) }}</span>
       </div>
     </div>
+    <p class="mt-2 text-xs text-ink">{{ PPN_NOTE }}</p>
 
     <!-- Actions -->
     <div class="sheet-footer mt-2 flex items-center justify-end gap-3 max-md:mt-5">

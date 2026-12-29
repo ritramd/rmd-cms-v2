@@ -13,7 +13,7 @@ import { createSubscriptionVoucher, fetchBillingMachines } from '@/services/bill
 import type { BillingMachine, CreateSubscriptionVoucherPayload, SubscriptionPackage } from '@/types/billing'
 import type { MineClient } from '@/types/salesVoucher'
 import { formatCurrencyInput, formatRupiah, parseCurrencyInput } from '@/utils/format'
-import { PACKAGE_PRICES, PPN_LABEL } from '@/utils/selfBilling'
+import { DPP_LABEL, dppNilaiLain, PACKAGE_PRICES, PPN_LABEL, PPN_NOTE } from '@/utils/selfBilling'
 
 defineProps<{
   clients: MineClient[]
@@ -208,8 +208,12 @@ const rowClass = 'flex items-baseline justify-between gap-4'
 
       <dl class="flex flex-col gap-3 text-sm tabular-nums">
         <div :class="rowClass">
-          <dt class="text-ink">Penawaran</dt>
+          <dt class="text-ink">Penawaran (sebelum pajak)</dt>
           <dd class="whitespace-nowrap text-ink-black">{{ formatRupiah(offer) }}</dd>
+        </div>
+        <div :class="rowClass">
+          <dt class="text-ink">{{ DPP_LABEL }}</dt>
+          <dd class="whitespace-nowrap text-ink">{{ formatRupiah(dppNilaiLain(offer)) }}</dd>
         </div>
         <div :class="rowClass">
           <dt class="text-ink">{{ PPN_LABEL }}</dt>
@@ -224,6 +228,7 @@ const rowClass = 'flex items-baseline justify-between gap-4'
           <dd class="text-xl font-bold whitespace-nowrap text-action-hover">{{ formatRupiah(total) }}</dd>
         </div>
       </dl>
+      <p class="-mt-3 text-xs text-ink">{{ PPN_NOTE }}</p>
       <p v-if="discount" class="-mt-3 text-right text-xs text-ink">{{ discount }}</p>
 
       <div class="flex flex-col gap-2">
