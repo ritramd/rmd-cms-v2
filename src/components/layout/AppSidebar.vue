@@ -3,6 +3,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import SmartvenLogo from '@/components/ui/SmartvenLogo.vue'
 import SidebarNavGroup from '@/components/layout/SidebarNavGroup.vue'
 import SidebarSubGroup from '@/components/layout/SidebarSubGroup.vue'
 import SidebarNavItem from '@/components/ui/SidebarNavItem.vue'
@@ -176,7 +177,7 @@ onBeforeUnmount(() => {
       v-else-if="!embedded"
       class="flex h-20 shrink-0 items-center gap-3 border-b border-line px-8"
     >
-      <img src="/img/logo-icon.svg" alt="Smartven" class="h-12 w-auto" />
+      <SmartvenLogo />
     </div>
 
     <nav ref="navRef" class="flex flex-1 flex-col gap-1 overflow-y-auto px-4 pt-6 pb-6" :class="embedded && 'overscroll-contain'" aria-label="Menu utama" @scroll="handleNavScroll">

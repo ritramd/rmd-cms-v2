@@ -83,10 +83,10 @@ const sampleVoucher: VoucherData = {
 }
 
 const machines: VendingMachine[] = [
-  { id: '829232', name: 'VM-001 Snack', type: 'snack', location: 'Lobby Utama', status: 'online', stock: 85, revenue: 1250000 },
-  { id: '829235', name: 'VM-002 Minuman', type: 'drink', location: 'Kantin Lt. 2', status: 'offline', stock: 32, revenue: 450000 },
-  { id: '829240', name: 'VM-003 Snack', type: 'snack', location: 'Area Parkir B', status: 'online', stock: 60, revenue: 890000 },
-  { id: '829299', name: 'VM-004 Kopi', type: 'coffee', location: 'Ruang Meeting', status: 'maintenance', stock: 95, revenue: 0 },
+  { id: '829232', name: 'VM-001 Snack', type: 'snack', temperature: 4.5, status: 'online', stock: 85, revenue: 1250000 },
+  { id: '829235', name: 'VM-002 Minuman', type: 'drink', temperature: null, status: 'offline', stock: 32, revenue: 450000 },
+  { id: '829240', name: 'VM-003 Snack', type: 'snack', temperature: 24, status: 'online', stock: 60, revenue: 890000 },
+  { id: '829299', name: 'VM-004 Kopi', type: 'coffee', temperature: 8, status: 'maintenance', stock: 95, revenue: 0 },
 ]
 
 const page = ref(1)

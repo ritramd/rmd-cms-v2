@@ -7,6 +7,7 @@ import closeIcon from '@/assets/form/close.svg'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import ProfileMenu from '@/components/profile/ProfileMenu.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import SmartvenLogo from '@/components/ui/SmartvenLogo.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useNavDrawer } from '@/composables/useNavDrawer'
 import { useTour } from '@/composables/useTour'
@@ -58,7 +59,7 @@ function showGuide() {
       class="flex h-full w-[calc(20rem+env(safe-area-inset-left))] max-w-[85vw] flex-col bg-surface pl-[env(safe-area-inset-left)] shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none starting:-translate-x-full"
     >
       <div class="flex h-16 shrink-0 items-center gap-3 border-b border-line pr-2 pl-5">
-        <img src="/img/logo-icon.svg" alt="Smartven" class="mr-auto h-11 w-auto" />
+        <SmartvenLogo class="mr-auto" />
         <button
           type="button"
           aria-label="Tutup menu"

@@ -16,8 +16,8 @@ export interface VendingMachine {
   name: string
   /** Unknown for API data; rows then use the generic machine icon. */
   type?: VendingType
-  /** Not provided by GET /status-vending. */
-  location?: string
+  /** °C; null when the machine doesn't report one. */
+  temperature: number | null
   status: VendingStatus
   /** Stock level, 0–100; null when the machine has no capacity configured. */
   stock: number | null

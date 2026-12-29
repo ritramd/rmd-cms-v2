@@ -127,7 +127,11 @@ const toastVariant = ref<'success' | 'error'>('success')
 // 3D Model Viewer state (derived automatically from backend type_machine) & sticker wraps
 const viewer3DRef = ref<InstanceType<typeof VendingMachine3DViewer> | null>(null)
 const screenReloadKey = ref(0)
-const previewMode = ref<'3d' | 'screen'>(
+const PREVIEW_MODES = [
+  { id: '3d', label: 'Model 3D' },
+  { id: 'screen', label: 'Layar Kiosk' },
+] as const
+const previewMode = ref<(typeof PREVIEW_MODES)[number]['id']>(
   route.query.from === 'ui-material' ? 'screen' : '3d',
 )
 // Mount the kiosk iframe lazily on first visit to 'screen' and keep it alive via v-show across 3D <-> Screen switches
@@ -159,15 +163,6 @@ function revokeStickerObjectUrls(current: Record<StickerSide, StickerItem | null
     if (url?.startsWith('blob:')) URL.revokeObjectURL(url)
   }
 }
-
-// Auto sync preview mode when sidebar tab switches
-watch(activeTab, (tab) => {
-  if (tab === 'fisik') {
-    previewMode.value = '3d'
-  } else if (tab === 'antarmuka') {
-    previewMode.value = 'screen'
-  }
-})
 
 async function handleStickerUpload(side: StickerSide, file: File) {
   previewMode.value = '3d'
@@ -724,7 +719,7 @@ onUnmounted(() => {
               : 'background-image: radial-gradient(circle, rgba(148, 163, 184, 0.25) 1px, transparent 1px); background-size: 20px 20px;'
           "
         >
-          <!-- Floating Top Bar: status label or breadcrumb + machine selector, and the 3D type pill -->
+          <!-- Floating Top Bar: status label or breadcrumb + machine selector, and the view switch -->
           <div
             class="pointer-events-none absolute inset-x-6 z-20 flex flex-wrap items-center justify-between max-md:inset-x-4 max-md:top-3"
             :class="isFullscreen ? 'top-6 gap-3' : 'top-5 gap-2.5'"
@@ -790,47 +785,24 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <div v-if="!isMobile" class="pointer-events-auto flex flex-wrap items-center" :class="isFullscreen ? 'gap-2.5' : 'gap-2'">
-              <!-- 3D Model Indicator Pill (auto-resolved from backend type_machine) -->
-              <div
-                v-if="previewMode === '3d'"
-                class="flex items-center rounded-full border border-white/70 px-3.5 py-1.5 shadow-xs backdrop-blur-md"
-                :class="isFullscreen ? 'gap-2 bg-white/90' : 'gap-1.5 bg-white/95'"
-                :title="backendTypeMachine ? `Tipe Mesin: ${backendTypeMachine}` : 'Default: SV 22 Chiller'"
+            <!-- What the preview shows: the 3D model or the kiosk screen. In the row, so it wraps instead of covering it. -->
+            <div
+              role="group"
+              aria-label="Tampilan pratinjau"
+              class="pointer-events-auto flex items-center gap-1 rounded-full border border-white/70 bg-white/95 p-1 whitespace-nowrap shadow-xs backdrop-blur-md max-lg:mx-auto"
+            >
+              <button
+                v-for="mode in PREVIEW_MODES"
+                :key="mode.id"
+                type="button"
+                :aria-pressed="previewMode === mode.id"
+                class="cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition max-lg:min-h-11"
+                :class="previewMode === mode.id ? 'bg-action text-white shadow-xs' : 'text-ink hover:bg-canvas hover:text-ink-black'"
+                @click="previewMode = mode.id"
               >
-                <span class="text-[11px] font-semibold text-ink">Tipe 3D:</span>
-                <span class="text-xs font-bold text-ink">{{ active3DModelMeta.shortName }}</span>
-                <span
-                  v-if="backendTypeMachine"
-                  class="rounded-full bg-canvas px-2 py-0.5 text-[10px] font-semibold text-ink"
-                >
-                  {{ backendTypeMachine }}
-                </span>
-              </div>
+                {{ mode.label }}
+              </button>
             </div>
-          </div>
-
-          <!-- Centered Fixed View Mode Switcher Pill (Model 3D vs Layar UI Kiosk) -->
-          <div
-            class="pointer-events-auto absolute top-[68px] left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 rounded-full border border-white/70 bg-white/95 p-1 shadow-xs backdrop-blur-md whitespace-nowrap"
-            :class="{ 'xl:top-6': isFullscreen }"
-          >
-            <button
-              type="button"
-              class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer max-md:min-h-11"
-              :class="previewMode === '3d' ? 'bg-action text-white shadow-xs' : 'text-ink hover:text-ink-black hover:bg-canvas'"
-              @click="previewMode = '3d'"
-            >
-              <span>Model 3D</span>
-            </button>
-            <button
-              type="button"
-              class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer max-md:min-h-11"
-              :class="previewMode === 'screen' ? 'bg-action text-white shadow-xs' : 'text-ink hover:text-ink-black hover:bg-canvas'"
-              @click="previewMode = 'screen'"
-            >
-              <span>Layar UI Kiosk</span>
-            </button>
           </div>
 
           <!-- Failed load or no machine yet: says so instead of showing defaults as the machine's settings. -->
@@ -855,7 +827,6 @@ onUnmounted(() => {
           <div v-show="previewMode === '3d'" class="size-full">
             <VendingMachine3DViewer
               ref="viewer3DRef"
-              :machine-name="selectedMachine?.name"
               :machine-code="selectedMachineCode || selectedMachine?.code"
               :accent-color="uiConfig.buttonColor"
               :screen-prefix="uiConfig.prefixUrl"

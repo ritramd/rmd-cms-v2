@@ -5,6 +5,7 @@
 import NotificationMenu from '@/components/announcement/NotificationMenu.vue'
 import HeaderSearchField from '@/components/layout/HeaderSearchField.vue'
 import MobileTopBar from '@/components/layout/MobileTopBar.vue'
+import SyncCode from '@/components/layout/SyncCode.vue'
 import ProfileMenu from '@/components/profile/ProfileMenu.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { getSession } from '@/services/auth'
@@ -62,6 +63,7 @@ const { isMobile, isDesktop } = useBreakpoint()
           class="w-64 max-w-[50vw]"
           @submit="$emit('submit', $event)"
         />
+        <SyncCode />
         <NotificationMenu trigger="round" data-tour="notifications" />
         <!-- User avatar with profile dropdown (Figma 1097:12648) -->
         <ProfileMenu :name="userName" shape="round" />

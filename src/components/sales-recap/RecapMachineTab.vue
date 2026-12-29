@@ -13,7 +13,8 @@ import { useQueryData } from '@/composables/useQueryData'
 import { fetchMachineRecap } from '@/services/salesRecap'
 import type { RecapRankRow, RecapRankSort } from '@/types/salesRecap'
 import { formatRupiah } from '@/utils/format'
-import { downloadRecapXlsx, recapExcelInfo } from '@/utils/recapExcel'
+import { downloadRecapXlsx, recapExcelInfo, type RecapExcelColumn } from '@/utils/recapExcel'
+import { downloadRecapPdf } from '@/utils/recapPdf'
 import {
   formatCount,
   formatLoadedAt,
@@ -85,9 +86,10 @@ const totals = computed(() => {
   return { label: 'Total hasil tabel', transactions: sum('transactions'), qty: sum('qty'), gross: sum('gross'), products: null }
 })
 
-async function downloadRows() {
-  if (!totals.value) return
-  await downloadRecapXlsx({
+/** Both files hold the same rows. */
+function report() {
+  if (!totals.value) return null
+  return {
     file: `Rekap_Mesin_${props.startDate}_${props.endDate}.xlsx`,
     info: recapExcelInfo(props.startDate, props.endDate, loadedAt.value, [
       ['Mesin', FILTERS[show.value]],
@@ -100,9 +102,29 @@ async function downloadRows() {
       { header: 'Qty', key: 'qty', width: 10 },
       { header: 'Jenis Produk', key: 'products', width: 14 },
       { header: 'Total (Gross)', key: 'gross', width: 18, rupiah: true },
-    ],
+    ] satisfies RecapExcelColumn<keyof RecapRankRow>[],
     rows: visibleRows.value,
     total: { ...totals.value, name: totals.value.label },
+  }
+}
+
+async function downloadRows() {
+  const table = report()
+  if (table) await downloadRecapXlsx(table)
+}
+
+async function downloadPdf() {
+  const table = report()
+  if (!table) return
+  const top = sortRankRows(visibleRows.value.filter((row) => row.gross > 0), 'gross-desc').slice(0, 10)
+  await downloadRecapPdf({
+    ...table,
+    title: 'Rekap Penjualan per Mesin',
+    chart: {
+      title: `${top.length} Mesin dengan Penjualan Tertinggi (Gross)`,
+      kind: 'bars',
+      points: top.map((row) => ({ label: row.name, value: row.gross })),
+    },
   })
 }
 
@@ -164,6 +186,7 @@ const stats = computed(() => {
         :subtitle="`${formatRecapRange(startDate, endDate)} · Dimuat ${loadedAt}`"
         :disabled="!visibleRows.length"
         :download="downloadRows"
+        :download-pdf="downloadPdf"
       />
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <HeaderSearchField v-model="keyword" placeholder="Cari kode / lokasi mesin" class="md:w-80" />

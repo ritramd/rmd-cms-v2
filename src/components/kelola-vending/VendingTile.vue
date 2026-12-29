@@ -38,6 +38,7 @@ defineEmits<{
     <span class="flex w-full flex-1 flex-col gap-1 p-3">
       <span class="text-sm font-bold break-all text-ink-black">{{ machine.code }}</span>
       <span class="line-clamp-2 text-xs text-ink">{{ machine.name }}</span>
+      <span v-if="machine.type_machine" class="truncate text-[11px] text-ink">{{ machine.type_machine }}</span>
       <span class="mt-auto flex items-start gap-1 pt-1 text-[11px] text-ink">
         <AppIcon name="clock" class="size-3.5 shrink-0" />
         <span class="sr-only">Terakhir online</span>

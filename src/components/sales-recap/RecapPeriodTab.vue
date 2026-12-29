@@ -11,10 +11,11 @@ import AppSwitch from '@/components/ui/AppSwitch.vue'
 import StatePanel from '@/components/ui/StatePanel.vue'
 import { useQueryData } from '@/composables/useQueryData'
 import { fetchSalesRecap } from '@/services/salesRecap'
-import type { SalesRecapGroupBy } from '@/types/salesRecap'
+import type { SalesRecapGroupBy, SalesRecapRow } from '@/types/salesRecap'
 import { formatRupiah } from '@/utils/format'
-import { downloadRecapXlsx, recapExcelInfo } from '@/utils/recapExcel'
-import { formatCount, formatLoadedAt, formatRecapRange, RECAP_GROUPS } from '@/utils/salesRecap'
+import { downloadRecapXlsx, recapExcelInfo, type RecapExcelColumn } from '@/utils/recapExcel'
+import { downloadRecapPdf } from '@/utils/recapPdf'
+import { formatCount, formatLoadedAt, formatRecapPeriodShort, formatRecapRange, RECAP_GROUPS } from '@/utils/salesRecap'
 
 const props = defineProps<{
   startDate: string
@@ -52,9 +53,10 @@ watch(data, (recap) => {
   chartPage.value = 0
 })
 
-async function downloadRows() {
-  if (!data.value) return
-  await downloadRecapXlsx({
+/** Both files hold the same rows. */
+function report() {
+  if (!data.value) return null
+  return {
     file: `Rekap_Periode_${props.startDate}_${props.endDate}.xlsx`,
     info: recapExcelInfo(props.startDate, props.endDate, loadedAt.value, [
       ['Kelompok', group.value.label],
@@ -66,9 +68,28 @@ async function downloadRows() {
       { header: 'Qty', key: 'qty', width: 10 },
       { header: 'Total (Gross)', key: 'gross', width: 18, rupiah: true },
       { header: 'Mesin Bertransaksi', key: 'machines', width: 18 },
-    ],
+    ] satisfies RecapExcelColumn<keyof SalesRecapRow>[],
     rows: visibleRows.value,
     total: { ...data.value.summary, period: 'TOTAL' },
+  }
+}
+
+async function downloadRows() {
+  const table = report()
+  if (table) await downloadRecapXlsx(table)
+}
+
+async function downloadPdf() {
+  const table = report()
+  if (!table) return
+  await downloadRecapPdf({
+    ...table,
+    title: 'Rekap Penjualan per Periode',
+    chart: {
+      title: `Tren Penjualan (Gross) per ${group.value.unit}`,
+      kind: 'columns',
+      points: visibleRows.value.map((row) => ({ label: formatRecapPeriodShort(row.period, props.groupBy), value: row.gross })),
+    },
   })
 }
 
@@ -151,6 +172,7 @@ const stats = computed(() => {
           title="Rincian per periode"
           :subtitle="`${formatRecapRange(startDate, endDate)} · ${formatCount(visibleRows.length)} ${group.unit} · Dimuat ${loadedAt}`"
           :download="downloadRows"
+          :download-pdf="downloadPdf"
         />
         <label class="flex w-fit cursor-pointer items-center gap-3 text-sm text-ink max-lg:min-h-11">
           <AppSwitch v-model="hideEmpty" label="Sembunyikan periode tanpa penjualan" />

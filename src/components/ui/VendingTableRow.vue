@@ -4,7 +4,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { IconName } from '@/assets/icons'
 import type { VendingMachine, VendingType } from '@/types/vending'
-import { formatRupiah } from '@/utils/format'
+import { formatRupiah, formatTemperature } from '@/utils/format'
 import { machineActions } from '@/utils/machineActions'
 import AppIcon from './AppIcon.vue'
 import IconButton from './IconButton.vue'
@@ -68,7 +68,7 @@ const typeStyles: Record<VendingType, { icon: IconName; tile: string }> = {
 
 <template>
   <tr class="border-b border-surface-muted transition-colors last:border-b-0 hover:bg-surface-muted">
-    <td class="py-[16.5px] pl-4">
+    <td class="py-[16.5px] pl-4 pr-4">
       <div class="flex items-center gap-4">
         <RouterLink
           :to="`/vending-sales/${machine.id}`"
@@ -92,16 +92,9 @@ const typeStyles: Record<VendingType, { icon: IconName; tile: string }> = {
         </div>
       </div>
     </td>
-    <td class="truncate py-[16.5px] text-sm font-medium text-ink">
-      <RouterLink
-        v-if="machine.location"
-        :to="`/vending-sales/${machine.id}`"
-        class="transition-colors hover:text-action-hover"
-        :title="`Lihat lokasi ${machine.location}`"
-      >
-        {{ machine.location }}
-      </RouterLink>
-      <span v-else class="text-ink" title="Data lokasi belum tersedia">—</span>
+    <td class="py-[16.5px] text-sm font-medium whitespace-nowrap text-ink">
+      <template v-if="machine.temperature !== null">{{ formatTemperature(machine.temperature) }}</template>
+      <span v-else title="Mesin tidak mengirim data suhu">—</span>
     </td>
     <td class="py-[16.5px]">
       <StatusBadge :status="machine.status" />

@@ -117,7 +117,7 @@ watch(
 
 const columns: { label: string; sort?: SortKey; width: string; class?: string }[] = [
   { label: 'Nama Mesin', width: 'w-[27%]', class: 'pl-4' },
-  { label: 'Lokasi', width: 'w-[14%]' },
+  { label: 'Suhu', width: 'w-[14%]' },
   { label: 'Status', sort: 'status', width: 'w-[15%]' },
   { label: 'Kapasitas Stok', sort: 'stock', width: 'w-[18%]' },
   { label: 'Penjualan Hari Ini', width: 'w-[18%]' },

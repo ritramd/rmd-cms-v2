@@ -33,7 +33,7 @@ const year = new Date().getFullYear()
       <div class="flex flex-1 flex-col items-center justify-center gap-3 py-8 text-center">
         <component :is="backTo ? 'div' : 'h1'" class="flex flex-col items-center gap-3">
           <span class="text-lg font-bold text-action-hover">Selamat Datang di</span>
-          <SmartvenLogo tone="primary" />
+          <SmartvenLogo />
         </component>
         <p class="text-sm text-ink">Sistem Manajemen Mesin Vending</p>
       </div>

@@ -46,6 +46,12 @@ interface StatusRealtime {
   subscription_end_date?: string | null
 }
 
+/** "4.5", "4.5°C" or 4.5 → 4.5; "NA" and anything else without a number → null. */
+function parseTemperature(value: number | string | null | undefined): number | null {
+  const number = Number.parseFloat(String(value ?? '').replace(',', '.'))
+  return Number.isFinite(number) ? number : null
+}
+
 /**
  * Real-time list of machines (only machines that have products). Ordered by stock, lowest first.
  * The endpoint's pagination totals are unreliable, so this asks for everything in one page
@@ -61,6 +67,7 @@ export async function fetchVendingMachines(): Promise<VendingMachine[]> {
     name: row.location,
     status: row.status === 'online' ? 'online' : 'offline',
     stock: row.stock === null || row.stock === '' ? null : Number(row.stock),
+    temperature: parseTemperature(row.suhu),
     revenue: row.today_sales === undefined || row.today_sales === null ? undefined : Number(row.today_sales),
   }))
 }

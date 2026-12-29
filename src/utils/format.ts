@@ -138,3 +138,8 @@ export function formatWibDateTime(value: string | null | undefined): string {
 /** "YYYY-MM-DD HH:mm:ss" ↔ the datetime-local value "YYYY-MM-DDTHH:mm". */
 export const toDateTimeInput = (value: string | null) => (value ? value.replace(' ', 'T').slice(0, 16) : '')
 export const fromDateTimeInput = (value: string) => (value ? `${value.replace('T', ' ')}:00` : null)
+
+/** 4.5 → "4,5°C" */
+export function formatTemperature(celsius: number): string {
+  return `${celsius.toLocaleString('id-ID', { maximumFractionDigits: 1 })}°C`
+}

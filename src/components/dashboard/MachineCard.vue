@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import type { VendingMachine } from '@/types/vending'
-import { formatRupiah } from '@/utils/format'
+import { formatRupiah, formatTemperature } from '@/utils/format'
 import { formatCount } from '@/utils/salesRecap'
 import { stockBand } from '@/utils/stock'
 
@@ -32,7 +32,10 @@ const tileClass = 'flex min-w-0 flex-col gap-1 rounded-xl bg-surface-muted p-2.5
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <h3 class="text-base font-bold break-words text-ink-black">{{ machine.name }}</h3>
-        <p class="truncate text-xs text-ink">ID: #{{ machine.id }}</p>
+        <p class="truncate text-xs text-ink">
+          ID: #{{ machine.id }}
+          <template v-if="machine.temperature !== null"> · Suhu {{ formatTemperature(machine.temperature) }}</template>
+        </p>
       </div>
       <StatusBadge :status="machine.status" class="shrink-0" />
     </div>

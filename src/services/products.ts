@@ -12,7 +12,8 @@ export function canEditInternalName(): boolean {
 
 /**
  * POST /products (create) or PUT /products (update), multipart with the same fields v1 sends.
- * `masterId` copies a master catalogue product: the backend takes its photo unless a new one is sent.
+ * `masterId` copies a master catalogue product: the backend takes its photo unless a new one is
+ * sent, and makes a unique SKU when none is given.
  * Returns the backend's success message.
  */
 export async function saveProduct(

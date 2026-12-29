@@ -85,11 +85,11 @@ function pickMaster(id: number) {
   master.value = p
   // A category this account can't see would leave the select blank but valid.
   form.categoryId = props.categories.some((c) => c.id === p.category_id) ? p.category_id : null
-  form.sku = p.sku ?? ''
+  form.sku = '' // left empty, the backend gives the copy its own
   form.displayName = p.display_name ?? ''
   // Hidden for clients: left empty, it follows the display name they save.
   form.name = showInternalName ? form.displayName : ''
-  form.price = Number(p.price) || null
+  form.price = null // the client's own; a filled-in master price was saved by mistake
   form.file = null
   setPreview(null)
   touched.value = false
@@ -131,7 +131,7 @@ const displayNameTooLong = computed(() => form.displayName.length > DISPLAY_NAME
 
 const errors = computed(() => ({
   categoryId: !form.categoryId,
-  sku: !form.sku.trim(),
+  sku: !master.value && !form.sku.trim(),
   // Older products may already exceed the limit (v1 only capped typing), so only block a changed name.
   displayName:
     !form.displayName.trim() || (displayNameTooLong.value && form.displayName !== (props.product ?? master.value)?.display_name),
@@ -200,7 +200,7 @@ const choiceClass =
     <div v-if="choosing" class="grid gap-4 sm:grid-cols-2">
       <button type="button" :class="choiceClass" @click="openPicker">
         <span class="text-base font-bold text-ink-black">Pilih dari Katalog Produk</span>
-        <span class="text-sm text-ink">Foto, SKU, dan nama sudah terisi. Tinggal atur harga atau nama display.</span>
+        <span class="text-sm text-ink">Foto dan nama sudah terisi, SKU dibuat otomatis. Tinggal isi harga.</span>
       </button>
       <button type="button" :class="choiceClass" @click="choosing = false">
         <span class="text-base font-bold text-ink-black">Buat Sendiri</span>
@@ -212,7 +212,7 @@ const choiceClass =
         <div v-if="master" class="flex flex-wrap items-center gap-3">
           <AppButton :disabled="submitting" @click="openPicker">Ganti Produk</AppButton>
           <span class="min-w-0 flex-1 font-inter text-xs text-ink">
-            Disalin dari katalog: {{ master.display_name || master.name }}. Ubah harga atau nama bila perlu.
+            Disalin dari katalog: {{ master.display_name || master.name }}. Isi harga, dan ubah nama bila perlu.
           </span>
         </div>
 
@@ -229,7 +229,7 @@ const choiceClass =
 
         <label class="flex flex-col gap-1">
           <span :class="labelClass">SKU</span>
-          <input v-model="form.sku" type="text" placeholder="Masukkan No. SKU" :class="[fieldClass, fieldState(invalid('sku'))]" />
+          <input v-model="form.sku" type="text" :placeholder="master ? 'Dibuat otomatis' : 'Masukkan No. SKU'" :class="[fieldClass, fieldState(invalid('sku'))]" />
         </label>
 
         <label class="flex flex-col gap-1">
