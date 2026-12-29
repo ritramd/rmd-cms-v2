@@ -10,7 +10,9 @@ export const PACKAGE_PRICES: Record<SubscriptionPackage, number> = {
   priority: 750000,
 }
 
+/** 12% of 11/12 of the price (PMK 131/2024, non-luxury), so 11% in effect. */
 export const PPN_RATE = 0.11
+export const PPN_LABEL = 'PPN 12% × 11/12 (efektif 11%)'
 export const PPH_RATE = 0.02
 /** Flat Midtrans fee per transaction. */
 export const MDR_AMOUNT = 4400

@@ -3,7 +3,7 @@
 import AppButton from '@/components/ui/AppButton.vue'
 import AppCheckbox from '@/components/ui/AppCheckbox.vue'
 import { formatRupiah } from '@/utils/format'
-import type { SelfBillingInvoice } from '@/utils/selfBilling'
+import { PPN_LABEL, type SelfBillingInvoice } from '@/utils/selfBilling'
 
 defineProps<{
   invoice: SelfBillingInvoice
@@ -39,7 +39,7 @@ const includePPH = defineModel<boolean>('includePph', { required: true })
         <dd class="whitespace-nowrap text-ink-black">{{ formatRupiah(invoice.totalBase) }}</dd>
       </div>
       <div class="flex justify-between gap-4">
-        <dt class="text-ink">PPN 11%</dt>
+        <dt class="text-ink">{{ PPN_LABEL }}</dt>
         <dd class="whitespace-nowrap text-ink-black">+ {{ formatRupiah(invoice.ppn) }}</dd>
       </div>
       <div v-if="invoice.pph > 0" class="flex justify-between gap-4">

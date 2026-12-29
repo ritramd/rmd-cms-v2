@@ -6,6 +6,7 @@ import AppModal from '@/components/ui/AppModal.vue'
 import SheetError from '@/components/ui/SheetError.vue'
 import type { VoucherData } from '@/types/billing'
 import { formatRupiah } from '@/utils/format'
+import { PPN_LABEL } from '@/utils/selfBilling'
 
 const props = withDefaults(
   defineProps<{
@@ -75,9 +76,9 @@ const ppnAmount = computed(() => subtotalWithoutMdr.value - baseAmount.value)
       <!-- Horizontal Divider -->
       <hr class="my-1 border-t border-line" />
 
-      <!-- PPN 11% -->
+      <!-- PPN -->
       <div class="flex items-center justify-between text-sm text-ink">
-        <span>+ PPN 11%</span>
+        <span>+ {{ PPN_LABEL }}</span>
         <span>{{ formatRupiah(ppnAmount) }}</span>
       </div>
 
