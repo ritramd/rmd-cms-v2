@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // "Tagihan Custom" form (v1 pages/billing-custom): client, machines, months and package give the list price;
-// the offer plus PPN and MDR is what the voucher is worth. PPN follows v1: 12% of 11/12 of the offer.
+// the offer plus PPN and MDR is what the voucher is worth. PPN is 12% of 11/12 of the offer,
+// computed as 11/100: the two steps in floating point came out Rp 1 short.
 import { computed, ref, useId, watch } from 'vue'
 import BillingMachinePicker from '@/components/billing/BillingMachinePicker.vue'
 import ClientSearchField from '@/components/billing/ClientSearchField.vue'
@@ -12,7 +13,7 @@ import { createSubscriptionVoucher, fetchBillingMachines } from '@/services/bill
 import type { BillingMachine, CreateSubscriptionVoucherPayload, SubscriptionPackage } from '@/types/billing'
 import type { MineClient } from '@/types/salesVoucher'
 import { formatCurrencyInput, formatRupiah, parseCurrencyInput } from '@/utils/format'
-import { PACKAGE_PRICES } from '@/utils/selfBilling'
+import { PACKAGE_PRICES, PPN_LABEL } from '@/utils/selfBilling'
 
 defineProps<{
   clients: MineClient[]
@@ -59,7 +60,7 @@ watch(clientId, async (client) => {
 const listPrice = computed(() => months.value * PACKAGE_PRICES[pkg.value] * selected.value.length)
 const offer = computed(() => parseCurrencyInput(offerText.value))
 const mdr = computed(() => parseCurrencyInput(mdrText.value))
-const ppn = computed(() => Math.floor(((offer.value * 11) / 12) * 0.12))
+const ppn = computed(() => Math.floor((offer.value * 11) / 100))
 const total = computed(() => (offer.value ? offer.value + ppn.value + mdr.value : 0))
 /** How the total compares with the list price, in percent; null until both are known. */
 const discount = computed(() => {
@@ -211,7 +212,7 @@ const rowClass = 'flex items-baseline justify-between gap-4'
           <dd class="whitespace-nowrap text-ink-black">{{ formatRupiah(offer) }}</dd>
         </div>
         <div :class="rowClass">
-          <dt class="text-ink">PPN 12%</dt>
+          <dt class="text-ink">{{ PPN_LABEL }}</dt>
           <dd class="whitespace-nowrap text-ink-black">+ {{ formatRupiah(ppn) }}</dd>
         </div>
         <div :class="rowClass">
