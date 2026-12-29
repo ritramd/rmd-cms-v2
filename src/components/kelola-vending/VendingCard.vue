@@ -1,9 +1,12 @@
 <script setup lang="ts">
 // Figma: 5.1-D-Daftar Vending (1097:20872), 5.8-D-Daftar Vending inline edit (1097:16027), 1097:16086
 import { nextTick, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { getSession } from '@/services/auth'
 import { useReadOnly } from '@/composables/useReadOnly'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
+import { canSeeVmConfig } from '@/utils/access'
 import { machinePhoto } from '@/utils/vending'
 
 const props = defineProps<{
@@ -16,6 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const readOnly = useReadOnly()
+const canConfigure = canSeeVmConfig(getSession())
 const isEditing = ref(false)
 const editedName = ref(props.machine.name)
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -74,6 +78,16 @@ function onCardClick() {
         class="aspect-square h-full max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
         loading="lazy"
       />
+      <RouterLink
+        v-if="canConfigure"
+        :to="{ path: '/vm-config', query: { vmcode: machine.code } }"
+        class="absolute top-2 right-2 flex size-10 items-center justify-center rounded-full bg-surface text-ink shadow-card transition hover:text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
+        :aria-label="`Konfigurasi ${machine.code}`"
+        title="Konfigurasi Mesin"
+        @click.stop
+      >
+        <AppIcon name="tune" class="size-5" />
+      </RouterLink>
     </div>
 
     <!-- INLINE EDITING STATE (Figma node 1097:16087 / 1097:16027) -->
@@ -136,6 +150,9 @@ function onCardClick() {
         </div>
         <p class="text-[14px] text-ink leading-[20px] font-normal truncate" :title="machine.name">
           {{ machine.name }}
+        </p>
+        <p class="truncate text-[12px] leading-[16px] text-ink" :title="machine.type_machine">
+          Tipe: {{ machine.type_machine || '-' }}
         </p>
       </div>
 

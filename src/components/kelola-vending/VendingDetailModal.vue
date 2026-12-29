@@ -3,9 +3,11 @@
 import { nextTick, ref, watch } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { getSession } from '@/services/auth'
 import { useReadOnly } from '@/composables/useReadOnly'
 import AppModal from '@/components/ui/AppModal.vue'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
+import { canSeeVmConfig } from '@/utils/access'
 import { machinePhoto } from '@/utils/vending'
 
 const props = defineProps<{
@@ -18,9 +20,11 @@ const emit = defineEmits<{
   rename: [code: string, newName: string]
   planogram: [machine: KelolaVendingMachine]
   livePreview: [machine: KelolaVendingMachine]
+  configure: [machine: KelolaVendingMachine]
 }>()
 
 const readOnly = useReadOnly()
+const canConfigure = canSeeVmConfig(getSession())
 const isEditingName = ref(false)
 const editedName = ref('')
 const nameInputRef = ref<HTMLInputElement | null>(null)
@@ -215,9 +219,12 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
         </div>
 
         <!-- Footer Actions -->
-        <div class="sheet-footer mt-6 flex items-center justify-end gap-3 border-t border-line pt-4">
+        <div class="sheet-footer mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
           <AppButton variant="secondary" class="max-md:hidden" @click="$emit('close')">
             Tutup
+          </AppButton>
+          <AppButton v-if="canConfigure" variant="secondary" @click="$emit('configure', machine)">
+            Konfigurasi
           </AppButton>
           <AppButton
             variant="secondary"

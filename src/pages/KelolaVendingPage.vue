@@ -104,6 +104,10 @@ function handlePlanogram(machine: KelolaVendingMachine) {
   void router.push(`/planogram/${encodeURIComponent(machine.code)}`)
 }
 
+function handleConfigure(machine: KelolaVendingMachine) {
+  void router.push({ path: '/vm-config', query: { vmcode: machine.code } })
+}
+
 function handleLivePreview(machine: KelolaVendingMachine) {
   void router.push({
     path: '/live-preview',
@@ -189,6 +193,7 @@ onMounted(async () => {
       @rename="handleRename"
       @planogram="handlePlanogram"
       @live-preview="handleLivePreview"
+      @configure="handleConfigure"
     />
 
     <!-- Toast Notification -->

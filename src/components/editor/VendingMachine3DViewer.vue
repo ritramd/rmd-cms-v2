@@ -14,7 +14,6 @@ import {
 
 const props = withDefaults(
   defineProps<{
-    machineName?: string
     machineCode?: string
     accentColor?: string
     screenPrefix?: string
@@ -207,27 +206,13 @@ defineExpose({
       class="pointer-events-none absolute inset-0 z-10 opacity-40 bg-[radial-gradient(var(--color-neutral-accent)_1px,transparent_1px)] [background-size:24px_24px]"
     />
 
-    <!-- Bottom-Left 3D Dimension Badge (positioned cleanly above Live Preview pill) -->
-    <div class="pointer-events-none absolute bottom-20 left-8 z-10 flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3.5 py-1.5 shadow-xs backdrop-blur-xs max-md:top-[124px] max-md:bottom-auto max-md:left-1/2 max-md:-translate-x-1/2 max-md:whitespace-nowrap">
-      <span class="size-2 rounded-full mark-online animate-pulse" />
-      <span class="text-xs font-semibold text-ink">{{ activeModelMeta.shortName }}</span>
-      <span class="text-[11px] text-ink">{{ activeModelMeta.dimensionsLabel }}</span>
-    </div>
-
-    <!-- Bottom-Left Floating Live Preview Label (Figma 1097:21128) -->
-    <div class="pointer-events-none absolute bottom-8 left-8 z-10 flex items-center gap-2.5 rounded-full border border-white/60 bg-white/85 px-4 py-2 shadow-xs backdrop-blur-sm max-md:hidden">
-      <span class="relative flex size-2.5">
-        <span class="absolute inline-flex size-full animate-ping rounded-full bg-action opacity-75" />
-        <span class="relative inline-flex size-2.5 rounded-full bg-action" />
-      </span>
-      <div class="text-xs">
-        <span class="font-medium text-ink">Live 3D Preview: </span>
-        <span class="font-bold text-ink-black">{{ machineName || '-' }}<template v-if="machineCode"> ({{ machineCode }})</template></span>
-      </div>
-    </div>
-
     <!-- Center-Bottom Floating 3D Navigation & Kiosk Screen Controls (Figma 1097:21135 & 1097:21140) -->
     <div class="pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-2 max-md:bottom-[max(1rem,env(safe-area-inset-bottom))]">
+      <!-- Model and size, stacked with the controls so they never overlap -->
+      <div class="flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3.5 py-1.5 whitespace-nowrap shadow-xs backdrop-blur-xs">
+        <span class="text-xs font-semibold text-ink">{{ activeModelMeta.shortName }}</span>
+        <span class="text-[11px] text-ink">{{ activeModelMeta.dimensionsLabel }}</span>
+      </div>
       <!-- Kiosk Live Screen Controls -->
       <div
         v-if="screenFrameMetrics.supported"
@@ -354,16 +339,6 @@ defineExpose({
         @click="zoom(0.4)"
       >
         <AppIcon name="zoom-out" class="size-4" />
-      </button>
-
-      <!-- Center Reset View Button -->
-      <button
-        type="button"
-        class="flex size-10 max-md:size-11 items-center justify-center rounded-full border border-line bg-white shadow-md text-ink hover:bg-surface-muted transition cursor-pointer"
-        title="Sudut Depan / Default"
-        @click="resetCamera"
-      >
-        <AppIcon name="devices" class="size-4" />
       </button>
     </div>
 

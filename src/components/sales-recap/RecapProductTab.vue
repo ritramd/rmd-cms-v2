@@ -14,7 +14,8 @@ import { fetchMachineRecap, fetchProductRecap } from '@/services/salesRecap'
 import type { RecapRankRow, RecapRankSort } from '@/types/salesRecap'
 import type { SalesMachine } from '@/types/sales'
 import { formatRupiah } from '@/utils/format'
-import { downloadRecapXlsx, recapExcelInfo } from '@/utils/recapExcel'
+import { downloadRecapXlsx, recapExcelInfo, type RecapExcelColumn } from '@/utils/recapExcel'
+import { downloadRecapPdf } from '@/utils/recapPdf'
 import {
   formatCount,
   formatLoadedAt,
@@ -102,10 +103,11 @@ const totals = computed(() => {
 
 const machineLabel = computed(() => (machineId.value ? (machine.value?.code ?? `Mesin #${machineId.value}`) : 'Semua mesin'))
 
-async function downloadRows() {
-  if (!totals.value) return
+/** Both files hold the same rows. */
+function report() {
+  if (!totals.value) return null
   const machinePart = machineId.value ? `_${machine.value?.code ?? machineId.value}` : ''
-  await downloadRecapXlsx({
+  return {
     file: `Rekap_Produk${machinePart}_${props.startDate}_${props.endDate}.xlsx`,
     info: recapExcelInfo(props.startDate, props.endDate, loadedAt.value, [
       ['Mesin', machineLabel.value],
@@ -117,9 +119,29 @@ async function downloadRows() {
       { header: 'Transaksi', key: 'transactions', width: 12 },
       { header: 'Qty', key: 'qty', width: 10 },
       { header: 'Total (Gross)', key: 'gross', width: 18, rupiah: true },
-    ],
+    ] satisfies RecapExcelColumn<keyof RecapRankRow>[],
     rows: visibleRows.value,
     total: { ...totals.value, name: totals.value.label },
+  }
+}
+
+async function downloadRows() {
+  const table = report()
+  if (table) await downloadRecapXlsx(table)
+}
+
+async function downloadPdf() {
+  const table = report()
+  if (!table) return
+  const top = sortRankRows(visibleRows.value.filter((row) => row.gross > 0), 'gross-desc').slice(0, 10)
+  await downloadRecapPdf({
+    ...table,
+    title: 'Rekap Penjualan per Produk',
+    chart: {
+      title: `${top.length} Produk dengan Penjualan Tertinggi (Gross)`,
+      kind: 'bars',
+      points: top.map((row) => ({ label: row.name, value: row.gross })),
+    },
   })
 }
 
@@ -213,6 +235,7 @@ const stats = computed(() => {
           :subtitle="`${formatRecapRange(startDate, endDate)} · ${machineLabel} · Dimuat ${loadedAt}`"
           :disabled="!visibleRows.length"
           :download="downloadRows"
+          :download-pdf="downloadPdf"
         />
         <HeaderSearchField v-model="keyword" placeholder="Cari nama produk / SKU" class="md:w-80" />
         <RecapRankList

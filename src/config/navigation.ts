@@ -13,7 +13,6 @@ import {
   canSeeSalesVoucher,
   canSeeTechnicalSupport,
   canSeeTools,
-  canSeeVmConfig,
   isDevRole,
   isOpsOrDev,
   isReadOnly,
@@ -60,18 +59,24 @@ const canWrite = (user: User | null) => !isReadOnly(user)
 export type NavEntry = NavLink | NavGroup | 'divider'
 
 export const navigation: NavEntry[] = [
+  // Order agreed in the UAT of 2026-12-29: daily work first, rarely used menus last. Konfigurasi Mesin (/vm-config)
+  // has no entry; it opens from a machine in Daftar Vending.
   { label: 'Dashboard', icon: 'dashboard', to: '/' },
   // v1 "Announcement Board", right after Dashboard as in v1; named like the bell panel's tab so it fits. Not in Figma.
   { label: 'Pengumuman', icon: 'notifications', to: '/announcement', visible: canSeeAnnouncement },
-  // Figma: Produk group (1097:21992). v1's "Manage Produk" lives at /product (page title: "Daftar Produk").
   {
-    label: 'Produk',
-    icon: 'inventory',
-    to: '/product',
+    label: 'Kelola Vending',
+    icon: 'storefront',
+    to: '/kelola-vending',
     children: [
-      { label: 'Daftar Produk', to: '/product' },
-      // Not in Figma yet; same path as v1's "Kategori Produk".
-      { label: 'Kategori Produk', to: '/product/categories' },
+      { label: 'Live Preview', to: '/live-preview' },
+      { label: 'Daftar vending', to: '/kelola-vending' },
+      // v1 "Tambah Vending": ops and dev only (the backend allows the super admin only).
+      { label: 'Tambah Vending', to: '/tambah-vending', visible: (user) => isOpsOrDev(user) && canWrite(user) },
+      { label: 'Planogram', to: '/planogram' },
+      // v1 "Draft Planogram": templates only exist to change machines.
+      { label: 'Draft Planogram', to: '/kelola-vending/draft-planogram', visible: canWrite },
+      { label: 'UI Material', to: '/ui-material' },
     ],
   },
   // Figma: Penjualan group (1097:20207). v1 has these pages under the same paths; the recap isn't in Figma and
@@ -87,8 +92,49 @@ export const navigation: NavEntry[] = [
       { label: 'Vending Sales Membership', to: '/vending-sales-membership', visible: canSeeMemberSales },
     ],
   },
-  { label: 'Konfigurasi Mesin', icon: 'tune', to: '/vm-config', visible: canSeeVmConfig },
-  // Per-client features; v1's "Fujifilm Instax" group (same paths), placed after Configs as in v1.
+  // Figma: Produk group (1097:21992). v1's "Manage Produk" lives at /product (page title: "Daftar Produk").
+  {
+    label: 'Produk',
+    icon: 'inventory',
+    to: '/product',
+    children: [
+      { label: 'Daftar Produk', to: '/product' },
+      // Not in Figma yet; same path as v1's "Kategori Produk".
+      { label: 'Kategori Produk', to: '/product/categories' },
+    ],
+  },
+  {
+    label: 'Atur Promo',
+    icon: 'sell',
+    to: '/flashsale',
+    children: [
+      { label: 'Flashsale', to: '/flashsale' },
+      { label: 'Almost Expired Item', to: '/almost-expired' },
+    ],
+  },
+  // v1 "Voucher" group (same paths). Not in Figma.
+  {
+    label: 'Voucher',
+    icon: 'qr-code',
+    to: '/sales-voucher',
+    visible: canSeeSalesVoucher,
+    children: [
+      { label: 'Voucher Promo Mesin', to: '/sales-voucher' },
+      { label: 'Riwayat Penggunaan Voucher', to: '/sales-voucher-usages' },
+    ],
+  },
+  // v1 "Membership" group (same paths). Not in Figma.
+  {
+    label: 'Membership',
+    icon: 'line-users',
+    to: '/membership',
+    visible: canSeeMembership,
+    children: [
+      { label: 'Data Membership', to: '/membership' },
+      { label: 'Membership Redeem', to: '/membership-redeem' },
+    ],
+  },
+  // Per-client features; v1's "Fujifilm Instax" group (same paths).
   // Not in Figma. Visible while Instax is its only client.
   {
     label: 'Client Custom',
@@ -116,61 +162,6 @@ export const navigation: NavEntry[] = [
       { label: 'Refill History', to: '/refill-history', visible: isOpsOrDev },
     ],
   },
-  {
-    label: 'Kelola Vending',
-    icon: 'storefront',
-    to: '/kelola-vending',
-    children: [
-      { label: 'Live Preview', to: '/live-preview' },
-      { label: 'Daftar vending', to: '/kelola-vending' },
-      // v1 "Tambah Vending": ops and dev only (the backend allows the super admin only).
-      { label: 'Tambah Vending', to: '/tambah-vending', visible: (user) => isOpsOrDev(user) && canWrite(user) },
-      { label: 'Planogram', to: '/planogram' },
-      // v1 "Draft Planogram": templates only exist to change machines.
-      { label: 'Draft Planogram', to: '/kelola-vending/draft-planogram', visible: canWrite },
-      { label: 'UI Material', to: '/ui-material' },
-    ],
-  },
-  {
-    label: 'Atur Promo',
-    icon: 'sell',
-    to: '/flashsale',
-    children: [
-      { label: 'Flashsale', to: '/flashsale' },
-      { label: 'Almost Expired Item', to: '/almost-expired' },
-    ],
-  },
-  // v1 "Membership" group (same paths). Not in Figma.
-  {
-    label: 'Membership',
-    icon: 'line-users',
-    to: '/membership',
-    visible: canSeeMembership,
-    children: [
-      { label: 'Data Membership', to: '/membership' },
-      { label: 'Membership Redeem', to: '/membership-redeem' },
-    ],
-  },
-  // Same paths as v1's "Log" group (utils/menuItems.ts).
-  {
-    label: 'Log',
-    icon: 'history',
-    to: '/log-transaksi',
-    visible: canSeeLog,
-    children: [
-      { label: 'Log Transaksi', to: '/log-transaksi' },
-      { label: 'Log Error', to: '/log-error' },
-      { label: 'Log Perubahan', to: '/log-perubahan' },
-    ],
-  },
-  // v1 "Operasional" group (same path). Not in Figma.
-  {
-    label: 'Operasional',
-    icon: 'robot',
-    to: '/technical-support',
-    visible: canSeeTechnicalSupport,
-    children: [{ label: 'Technical Support', to: '/technical-support' }],
-  },
   // v1 "Billing" → "Pembayaran Tagihan" (/subscription-end); the history was v1's dev-only
   // "Dashboard Billing History", here scoped to the client's own renewals.
   {
@@ -189,17 +180,6 @@ export const navigation: NavEntry[] = [
       },
     ],
   },
-  // v1 "Voucher" group (same paths). Not in Figma.
-  {
-    label: 'Voucher',
-    icon: 'qr-code',
-    to: '/sales-voucher',
-    visible: canSeeSalesVoucher,
-    children: [
-      { label: 'Voucher Promo Mesin', to: '/sales-voucher' },
-      { label: 'Riwayat Penggunaan Voucher', to: '/sales-voucher-usages' },
-    ],
-  },
   {
     label: 'User Management',
     icon: 'manage-accounts',
@@ -208,6 +188,14 @@ export const navigation: NavEntry[] = [
     children: [
       { label: 'Manage User', to: '/users' },
     ],
+  },
+  // v1 "Operasional" group (same path). Not in Figma.
+  {
+    label: 'Operasional',
+    icon: 'robot',
+    to: '/technical-support',
+    visible: canSeeTechnicalSupport,
+    children: [{ label: 'Technical Support', to: '/technical-support' }],
   },
   // v1 "Admin" group (same paths). Not in Figma; placed with the internal tools instead of at the top as in v1.
   {
@@ -230,6 +218,18 @@ export const navigation: NavEntry[] = [
     to: '/tools/test-mid',
     visible: canSeeTools,
     children: [{ label: 'Test MID', to: '/tools/test-mid' }],
+  },
+  // Same paths as v1's "Log" group (utils/menuItems.ts).
+  {
+    label: 'Log',
+    icon: 'history',
+    to: '/log-transaksi',
+    visible: canSeeLog,
+    children: [
+      { label: 'Log Transaksi', to: '/log-transaksi' },
+      { label: 'Log Error', to: '/log-error' },
+      { label: 'Log Perubahan', to: '/log-perubahan' },
+    ],
   },
   'divider',
   // Help & Support: mirrors Figma (1097:27450) and v1 (rmd-cms/utils/menuItems.ts)

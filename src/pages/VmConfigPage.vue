@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// VM & Machine Config (sidebar "Configs"). Mirrors v1 pages/vm-config/index.vue: pick a machine,
+// VM & Machine Config, opened from a machine in Daftar Vending. Mirrors v1 pages/vm-config/index.vue: pick a machine,
 // edit its kiosk config (PUT /config) and hardware config (PUT /vm/config), save both together.
 // No Figma frame; layout and fields follow the other v2 dashboard pages.
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
@@ -8,6 +8,7 @@ import MachineConfigForm from '@/components/configs/MachineConfigForm.vue'
 import VmConfigForm from '@/components/configs/VmConfigForm.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import MachineSearchField from '@/components/sales/MachineSearchField.vue'
+import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppToast from '@/components/ui/AppToast.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -166,6 +167,8 @@ onMounted(() => {
     <template #header>
       <PageHeader title="Konfigurasi Mesin" />
     </template>
+
+    <AppBreadcrumb :items="[{ label: 'Daftar Vending', to: '/kelola-vending' }, { label: 'Konfigurasi Mesin' }]" />
 
     <section v-if="!isMainClient" class="rounded-2xl bg-surface p-4 md:p-8 text-center shadow-card">
       <p class="text-sm font-bold text-ink-black">Halaman ini hanya untuk akun utama.</p>

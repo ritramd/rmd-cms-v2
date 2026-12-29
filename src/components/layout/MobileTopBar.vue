@@ -4,6 +4,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import NotificationMenu from '@/components/announcement/NotificationMenu.vue'
+import SyncCode from '@/components/layout/SyncCode.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useNavDrawer } from '@/composables/useNavDrawer'
@@ -44,6 +45,8 @@ const buttonClass =
       <AppIcon name="menu" class="size-6" />
     </button>
     <h1 class="min-w-0 flex-1 truncate text-base font-bold text-ink-black">{{ title }}</h1>
+    <!-- No room for both on a phone. -->
+    <SyncCode v-if="!$slots.actions" compact />
     <slot name="actions" />
     <NotificationMenu trigger="round" data-tour="notifications" />
   </div>

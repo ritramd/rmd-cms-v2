@@ -144,7 +144,7 @@ const filteredMachines = computed(() => {
   const q = search.value.trim().toLowerCase()
   return machines.value.filter((m) => {
     if (q) {
-      const matchQuery = [m.name, m.location, m.id].some((field) => field?.toLowerCase().includes(q))
+      const matchQuery = [m.name, m.id].some((field) => field.toLowerCase().includes(q))
       if (!matchQuery) return false
     }
 
@@ -192,8 +192,8 @@ function onSelectAttention(item: AttentionItem) {
 function exportMachines() {
   downloadCsv(
     `daftar-mesin-${wibDate()}.csv`,
-    ['Kode Mesin', 'Nama Mesin', 'Status', 'Kapasitas Stok (%)', 'Penjualan Hari Ini'],
-    filteredMachines.value.map((m) => [m.id, m.name, m.status, m.stock ?? '', m.revenue ?? '']),
+    ['Kode Mesin', 'Nama Mesin', 'Suhu (°C)', 'Status', 'Kapasitas Stok (%)', 'Penjualan Hari Ini'],
+    filteredMachines.value.map((m) => [m.id, m.name, m.temperature ?? '', m.status, m.stock ?? '', m.revenue ?? '']),
   )
 }
 </script>
