@@ -127,13 +127,9 @@ const toastVariant = ref<'success' | 'error'>('success')
 // 3D Model Viewer state (derived automatically from backend type_machine) & sticker wraps
 const viewer3DRef = ref<InstanceType<typeof VendingMachine3DViewer> | null>(null)
 const screenReloadKey = ref(0)
-const PREVIEW_MODES = [
-  { id: '3d', label: 'Model 3D' },
-  { id: 'screen', label: 'Layar Kiosk' },
-] as const
-// The page opens on the Antarmuka tab, so on the kiosk screen.
-const previewMode = ref<(typeof PREVIEW_MODES)[number]['id']>('screen')
-// The editor tab picks the matching view (user, 2026-12-29); the switch still changes it by hand.
+// The editor tab alone picks the view (user, 2026-12-29): Fisik = 3D model, Antarmuka = kiosk screen,
+// Pembayaran keeps the last one. The page opens on Antarmuka.
+const previewMode = ref<'3d' | 'screen'>('screen')
 watch(activeTab, (tab) => {
   if (tab === 'fisik') previewMode.value = '3d'
   else if (tab === 'antarmuka') previewMode.value = 'screen'
@@ -787,25 +783,6 @@ onUnmounted(() => {
                   </option>
                 </select>
               </div>
-            </div>
-
-            <!-- What the preview shows: the 3D model or the kiosk screen. In the row, so it wraps instead of covering it. -->
-            <div
-              role="group"
-              aria-label="Tampilan pratinjau"
-              class="pointer-events-auto flex items-center gap-1 rounded-full border border-white/70 bg-white/95 p-1 whitespace-nowrap shadow-xs backdrop-blur-md max-lg:mx-auto"
-            >
-              <button
-                v-for="mode in PREVIEW_MODES"
-                :key="mode.id"
-                type="button"
-                :aria-pressed="previewMode === mode.id"
-                class="cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition max-lg:min-h-11"
-                :class="previewMode === mode.id ? 'bg-action text-white shadow-xs' : 'text-ink hover:bg-canvas hover:text-ink-black'"
-                @click="previewMode = mode.id"
-              >
-                {{ mode.label }}
-              </button>
             </div>
           </div>
 
