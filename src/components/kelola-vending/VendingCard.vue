@@ -97,7 +97,7 @@ function onCardClick() {
         title="Snapshot layar mesin"
         @mouseenter="showSnapshot = true"
         @mouseleave="showSnapshot = false"
-        @focus="showSnapshot = true"
+        @focus="showSnapshot = ($event.target as HTMLElement).matches(':focus-visible')"
         @blur="showSnapshot = false"
         @click.stop="$emit('select', machine)"
       >
