@@ -18,6 +18,7 @@ import SlotRack from '@/components/planogram-template/SlotRack.vue'
 import TemplateExcelUpload from '@/components/planogram-template/TemplateExcelUpload.vue'
 import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import AppToast from '@/components/ui/AppToast.vue'
@@ -156,7 +157,7 @@ function defaultCapacity(row: TemplateSlotRow): number | null {
   return filled.sort((a, b) => distance(a) - distance(b))[0]?.capacity ?? null
 }
 const rack = useRackEditor(defaultCapacity, (slot) => nextSlot(machineType.value, slot))
-const { rows, selected, selectedKey, pending, canUndo } = rack
+const { rows, selected, selectedKey, pending, canUndo, canRestore } = rack
 
 /** What gets saved: empty slots are only there to drop something on. */
 const filledRows = computed(() =>
@@ -182,6 +183,7 @@ function markSaved(template: PlanogramTemplate) {
   version.value = template.version
   frozen.value = template.locked
   held.value = template.products
+  rack.markStart()
   saved.value = { name: template.name, layout: layout.value, reference: referenceCode.value }
 }
 
@@ -404,6 +406,12 @@ function undo() {
   addReferenceSlots()
 }
 
+function restoreStart() {
+  rack.restoreStart()
+  addReferenceSlots()
+  notify('Semua slot dikembalikan ke susunan awal. Klik ikon undo untuk membatalkan.')
+}
+
 function replaceRows(upload: TemplateUpload) {
   rack.replace(upload.slots)
   addReferenceSlots()
@@ -431,7 +439,7 @@ function removeSelected() {
   if (!selected.value) return
   const { key, slot } = selected.value
   rack.remove(key)
-  notify(`Slot ${slot ?? ''} dihapus. Kembalikan lewat Urungkan atau Tambah Slot.`)
+  notify(`Slot ${slot ?? ''} dihapus. Kembalikan lewat ikon undo atau Tambah Slot.`)
 }
 
 const addableSlots = computed(() =>
@@ -696,7 +704,19 @@ const saveState = computed(() => {
                 {{ changedCount }} slot beda dari {{ referenceCode }}
                 <button type="button" :class="textButton" @click="copyReference">Samakan</button>
               </p>
-              <button type="button" class="ml-auto" :class="textButton" :disabled="!canUndo" @click="undo">Urungkan</button>
+              <div class="ml-auto flex gap-2">
+                <button
+                  type="button"
+                  aria-label="Urungkan aksi terakhir"
+                  title="Urungkan aksi terakhir"
+                  class="flex size-11 items-center justify-center rounded-lg hover:bg-selected-bg focus-visible:outline-2 focus-visible:outline-action-hover disabled:cursor-not-allowed disabled:bg-transparent disabled:opacity-40"
+                  :disabled="!canUndo"
+                  @click="undo"
+                >
+                  <AppIcon name="line-undo" />
+                </button>
+                <button type="button" :class="textButton" :disabled="!canRestore" @click="restoreStart">Reset Semua</button>
+              </div>
             </div>
 
             <!-- Stays in view: the target may be further down the rack. -->

@@ -53,6 +53,7 @@ const activePath = computed(() => {
   ) {
     return '/kelola-vending'
   }
+  if (route.path.startsWith('/planogram/')) return '/kelola-vending'
   const matches = navPaths.filter((path) =>
     path === '/' ? route.path === '/' : route.path === path || route.path.startsWith(`${path}/`),
   )

@@ -153,7 +153,7 @@ const emptyText = computed(() => {
 })
 
 const breadcrumbItems = computed(() => [
-  { label: 'Planogram', to: { name: 'planogram' } },
+  { label: 'Daftar vending', to: '/kelola-vending' },
   { label: props.machine },
 ])
 
@@ -245,7 +245,7 @@ watch([totalPages, loading], ([maxPage, busy]) => {
 
 function searchMachines(query: string) {
   void router.push({
-    name: 'planogram',
+    path: '/kelola-vending',
     query: query.trim() ? { search: query.trim() } : {},
   })
 }

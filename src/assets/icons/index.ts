@@ -112,6 +112,8 @@ export type LineIconName =
   | 'line-copy'
   // Reset filters on Vending Sales detail (1097:33355)
   | 'line-rotate-ccw'
+  // Not in Figma: takes back the last change in the template editor
+  | 'line-undo'
   // Not in Figma: order of the sales list on phones
   | 'line-sort'
 

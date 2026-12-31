@@ -49,6 +49,28 @@ export function useRackEditor(
     if (previous) rows.value = JSON.parse(previous) as TemplateSlotRow[]
   }
 
+  // ── Reset ──
+  /** The slots the editing started from: as opened, copied or last saved. */
+  const start = ref('[]')
+  const filled = (list: TemplateSlotRow[]) =>
+    JSON.stringify(
+      list
+        .filter((row) => row.product_id !== null)
+        .map((row) => [row.slot, row.product_id, row.capacity, row.promo_price ?? 0])
+        .sort((a, b) => Number(a[0]) - Number(b[0])),
+    )
+  const canRestore = computed(() => filled(rows.value) !== filled(JSON.parse(start.value) as TemplateSlotRow[]))
+  function markStart() {
+    start.value = JSON.stringify(rows.value)
+  }
+  /** Drops every change since the start, as one step that can be undone. */
+  function restoreStart() {
+    remember()
+    rows.value = JSON.parse(start.value) as TemplateSlotRow[]
+    selectedKey.value = null
+    pending.value = null
+  }
+
   /** Opens other slots, such as those of another template; there is nothing to undo then. */
   function reset(slots: Partial<TemplateSlot>[]) {
     rows.value = slots.map(toRow)
@@ -56,6 +78,7 @@ export function useRackEditor(
     lastEdit = ''
     selectedKey.value = null
     pending.value = null
+    markStart()
   }
 
   /** Puts other slots on the rack as one step that can be undone, e.g. from an Excel file. */
@@ -137,6 +160,9 @@ export function useRackEditor(
     selected,
     pending,
     canUndo: computed(() => history.value.length > 0),
+    canRestore,
+    markStart,
+    restoreStart,
     reset,
     replace,
     addEmpty,
