@@ -19,6 +19,7 @@ interface RawTemplate {
   ref_vmcode?: string | null
   version?: number | string
   updated_at?: string | null
+  locked_at?: string | null
 }
 
 interface RawTemplateSlot {
@@ -52,6 +53,7 @@ function toSummary(raw: RawTemplate, slotCount: number): PlanogramTemplateSummar
     referenceMachine: raw.ref_vmcode || null,
     version: Number(raw.version) || 1,
     updatedAt: raw.updated_at ?? null,
+    locked: Boolean(raw.locked_at),
   }
 }
 
@@ -106,6 +108,11 @@ export async function updateTemplate(
 ): Promise<PlanogramTemplate> {
   const body = await apiSendJson<{ data: RawTemplateDetail }>(templatePath(`/${id}`, clientId), 'PUT', input)
   return toTemplate(body.data)
+}
+
+/** Freezes a template or opens it again (cs and dev only). */
+export async function setTemplateLock(id: number, locked: boolean, clientId?: number | null): Promise<void> {
+  await apiSendJson<unknown>(templatePath(`/${id}/lock`, clientId), 'PUT', { locked })
 }
 
 export async function deleteTemplate(id: number, clientId?: number | null): Promise<void> {

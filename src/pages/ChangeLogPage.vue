@@ -29,6 +29,7 @@ const ENTITY_OPTIONS: { label: string; value: ChangeEntityType | '' }[] = [
   { label: 'Semua', value: '' },
   { label: 'Produk', value: 'product' },
   { label: 'Planogram', value: 'planogram' },
+  { label: 'Draft Planogram', value: 'planogram_template' },
 ]
 const ACTION_OPTIONS: { label: string; value: ChangeAction | '' }[] = [
   { label: 'Semua', value: '' },

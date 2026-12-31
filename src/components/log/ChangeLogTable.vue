@@ -29,6 +29,7 @@ const firstIndex = computed(() => (page.value - 1) * pageSize.value + 1)
 const ENTITY: Record<ChangeEntityType, { label: string; pill: string }> = {
   product: { label: 'Produk', pill: 'bg-selected-bg text-selected-text' },
   planogram: { label: 'Planogram', pill: 'bg-surface-muted text-ink' },
+  planogram_template: { label: 'Draft Planogram', pill: 'bg-surface-muted text-ink' },
 }
 const ACTION: Record<ChangeAction, { label: string; pill: string }> = {
   create: { label: 'Tambah', pill: 'bg-online-bg text-online-text' },
@@ -77,7 +78,7 @@ const columnCount = 7
           <span v-if="row.sku" class="block text-xs font-normal break-all text-ink">{{ row.sku }}</span>
         </p>
         <p class="text-xs text-ink">
-          <span class="font-semibold text-ink-black">{{ row.vending_machine_code ?? '-' }}</span>
+          <span class="font-semibold text-ink-black">{{ row.vending_machine_code ?? row.template_name ?? '-' }}</span>
           <template v-if="row.slot"> · Slot {{ row.slot }}</template>
         </p>
         <div v-if="row.changed_fields.length" class="rounded-xl bg-surface-muted p-3 text-xs">
@@ -104,7 +105,7 @@ const columnCount = 7
             <th scope="col" :class="thClass">No</th>
             <th scope="col" :class="thClass">Waktu</th>
             <th scope="col" :class="thClass">Tipe / Aksi</th>
-            <th scope="col" :class="thClass">Mesin</th>
+            <th scope="col" :class="thClass">Mesin / Draft</th>
             <th scope="col" :class="thClass">Produk</th>
             <th scope="col" :class="thClass">Perubahan</th>
             <th scope="col" :class="thClass">Diubah Oleh</th>
@@ -135,8 +136,8 @@ const columnCount = 7
                 <span :class="[pillClass, ACTION[row.action]?.pill]">{{ ACTION[row.action]?.label ?? row.action }}</span>
               </span>
             </td>
-            <td :class="tdClass" class="whitespace-nowrap">
-              <span class="font-semibold text-ink-black">{{ row.vending_machine_code ?? '-' }}</span>
+            <td :class="tdClass" class="min-w-32">
+              <span class="font-semibold break-words text-ink-black">{{ row.vending_machine_code ?? row.template_name ?? '-' }}</span>
               <span v-if="row.slot" class="block text-xs text-ink">Slot {{ row.slot }}</span>
             </td>
             <td :class="tdClass" class="min-w-40">

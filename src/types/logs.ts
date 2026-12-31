@@ -48,7 +48,7 @@ export interface ErrorLogRecord {
   solved?: boolean
 }
 
-export type ChangeEntityType = 'product' | 'planogram'
+export type ChangeEntityType = 'product' | 'planogram' | 'planogram_template'
 export type ChangeAction = 'create' | 'update' | 'delete'
 
 export interface ChangedField {
@@ -66,6 +66,8 @@ export interface ChangeLogRecord {
   product_name: string | null
   sku: string | null
   vending_machine_code: string | null
+  /** Name of the draft planogram, for entity_type "planogram_template". */
+  template_name?: string | null
   slot: number | null
   user_name: string | null
   user_email: string | null
