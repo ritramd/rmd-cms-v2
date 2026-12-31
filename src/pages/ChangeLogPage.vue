@@ -158,13 +158,13 @@ const emptyText = computed(() =>
             </div>
           </div>
         </template>
-        <div v-if="hasAccess" class="flex flex-wrap items-end gap-6 xl:flex-nowrap">
+        <div v-if="hasAccess" class="flex flex-wrap items-end gap-6">
           <div class="flex flex-wrap gap-6 sm:flex-nowrap">
             <DateField v-model="startDate" label="Tanggal Awal" :max="endDate || undefined" />
             <DateField v-model="endDate" label="Tanggal Akhir" :min="startDate || undefined" />
           </div>
           <div class="flex flex-wrap gap-6 sm:flex-nowrap">
-            <LogFilterSelect v-model="entityType" label="Tipe" :options="ENTITY_OPTIONS" />
+            <LogFilterSelect v-model="entityType" class="lg:min-w-44" label="Tipe" :options="ENTITY_OPTIONS" />
             <LogFilterSelect v-model="action" label="Aksi" :options="ACTION_OPTIONS" />
           </div>
           <div class="ml-auto flex shrink-0 items-center gap-4">

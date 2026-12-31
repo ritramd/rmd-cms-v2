@@ -134,9 +134,9 @@ const emptyText = computed(() =>
 </script>
 
 <template>
-  <DashboardLayout :title="`Log Refill Vending ${machine}`">
+  <DashboardLayout :title="`Log Refill ${machine}`">
     <template #header>
-      <PageHeader :title="`Log Refill Vending ${machine}`">
+      <PageHeader :title="`Log Refill ${machine}`">
         <template #actions><BarDownloadButton :busy="downloading" @click="download" /></template>
         <template #mobile>
           <div data-tour="page-filters" class="flex flex-col gap-3">
@@ -151,7 +151,7 @@ const emptyText = computed(() =>
             </div>
           </div>
         </template>
-        <div class="flex flex-wrap items-end gap-6 xl:flex-nowrap">
+        <div class="flex flex-wrap items-end gap-6">
           <div class="flex flex-wrap gap-6 sm:flex-nowrap">
             <DateField v-model="startDate" label="Tanggal Awal" :max="endDate || undefined" />
             <DateField v-model="endDate" label="Tanggal Akhir" :min="startDate || undefined" />
