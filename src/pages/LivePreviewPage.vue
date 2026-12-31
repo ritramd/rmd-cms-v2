@@ -642,8 +642,8 @@ onUnmounted(() => {
   <!-- Fullscreen (Figma: 5.9-D-Editor Visual 1097:12209) and standard mode (Figma: 5.5-D-Planogram 1097:21680 &
        5.10-D-Physics UI Preview 1097:21468) share one tree, so toggling between them keeps the 3D scene and the
        kiosk iframe instead of rebuilding them. -->
-  <DashboardLayout title="Live Preview" :no-padding="true" :hide-header="true" :bare="isFullscreen">
-    <MobileTopBar v-if="!isFullscreen" title="Live Preview" />
+  <DashboardLayout title="Vending Preview" :no-padding="true" :hide-header="true" :bare="isFullscreen">
+    <MobileTopBar v-if="!isFullscreen" title="Vending Preview" />
     <div
       class="flex min-h-0 w-full flex-1 flex-col overflow-hidden"
       :class="isFullscreen ? 'bg-selected-bg select-none' : 'bg-canvas'"
@@ -755,7 +755,7 @@ onUnmounted(() => {
                 :items="[
                   { label: 'Home', to: '/' },
                   { label: 'Daftar Vending', to: '/kelola-vending' },
-                  { label: 'Live Preview' },
+                  { label: 'Vending Preview' },
                 ]"
               />
 

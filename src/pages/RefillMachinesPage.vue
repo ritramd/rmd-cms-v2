@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Stok › Refill History: machines with their refill (slot sync) history (v1 pages/refill-history/index.vue).
+// Log › Refill History: machines with their refill (slot sync) history (v1 pages/refill-history/index.vue).
 // Not in Figma; the Penjualan machine list layout (1097:20195) is reused. The dates carry over to the
 // machine page; the machine search doesn't (it would search products there, as v1 notes).
 import { computed, ref, watch } from 'vue'

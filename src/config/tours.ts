@@ -19,7 +19,7 @@ const NAV_DESCRIPTIONS: Record<string, string> = {
   Penjualan: 'Rekap penjualan dan transaksi per mesin. Semua laporan bisa diunduh ke Excel, rekap juga ke PDF.',
   'Client Custom': 'Fitur khusus klien, seperti Fujifilm Instax.',
   Stok: 'Pantau sisa stok tiap mesin dan riwayat isi ulang.',
-  'Kelola Vending': 'Daftar mesin dan konfigurasinya, planogram, materi tampilan, dan live preview layar mesin.',
+  'Kelola Vending': 'Daftar mesin dan konfigurasinya, planogram, materi tampilan, dan pratinjau layar mesin.',
   'Atur Promo': 'Buat flashsale dan diskon untuk produk yang hampir kedaluwarsa.',
   Membership: 'Data member dan riwayat penukaran poin.',
   Log: 'Riwayat transaksi, error, dan perubahan data di mesin.',
@@ -174,7 +174,7 @@ const machineDetailSteps = (filters: string, table: string): TourStep[] => [
   content('Hasil', table),
 ]
 
-/** Live Preview (also /editor-visual). */
+/** Vending Preview (also /editor-visual). */
 const LIVE_PREVIEW_STEPS: TourStep[] = [
   step('live-machine', 'Pilih mesin', 'Ganti mesin yang tampilannya ingin dilihat.'),
   step('live-preview-area', 'Pratinjau', 'Tampilan layar mesin sesuai pengaturan di editor. Buka tab Fisik untuk melihat model 3D-nya.', 'right'),
@@ -294,7 +294,7 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
     {
       target: 'vending-card',
       title: 'Kartu mesin',
-      description: 'Klik kartu untuk melihat detail mesin, mengganti nama, membuka planogram, atau live preview.',
+      description: 'Klik kartu untuk melihat detail mesin, layar terakhirnya, planogram, dan Vending Preview.',
     },
   ],
   flashsale: [FLASHSALE_PICK_MACHINE_STEP],

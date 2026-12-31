@@ -153,6 +153,23 @@ function pickFile(file: File | undefined) {
   setPreview(file)
 }
 
+/** A stand-in photo, so a product without one can already go into a planogram (UAT 2026-12-30). */
+function usePlaceholder() {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 600
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.fillStyle = '#eef1f5'
+  ctx.fillRect(0, 0, 600, 600)
+  ctx.fillStyle = '#5b6472'
+  ctx.textAlign = 'center'
+  ctx.font = 'bold 56px sans-serif'
+  ctx.fillText('Foto menyusul', 300, 320)
+  canvas.toBlob((blob) => {
+    if (blob && props.open) pickFile(new File([blob], 'foto-menyusul.png', { type: 'image/png' }))
+  }, 'image/png')
+}
+
 function onDrop(event: DragEvent) {
   dragging.value = false
   pickFile(event.dataTransfer?.files[0])
@@ -309,6 +326,9 @@ const choiceClass =
             @change="pickFile(($event.target as HTMLInputElement).files?.[0]); ($event.target as HTMLInputElement).value = ''"
             @cancel.stop.prevent
           />
+          <AppButton v-if="!currentPhoto" class="self-start" :disabled="submitting" @click="usePlaceholder">
+            Belum ada foto? Pakai gambar sementara
+          </AppButton>
         </div>
       </div>
 

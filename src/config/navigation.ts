@@ -69,7 +69,6 @@ export const navigation: NavEntry[] = [
     icon: 'storefront',
     to: '/kelola-vending',
     children: [
-      { label: 'Live Preview', to: '/live-preview' },
       { label: 'Daftar vending', to: '/kelola-vending' },
       // v1 "Tambah Vending": ops and dev only (the backend allows the super admin only).
       { label: 'Tambah Vending', to: '/tambah-vending', visible: (user) => isOpsOrDev(user) && canWrite(user) },
@@ -77,6 +76,7 @@ export const navigation: NavEntry[] = [
       // v1 "Draft Planogram": templates only exist to change machines.
       { label: 'Draft Planogram', to: '/kelola-vending/draft-planogram', visible: canWrite },
       { label: 'UI Material', to: '/ui-material' },
+      { label: 'Vending Preview', to: '/live-preview' },
     ],
   },
   // Figma: Penjualan group (1097:20207). v1 has these pages under the same paths; the recap isn't in Figma and
@@ -158,8 +158,6 @@ export const navigation: NavEntry[] = [
     to: '/stok-vending',
     children: [
       { label: 'Stok Vending', to: '/stok-vending' },
-      // v1 "Refill History": slot stock synced from the machine; ops and dev only.
-      { label: 'Refill History', to: '/refill-history', visible: isOpsOrDev },
     ],
   },
   // v1 "Billing" → "Pembayaran Tagihan" (/subscription-end); the history was v1's dev-only
@@ -229,6 +227,8 @@ export const navigation: NavEntry[] = [
       { label: 'Log Transaksi', to: '/log-transaksi' },
       { label: 'Log Error', to: '/log-error' },
       { label: 'Log Perubahan', to: '/log-perubahan' },
+      // v1 "Refill History": slot stock synced from the machine; ops and dev only. Moved here from Stok (UAT 2026-12-30).
+      { label: 'Refill History', to: '/refill-history', visible: isOpsOrDev },
     ],
   },
   'divider',

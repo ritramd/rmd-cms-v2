@@ -151,7 +151,7 @@ function handleReload() {
           class="inline-flex items-center gap-2 rounded-xl bg-selected-bg px-4 py-2 text-xs font-bold text-selected-text hover:bg-action-hover hover:text-white transition"
         >
           <AppIcon name="devices" class="size-4" />
-          <span>Buka Full UI Editor & Live Preview</span>
+          <span>Buka Full UI Editor & Vending Preview</span>
         </RouterLink>
 
         <AppButton variant="secondary" @click="$emit('close')">

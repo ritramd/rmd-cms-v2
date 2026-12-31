@@ -4,9 +4,9 @@ import { nextTick, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { getSession } from '@/services/auth'
-import { useReadOnly } from '@/composables/useReadOnly'
+import MachineSnapshot from './MachineSnapshot.vue'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
-import { canSeeVmConfig } from '@/utils/access'
+import { canSeeVmConfig, isDevRole } from '@/utils/access'
 import { machinePhoto } from '@/utils/vending'
 
 const props = defineProps<{
@@ -18,8 +18,10 @@ const emit = defineEmits<{
   rename: [code: string, newName: string]
 }>()
 
-const readOnly = useReadOnly()
 const canConfigure = canSeeVmConfig(getSession())
+/** Renaming doesn't notify anyone, so only dev may (the backend checks it too). */
+const canRename = isDevRole(getSession())
+const showSnapshot = ref(false)
 const isEditing = ref(false)
 const editedName = ref(props.machine.name)
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -88,7 +90,26 @@ function onCardClick() {
       >
         <AppIcon name="tune" class="size-5" />
       </RouterLink>
+      <button
+        type="button"
+        class="absolute top-2 left-2 flex size-10 items-center justify-center rounded-full bg-surface text-ink shadow-card transition hover:text-action-hover focus-visible:outline-2 focus-visible:outline-action-hover"
+        :aria-label="`Snapshot layar ${machine.code}`"
+        title="Snapshot layar mesin"
+        @mouseenter="showSnapshot = true"
+        @mouseleave="showSnapshot = false"
+        @focus="showSnapshot = true"
+        @blur="showSnapshot = false"
+        @click.stop="$emit('select', machine)"
+      >
+        <AppIcon name="eye" class="size-5" />
+      </button>
     </div>
+    <!-- Covers the card but lets the pointer through, so leaving the button still closes it. -->
+    <MachineSnapshot
+      v-if="showSnapshot"
+      :machine="machine"
+      class="pointer-events-none absolute inset-0 z-10 justify-center rounded-[12px] bg-surface p-3"
+    />
 
     <!-- INLINE EDITING STATE (Figma node 1097:16087 / 1097:16027) -->
     <div v-if="isEditing" class="mt-4 flex flex-col gap-1 w-full" @click.stop>
@@ -139,7 +160,7 @@ function onCardClick() {
             {{ machine.code }}
           </h3>
           <button
-            v-if="!readOnly"
+            v-if="canRename"
             type="button"
             class="flex size-6 shrink-0 items-center justify-center rounded text-ink hover:text-action-hover transition cursor-pointer"
             title="Edit Nama Vending Machine"
