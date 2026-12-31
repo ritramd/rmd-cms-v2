@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Log › Refill History: machines with their refill (slot sync) history (v1 pages/refill-history/index.vue).
+// Log › Log Refill Vending: machines with their refill (slot sync) history (v1 pages/refill-history/index.vue).
 // Not in Figma; the Penjualan machine list layout (1097:20195) is reused. The dates carry over to the
 // machine page; the machine search doesn't (it would search products there, as v1 notes).
 import { computed, ref, watch } from 'vue'
@@ -81,7 +81,7 @@ async function download(machine: SalesMachine) {
       endDate: endDate.value || undefined,
     })
   } catch (err) {
-    toast.value = err instanceof ApiError ? err.message : 'Gagal mengunduh refill history.'
+    toast.value = err instanceof ApiError ? err.message : 'Gagal mengunduh log refill vending.'
   } finally {
     downloadingId.value = null
   }
@@ -89,9 +89,9 @@ async function download(machine: SalesMachine) {
 </script>
 
 <template>
-  <DashboardLayout title="Refill History">
+  <DashboardLayout title="Log Refill Vending">
     <template #header>
-      <PageHeader title="Refill History">
+      <PageHeader title="Log Refill Vending">
         <div class="flex flex-wrap items-end gap-6 lg:flex-nowrap">
           <MachineSearchField v-model="search" :machines="machines" placeholder="Cari kode atau nama mesin" />
           <div class="flex flex-wrap gap-6 sm:flex-nowrap">

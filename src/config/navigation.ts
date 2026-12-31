@@ -227,8 +227,8 @@ export const navigation: NavEntry[] = [
       { label: 'Log Transaksi', to: '/log-transaksi' },
       { label: 'Log Error', to: '/log-error' },
       { label: 'Log Perubahan', to: '/log-perubahan' },
-      // v1 "Refill History": slot stock synced from the machine; ops and dev only. Moved here from Stok (UAT 2026-12-30).
-      { label: 'Refill History', to: '/refill-history', visible: isOpsOrDev },
+      // v1 "Refill History" (ops and dev only there): slot stock synced from the machine, also for clients.
+      { label: 'Log Refill Vending', to: '/refill-history' },
     ],
   },
   'divider',

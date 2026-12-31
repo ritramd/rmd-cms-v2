@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Refill History of one machine (v1 pages/refill-history/[machine].vue): date range, sort, and a search by
+// Log Refill Vending of one machine (v1 pages/refill-history/[machine].vue): date range, sort, and a search by
 // product, SKU or slot. Not in Figma; header and table follow the Log pages. Filters apply as they change.
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
@@ -83,7 +83,7 @@ const {
   load,
 } = usePagedList({
   fetch: (page, itemPerPage) => fetchRefillHistory(props.machine, { ...filter.value, page, itemPerPage }),
-  fallbackError: 'Gagal memuat refill history.',
+  fallbackError: 'Gagal memuat log refill vending.',
   query: () => {
     const f = filter.value
     const sorted = sort.value && sort.value !== DEFAULT_SORT
@@ -122,21 +122,21 @@ async function download() {
   try {
     await downloadRefillHistory(props.machine, filter.value)
   } catch (err) {
-    toast.value = err instanceof ApiError ? err.message : 'Gagal mengunduh refill history.'
+    toast.value = err instanceof ApiError ? err.message : 'Gagal mengunduh log refill vending.'
   } finally {
     downloading.value = false
   }
 }
 
 const emptyText = computed(() =>
-  hasFilters.value ? 'Tidak ada data yang cocok dengan filter.' : 'Belum ada refill history di mesin ini.',
+  hasFilters.value ? 'Tidak ada data yang cocok dengan filter.' : 'Belum ada log refill di mesin ini.',
 )
 </script>
 
 <template>
-  <DashboardLayout :title="`Refill History ${machine}`">
+  <DashboardLayout :title="`Log Refill Vending ${machine}`">
     <template #header>
-      <PageHeader :title="`Refill History ${machine}`">
+      <PageHeader :title="`Log Refill Vending ${machine}`">
         <template #actions><BarDownloadButton :busy="downloading" @click="download" /></template>
         <template #mobile>
           <div data-tour="page-filters" class="flex flex-col gap-3">

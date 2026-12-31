@@ -69,7 +69,7 @@ export function canSeeLog(user: User | null): boolean {
   return hasAnyPackage(user) || ['ts', 'ops', 'dev'].some((role) => hasSubRole(user, role))
 }
 
-/** The internal ops or dev sub role (v1 menu children such as Refill History and Tambah Vending). */
+/** The internal ops or dev sub role (v1 menu children such as Tambah Vending). */
 export function isOpsOrDev(user: User | null): boolean {
   return ['ops', 'dev'].some((role) => hasSubRole(user, role))
 }

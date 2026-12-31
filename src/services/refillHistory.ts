@@ -34,5 +34,5 @@ export async function fetchRefillHistory(
 export function downloadRefillHistory(code: string, filter: RefillFilter): Promise<void> {
   const params = refillParams(filter)
   params.set('vmcode', code)
-  return apiDownload(`/refill-history/download?${params}`, `refill-history-${code}.xlsx`)
+  return apiDownload(`/refill-history/download?${params}`, `log-refill-vending-${code}.xlsx`)
 }
