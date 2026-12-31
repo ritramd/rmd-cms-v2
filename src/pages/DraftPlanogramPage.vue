@@ -20,9 +20,11 @@ import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ApiError } from '@/services/api'
 import { fetchKelolaVendingMachines } from '@/services/kelolaVending'
 import { fetchPlanogram, fetchPlanogramProducts } from '@/services/planogram'
-import { deleteTemplate, fetchTemplate, fetchTemplates } from '@/services/planogramTemplate'
+import { getSession } from '@/services/auth'
+import { deleteTemplate, fetchTemplate, fetchTemplates, setTemplateLock } from '@/services/planogramTemplate'
 import type { PlanogramTemplate, PlanogramTemplateSummary, RackTile, TemplateUpload } from '@/types/planogramTemplate'
 import type { SheetAction } from '@/types/ui'
+import { canLockDraft, hasAnyPackage } from '@/utils/access'
 import { formatWibDateTime } from '@/utils/format'
 import { downloadPlanogramXlsx } from '@/utils/planogramExcel'
 import {
@@ -176,20 +178,61 @@ async function confirmDelete() {
   }
 }
 
+// ── Freezing: CS or dev stops changes to a template while a unit is being prepared ──
+const canLock = canLockDraft(getSession())
+const locking = ref<PlanogramTemplateSummary | null>(null)
+const lockBusy = ref(false)
+const lockError = ref<string | null>(null)
+const lockLabel = (template: PlanogramTemplateSummary | null) => (template?.locked ? 'Buka Pembekuan' : 'Bekukan')
+
+function askLock(template: PlanogramTemplateSummary) {
+  lockError.value = null
+  locking.value = template
+}
+async function confirmLock() {
+  const template = locking.value
+  if (!template) return
+  lockBusy.value = true
+  lockError.value = null
+  try {
+    await setTemplateLock(template.id, !template.locked, clientId.value)
+    locking.value = null
+    notify(template.locked ? 'Pembekuan dibuka.' : 'Template dibekukan.')
+    void reload()
+  } catch (err) {
+    lockError.value = err instanceof ApiError ? err.message : 'Gagal mengubah pembekuan.'
+  } finally {
+    lockBusy.value = false
+  }
+}
+
+const canOpenLog = hasAnyPackage(getSession())
+const logLink = (template: PlanogramTemplateSummary) => ({
+  path: '/log-perubahan',
+  query: { entityType: 'planogram_template', search: template.name },
+})
+
 // Without the details beside the list: the actions behind a template's ⋮.
-const ACTIONS: SheetAction[] = [
-  { key: 'edit', label: 'Ubah Template', icon: 'line-pencil' },
-  { key: 'download', label: 'Download Excel', icon: 'download' },
-  { key: 'worksheet', label: 'Unduh Lembar Kerja (PDF)', icon: 'assignment' },
-  { key: 'delete', label: 'Hapus Template', icon: 'line-trash', danger: true },
-]
 const actionTemplate = ref<PlanogramTemplateSummary | null>(null)
+const actions = computed((): SheetAction[] => {
+  const open = !actionTemplate.value?.locked
+  return [
+    ...(open ? [{ key: 'edit', label: 'Ubah Template', icon: 'line-pencil' } as const] : []),
+    { key: 'download', label: 'Download Excel', icon: 'download' },
+    { key: 'worksheet', label: 'Unduh Lembar Kerja (PDF)', icon: 'assignment' },
+    ...(canOpenLog ? [{ key: 'log', label: 'Log Perubahan', icon: 'history' } as const] : []),
+    ...(canLock ? [{ key: 'lock', label: lockLabel(actionTemplate.value), icon: 'clock' } as const] : []),
+    ...(open ? [{ key: 'delete', label: 'Hapus Template', icon: 'line-trash', danger: true } as const] : []),
+  ]
+})
 function runAction(key: string) {
   const template = actionTemplate.value
   if (!template) return
   if (key === 'edit') void router.push(editorLink(template.id))
   else if (key === 'download') void download(template)
   else if (key === 'worksheet') void downloadWorksheet(template)
+  else if (key === 'log') void router.push(logLink(template))
+  else if (key === 'lock') askLock(template)
   else askDelete(template)
 }
 
@@ -289,6 +332,7 @@ watch([groups, type], () => {
               <span class="mt-0.5 block text-xs text-ink">
                 {{ template.slotCount }} slot · v{{ template.version }} · {{ formatWibDateTime(template.updatedAt) }}
               </span>
+              <span v-if="template.locked" class="mt-1 inline-flex rounded-lg bg-info-bg px-2 py-0.5 text-xs font-bold text-info-text">Dibekukan</span>
               <span v-if="template.referenceMachine" class="block text-xs text-ink">Acuan {{ template.referenceMachine }}</span>
             </RouterLink>
             <IconButton
@@ -306,13 +350,18 @@ watch([groups, type], () => {
           class="rounded-2xl border border-line bg-surface p-4 font-inter shadow-card"
           :aria-label="`Susunan ${shown.name}`"
         >
-          <div class="mb-4 flex items-center gap-2">
+          <div class="mb-4 flex flex-wrap items-center gap-2">
             <h3 class="mr-auto min-w-0 text-base font-bold break-words text-ink-black">{{ shown.name }}</h3>
-            <AppButton @click="askDelete(shown)">Hapus</AppButton>
+            <AppButton v-if="!shown.locked" @click="askDelete(shown)">Hapus</AppButton>
+            <AppButton v-if="canLock" @click="askLock(shown)">{{ lockLabel(shown) }}</AppButton>
+            <RouterLink v-if="canOpenLog" :to="logLink(shown)" :class="actionLinkClass">Log</RouterLink>
             <AppButton :disabled="downloadingId === shown.id" @click="download(shown)">Download Excel</AppButton>
             <AppButton :disabled="worksheetBusy" @click="downloadWorksheet(shown)">Lembar Kerja PDF</AppButton>
-            <RouterLink :to="editorLink(shown.id)" :class="actionLinkClass">Ubah</RouterLink>
+            <RouterLink v-if="!shown.locked" :to="editorLink(shown.id)" :class="actionLinkClass">Ubah</RouterLink>
           </div>
+          <p v-if="shown.locked" class="mb-4 rounded-lg bg-info-bg p-3 text-sm text-info-text">
+            Template ini dibekukan oleh tim Smartven, jadi tidak bisa diubah atau dihapus. Hubungi CS untuk membukanya.
+          </p>
           <StatePanel
             v-if="detailError"
             variant="error"
@@ -329,7 +378,7 @@ watch([groups, type], () => {
     <ActionSheet
       :open="actionTemplate !== null"
       :title="actionTemplate?.name ?? ''"
-      :actions="ACTIONS"
+      :actions="actions"
       @close="actionTemplate = null"
       @select="runAction"
     />
@@ -341,6 +390,20 @@ watch([groups, type], () => {
       :error="deleteError"
       @confirm="confirmDelete"
       @close="deleting = null"
+    />
+    <ConfirmDialog
+      :open="locking !== null"
+      :title="locking?.locked ? 'Buka Pembekuan?' : 'Bekukan Template?'"
+      :message="
+        locking?.locked
+          ? `Template “${locking.name}” bisa diubah dan dihapus lagi oleh client.`
+          : `Template “${locking?.name ?? ''}” tidak bisa diubah atau dihapus sampai dibuka lagi. Template tetap bisa diterapkan ke mesin.`
+      "
+      :confirm-label="lockLabel(locking)"
+      :busy="lockBusy"
+      :error="lockError"
+      @confirm="confirmLock"
+      @close="locking = null"
     />
     <AppToast v-model="toast" :variant="toastVariant" />
   </DashboardLayout>

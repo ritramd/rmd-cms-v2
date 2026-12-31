@@ -14,6 +14,8 @@ export interface PlanogramTemplateSummary {
   version: number
   /** WIB wall-clock time. */
   updatedAt: string | null
+  /** Frozen by CS or dev: it can be applied and downloaded, not changed or deleted. */
+  locked: boolean
 }
 
 /** What a template sets on a slot. Stock isn't part of it: applying always sets stock to 0. */

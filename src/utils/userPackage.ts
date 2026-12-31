@@ -14,6 +14,7 @@ export const SUB_ROLE_OPTIONS: SubRoleOption[] = [
   { value: 'ops_sv', label: 'Ops Supervisor', description: 'Menu Admin (subscription, onboarding, refund)' },
   { value: 'main-client', label: 'Main Client', description: 'Master account dari klien' },
   { value: 'ts', label: 'Technical Support', description: 'Tim support teknis' },
+  { value: 'cs', label: 'Customer Support', description: 'Membekukan dan membuka draft planogram' },
   { value: 'mbr', label: 'Membership', description: 'Mengelola membership' },
   { value: 'sdg', label: 'Vending Sales Digital', description: 'Menu Penjualan › Vending Sales Digital' },
   { value: 'offline', label: 'Offline', description: 'Close loop environment' },

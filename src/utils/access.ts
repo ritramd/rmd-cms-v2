@@ -108,6 +108,11 @@ export function canCreateSubscriptionVoucher(user: User | null): boolean {
   return hasSubRole(user, 'bvs')
 }
 
+/** Freezing a draft planogram and opening it again: the cs and dev sub roles (the backend checks it too). */
+export function canLockDraft(user: User | null): boolean {
+  return ['cs', 'dev'].some((role) => hasSubRole(user, role)) && !isReadOnly(user)
+}
+
 /** The dev sub role (v1 pages gated with requiredRoles: ["dev"]). */
 export function isDevRole(user: User | null): boolean {
   return hasSubRole(user, 'dev')

@@ -142,6 +142,8 @@ const templateId = ref<number | null>(null)
 const name = ref('')
 const machineType = ref<string | null>(null)
 const version = ref(0)
+/** Frozen by CS or dev: the rack is only shown. */
+const frozen = ref(false)
 const loading = ref(true)
 const loadError = ref<string | null>(null)
 
@@ -178,6 +180,7 @@ function markSaved(template: PlanogramTemplate) {
   templateId.value = template.id
   name.value = template.name
   version.value = template.version
+  frozen.value = template.locked
   held.value = template.products
   saved.value = { name: template.name, layout: layout.value, reference: referenceCode.value }
 }
@@ -193,6 +196,7 @@ function startNew() {
   const upload = uploads.take()
   const type = route.query.type
   templateId.value = null
+  frozen.value = false
   machineType.value = typeof type === 'string' && type !== NO_MACHINE_TYPE ? type : null
   held.value = []
   name.value = upload?.name.slice(0, NAME_MAX) ?? ''
@@ -608,7 +612,10 @@ const saveState = computed(() => {
 
     <template v-else>
       <!-- Closed while saving: what is on screen then is what gets saved. -->
-      <fieldset :disabled="saving" class="flex min-w-0 flex-col gap-4 font-inter">
+      <p v-if="frozen" class="rounded-2xl bg-info-bg p-4 font-inter text-sm text-info-text">
+        Template ini dibekukan oleh tim Smartven, jadi tidak bisa diubah. Hubungi CS untuk membukanya.
+      </p>
+      <fieldset :disabled="saving || frozen" class="flex min-w-0 flex-col gap-4 font-inter">
         <section class="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card md:p-6 xl:flex-row xl:items-end">
           <div class="grid min-w-0 flex-1 gap-4 md:grid-cols-2">
             <label class="flex min-w-0 flex-col gap-1.5" data-tour="template-name">
@@ -668,7 +675,7 @@ const saveState = computed(() => {
             :active-id="pending?.kind === 'product' ? pending.id : null"
             :loading="catalogueState === 'loading'"
             :error="catalogueError"
-            :disabled="saving"
+            :disabled="saving || frozen"
             @pick="pickPaletteProduct"
             @clear-slot="rack.place($event, null)"
             @retry="retryCatalogue"
@@ -708,7 +715,7 @@ const saveState = computed(() => {
               :tiles="tiles"
               :machine-type="machineType"
               :selected-key="selectedKey"
-              :locked="saving"
+              :locked="saving || frozen"
               @pick="pickSlot"
               @drop="drop"
             />
@@ -753,7 +760,7 @@ const saveState = computed(() => {
         <AppButton
           variant="primary"
           class="justify-center max-lg:min-h-11 max-sm:flex-1"
-          :disabled="saving || (templateId !== null && !dirty)"
+          :disabled="saving || frozen || (templateId !== null && !dirty)"
           @click="save"
         >
           {{ saving ? 'Menyimpan…' : 'Simpan' }}
