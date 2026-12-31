@@ -161,7 +161,7 @@ const content = (title: string, description: string, phoneDescription?: string):
 const download = (description = 'Simpan data sesuai filter yang dipakai sebagai file Excel.'): TourStep =>
   step('page-download', 'Unduh Excel', description)
 
-/** Machine pickers that lead to a machine's own page (logs, planogram, refill history). */
+/** Machine pickers that lead to a machine's own page (logs, refill history). */
 const machinePickerSteps = (what: string): TourStep[] => [
   step('page-filters', 'Cari mesin', 'Ketik kode atau nama mesin untuk menyaring daftar.'),
   content('Pilih mesin', `Klik mesin untuk membuka ${what}-nya.`),
@@ -341,7 +341,6 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
   ),
 
   // ── Kelola Vending ──
-  planogram: machinePickerSteps('planogram'),
   'planogram-detail': [
     step('page-info', 'Info mesin', 'Suhu mesin, cek suhu terakhir, dan kapan mesin terakhir online.'),
     step('page-action', 'Tambah produk', 'Pasang produk ke slot mesin, lengkap dengan harga dan kapasitasnya.'),
@@ -360,11 +359,11 @@ const PAGE_TOURS: Record<string, TourStep[]> = {
     step(
       'page-action',
       'Buat template',
-      'Mulai dari susunan mesin acuan, dari kosong, atau dari Excel. Planogram mesin juga bisa disimpan sebagai template dari halaman Planogram.',
+      'Mulai dari susunan mesin acuan, dari kosong, atau dari Excel. Planogram mesin juga bisa disimpan sebagai template dari halaman Planogram mesin itu.',
     ),
     content(
       'Template per tipe mesin',
-      'Pilih tipe mesin untuk melihat template dan susunan raknya. Untuk memakainya, buka Planogram sebuah mesin lalu pilih Terapkan Template.',
+      'Pilih tipe mesin untuk melihat template dan susunan raknya. Untuk memakainya, buka mesin di Daftar vending, klik Planogram, lalu pilih Terapkan Template.',
     ),
   ],
   'draft-planogram-editor': [
@@ -577,7 +576,7 @@ export const PRODUCT_FLASHSALE_TOUR: TourDefinition = {
     {
       target: navTourId('Kelola Vending'),
       title: 'Setelah ini: Kelola Vending',
-      description: 'Produk yang sudah dibuat dipasang ke slot mesin lewat Planogram di menu Kelola Vending.',
+      description: 'Produk yang sudah dibuat dipasang ke slot mesin: buka mesin di menu Kelola Vending, lalu klik Planogram.',
       placement: 'right',
     },
     {

@@ -84,9 +84,9 @@ export const router = createRouter({
           : `/planogram/${encodeURIComponent(String(to.params.machine))}`,
     },
     {
+      // v1 "Planogram" list: machines are picked from Daftar Vending now (user, 2026-12-31).
       path: '/planogram',
-      name: 'planogram',
-      component: () => import('@/pages/PlanogramMachinesPage.vue'),
+      redirect: (to) => ({ path: '/kelola-vending', query: to.query.search ? { search: to.query.search } : {} }),
     },
     {
       path: '/planogram/:machine',

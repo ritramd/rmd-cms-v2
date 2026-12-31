@@ -6,6 +6,7 @@ import type {
   PlanogramProductOption,
 } from '@/types/planogram'
 import { apiDelete, apiDownload, apiGet, apiSendJson } from './api'
+import { getSession } from './auth'
 
 export interface RawPlanogramRow {
   id?: number | string
@@ -142,11 +143,16 @@ export async function fetchPlanogramMachineMeta(code: string): Promise<Planogram
   }
 }
 
-/** Fetches assignable products for the machine owner (GET /products/client). */
+/**
+ * Fetches assignable products for the machine owner (GET /products/client), by default the account's own client.
+ * Left to itself the API answers a main client account (parentId 1) with Smartven's catalogue instead of its own.
+ */
 export async function fetchPlanogramProducts(candidateParentId?: number | null): Promise<PlanogramProductOption[]> {
   const params = new URLSearchParams()
-  if (candidateParentId && candidateParentId > 0) {
-    params.set('candidate_parent_id', String(candidateParentId))
+  const user = getSession()
+  const clientId = candidateParentId || (user?.parentId === 1 ? user.id : user?.parentId)
+  if (clientId && clientId > 0) {
+    params.set('candidate_parent_id', String(clientId))
   }
   const qs = params.toString()
   const path = qs ? `/products/client?${qs}` : '/products/client'

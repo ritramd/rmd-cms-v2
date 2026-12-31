@@ -156,7 +156,7 @@ function defaultCapacity(row: TemplateSlotRow): number | null {
   return filled.sort((a, b) => distance(a) - distance(b))[0]?.capacity ?? null
 }
 const rack = useRackEditor(defaultCapacity, (slot) => nextSlot(machineType.value, slot))
-const { rows, selected, selectedKey, pending, canUndo } = rack
+const { rows, selected, selectedKey, pending, canUndo, canRestore } = rack
 
 /** What gets saved: empty slots are only there to drop something on. */
 const filledRows = computed(() =>
@@ -182,6 +182,7 @@ function markSaved(template: PlanogramTemplate) {
   version.value = template.version
   frozen.value = template.locked
   held.value = template.products
+  rack.markStart()
   saved.value = { name: template.name, layout: layout.value, reference: referenceCode.value }
 }
 
@@ -402,6 +403,12 @@ const pendingText = computed(() => {
 function undo() {
   rack.undo()
   addReferenceSlots()
+}
+
+function restoreStart() {
+  rack.restoreStart()
+  addReferenceSlots()
+  notify('Semua slot dikembalikan ke susunan awal. Batalkan lewat Urungkan.')
 }
 
 function replaceRows(upload: TemplateUpload) {
@@ -696,7 +703,10 @@ const saveState = computed(() => {
                 {{ changedCount }} slot beda dari {{ referenceCode }}
                 <button type="button" :class="textButton" @click="copyReference">Samakan</button>
               </p>
-              <button type="button" class="ml-auto" :class="textButton" :disabled="!canUndo" @click="undo">Urungkan</button>
+              <div class="ml-auto flex gap-2">
+                <button type="button" :class="textButton" :disabled="!canUndo" @click="undo">Urungkan</button>
+                <button type="button" :class="textButton" :disabled="!canRestore" @click="restoreStart">Reset Semua</button>
+              </div>
             </div>
 
             <!-- Stays in view: the target may be further down the rack. -->
