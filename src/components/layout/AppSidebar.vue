@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
         <AppIcon name="arrow-back" class="size-5 text-ink hover:text-ink-black" />
       </button>
       <div class="h-6 w-px bg-line shrink-0" />
-      <h2 class="text-base font-bold text-ink-black truncate">Live Preview</h2>
+      <h2 class="text-base font-bold text-ink-black truncate">Vending Preview</h2>
     </div>
 
     <!-- Standard Brand Header -->

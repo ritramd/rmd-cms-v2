@@ -15,7 +15,7 @@ defineProps<{
     <span class="relative inline-flex size-2 rounded-full" :class="draft ? 'mark-warning' : 'mark-online'" />
   </span>
   <div class="flex min-w-0 items-center gap-1 text-xs text-ink">
-    <span class="shrink-0 font-medium">{{ draft ? 'Draft Preview:' : 'Live Preview:' }}</span>
+    <span class="shrink-0 font-medium">{{ draft ? 'Draft Preview:' : 'Vending Preview:' }}</span>
     <span class="truncate font-bold text-ink-black" :title="machineLabel">{{ machineLabel }}</span>
   </div>
 </template>

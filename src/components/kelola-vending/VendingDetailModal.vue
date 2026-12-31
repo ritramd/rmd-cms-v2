@@ -4,10 +4,10 @@ import { nextTick, ref, watch } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { getSession } from '@/services/auth'
-import { useReadOnly } from '@/composables/useReadOnly'
+import MachineSnapshot from './MachineSnapshot.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import type { KelolaVendingMachine } from '@/types/kelolaVending'
-import { canSeeVmConfig } from '@/utils/access'
+import { canSeeVmConfig, isDevRole } from '@/utils/access'
 import { machinePhoto } from '@/utils/vending'
 
 const props = defineProps<{
@@ -23,8 +23,8 @@ const emit = defineEmits<{
   configure: [machine: KelolaVendingMachine]
 }>()
 
-const readOnly = useReadOnly()
 const canConfigure = canSeeVmConfig(getSession())
+const canRename = isDevRole(getSession())
 const isEditingName = ref(false)
 const editedName = ref('')
 const nameInputRef = ref<HTMLInputElement | null>(null)
@@ -113,6 +113,7 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
             Tipe: {{ machine.type_machine || '-' }}
           </span>
         </div>
+        <MachineSnapshot :machine="machine" class="mt-4 w-full border-t border-line pt-4 [&_img]:max-h-80" />
       </div>
 
       <!-- Right side: Details & editable name -->
@@ -123,7 +124,7 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
             <div class="mb-1 flex items-center justify-between">
               <span class="text-xs font-semibold uppercase text-ink">Nama Mesin</span>
               <button
-                v-if="!isEditingName && !readOnly"
+                v-if="!isEditingName && canRename"
                 type="button"
                 class="flex items-center gap-1 text-xs font-semibold text-action-hover hover:underline max-md:-my-3 max-md:-mr-2 max-md:min-h-11 max-md:px-2 max-md:text-sm"
                 @click="startEdit"
@@ -236,7 +237,7 @@ const valueClass = 'mt-1 text-xs font-medium text-ink max-md:mt-0 max-md:min-w-0
             variant="primary"
             @click="$emit('livePreview', machine)"
           >
-            Live Preview
+            Vending Preview
           </AppButton>
         </div>
       </div>
